@@ -30,7 +30,7 @@ struct ShelfView: View {
                     )
                 } else {
                     List {
-                        Picker("Состояние", selection: $stateFilter) {
+                        Picker("Фильтр", selection: $stateFilter) {
                             Text("Все состояния").tag(ProductState?.none)
                             ForEach(ProductState.allCases) { state in
                                 Text(state.title).tag(ProductState?.some(state))
@@ -47,7 +47,11 @@ struct ShelfView: View {
                 }
             }
             .navigationTitle("Моя полка")
-            .searchable(text: $searchText, prompt: "У меня уже есть такое?")
+            .searchable(
+                text: $searchText,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "У меня уже есть такое?"
+            )
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Добавить продукт", systemImage: "plus") { showAdd = true }

@@ -25,10 +25,32 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
 
+  DouceurUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: DouceurUITests
+    dependencies:
+      - target: Douceur
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.weathertogeether.douceur.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_TARGET_NAME: Douceur
+
 schemes:
   Douceur:
     build:
       targets:
         Douceur: all
+        DouceurUITests:
+          - test
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - DouceurUITests
