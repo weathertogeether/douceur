@@ -44,6 +44,7 @@ jobs:
         run: |
           xcodebuild -project Douceur.xcodeproj -scheme Douceur \
             -destination 'generic/platform=iOS' \
+            -allowProvisioningUpdates \
             -archivePath build/Douceur.xcarchive \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
@@ -84,6 +85,7 @@ jobs:
             -archivePath build/Douceur.xcarchive \
             -exportPath build/export \
             -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
