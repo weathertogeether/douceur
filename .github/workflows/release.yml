@@ -28,6 +28,13 @@ jobs:
           security find-identity -v -p codesigning build.keychain
           rm cert.p12
 
+      - name: Install provisioning profile
+        env:
+          PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+        run: |
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$PROVISIONING_PROFILE" | openssl base64 -d -A > "$HOME/Library/MobileDevice/Provisioning Profiles/douceur_appstore.mobileprovision"
+
       - name: Prepare App Store Connect API key
         env:
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
@@ -71,7 +78,14 @@ jobs:
               <key>destination</key>
               <string>upload</string>
               <key>signingStyle</key>
-              <string>automatic</string>
+              <string>manual</string>
+              <key>signingCertificate</key>
+              <string>Apple Distribution</string>
+              <key>provisioningProfiles</key>
+              <dict>
+                  <key>com.douceur.app</key>
+                  <string>Douceur App Store CI</string>
+              </dict>
               <key>teamID</key>
               <string>${APPLE_TEAM_ID}</string>
               <key>uploadSymbols</key>
@@ -85,7 +99,6 @@ jobs:
             -archivePath build/Douceur.xcarchive \
             -exportPath build/export \
             -exportOptionsPlist ExportOptions.plist \
-            -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
