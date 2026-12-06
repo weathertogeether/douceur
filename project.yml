@@ -19,7 +19,7 @@ targets:
           - UIInterfaceOrientationPortrait
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.weathertogeether.douceur
+        PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
@@ -35,7 +35,7 @@ targets:
       - target: Douceur
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.weathertogeether.douceur.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app.uitests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
