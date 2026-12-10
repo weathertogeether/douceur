@@ -10,7 +10,7 @@ struct DouceurApp: App {
         let inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
         do {
             container = try ModelContainer(
-                for: Product.self, BrandShipment.self,
+                for: Product.self, BrandShipment.self, DayNote.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
             )
         } catch {
@@ -20,7 +20,7 @@ struct DouceurApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
         }
         .modelContainer(container)
     }

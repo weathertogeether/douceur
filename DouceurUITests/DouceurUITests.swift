@@ -1,6 +1,6 @@
 import XCTest
 
-/// Сквозной сценарий: добавление продукта, экран внимания, получение от бренда, поиск.
+/// Сквозной сценарий: продукт, спокойный экран дня, заметка в календаре, бренд и поиск.
 final class DouceurUITests: XCTestCase {
 
     @MainActor
@@ -9,15 +9,13 @@ final class DouceurUITests: XCTestCase {
         app.launchArguments = ["-ui-testing"]
         app.launch()
 
-        // 1. Пустой экран внимания
-        XCTAssertTrue(app.staticTexts["Всё под контролем"].waitForExistence(timeout: 10))
-        takeScreenshot("01-attention-empty")
+        XCTAssertTrue(app.staticTexts["Сроки под контролем"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["На сегодня записей нет"].exists)
+        takeScreenshot("01-today-empty")
 
-        // 2. Полка пуста
         app.tabBars.buttons["Полка"].tap()
         XCTAssertTrue(app.staticTexts["Полка пуста"].waitForExistence(timeout: 5))
 
-        // 3. Добавление продукта
         app.buttons["Добавить продукт"].tap()
         let nameField = app.textFields["Название"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 5))
@@ -28,7 +26,6 @@ final class DouceurUITests: XCTestCase {
         brandField.tap()
         brandField.typeText("Nivea")
 
-        // Форма длинная: листаем вниз до секции «Состояние»
         let stateRow = app.buttons
             .matching(NSPredicate(format: "label BEGINSWITH 'Состояние,'"))
             .firstMatch
@@ -47,26 +44,42 @@ final class DouceurUITests: XCTestCase {
         takeScreenshot("02-add-form")
         app.buttons["Сохранить"].tap()
 
-        // 4. Продукт появился на полке
         XCTAssertTrue(app.staticTexts["Cream Nivea"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Ждёт тестирования"].exists)
         takeScreenshot("03-shelf-with-product")
 
-        // 5. На экране внимания появилась секция ожидающих тестирования
-        app.tabBars.buttons["Внимание"].tap()
-        let awaitingHeader = app.staticTexts.element(
-            matching: NSPredicate(format: "label CONTAINS[c] 'тестирования'")
-        )
-        XCTAssertTrue(awaitingHeader.waitForExistence(timeout: 5))
+        app.buttons["Макияж"].tap()
+        XCTAssertTrue(app.staticTexts["В этой категории пока пусто"].waitForExistence(timeout: 5))
+        app.buttons["Уход"].tap()
+        app.buttons["Тело"].tap()
+        XCTAssertTrue(app.staticTexts["В этой категории пока пусто"].waitForExistence(timeout: 5))
+        app.buttons["Лицо"].tap()
+        app.buttons["Крем"].tap()
         XCTAssertTrue(app.staticTexts["Cream Nivea"].exists)
-        takeScreenshot("04-attention-awaiting")
 
-        // 6. Получение от бренда с обязательствами
+        app.tabBars.buttons["Сегодня"].tap()
+        XCTAssertTrue(app.staticTexts["Сроки под контролем"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["На сегодня записей нет"].exists)
+        takeScreenshot("04-today-calm")
+
+        app.buttons["Добавить запись"].tap()
+        let noteField = app.textFields["Заметка"]
+        XCTAssertTrue(noteField.waitForExistence(timeout: 5))
+        noteField.tap()
+        noteField.typeText("Проверить крем")
+        app.buttons["Сохранить"].tap()
+        XCTAssertTrue(app.staticTexts["Проверить крем"].waitForExistence(timeout: 5))
+        takeScreenshot("05-today-note")
+
+        app.buttons["Календарь"].tap()
+        XCTAssertTrue(app.staticTexts["Проверить крем"].waitForExistence(timeout: 5))
+        takeScreenshot("06-calendar-note")
+
         app.tabBars.buttons["Бренды"].tap()
         app.buttons["Добавить получение"].tap()
         let brandNameField = app.textFields["Название бренда"]
         XCTAssertTrue(brandNameField.waitForExistence(timeout: 5))
 
-        // Тумблер до появления клавиатуры
         let obligationSwitch = app.switches["Есть обязательства"]
         obligationSwitch.tap()
         if !waitForSwitchOn(obligationSwitch, timeout: 2) {
@@ -76,20 +89,26 @@ final class DouceurUITests: XCTestCase {
 
         brandNameField.tap()
         brandNameField.typeText("Lumene")
-        takeScreenshot("05-add-shipment")
+        takeScreenshot("07-add-shipment")
         app.buttons["Сохранить"].tap()
         XCTAssertTrue(app.staticTexts["Lumene"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["есть обязательства"].exists)
-        takeScreenshot("06-shipments")
+        takeScreenshot("08-shipments")
 
-        // 7. Поиск «У меня уже есть такое?»
         app.tabBars.buttons["Полка"].tap()
-        let searchField = app.searchFields.firstMatch
+        let searchField = app.textFields["Найти средство"]
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
         searchField.typeText("nivea")
         XCTAssertTrue(app.staticTexts["Cream Nivea"].waitForExistence(timeout: 5))
-        takeScreenshot("07-search")
+        takeScreenshot("09-search")
+    }
+
+    @MainActor
+    func testPersistentLaunch() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Сегодня"].waitForExistence(timeout: 10))
     }
 
     @MainActor

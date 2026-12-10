@@ -9,19 +9,26 @@
 /* Begin PBXBuildFile section */
 		2577B0718F3631A786B67A86 /* AddShipmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58BF7235E3B6BF623C17840 /* AddShipmentView.swift */; };
 		348A92A7996488AA3C2E1A93 /* BrandShipment.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB743B956E03EE12FCBCAD86 /* BrandShipment.swift */; };
+		3CE46EAD442F3EF73CDB710C /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D61089D9B611396D726A6C8 /* LoadingView.swift */; };
 		4164F38B5B0E1577045FE075 /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3249E29B581AF5E198A3DF /* ProductDetailView.swift */; };
 		4D82F1785961E4DED66AFE40 /* ShipmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A033F02CCD2E88BD1236C03F /* ShipmentsView.swift */; };
 		55CD2E19B078132387A111DD /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DD32F32A7059085C998AD9 /* Enums.swift */; };
 		619C9E20DF72814181E7DF13 /* Product.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3478E822686E02B2D6F69E4 /* Product.swift */; };
 		6310C66FD8F82DF29C95A10D /* DouceurApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 583CAF6003C3E0DC69A1DA02 /* DouceurApp.swift */; };
 		646512834F1FD68072C52BE8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CEDA0483237738169FDD2C1D /* Assets.xcassets */; };
+		6AC959F2138810F4F3B0F59D /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F0C8914A85B0D1B8DCDE303 /* CalendarView.swift */; };
 		85FEB656D0243C818CE14CA6 /* AddProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8CFB21DDE0E21177452ACA /* AddProductView.swift */; };
+		8C6466C9268EF2759D727782 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9F8043974BB149079536EE /* AppTheme.swift */; };
 		93EFF4800A76AEA5BAC3522F /* DouceurUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35379688C97ED60B9394EBA0 /* DouceurUITests.swift */; };
 		9427A8063EF99C49484EBE84 /* AttentionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01731228FDF0C9760870E5C3 /* AttentionView.swift */; };
 		9634138F8C6BD7F316CBEE4D /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */; };
 		9D3D1C177B5EDC5DA22A162F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */; };
 		AC077A19C9B7105DDB024FD7 /* OptionalDatePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272CB1F362F44731F534B452 /* OptionalDatePicker.swift */; };
 		AD83E4770B7840A7CD33A922 /* ShipmentDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FEBC4C8EC470BE7DB058972 /* ShipmentDetailView.swift */; };
+		B30D159E822BFE03827A606C /* DayNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */; };
+		BA712CF07AD2225426A479C7 /* AppFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC48B1F34D9026169ED95CE /* AppFormat.swift */; };
+		E34350E236145E7F0A625674 /* AppDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D697C7056F1BCA8FBD120A /* AppDates.swift */; };
+		E54C7E51D0A6270000131539 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9603FC6645F2A9C67458756C /* NotificationsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,20 +43,27 @@
 
 /* Begin PBXFileReference section */
 		01731228FDF0C9760870E5C3 /* AttentionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttentionView.swift; sourceTree = "<group>"; };
+		13D697C7056F1BCA8FBD120A /* AppDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDates.swift; sourceTree = "<group>"; };
 		272CB1F362F44731F534B452 /* OptionalDatePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionalDatePicker.swift; sourceTree = "<group>"; };
 		35379688C97ED60B9394EBA0 /* DouceurUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouceurUITests.swift; sourceTree = "<group>"; };
 		36DD32F32A7059085C998AD9 /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
 		484BCF1571D0B7004707D8FA /* DouceurUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DouceurUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4FC48B1F34D9026169ED95CE /* AppFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormat.swift; sourceTree = "<group>"; };
 		583CAF6003C3E0DC69A1DA02 /* DouceurApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouceurApp.swift; sourceTree = "<group>"; };
 		5C3249E29B581AF5E198A3DF /* ProductDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailView.swift; sourceTree = "<group>"; };
 		5FEBC4C8EC470BE7DB058972 /* ShipmentDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShipmentDetailView.swift; sourceTree = "<group>"; };
 		6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfView.swift; sourceTree = "<group>"; };
 		6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		7D61089D9B611396D726A6C8 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
+		7D9F8043974BB149079536EE /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		9603FC6645F2A9C67458756C /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
 		9EBF466D0C4C4B164F9AF17C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9F0C8914A85B0D1B8DCDE303 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		A033F02CCD2E88BD1236C03F /* ShipmentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShipmentsView.swift; sourceTree = "<group>"; };
 		AF8CFB21DDE0E21177452ACA /* AddProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddProductView.swift; sourceTree = "<group>"; };
 		B58BF7235E3B6BF623C17840 /* AddShipmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddShipmentView.swift; sourceTree = "<group>"; };
 		CEDA0483237738169FDD2C1D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayNote.swift; sourceTree = "<group>"; };
 		EB743B956E03EE12FCBCAD86 /* BrandShipment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandShipment.swift; sourceTree = "<group>"; };
 		F3478E822686E02B2D6F69E4 /* Product.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Product.swift; sourceTree = "<group>"; };
 		F8926C23B14554E66FF9677D /* Douceur.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Douceur.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -80,6 +94,9 @@
 				AF8CFB21DDE0E21177452ACA /* AddProductView.swift */,
 				B58BF7235E3B6BF623C17840 /* AddShipmentView.swift */,
 				01731228FDF0C9760870E5C3 /* AttentionView.swift */,
+				9F0C8914A85B0D1B8DCDE303 /* CalendarView.swift */,
+				7D61089D9B611396D726A6C8 /* LoadingView.swift */,
+				9603FC6645F2A9C67458756C /* NotificationsView.swift */,
 				272CB1F362F44731F534B452 /* OptionalDatePicker.swift */,
 				5C3249E29B581AF5E198A3DF /* ProductDetailView.swift */,
 				6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */,
@@ -89,6 +106,16 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		3677F38ECEF8DDD24A64A994 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				13D697C7056F1BCA8FBD120A /* AppDates.swift */,
+				4FC48B1F34D9026169ED95CE /* AppFormat.swift */,
+				7D9F8043974BB149079536EE /* AppTheme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
 		6DB431BB894F28D73227D84C /* Douceur */ = {
 			isa = PBXGroup;
 			children = (
@@ -96,6 +123,7 @@
 				6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */,
 				583CAF6003C3E0DC69A1DA02 /* DouceurApp.swift */,
 				9EBF466D0C4C4B164F9AF17C /* Info.plist */,
+				3677F38ECEF8DDD24A64A994 /* Design */,
 				71DBE16D9CBBC6568232C66B /* Models */,
 				312E354796DE0CC29E109793 /* Views */,
 			);
@@ -106,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				EB743B956E03EE12FCBCAD86 /* BrandShipment.swift */,
+				D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */,
 				36DD32F32A7059085C998AD9 /* Enums.swift */,
 				F3478E822686E02B2D6F69E4 /* Product.swift */,
 			);
@@ -219,11 +248,18 @@
 			files = (
 				85FEB656D0243C818CE14CA6 /* AddProductView.swift in Sources */,
 				2577B0718F3631A786B67A86 /* AddShipmentView.swift in Sources */,
+				E34350E236145E7F0A625674 /* AppDates.swift in Sources */,
+				BA712CF07AD2225426A479C7 /* AppFormat.swift in Sources */,
+				8C6466C9268EF2759D727782 /* AppTheme.swift in Sources */,
 				9427A8063EF99C49484EBE84 /* AttentionView.swift in Sources */,
 				348A92A7996488AA3C2E1A93 /* BrandShipment.swift in Sources */,
+				6AC959F2138810F4F3B0F59D /* CalendarView.swift in Sources */,
 				9D3D1C177B5EDC5DA22A162F /* ContentView.swift in Sources */,
+				B30D159E822BFE03827A606C /* DayNote.swift in Sources */,
 				6310C66FD8F82DF29C95A10D /* DouceurApp.swift in Sources */,
 				55CD2E19B078132387A111DD /* Enums.swift in Sources */,
+				3CE46EAD442F3EF73CDB710C /* LoadingView.swift in Sources */,
+				E54C7E51D0A6270000131539 /* NotificationsView.swift in Sources */,
 				AC077A19C9B7105DDB024FD7 /* OptionalDatePicker.swift in Sources */,
 				619C9E20DF72814181E7DF13 /* Product.swift in Sources */,
 				4164F38B5B0E1577045FE075 /* ProductDetailView.swift in Sources */,
@@ -385,14 +421,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 9;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.douceur.app;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -405,14 +441,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 9;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.douceur.app;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;

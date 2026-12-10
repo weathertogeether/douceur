@@ -1,38 +1,54 @@
 import SwiftUI
 import SwiftData
 
-/// Список получений от брендов.
 struct ShipmentsView: View {
     @Query(sort: \BrandShipment.receivedDate, order: .reverse) private var shipments: [BrandShipment]
     @State private var showAdd = false
+    @State private var showNotifications = false
 
     var body: some View {
         NavigationStack {
-            Group {
-                if shipments.isEmpty {
-                    ContentUnavailableView(
-                        "Пока нет получений",
-                        systemImage: "shippingbox",
-                        description: Text("Здесь появятся посылки и продукты от брендов")
+            ZStack {
+                AppBackground()
+                VStack(spacing: 0) {
+                    AppHeader(
+                        title: "Бренды",
+                        subtitle: "Получения и планы",
+                        addLabel: "Добавить получение",
+                        addAction: { showAdd = true },
+                        notificationAction: { showNotifications = true }
                     )
-                } else {
-                    List {
-                        ForEach(shipments) { shipment in
-                            NavigationLink(destination: ShipmentDetailView(shipment: shipment)) {
-                                ShipmentRow(shipment: shipment)
+                    ScrollView {
+                        if shipments.isEmpty {
+                            ContentUnavailableView(
+                                "Пока нет получений",
+                                systemImage: "shippingbox",
+                                description: Text("Здесь появятся посылки и продукты от брендов")
+                            )
+                            .frame(minHeight: 420)
+                        } else {
+                            VStack(spacing: 12) {
+                                ForEach(shipments) { shipment in
+                                    NavigationLink(destination: ShipmentDetailView(shipment: shipment)) {
+                                        ShipmentRow(shipment: shipment)
+                                            .padding(16)
+                                            .appCard()
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 22)
                         }
                     }
                 }
             }
-            .navigationTitle("От брендов")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Добавить получение", systemImage: "plus") { showAdd = true }
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) {
                 NavigationStack { AddShipmentView() }
+            }
+            .sheet(isPresented: $showNotifications) {
+                NotificationsView()
             }
         }
     }
@@ -42,15 +58,16 @@ struct ShipmentRow: View {
     let shipment: BrandShipment
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack {
                 Text(shipment.brandName.isEmpty ? "Бренд" : shipment.brandName)
-                    .font(.headline)
+                    .font(.app(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.appInk)
                 Spacer()
                 if shipment.hasObligation {
                     Text(shipment.status.title)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.app(size: 11, weight: .medium))
+                        .foregroundStyle(Color.appViolet)
                 }
             }
             HStack(spacing: 12) {
@@ -58,7 +75,6 @@ struct ShipmentRow: View {
                 if shipment.hasObligation {
                     if let days = shipment.daysUntilDeadline {
                         Label(days < 0 ? "дедлайн прошёл" : "осталось \(days) дн.", systemImage: "calendar.badge.clock")
-                            .foregroundStyle(days <= 7 ? .red : .secondary)
                     } else {
                         Label("есть обязательства", systemImage: "checklist")
                     }
@@ -66,8 +82,8 @@ struct ShipmentRow: View {
                     Label("подарок без обязательств", systemImage: "gift")
                 }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.app(size: 11))
+            .foregroundStyle(Color.appSecondary)
         }
     }
 }

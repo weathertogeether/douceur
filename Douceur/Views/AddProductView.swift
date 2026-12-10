@@ -10,7 +10,9 @@ struct AddProductView: View {
 
     @State private var name = ""
     @State private var brand = ""
-    @State private var category: ProductCategory = .other
+    @State private var beautyGroup: BeautyGroup = .care
+    @State private var beautyArea: BeautyArea = .face
+    @State private var category: ProductCategory = .cream
     @State private var source: ProductSource = .bought
     @State private var state: ProductState = .purchased
     @State private var quantity = 1
@@ -22,6 +24,12 @@ struct AddProductView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
     @State private var selectedShipmentID: PersistentIdentifier?
+
+    private var availableCategories: [ProductCategory] {
+        ProductCategory.allCases.filter {
+            $0.group == beautyGroup && (beautyGroup == .other ? $0.area == nil : $0.area == beautyArea)
+        }
+    }
 
     var body: some View {
         Form {
@@ -55,10 +63,21 @@ struct AddProductView: View {
             Section("Продукт") {
                 TextField("Название", text: $name)
                 TextField("Бренд", text: $brand)
-                Picker("Категория", selection: $category) {
-                    ForEach(ProductCategory.allCases) { Text($0.title).tag($0) }
-                }
                 Stepper("Количество: \(quantity)", value: $quantity, in: 1...99)
+            }
+
+            Section("Категория") {
+                Picker("Раздел", selection: $beautyGroup) {
+                    ForEach(BeautyGroup.allCases) { Text($0.title).tag($0) }
+                }
+                if beautyGroup != .other {
+                    Picker("Зона", selection: $beautyArea) {
+                        ForEach(BeautyArea.allCases) { Text($0.title).tag($0) }
+                    }
+                }
+                Picker("Подкатегория", selection: $category) {
+                    ForEach(availableCategories) { Text($0.title).tag($0) }
+                }
             }
 
             Section("Происхождение") {
@@ -114,6 +133,12 @@ struct AddProductView: View {
         }
         .onChange(of: source) { _, newSource in
             if newSource != .brandPR { selectedShipmentID = nil }
+        }
+        .onChange(of: beautyGroup) { _, _ in
+            category = availableCategories.first ?? .other
+        }
+        .onChange(of: beautyArea) { _, _ in
+            category = availableCategories.first ?? .other
         }
     }
 
