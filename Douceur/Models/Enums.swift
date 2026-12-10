@@ -1,54 +1,79 @@
 import Foundation
 
-/// Состояние продукта: где он сейчас находится в жизненном цикле.
 enum ProductState: String, Codable, CaseIterable, Identifiable {
-    case purchased
+    case closed
+    case open
     case awaitingTesting
-    case inUse
-    case finished
+    case testing
+    case permanentCare
     case toGift
     case toDiscard
-    case gone
     case archived
+
+    // Исходные raw-значения сохранены для чтения старых хранилищ.
+    case purchased
+    case inUse
+    case finished
+    case gone
 
     var id: String { rawValue }
 
+    static let selectableCases: [ProductState] = [
+        .closed, .open, .awaitingTesting, .testing, .permanentCare,
+        .toGift, .toDiscard, .archived
+    ]
+
     var title: String {
         switch self {
-        case .purchased: "Куплено / получено"
+        case .closed, .purchased: "Закрыто"
+        case .open: "Открыто"
         case .awaitingTesting: "Ждёт тестирования"
-        case .inUse: "Использую"
-        case .finished: "Закончилось"
+        case .testing, .inUse: "Тестирую"
+        case .permanentCare: "Постоянный уход"
         case .toGift: "Подарить"
         case .toDiscard: "Выбросить"
-        case .gone: "Подарено / выброшено"
-        case .archived: "Архив"
+        case .finished, .gone, .archived: "Архив"
         }
     }
 
     var systemImage: String {
         switch self {
-        case .purchased: "bag"
+        case .closed, .purchased: "lock"
+        case .open: "lock.open"
         case .awaitingTesting: "hourglass"
-        case .inUse: "sparkles"
-        case .finished: "checkmark.circle"
+        case .testing, .inUse: "sparkles"
+        case .permanentCare: "repeat"
         case .toGift: "gift"
         case .toDiscard: "trash"
-        case .gone: "archivebox"
-        case .archived: "cabinet"
+        case .finished, .gone, .archived: "archivebox"
         }
     }
 
-    /// «Живые» состояния, в которых продукт ещё может требовать внимания.
     var isActive: Bool {
         switch self {
-        case .purchased, .awaitingTesting, .inUse, .toGift, .toDiscard: true
         case .finished, .gone, .archived: false
+        default: true
+        }
+    }
+
+    var impliesOpened: Bool {
+        switch self {
+        case .open, .testing, .permanentCare, .inUse: true
+        default: false
+        }
+    }
+
+    var modernized: ProductState {
+        switch self {
+        case .purchased: .closed
+        case .inUse: .testing
+        case .finished, .gone: .archived
+        default: self
         }
     }
 }
 
-/// Отношение к продукту — независимо от состояния.
+/// Исходные значения сохранены для миграции в независимые признаки продукта.
 enum Attitude: String, Codable, CaseIterable, Identifiable {
     case undecided
     case favorite

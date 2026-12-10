@@ -10,7 +10,8 @@ struct DouceurApp: App {
         let inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
         do {
             container = try ModelContainer(
-                for: Product.self, BrandShipment.self, DayNote.self,
+                for: Product.self, BrandShipment.self, DayNote.self, Brand.self,
+                     CustomBadge.self, ProductMetric.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
             )
         } catch {

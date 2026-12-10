@@ -59,6 +59,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8AF827DC32E4D9B34586D475"
+               BuildableName = "DouceurTests.xctest"
+               BlueprintName = "DouceurTests"
+               ReferencedContainer = "container:Douceur.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "ADB5C520A3F0CB5606CC3AAA"
                BuildableName = "DouceurUITests.xctest"
                BlueprintName = "DouceurUITests"

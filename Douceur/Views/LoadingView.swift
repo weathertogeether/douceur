@@ -69,6 +69,7 @@ struct LoadingView: View {
 }
 
 struct RootView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var showsLoading = true
 
     var body: some View {
@@ -82,6 +83,7 @@ struct RootView: View {
             }
         }
         .task {
+            AppBootstrap.prepare(context: modelContext)
             try? await Task.sleep(nanoseconds: 2_400_000_000)
             guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 0.3)) {

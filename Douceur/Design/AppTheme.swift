@@ -12,6 +12,7 @@ extension Color {
     static let appViolet = Color(red: 0.52, green: 0.38, blue: 0.90)
     static let appBlush = Color(red: 1.0, green: 0.92, blue: 0.94)
     static let appLavender = Color(red: 0.94, green: 0.91, blue: 0.99)
+    static let appNewGreen = Color(red: 0.20, green: 0.64, blue: 0.38)
 }
 
 extension Font {
@@ -120,6 +121,7 @@ struct AppHeader: View {
     let subtitle: String
     var addLabel = "Добавить продукт"
     var addAction: (() -> Void)?
+    var searchAction: (() -> Void)?
     var notificationAction: (() -> Void)?
 
     var body: some View {
@@ -138,6 +140,16 @@ struct AppHeader: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
+                if let searchAction {
+                    Button(action: searchAction) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.appInk)
+                            .frame(width: 40, height: 40)
+                            .background(Color.appPaper, in: Circle())
+                    }
+                    .accessibilityLabel("Поиск средств")
+                }
                 if let addAction {
                     Button(action: addAction) {
                         Image(systemName: "plus")

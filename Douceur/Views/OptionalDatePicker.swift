@@ -1,23 +1,21 @@
 import SwiftUI
 
-/// Строка формы с опциональной датой: тумблер включает DatePicker.
 struct OptionalDatePicker: View {
     let title: String
     @Binding var date: Date?
-    @State private var enabled: Bool
 
-    init(title: String, date: Binding<Date?>) {
-        self.title = title
-        self._date = date
-        self._enabled = State(initialValue: date.wrappedValue != nil)
+    private var enabled: Binding<Bool> {
+        Binding(
+            get: { date != nil },
+            set: { isOn in
+                date = isOn ? (date ?? .now) : nil
+            }
+        )
     }
 
     var body: some View {
-        Toggle(title, isOn: $enabled)
-            .onChange(of: enabled) { _, isOn in
-                date = isOn ? (date ?? .now) : nil
-            }
-        if enabled {
+        Toggle(title, isOn: enabled)
+        if date != nil {
             DatePicker(
                 "Дата",
                 selection: Binding(

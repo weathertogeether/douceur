@@ -1,0 +1,113 @@
+import XCTest
+import SwiftData
+@testable import Douceur
+
+final class ProductTests: XCTestCase {
+    func testOpeningPeriodAndGeneralExpiryUseEarliestDate() {
+        let calendar = Calendar.current
+        let opening = Date(timeIntervalSince1970: 1_700_000_000)
+        let sixMonths = calendar.date(byAdding: .month, value: 6, to: opening)
+        let oneYear = calendar.date(byAdding: .year, value: 1, to: opening)
+        let product = Product(name: "Сыворотка")
+        product.openingDate = opening
+        product.paoMonths = 6
+        product.expiryDate = oneYear
+
+        XCTAssertEqual(product.paoExpiryDate, sixMonths)
+        XCTAssertEqual(product.effectiveExpiry, sixMonths)
+
+        let oneMonth = calendar.date(byAdding: .month, value: 1, to: opening)
+        product.expiryDate = oneMonth
+        XCTAssertEqual(product.effectiveExpiry, oneMonth)
+    }
+
+    func testNewBadgeLastsSevenDays() {
+        let product = Product(name: "Новое средство")
+        XCTAssertTrue(product.isNew)
+        XCTAssertEqual(
+            product.newUntil.timeIntervalSince1970,
+            Calendar.current.date(byAdding: .day, value: 7, to: product.createdAt)?.timeIntervalSince1970
+        )
+
+        product.createdAt = Calendar.current.date(byAdding: .day, value: -8, to: .now) ?? .distantPast
+        XCTAssertFalse(product.isNew)
+    }
+
+    func testOpeningBadgeSynchronizesDateAndStatus() {
+        let product = Product(name: "Крем")
+        let opening = Date(timeIntervalSince1970: 1_700_000_000)
+        product.setOpened(true, date: opening)
+        XCTAssertTrue(product.isOpened)
+        XCTAssertEqual(product.openingDate, opening)
+        XCTAssertEqual(product.state, .open)
+
+        product.state = .testing
+        product.setOpened(true)
+        XCTAssertEqual(product.state, .testing)
+
+        product.setOpened(false)
+        XCTAssertFalse(product.isOpened)
+        XCTAssertNil(product.openingDate)
+        XCTAssertEqual(product.state, .closed)
+    }
+
+    func testDuplicateHasIndependentValuesAndMetrics() {
+        let product = Product(name: "Сыворотка", brand: "CeraVe")
+        product.category = .serum
+        product.hasCategory = true
+        product.isFavorite = true
+        product.customBadgeIDs = ["travel"]
+        product.metricRatings = [ProductMetric(key: "hydration", value: 4)]
+
+        let copy = product.duplicate()
+        copy.isFavorite = false
+        copy.customBadgeIDs.removeAll()
+        copy.metricRatings?.first?.value = 1
+        copy.reviewText = "Другой экземпляр"
+
+        XCTAssertTrue(product.isFavorite)
+        XCTAssertTrue(copy.hasCategory)
+        XCTAssertEqual(product.customBadgeIDs, ["travel"])
+        XCTAssertEqual(product.metricValue(for: "hydration"), 4)
+        XCTAssertEqual(copy.metricValue(for: "hydration"), 1)
+        XCTAssertTrue(product.reviewText.isEmpty)
+    }
+
+    func testMetricDirectoryDependsOnCategory() {
+        let cleansing = MetricCatalog.definitions(for: .cleanser)
+        XCTAssertTrue(cleansing.contains { $0.key == "cleansing" })
+        XCTAssertTrue(cleansing.contains { $0.key == "tightness" && $0.lowerIsBetter })
+
+        let foundation = MetricCatalog.definitions(for: .foundation)
+        XCTAssertTrue(foundation.contains { $0.key == "density" })
+        XCTAssertTrue(foundation.contains { $0.key == "coverage" })
+        XCTAssertTrue(MetricCatalog.definitions(for: nil).isEmpty)
+    }
+
+    @MainActor
+    func testLegacyProductMigrationPreservesData() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let product = Product(name: "Старый крем", brand: "Nivea")
+        product.migrationVersion = 0
+        product.state = .purchased
+        product.attitude = .favorite
+        product.source = .brandPR
+        context.insert(product)
+        try context.save()
+
+        AppBootstrap.prepare(context: context)
+
+        XCTAssertEqual(product.state, .closed)
+        XCTAssertTrue(product.hasCategory)
+        XCTAssertTrue(product.isFavorite)
+        XCTAssertTrue(product.isBrandGift)
+        XCTAssertEqual(product.brandKey, Brand.key(for: "Nivea"))
+        XCTAssertEqual(product.migrationVersion, 1)
+        let brands = try context.fetch(FetchDescriptor<Brand>())
+        XCTAssertTrue(brands.contains { $0.key == Brand.key(for: "Nivea") })
+    }
+}

@@ -3,44 +3,12 @@ import SwiftData
 
 struct ShelfView: View {
     @Query(sort: \Product.createdAt, order: .reverse) private var products: [Product]
-    @State private var searchText = ""
-    @State private var group: BeautyGroup = .care
-    @State private var area: BeautyArea = .face
-    @State private var subcategory: ProductCategory?
-    @State private var stateFilter: ProductState?
     @State private var showAdd = false
-    @State private var showFilters = false
+    @State private var showSearch = false
     @State private var showNotifications = false
 
-    private var filtered: [Product] {
-        products.filter { product in
-            if product.category.group != group { return false }
-            if group != .other && product.category.area != area { return false }
-            if let subcategory, product.category != subcategory { return false }
-            if let stateFilter, product.state != stateFilter { return false }
-            guard !searchText.isEmpty else { return true }
-            let query = searchText.lowercased()
-            return product.name.lowercased().contains(query)
-                || product.brand.lowercased().contains(query)
-                || product.tags.contains { $0.lowercased().contains(query) }
-        }
-    }
-
-    private var availableGroups: [BeautyGroup] {
-        var groups: [BeautyGroup] = [.care, .makeup]
-        if products.contains(where: { $0.category.group == .other }) {
-            groups.append(.other)
-        }
-        return groups
-    }
-
-    private var availableSubcategories: [ProductCategory] {
-        ProductCategory.allCases.filter { category in
-            guard category.group == group else { return false }
-            if group == .other { return category.area == nil }
-            guard category.area == area else { return false }
-            return products.contains { $0.category == category }
-        }
+    private var otherProducts: [Product] {
+        products.filter { $0.category.group == .other }
     }
 
     var body: some View {
@@ -52,66 +20,94 @@ struct ShelfView: View {
                         title: "Моя полка",
                         subtitle: productCountTitle(products.count),
                         addAction: { showAdd = true },
+                        searchAction: { showSearch = true },
                         notificationAction: { showNotifications = true }
                     )
                     ScrollView {
-                        VStack(spacing: 14) {
-                            searchField
-                            categorySelectors
-                            if products.isEmpty {
-                                ContentUnavailableView(
-                                    "Полка пуста",
-                                    systemImage: "square.grid.2x2",
-                                    description: Text("Добавьте первое средство кнопкой +")
-                                )
-                                .frame(minHeight: 360)
-                            } else if filtered.isEmpty {
-                                ContentUnavailableView(
-                                    "В этой категории пока пусто",
-                                    systemImage: "square.grid.2x2",
-                                    description: Text("Выберите другой раздел или добавьте средство кнопкой +")
-                                )
-                                .frame(minHeight: 360)
-                            } else {
-                                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
-                                    ForEach(filtered) { product in
-                                        NavigationLink(destination: ProductDetailView(product: product)) {
-                                            ProductCard(product: product)
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
+                        VStack(spacing: 0) {
+                            HStack {
+                                Text("Разделы")
+                                    .font(.app(size: 12, weight: .medium))
+                                    .foregroundStyle(Color.appSecondary)
+                                Spacer()
+                                Text("6 категорий")
+                                    .font(.app(size: 11, weight: .semibold))
+                                    .foregroundStyle(Color.appInk)
                             }
+                            .padding(.bottom, 8)
+
+                            if products.isEmpty {
+                                Text("Начните с одного названия — остальное можно заполнить позже.")
+                                    .font(.app(size: 13))
+                                    .foregroundStyle(Color.appSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(14)
+                                    .background(Color.appPaper, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .padding(.bottom, 10)
+                            }
+
+                            ForEach(TaxonomyCatalog.sections) { section in
+                                NavigationLink(destination: ShelfSectionView(section: section)) {
+                                    sectionRow(
+                                        title: section.title,
+                                        icon: section.systemImage,
+                                        count: products.filter { $0.category.group == section.group && $0.category.area == section.area }.count
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                            }
+
+                            if !otherProducts.isEmpty {
+                                NavigationLink(destination: ProductListView(title: "Другое", products: otherProducts)) {
+                                    sectionRow(title: "Другое", icon: "square.grid.2x2", count: otherProducts.count)
+                                }
+                                .buttonStyle(.plain)
+                            }
+
+                            NavigationLink(destination: ProductListView(title: "Все средства", products: products)) {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 7) {
+                                        Image(systemName: "square.grid.2x2")
+                                            .foregroundStyle(Color.appViolet)
+                                        Text("Все средства")
+                                            .font(.app(size: 21, weight: .bold))
+                                        Text("Вся коллекция одним списком")
+                                            .font(.app(size: 12))
+                                            .foregroundStyle(Color.appSecondary)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "arrow.right")
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(Color.appInk)
+                                        .frame(width: 40, height: 40)
+                                        .background(.white.opacity(0.75), in: Circle())
+                                }
+                                .foregroundStyle(Color.appInk)
+                                .padding(20)
+                                .frame(minHeight: 128)
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color.appBlush, Color.appLavender],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    in: RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.top, 20)
                         }
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 22)
+                        .padding(.bottom, 24)
                     }
-                    .scrollDismissesKeyboard(.interactively)
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) {
                 NavigationStack { AddProductView() }
             }
-            .sheet(isPresented: $showFilters) {
-                NavigationStack {
-                    Form {
-                        Picker("Состояние", selection: $stateFilter) {
-                            Text("Все состояния").tag(ProductState?.none)
-                            ForEach(ProductState.allCases) { state in
-                                Text(state.title).tag(ProductState?.some(state))
-                            }
-                        }
-                    }
-                    .navigationTitle("Фильтр")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Готово") { showFilters = false }
-                        }
-                    }
-                }
-                .presentationDetents([.medium])
+            .sheet(isPresented: $showSearch) {
+                NavigationStack { ProductSearchView() }
             }
             .sheet(isPresented: $showNotifications) {
                 NotificationsView()
@@ -119,185 +115,116 @@ struct ShelfView: View {
         }
     }
 
-    private var searchField: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Color.appViolet)
-            TextField("Найти средство", text: $searchText)
-                .font(.app(size: 13, weight: .medium))
-                .textInputAutocapitalization(.never)
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Color.appSecondary)
-                }
-                .accessibilityLabel("Очистить поиск")
-            }
-            Button {
-                showFilters = true
-            } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 13, weight: .semibold))
+    private func sectionRow(title: String, icon: String, count: Int) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color.appSecondary)
+                    .frame(width: 24)
+                Text(title)
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.appInk)
+                Spacer()
+                Text("\(count)")
+                    .font(.app(size: 12))
+                    .foregroundStyle(Color.appSecondary)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.appSecondary)
             }
-            .accessibilityLabel("Фильтр состояния")
+            .frame(minHeight: 57)
+            Divider().overlay(Color.appFaint)
         }
-        .padding(.horizontal, 15)
-        .frame(height: 46)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(.white.opacity(0.8), lineWidth: 1)
-        }
-    }
-
-    private var categorySelectors: some View {
-        VStack(spacing: 12) {
-            groupSelector
-            if group != .other {
-                areaSelector
-            }
-            if !availableSubcategories.isEmpty {
-                subcategorySelector
-            }
-        }
-    }
-
-    private var groupSelector: some View {
-        HStack(spacing: 8) {
-            ForEach(availableGroups) { item in
-                Button {
-                    group = item
-                    subcategory = nil
-                } label: {
-                    Text(item.title)
-                        .font(.app(size: 13, weight: .semibold))
-                        .foregroundStyle(group == item ? .white : Color.appInk)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 39)
-                        .background(group == item ? Color.appInk : Color.appPaper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private var areaSelector: some View {
-        HStack(spacing: 8) {
-            ForEach(BeautyArea.allCases) { item in
-                Button {
-                    area = item
-                    subcategory = nil
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(item.title)
-                        Text("\(areaCount(item))")
-                            .font(.app(size: 10, weight: .medium))
-                            .foregroundStyle(area == item ? Color.appViolet : Color.appSecondary)
-                    }
-                    .font(.app(size: 12, weight: area == item ? .semibold : .medium))
-                    .foregroundStyle(area == item ? Color.appViolet : Color.appInk)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 42)
-                    .background(area == item ? Color.appLavender : Color.appPaper, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(item.title)
-                .accessibilityValue("\(areaCount(item))")
-            }
-        }
-    }
-
-    private var subcategorySelector: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                subcategoryButton(title: "Все", selected: subcategory == nil) {
-                    subcategory = nil
-                }
-                ForEach(availableSubcategories) { item in
-                    subcategoryButton(title: item.title, selected: subcategory == item) {
-                        subcategory = item
-                    }
-                }
-            }
-            .padding(.horizontal, 2)
-        }
-    }
-
-    private func subcategoryButton(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.app(size: 11, weight: .semibold))
-                .foregroundStyle(selected ? .white : Color.appSecondary)
-                .padding(.horizontal, 13)
-                .frame(height: 32)
-                .background(selected ? Color.appViolet : Color.appFaint, in: Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func areaCount(_ area: BeautyArea) -> Int {
-        products.filter { $0.category.group == group && $0.category.area == area }.count
     }
 }
 
-private struct ProductCard: View {
-    let product: Product
+struct ShelfSectionView: View {
+    let section: ShelfSection
+    @Query(sort: \Product.createdAt, order: .reverse) private var products: [Product]
+    @State private var showsAdd = false
+
+    private var sectionProducts: [Product] {
+        products.filter { $0.category.group == section.group && $0.category.area == section.area }
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                ProductPhotoView(photoData: product.photoData, size: 120, cornerRadius: 18)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 139)
-                if product.state.isActive, let days = product.daysUntilExpiry, days <= 30 {
-                    Text(days < 0 ? "Срок прошёл" : "\(days) дн.")
-                        .font(.app(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .frame(height: 26)
-                        .background(Color.appInk, in: Capsule())
-                        .padding(10)
-                } else if product.attitude == .favorite {
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.appOrchid)
-                        .padding(13)
-                } else if product.quantity > 1 {
-                    Text("×\(product.quantity)")
-                        .font(.app(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.appInk)
-                        .padding(13)
+        ZStack {
+            AppBackground()
+            ScrollView {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Подкатегории")
+                            .font(.app(size: 12))
+                            .foregroundStyle(Color.appSecondary)
+                        Spacer()
+                        Text(productCountTitle(sectionProducts.count))
+                            .font(.app(size: 11, weight: .semibold))
+                    }
+                    .padding(.bottom, 8)
+
+                    ForEach(section.categories) { category in
+                        let categoryProducts = sectionProducts.filter { $0.category == category }
+                        NavigationLink(
+                            destination: ProductListView(
+                                title: category.title,
+                                products: categoryProducts,
+                                category: category
+                            )
+                        ) {
+                            HStack(spacing: 14) {
+                                Image(systemName: category.group == .care ? "drop" : "paintpalette")
+                                    .frame(width: 24)
+                                    .foregroundStyle(Color.appSecondary)
+                                Text(category.title)
+                                    .font(.app(size: 15, weight: .semibold))
+                                    .foregroundStyle(Color.appInk)
+                                Spacer()
+                                Text("\(categoryProducts.count)")
+                                    .font(.app(size: 12))
+                                    .foregroundStyle(Color.appSecondary)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.appSecondary)
+                            }
+                            .frame(minHeight: 55)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(category.title)
+                        Divider().overlay(Color.appFaint)
+                    }
+
+                    NavigationLink(destination: ProductListView(title: section.title, products: sectionProducts)) {
+                        HStack {
+                            Text("Все средства раздела")
+                                .font(.app(size: 14, weight: .semibold))
+                            Spacer()
+                            Image(systemName: "arrow.right")
+                        }
+                        .foregroundStyle(Color.appViolet)
+                        .padding(16)
+                        .background(Color.appLavender, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 20)
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            VStack(alignment: .leading, spacing: 5) {
-                Text(product.name.isEmpty ? "Без названия" : product.name)
-                    .font(.app(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.appInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Text(product.brand.isEmpty ? product.category.title : product.brand)
-                    .font(.app(size: 10.5, weight: .medium))
-                    .foregroundStyle(Color.appSecondary)
-                    .lineLimit(1)
-                Text(product.state.title)
-                    .font(.app(size: 10, weight: .semibold))
-                    .foregroundStyle(product.state == .awaitingTesting ? Color.appViolet : Color.appInk)
-                    .padding(.horizontal, 10)
-                    .frame(height: 23)
-                    .background(product.state == .awaitingTesting ? Color.appLavender : Color.appFaint, in: Capsule())
-                    .padding(.top, 2)
-            }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .frame(height: 79, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 218)
-        .appCard(radius: 24)
+        .navigationTitle(section.title)
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { showsAdd = true } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel("Добавить продукт")
+            }
+        }
+        .sheet(isPresented: $showsAdd) {
+            NavigationStack { AddProductView() }
+        }
     }
 }
 
@@ -306,32 +233,44 @@ struct ProductRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ProductPhotoView(photoData: product.photoData, size: 48)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(product.name.isEmpty ? "Без названия" : product.name)
+            ProductPhotoView(photoData: product.photoData, size: 54)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(product.displayName)
                     .font(.app(size: 15, weight: .semibold))
-                if !product.brand.isEmpty {
-                    Text(product.brand)
-                        .font(.app(size: 13))
-                        .foregroundStyle(.secondary)
-                }
-                HStack(spacing: 8) {
-                    Label(product.state.title, systemImage: product.state.systemImage)
-                        .font(.app(size: 11))
-                        .foregroundStyle(.secondary)
-                    if product.rating > 0 {
-                        Label("\(product.rating)", systemImage: "star.fill")
-                            .font(.app(size: 11))
-                            .foregroundStyle(Color.appOrchid)
-                    }
+                    .foregroundStyle(Color.appInk)
+                    .lineLimit(2)
+                Text(product.brand.isEmpty ? (product.hasCategory ? product.category.title : "Без категории") : product.brand)
+                    .font(.app(size: 12))
+                    .foregroundStyle(Color.appSecondary)
+                    .lineLimit(1)
+                Label(product.state.title, systemImage: product.state.systemImage)
+                    .font(.app(size: 11))
+                    .foregroundStyle(Color.appSecondary)
+                if product.state.isActive, let days = product.daysUntilExpiry, days <= 30 {
+                    Text(days < 0 ? "Срок прошёл" : "Осталось \(days) дн.")
+                        .font(.app(size: 10, weight: .medium))
+                        .foregroundStyle(Color.appOrchid)
                 }
             }
-            Spacer()
-            if product.state.isActive, let days = product.daysUntilExpiry, days <= 30 {
-                Text(days < 0 ? "срок прошёл" : "\(days) дн.")
-                    .font(.app(size: 11, weight: .medium))
-                    .foregroundStyle(Color.appViolet)
+            Spacer(minLength: 4)
+            VStack(spacing: 6) {
+                if product.isNew {
+                    Image(systemName: "star.fill").foregroundStyle(Color.appNewGreen)
+                }
+                if product.isFavorite {
+                    Image(systemName: "heart.fill").foregroundStyle(Color.appOrchid)
+                }
+                if product.isBrandGift {
+                    Image(systemName: "gift.fill").foregroundStyle(Color.appViolet)
+                }
+                if product.needsReview {
+                    Image(systemName: "video.fill").foregroundStyle(Color.appInk)
+                }
+                Image(systemName: product.isOpened ? "seal.fill" : "seal")
+                    .foregroundStyle(product.isOpened ? Color.appViolet : Color.appSecondary)
             }
+            .font(.system(size: 11, weight: .semibold))
+            .frame(width: 20)
         }
     }
 }

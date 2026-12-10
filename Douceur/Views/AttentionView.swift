@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct AttentionView: View {
+    var openShelf: () -> Void = {}
     @Query private var products: [Product]
     @Query private var shipments: [BrandShipment]
     @Query private var notes: [DayNote]
@@ -43,7 +44,7 @@ struct AttentionView: View {
                 AppBackground()
                 VStack(spacing: 0) {
                     AppHeader(
-                        title: "Сегодня",
+                        title: "Главная",
                         subtitle: Date.now.dayTitle,
                         addAction: { showAddProduct = true },
                         notificationAction: { showNotifications = true }
@@ -63,6 +64,14 @@ struct AttentionView: View {
                                 UpcomingPlanCard(plan: nextPlan)
                             }
                             .buttonStyle(.plain)
+                            Button(action: openShelf) {
+                                HStack {
+                                    Text("Моя косметичка")
+                                    Spacer()
+                                    Image(systemName: "arrow.right")
+                                }
+                            }
+                            .buttonStyle(AppPrimaryButtonStyle())
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 22)

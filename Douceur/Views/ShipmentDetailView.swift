@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Карточка получения от бренда: договорённости, дедлайн, продукты внутри.
+/// Договорённости, дедлайн и продукты внутри получения.
 struct ShipmentDetailView: View {
     @Bindable var shipment: BrandShipment
 
@@ -32,7 +32,7 @@ struct ShipmentDetailView: View {
 
             Section("Продукты (\(shipment.products.count))") {
                 if shipment.products.isEmpty {
-                    Text("Чтобы привязать продукт, выбери источник «От бренда» в его карточке")
+                    Text("При создании продукта включите «Подарок от бренда» и выберите это получение")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {

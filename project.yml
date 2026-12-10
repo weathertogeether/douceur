@@ -26,8 +26,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app
-        MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "9"
+        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: "10"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
 
@@ -47,6 +47,21 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         TEST_TARGET_NAME: Douceur
 
+  DouceurTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: DouceurTests
+    dependencies:
+      - target: Douceur
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TEST_TARGET_NAME: Douceur
+
 schemes:
   Douceur:
     build:
@@ -59,4 +74,5 @@ schemes:
     test:
       config: Debug
       targets:
+        - DouceurTests
         - DouceurUITests
