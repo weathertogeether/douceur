@@ -29,7 +29,7 @@ enum MetricCatalog {
     private static let cleansing = MetricDefinition(key: "cleansing", title: "Очищение", lowerIsBetter: false)
     private static let tightness = MetricDefinition(key: "tightness", title: "Стянутость", lowerIsBetter: true)
     private static let density = MetricDefinition(key: "density", title: "Плотность", lowerIsBetter: false)
-    private static let coverage = MetricDefinition(key: "coverage", title: "Перекрытие", lowerIsBetter: false)
+    private static let coverage = MetricDefinition(key: "coverage", title: "Покрытие", lowerIsBetter: false)
     private static let longevity = MetricDefinition(key: "longevity", title: "Стойкость", lowerIsBetter: false)
     private static let pigmentation = MetricDefinition(key: "pigmentation", title: "Пигментация", lowerIsBetter: false)
     private static let blending = MetricDefinition(key: "blending", title: "Растушёвка", lowerIsBetter: false)
@@ -47,7 +47,8 @@ enum MetricCatalog {
     ]
 
     static func definitions(for category: ProductCategory?) -> [MetricDefinition] {
-        guard let category else { return [] }
+        // Без типа — общий набор, чтобы было что оценить (BUG-16).
+        guard let category else { return [comfort, longevity] }
         switch category {
         case .cleanser, .bodyCleanser:
             return [cleansing, hydration, tightness]
@@ -57,16 +58,19 @@ enum MetricCatalog {
             return [nourishment, softness, comfort]
         case .spf, .bodySPF:
             return [protection, comfort, whiteCast]
-        case .primer, .foundation, .concealer, .bodyMakeup:
-            return [density, coverage, longevity, comfort]
-        case .powder, .blush, .bronzer, .highlighter, .eyeshadow, .browMakeup,
+        // «Плотность» дублировала «Покрытие» — оставили одно.
+        case .foundation, .concealer, .colorCorrector, .bodyMakeup:
+            return [coverage, longevity, comfort]
+        case .primer:
+            return [longevity, comfort]
+        case .powder, .blush, .bronzer, .highlighter, .eyeshadow, .eyeshadowPalette, .browMakeup,
              .bodyHighlighter, .bodyGlitter, .hairGlitter:
             return [pigmentation, blending, longevity]
         case .mascara:
             return [volume, length, longevity]
-        case .eyeliner, .settingSpray:
+        case .eyeliner, .settingSpray, .browGel, .lipLiner:
             return [pigmentation, longevity]
-        case .lipstick, .lipGloss:
+        case .lipstick, .lipGloss, .lipTint:
             return [pigmentation, longevity, comfort]
         case .fragrance:
             return [longevity, sillage]

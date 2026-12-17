@@ -50,6 +50,7 @@ struct ProInfoView: View {
                         row("square.grid.2x2", "Стандартные разделы и подкатегории")
                         row("rosette", "Справочник брендов и свои бренды")
                         row("heart", "Любимое и независимые карточки")
+                        row("calendar", "Даты, сроки годности и срок после вскрытия")
                         row("star", "Встроенные значки и показатели")
                     }
 
@@ -57,12 +58,12 @@ struct ProInfoView: View {
                         sectionTitle("В Pro")
                         proCard(art: ["section-care-face", "section-makeup-face", "section-care-hair"],
                                 title: "Свои разделы и подкатегории",
-                                text: "Соберите полку под себя: «Путешествия», «Корейский уход», «Подарки».")
+                                text: "Соберите полку под себя: «Подарки», «Для дома», «Пробники».")
                         proCard(art: ["onboarding-2"],
-                                title: "Сроки годности и напоминания",
-                                text: "Дата вскрытия и срок. Напомним за 30, 7 и 1 день, пока средство ещё в порядке.")
+                                title: "Напоминания о сроках",
+                                text: "Уведомление на телефон в день окончания или за 3, 7, 14, 30 дней — в удобное время. Сами даты и сроки бесплатны.")
                         proCard(art: [],
-                                title: "До трёх своих значков",
+                                title: "Свои значки",
                                 text: "Добавьте собственные метки к карточкам: например «Для отпуска» или «Закончить до зимы».",
                                 badges: true)
                     }
@@ -71,7 +72,7 @@ struct ProInfoView: View {
                         Label("Ваши данные в безопасности", systemImage: "lock")
                             .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Color.appInk)
-                        Text("Если Pro закончится, ничего не удалится. Свои разделы, сроки и значки останутся: их можно просматривать, а менять и добавлять новые будет нужен Pro.")
+                        Text("Если Pro закончится, ничего не удалится. Свои разделы и значки останутся, даты и сроки — тоже. Перестанут приходить только уведомления о сроках.")
                             .font(.app(size: 13))
                             .foregroundStyle(Color.appSecondary)
                     }
@@ -91,7 +92,7 @@ struct ProInfoView: View {
                             Text("Пример напоминания")
                                 .font(.app(size: 12, weight: .semibold))
                                 .foregroundStyle(Color.appSecondary)
-                            Text("Сыворотка CeraVe: срок заканчивается через 7 дней")
+                            Text("Noni Energy Ampoule: срок через 7 дней")
                                 .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Color.appInk)
                         }

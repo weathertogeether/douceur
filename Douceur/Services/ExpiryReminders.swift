@@ -1,0 +1,179 @@
+import Foundation
+import SwiftData
+import UIKit
+import UserNotifications
+
+/// Доступ к Pro. StoreKit пока не подключён — всё открыто. Единственное место, где это решается.
+enum ProAccess {
+    /// Только для проверки: `-free` включает бесплатную версию (лимиты, замки).
+    static var isPro: Bool { !ProcessInfo.processInfo.arguments.contains("-free") }
+}
+
+/// Локальные напоминания о сроках годности (функция Pro).
+/// Разрешение спрашиваем не при запуске, а когда человек впервые открывает напоминание
+/// или включает его. iOS хранит не больше 64 ожидающих уведомлений — ставим ближайшие.
+@MainActor
+final class ExpiryReminders {
+    static let shared = ExpiryReminders()
+    static let idPrefix = "expiry-"
+    private static let limit = 60
+
+    private var pending: Task<Void, Never>?
+    private let center = UNUserNotificationCenter.current()
+
+    /// Варианты «Напомнить за».
+    static let leadOptions: [Int] = [0, 3, 7, 14, 30]
+
+    static func leadTitle(_ days: Int) -> String {
+        days == 0 ? "В день окончания" : "За \(days) \(BloomFormat.days(days))"
+    }
+
+    static func shortLeadTitle(_ days: Int) -> String {
+        days == 0 ? "в день окончания" : "за \(days) дн"
+    }
+
+    // MARK: Разрешение
+
+    func authorizationStatus() async -> UNAuthorizationStatus {
+        await center.notificationSettings().authorizationStatus
+    }
+
+    /// Спрашивает разрешение, только если ещё не спрашивали. Возвращает, можно ли показывать уведомления.
+    @discardableResult
+    func requestPermissionIfNeeded() async -> Bool {
+        let status = await authorizationStatus()
+        switch status {
+        case .notDetermined:
+            let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            return granted
+        case .authorized, .provisional, .ephemeral:
+            return true
+        default:
+            return false
+        }
+    }
+
+    // MARK: Расписание
+
+    /// Когда сработает напоминание для средства (или nil, если не нужно).
+    static func fireDate(for product: Product, now: Date = .now) -> Date? {
+        guard product.reminderEnabled, product.isOnShelf, let expiry = product.effectiveExpiry else { return nil }
+        let calendar = Calendar.current
+        let expiryDay = calendar.startOfDay(for: expiry)
+        func at(_ day: Date) -> Date? {
+            calendar.date(bySettingHour: min(max(product.reminderHour, 0), 23), minute: 0, second: 0, of: day)
+        }
+        if let leadDay = calendar.date(byAdding: .day, value: -max(product.reminderLeadDays, 0), to: expiryDay),
+           let date = at(leadDay), date > now {
+            return date
+        }
+        // Если «за N дней» уже прошло, но срок ещё не вышел — напомним в день окончания.
+        if let date = at(expiryDay), date > now { return date }
+        return nil
+    }
+
+    /// Текст уведомления: «Noni Energy Ampoule: срок через 7 дней».
+    static func body(for product: Product, fireDate: Date) -> String {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: fireDate),
+                                           to: calendar.startOfDay(for: product.effectiveExpiry ?? fireDate)).day ?? 0
+        let when = days <= 0 ? "срок заканчивается сегодня" : "срок через \(days) \(BloomFormat.days(days))"
+        return "\(product.displayName): \(when)"
+    }
+
+    /// Перепланировать всё с небольшой задержкой (несколько правок подряд — одно обновление).
+    func scheduleSoon(context: ModelContext) {
+        pending?.cancel()
+        pending = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            await self?.rescheduleAll(context: context)
+        }
+    }
+
+    /// Снимает все наши напоминания и ставит заново ближайшие (не больше 60).
+    func rescheduleAll(context: ModelContext) async {
+        let ours = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.idPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ours)
+
+        guard ProAccess.isPro else { return }
+        let status = await authorizationStatus()
+        guard status == .authorized || status == .provisional || status == .ephemeral else { return }
+
+        let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
+        let now = Date.now
+        let planned = products
+            .compactMap { product -> (Product, Date)? in
+                guard let date = Self.fireDate(for: product, now: now) else { return nil }
+                return (product, date)
+            }
+            .sorted { $0.1 < $1.1 }
+            .prefix(Self.limit)
+
+        for (product, date) in planned {
+            if product.uid.isEmpty { product.uid = UUID().uuidString }
+            let content = UNMutableNotificationContent()
+            content.title = "Срок годности"
+            content.body = Self.body(for: product, fireDate: date)
+            content.sound = .default
+            content.userInfo = ["productUID": product.uid]
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            let request = UNNotificationRequest(identifier: Self.idPrefix + product.uid, content: content, trigger: trigger)
+            try? await center.add(request)
+        }
+    }
+}
+
+extension ExpiryReminders {
+    /// Только для проверки в симуляторе: то же уведомление, что и по сроку, но через `seconds` секунд.
+    func scheduleDebug(for product: Product, after seconds: Double) async {
+        guard await requestPermissionIfNeeded() else { return }
+        if product.uid.isEmpty { product.uid = UUID().uuidString }
+        let content = UNMutableNotificationContent()
+        content.title = "Срок годности"
+        let fire = Date.now.addingTimeInterval(seconds)
+        content.body = Self.body(for: product, fireDate: product.effectiveExpiry.flatMap {
+            Calendar.current.date(byAdding: .day, value: -product.reminderLeadDays, to: $0)
+        } ?? fire)
+        content.sound = .default
+        content.userInfo = ["productUID": product.uid]
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+        try? await UNUserNotificationCenter.current()
+            .add(UNNotificationRequest(identifier: "debug-reminder", content: content, trigger: trigger))
+    }
+}
+
+/// Куда перейти после нажатия на уведомление.
+@MainActor
+final class NotificationRouter: ObservableObject {
+    static let shared = NotificationRouter()
+    @Published var productUID: String?
+}
+
+/// Показывает уведомления и когда приложение открыто; по нажатию открывает карточку.
+final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationDelegate()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let uid = response.notification.request.content.userInfo["productUID"] as? String
+        Task { @MainActor in
+            if let uid { NotificationRouter.shared.productUID = uid }
+            completionHandler()
+        }
+    }
+}
+
+final class DouceurAppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+        return true
+    }
+}

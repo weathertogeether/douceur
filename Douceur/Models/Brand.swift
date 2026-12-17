@@ -6,6 +6,7 @@ final class Brand {
     @Attribute(.unique) var key: String = ""
     var name: String = ""
     var isCustom: Bool = false
+    var isFavorite: Bool = false
     var createdAt: Date = Date.now
 
     init(name: String, isCustom: Bool = false) {
@@ -22,5 +23,27 @@ final class Brand {
             .replacingOccurrences(of: "ё", with: "е")
             .split(whereSeparator: { $0.isWhitespace })
             .joined(separator: " ")
+    }
+}
+
+/// Любимые бренды. Временный бренд (не из базы) при первом сердечке сохраняется.
+@MainActor
+enum BrandFavorites {
+    static func toggle(_ brand: Brand, context: ModelContext) {
+        let target: Brand
+        if brand.modelContext != nil {
+            target = brand
+        } else {
+            let key = brand.key
+            let existing = try? context.fetch(FetchDescriptor<Brand>(predicate: #Predicate { $0.key == key })).first
+            if let existing {
+                target = existing
+            } else {
+                context.insert(brand)
+                target = brand
+            }
+        }
+        target.isFavorite.toggle()
+        try? context.save()
     }
 }

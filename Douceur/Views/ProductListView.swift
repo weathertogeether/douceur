@@ -12,13 +12,29 @@ struct ProductListView: View {
     var emptyMessage: String = "Добавьте первое средство кнопкой +"
     /// Чипы «Все N / Тестирую N» (для «Все средства»).
     var showsTestingFilter = false
+    /// Персонаж в пустом состоянии — только там, где ещё ничего нет («В поездку»).
+    var showsOrbWhenEmpty = false
+    /// Закончившиеся — фильтр «Обновить» (для «Все средства»).
+    var refillProducts: [Product] = []
+    /// «+» из «В поездку» сразу ставит отметку.
+    var prefillTravel = false
+
+    private enum ListFilter { case all, testing, refill }
 
     @State private var showsAdd = false
     @State private var sort: ShelfSort = .expiry
-    @State private var onlyTesting = false
+    @State private var filter: ListFilter = {
+        ProcessInfo.processInfo.arguments.contains("-list-refill") ? .refill : .all
+    }()
 
     private var testing: [Product] { products.filter { $0.state.modernized == .testing } }
-    private var visible: [Product] { onlyTesting ? testing : products }
+    private var visible: [Product] {
+        switch filter {
+        case .all: products
+        case .testing: testing
+        case .refill: refillProducts
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -35,10 +51,15 @@ struct ProductListView: View {
 
                     BloomTitle(title: title).padding(.top, 14)
 
-                    if showsTestingFilter && !testing.isEmpty {
+                    if showsTestingFilter && (!testing.isEmpty || !refillProducts.isEmpty) {
                         HStack(spacing: 8) {
-                            BloomChip(title: "Все \(products.count)", isOn: !onlyTesting) { onlyTesting = false }
-                            BloomChip(title: "Тестирую \(testing.count)", isOn: onlyTesting) { onlyTesting = true }
+                            BloomChip(title: "Все \(products.count)", isOn: filter == .all) { filter = .all }
+                            if !testing.isEmpty {
+                                BloomChip(title: "Тестирую \(testing.count)", isOn: filter == .testing) { filter = .testing }
+                            }
+                            if !refillProducts.isEmpty {
+                                BloomChip(title: "Обновить \(refillProducts.count)", isOn: filter == .refill) { filter = .refill }
+                            }
                         }
                         .padding(.top, 14)
                     }
@@ -55,17 +76,19 @@ struct ProductListView: View {
                     }
 
                     ShelfProductGrid(products: sort.apply(to: visible), emptyArt: emptyArt,
-                                     emptyTitle: emptyTitle, emptyMessage: emptyMessage)
+                                     emptyTitle: emptyTitle, emptyMessage: emptyMessage,
+                                     showsOrb: showsOrbWhenEmpty)
                         .padding(.top, 14)
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 110)
+                .padding(.bottom, BloomInsets.tabBar)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAdd) {
             NavigationStack {
-                AddProductView(prefilledBrand: brand, prefilledCategory: category, prefilledCustomCategoryID: customCategoryID)
+                AddProductView(prefilledBrand: brand, prefilledCategory: category, prefilledCustomCategoryID: customCategoryID,
+                               prefilledTravel: prefillTravel)
             }
         }
     }
@@ -77,6 +100,7 @@ struct ShelfProductGrid: View {
     var emptyArt: String = "empty-shelf"
     var emptyTitle: String = "Пока нет средств"
     var emptyMessage: String = "Добавьте первое средство кнопкой +"
+    var showsOrb = false
     var onAdd: (() -> Void)?
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
@@ -84,7 +108,11 @@ struct ShelfProductGrid: View {
     var body: some View {
         if products.isEmpty {
             VStack(spacing: 0) {
-                EmptyArtView(art: emptyArt, title: emptyTitle, message: emptyMessage, size: 150)
+                if showsOrb {
+                    OrbEmptyState(title: emptyTitle, message: emptyMessage)
+                } else {
+                    QuietEmptyState(title: emptyTitle, message: emptyMessage)
+                }
                 if let onAdd {
                     Button("Добавить средство", action: onAdd)
                         .buttonStyle(BloomPrimaryButtonStyle())
@@ -118,6 +146,11 @@ struct ShelfProductCard: View {
                 ProductThumb(product: product, tint: product.tint, size: geo.size, radius: 16)
             }
             .frame(height: 122)
+            .overlay(alignment: .bottomLeading) {
+                if product.isOnShelf, product.isOpened, product.remainingPercent < 100 {
+                    RemainingPill(percent: product.remainingPercent).padding(8)
+                }
+            }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.displayName)
@@ -126,10 +159,15 @@ struct ShelfProductCard: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if !product.brand.isEmpty {
-                    Text(product.brand)
-                        .font(.app(size: 15))
-                        .foregroundStyle(Color.bloomMuted)
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        if product.supportsShade, !product.shadeHex.isEmpty {
+                            ShadeSwatch(hex: product.shadeHex, size: 12)
+                        }
+                        Text(product.brand)
+                            .font(.app(size: 15))
+                            .foregroundStyle(Color.bloomMuted)
+                            .lineLimit(1)
+                    }
                 }
                 Spacer(minLength: 8)
                 if product.state.isActive {
@@ -164,16 +202,11 @@ struct ShelfProductCard: View {
             }
             if product.state.isActive {
                 Menu("Убрать с полки") {
-                    Button("Допользовала", systemImage: "checkmark") { archive() }
-                    Button("Выбросила", systemImage: "trash") { archive() }
+                    Button("Закончилось", systemImage: "checkmark") { product.finishWithUndo(); try? modelContext.save() }
+                    Button("Выбросила", systemImage: "trash") { product.discardWithUndo(); try? modelContext.save() }
                 }
             }
         }
-    }
-
-    private func archive() {
-        product.changeState(to: .archived)
-        try? modelContext.save()
     }
 }
 

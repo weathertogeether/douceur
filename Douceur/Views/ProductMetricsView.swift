@@ -1,6 +1,8 @@
 import SwiftUI
 import SwiftData
 
+/// Показатели средства на карточке («Гибрид»): пять точек, значение справа.
+/// Общая оценка — в плитке наверху карточки, здесь её не повторяем.
 struct ProductMetricsView: View {
     @Bindable var product: Product
     @Environment(\.modelContext) private var modelContext
@@ -10,92 +12,58 @@ struct ProductMetricsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text("Оценка")
-                    .font(.app(size: 14, weight: .semibold))
-                    .lineLimit(1)
-                    .layoutPriority(1)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Оценка и показатели")
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                Text(product.rating > 0 ? "\(product.rating) из 5" : "не оценено")
-                    .font(.app(size: 12, weight: .medium))
-                    .foregroundStyle(Color.appSecondary)
-                    .layoutPriority(1)
-                StarRatingView(rating: $product.rating)
+                Text("шкала 1–5")
+                    .font(.app(size: 13, weight: .medium))
+                    .foregroundStyle(Color.bloomMuted)
             }
+            Text("Нажмите на точки, чтобы оценить")
+                .font(.app(size: 13))
+                .foregroundStyle(Color.bloomMuted)
+                .padding(.bottom, 4)
 
-            if !definitions.isEmpty {
-                Text("Показатели · шкала 1–5")
-                    .font(.app(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.appSecondary)
-                ForEach(definitions) { definition in
-                    HStack(spacing: 12) {
-                        Text(definition.title)
-                            .font(.app(size: 14, weight: .medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .layoutPriority(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        MetricDots(
-                            value: product.metricValue(for: definition.key),
-                            lowerIsBetter: definition.lowerIsBetter,
-                            title: definition.title
-                        ) { value in
-                            product.setMetric(definition.key, value: value, context: modelContext)
-                        }
-                        Text(product.metricValue(for: definition.key) == 0 ? "—" : "\(product.metricValue(for: definition.key))")
-                            .font(.app(size: 12, weight: .semibold))
-                            .foregroundStyle(Color.appSecondary)
-                            .frame(width: 18)
-                    }
-                    if definition.lowerIsBetter {
-                        Text("Для этого показателя меньше — лучше")
-                            .font(.app(size: 13))
-                            .foregroundStyle(Color.appSecondary)
-                            .padding(.top, -12)
-                    }
+            if definitions.isEmpty {
+                Text("Выберите тип средства — появятся показатели")
+                    .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                    .padding(.vertical, 12)
+            }
+            ForEach(Array(definitions.enumerated()), id: \.element.id) { index, definition in
+                if index > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                metricRow(title: definition.title,
+                          note: definition.lowerIsBetter ? "меньше — лучше" : nil,
+                          value: product.metricValue(for: definition.key)) { value in
+                    product.setMetric(definition.key, value: value, context: modelContext)
                 }
-                Text("Оценки сохраняются автоматически")
-                    .font(.app(size: 13))
-                    .foregroundStyle(Color.appSecondary)
             }
         }
     }
-}
 
-struct MetricDots: View {
-    let value: Int
-    let lowerIsBetter: Bool
-    let title: String
-    let action: (Int) -> Void
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(1...5, id: \.self) { score in
-                Button {
-                    action(value == score ? 0 : score)
-                } label: {
-                    Circle()
-                        .fill(score <= value ? (lowerIsBetter ? Color.appOrchid : Color.appViolet) : Color(red: 0.93, green: 0.91, blue: 0.97))
-                        .overlay(Circle().stroke(score <= value ? Color.clear : Color(red: 0.49, green: 0.46, blue: 0.60), lineWidth: 1.5))
-                        .frame(width: 18, height: 18)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
+    private func metricRow(title: String, note: String?, value: Int, set: @escaping (Int) -> Void) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.app(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if let note {
+                    Text(note).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(title): \(score)")
-                .accessibilityValue(value == score ? "Выбрано" : "")
-                .accessibilityHint("\(score) из 5")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RatingDots(value: value, title: title, onChange: set)
+            Text(value == 0 ? "—" : "\(value)")
+                .font(.app(size: 15, weight: .semibold))
+                .foregroundStyle(value == 0 ? Color.bloomChevron : Color.bloomInk)
+                .monospacedDigit()
+                .frame(width: 22, alignment: .trailing)
         }
-        .sensoryFeedback(.selection, trigger: value)
-    }
-}
-
-struct StarRatingView: View {
-    @Binding var rating: Int
-
-    var body: some View {
-        MetricDots(value: rating, lowerIsBetter: false, title: "Общая оценка") { rating = $0 }
+        .frame(minHeight: 50)
     }
 }

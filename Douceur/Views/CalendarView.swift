@@ -148,6 +148,13 @@ struct CalendarView: View {
         }
         .navigationTitle("Календарь")
         .navigationBarTitleDisplayMode(.inline)
+        // Экран профиля без заголовка — системная кнопка называлась «Back». Своя — «Назад».
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                CalendarBackButton()
+            }
+        }
         .sheet(isPresented: $showAdd) {
             AddNoteView(initialDate: selectedDate)
         }
@@ -226,4 +233,15 @@ struct AddNoteView: View {
         CalendarView()
     }
     .modelContainer(for: [DayNote.self, BrandShipment.self, Product.self], inMemory: true)
+}
+
+private struct CalendarBackButton: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+        }
+        .accessibilityLabel("Назад")
+    }
 }

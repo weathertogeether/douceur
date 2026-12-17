@@ -22,6 +22,13 @@ extension Color {
     /// Заглушка под фото.
     static let bloomPlate = Color(hex: 0xF2F2F4)
     static let bloomChevron = Color(hex: 0x9A97A3)
+    /// Сердечко: включено — почти чёрное, выключено — светло-серый контур.
+    static let heartOn = Color(hex: 0x111111)
+    static let heartOff = Color(hex: 0xC7C7CC)
+    /// Пустая точка оценки.
+    static let dotEmpty = Color(hex: 0xE5E5EA)
+    /// Коралл — только «срочно».
+    static let bloomCoral = Color(hex: 0xFF6A4D)
 
     init(hex: UInt32, opacity: Double = 1) {
         self.init(.sRGB,
@@ -108,6 +115,8 @@ enum BloomShader {
     case compact
     /// «Косметичка»: лайм + мята + голубой.
     case cool
+    /// Pro: сирень и голубой, без коралла (коралл значит «срочно»).
+    case lilac
 }
 
 private struct AuraSpot {
@@ -119,7 +128,13 @@ private struct AuraSpot {
 struct AuraBackground: View {
     var style: BloomShader
 
-    private var base: Color { style == .cool ? Color(hex: 0xF0FAF2) : Color(hex: 0xFFE8EE) }
+    private var base: Color {
+        switch style {
+        case .cool: Color(hex: 0xF0FAF2)
+        case .lilac: Color(hex: 0xF1EDFF)
+        default: Color(hex: 0xFFE8EE)
+        }
+    }
 
     private var spots: [AuraSpot] {
         switch style {
@@ -143,6 +158,11 @@ struct AuraBackground: View {
             [AuraSpot(x: 0.06, y: 0.00, rx: 0.50, ry: 0.60, color: Color(hex: 0x82A0FF, opacity: 0.6)),
              AuraSpot(x: 0.70, y: 0.70, rx: 0.55, ry: 0.60, color: Color(hex: 0x6EE0BE, opacity: 0.85)),
              AuraSpot(x: 0.62, y: 0.62, rx: 0.34, ry: 0.40, color: Color(hex: 0xB8F06A))]
+        case .lilac:
+            [AuraSpot(x: 0.04, y: 0.02, rx: 0.50, ry: 0.70, color: Color(hex: 0x86A6FF, opacity: 0.6)),
+             AuraSpot(x: 0.96, y: 0.96, rx: 0.58, ry: 0.70, color: Color(hex: 0xA98BFF, opacity: 0.85)),
+             AuraSpot(x: 0.70, y: 0.36, rx: 0.42, ry: 0.55, color: Color(hex: 0xD4C2FF, opacity: 0.9)),
+             AuraSpot(x: 0.28, y: 0.92, rx: 0.40, ry: 0.50, color: Color(hex: 0xB9D2FF, opacity: 0.7))]
         }
     }
 
@@ -164,6 +184,7 @@ struct AuraBackground: View {
             .blur(radius: style == .cool ? 20 : 22)
             .offset(x: -30, y: -30)
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
@@ -182,14 +203,22 @@ struct ShaderTile<Content: View>: View {
             .foregroundStyle(Color.bloomInk)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { AuraBackground(style: shader) }
+            .background { AuraBackground(style: shader).allowsHitTesting(false) }
             .clipShape(shape)
+            // Аура шире плитки: без этого невидимые края перехватывали нажатия соседних кнопок (BUG-01/02).
+            .contentShape(shape)
             .overlay(shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1))
             .shadow(color: neon ? glow.opacity(0.14) : Color(hex: 0x1E1932).opacity(0.06),
                     radius: neon ? 18 : 10, y: neon ? 0 : 5)
     }
 
-    private var glow: Color { shader == .cool ? Color(hex: 0x5AC896) : Color(hex: 0xFF6278) }
+    private var glow: Color {
+        switch shader {
+        case .cool: Color(hex: 0x5AC896)
+        case .lilac: Color(hex: 0x8C7BFF)
+        default: Color(hex: 0xFF6278)
+        }
+    }
 }
 
 /// Штрих-шкала: прошедшее — тёмные штрихи, метка — чёрная, остаток — светлые.
@@ -311,6 +340,7 @@ extension Product {
     var expiryChipText: String {
         if let days = daysUntilExpiry {
             if days < 0, let date = effectiveExpiry { return "Срок вышел \(BloomFormat.dayMonthShort(date))" }
+            if days == 0 { return "Сегодня" }
             if days <= 30, let date = effectiveExpiry { return "\(days) дн · до \(BloomFormat.dayMonthShort(date))" }
             if let date = effectiveExpiry { return "до \(BloomFormat.dayMonthShort(date))" }
         }
@@ -375,7 +405,8 @@ struct SoftIcon: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: size * 0.44, weight: .medium))
-            .foregroundStyle(tint.ink)
+            // Значок тёмный на пастельном круге — без фиолетового и розового текста.
+            .foregroundStyle(Color(hex: 0x2A2530))
             .frame(width: size, height: size)
             .background(tint.soft, in: Circle())
             .accessibilityHidden(true)
@@ -469,8 +500,8 @@ struct RoundIconLabel: View {
             .bloomCardShadow()
             .overlay(alignment: .topTrailing) {
                 if showsDot {
-                    Circle().fill(Color.bloomLime)
-                        .overlay(Circle().stroke(Color.bloomInk.opacity(0.25), lineWidth: 0.5))
+                    Circle().fill(Color.bloomCoral)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
                         .frame(width: 9, height: 9).offset(x: -9, y: 9)
                 }
             }
@@ -489,7 +520,7 @@ struct ProductThumb: View {
 
     var body: some View {
         ZStack {
-            Color.bloomPlate
+            showsBackdrop ? Color.bloomPlate : Color.white
             if let data = product?.photoData, let ui = UIImage(data: data) {
                 Image(uiImage: ui).resizable().scaledToFill()
             } else {
@@ -573,46 +604,106 @@ enum BloomTab: Int, CaseIterable {
         case .favorites: "heart"
         }
     }
+
+    var activeIcon: String {
+        switch self {
+        case .home: "house.fill"
+        case .shelf: "square.grid.2x2.fill"
+        case .brands: "rosette"
+        case .favorites: "heart.fill"
+        }
+    }
 }
 
 struct BloomTabBar: View {
     @Binding var selection: BloomTab
     var onAdd: () -> Void
+    @Namespace private var lens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Вся панель — стекло (как в Instagram/Telegram на iOS 26): контент виден под ней при прокрутке.
+    /// Линза под активной вкладкой и чёрная «+» лежат поверх стекла.
     var body: some View {
-        HStack(spacing: 0) {
+        let row = HStack(spacing: 0) {
             item(.home); item(.shelf)
-            NeonPlusButton(action: onAdd).frame(maxWidth: .infinity)
+            NeonPlusButton(action: onAdd).frame(width: 64)
             item(.brands); item(.favorites)
         }
         .padding(.horizontal, 6)
         .frame(height: 68)
-        .background(.ultraThinMaterial, in: Capsule())
-        .background(Color.white.opacity(0.72), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1))
-        .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 15, y: 8)
+
+        Group {
+            if #available(iOS 26.0, *) {
+                GlassEffectContainer {
+                    row
+                        .glassEffect(.regular, in: Capsule())
+                }
+            } else {
+                row
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.75), lineWidth: 0.6))
+            }
+        }
+        .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 14, y: 6)
         .padding(.horizontal, 16)
     }
 
     private func item(_ tab: BloomTab) -> some View {
         let on = selection == tab
         return Button {
-            selection = tab
+            guard selection != tab else { return }
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.74)) {
+                selection = tab
+            }
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
             VStack(spacing: 3) {
-                Image(systemName: tab.icon).font(.system(size: 19, weight: on ? .semibold : .regular))
+                Image(systemName: on ? tab.activeIcon : tab.icon)
+                    .font(.system(size: 19, weight: on ? .semibold : .regular))
                     .frame(height: 24)
-                Text(tab.title).font(.app(size: 13, weight: .medium))
+                Text(tab.title).font(.app(size: 12, weight: on ? .semibold : .medium))
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
-            .foregroundStyle(on ? Color.bloomInk : Color(hex: 0x7A7783))
+            // Под стеклом бывает пёстрый контент — неактивные подписи темнее прежнего, чтобы читались.
+            .foregroundStyle(on ? Color(hex: 0x111111) : Color(hex: 0x55525F))
             .frame(maxWidth: .infinity, minHeight: 56)
+            .background {
+                if on {
+                    GlassLens()
+                        .matchedGeometryEffect(id: "lens", in: lens)
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, -2)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Стеклянная «линза» под активной вкладкой. Стекло — только здесь, на других кнопках его нет.
+struct GlassLens: View {
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Capsule()
+                .fill(Color.white.opacity(0.18))
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.7), lineWidth: 0.6))
+                .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 6, y: 2)
+        } else {
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .background(Capsule().fill(Color(hex: 0x1E1932).opacity(0.04)))
+                .overlay(alignment: .top) {
+                    // тонкий белый блик сверху
+                    Capsule()
+                        .strokeBorder(LinearGradient(colors: [Color.white, Color.white.opacity(0)],
+                                                     startPoint: .top, endPoint: .center), lineWidth: 1)
+                }
+                .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 6, y: 2)
+        }
     }
 }
 
@@ -652,4 +743,22 @@ extension Product {
 
     /// Цвет подложки под фото, постоянный для средства.
     var tint: BloomTint { BloomTint.stable(for: name + brand) }
+}
+
+/// Скрывает нижнюю панель, пока открыта карточка средства: у карточки своя нижняя кнопка (BUG-04).
+@MainActor
+final class TabBarVisibility: ObservableObject {
+    static let shared = TabBarVisibility()
+    @Published private(set) var hiddenCount = 0
+    var isHidden: Bool { hiddenCount > 0 }
+    func hide() { hiddenCount += 1 }
+    func show() { hiddenCount = max(hiddenCount - 1, 0) }
+}
+
+extension View {
+    /// Пока экран на виду, нижняя панель вкладок спрятана.
+    func hidesBloomTabBar() -> some View {
+        onAppear { TabBarVisibility.shared.hide() }
+            .onDisappear { TabBarVisibility.shared.show() }
+    }
 }

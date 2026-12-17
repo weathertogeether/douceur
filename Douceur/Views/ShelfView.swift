@@ -10,6 +10,10 @@ enum ShelfRoute: Hashable {
     case all
     case archive
     case mine
+    /// Закончившиеся — «Обновить».
+    case refill
+    /// Встроенный раздел по id («care-face», «makeup-lips»).
+    case section(String)
 }
 
 struct ShelfView: View {
@@ -23,23 +27,24 @@ struct ShelfView: View {
     @State private var newSectionTitle = ""
     @State private var showNewSection = false
     @State private var didApplyLaunchRoute = false
+    @State private var showTravelPicker = false
 
     /// На полке — всё, что не в архиве.
     private var shelf: [Product] { products.filter { $0.state.isActive } }
-    private var archived: [Product] { products.filter { !$0.state.isActive } }
+    private var archived: [Product] { products.filter { $0.state.isArchived } }
+    private var refill: [Product] { Product.refillSorted(products) }
     private var travel: [Product] { shelf.filter(\.isTravel) }
-    private var otherProducts: [Product] {
-        shelf.filter { $0.customCategoryID.isEmpty && $0.category.group == .other }
-    }
-
     private func groupProducts(_ group: BeautyGroup) -> [Product] {
-        ShelfView.areaOrder.flatMap { area -> [Product] in
+        group.areas.flatMap { area -> [Product] in
             let section = ShelfSection(group: group, area: area)
             return shelf.filter { CustomTaxonomy.product($0, belongsTo: section.id, builtIn: section, categories: customCategories) }
         }
     }
 
-    static let areaOrder: [BeautyArea] = [.face, .hair, .body]
+    /// Всё, что не попало в «Уход» и «Косметичку»: свои разделы и «Другое». Вместе с ними счётчики сходятся.
+    private var restCount: Int {
+        shelf.count - groupProducts(.care).count - groupProducts(.makeup).count
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -61,6 +66,45 @@ struct ShelfView: View {
 
                         bento.padding(.top, 24)
 
+                        if travel.isEmpty {
+                            // Пустую белую плитку «В поездку» не рисуем — только тихая ссылка.
+                            Button { showTravelPicker = true } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "suitcase").font(.system(size: 14, weight: .medium))
+                                    Text("Отметить средства для поездки").font(.app(size: 15))
+                                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                                }
+                                .foregroundStyle(Color.bloomMuted)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.top, 8)
+                        }
+
+                        if !refill.isEmpty {
+                            NavigationLink(value: ShelfRoute.refill) {
+                                ShelfQuietRow(title: "Обновить", trailing: BloomFormat.products(refill.count))
+                                    .padding(.horizontal, 16)
+                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                    .bloomCardShadow()
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Обновить: закончились \(BloomFormat.products(refill.count))")
+                            .padding(.top, travel.isEmpty ? 4 : 12)
+                        }
+
+                        if restCount > 0 {
+                            NavigationLink(value: ShelfRoute.mine) {
+                                ShelfQuietRow(title: "Свои разделы и другое", trailing: BloomFormat.products(restCount))
+                                    .padding(.horizontal, 16)
+                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                    .bloomCardShadow()
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.top, 12)
+                        }
+
                         NavigationLink(value: ShelfRoute.all) {
                             HStack(spacing: 6) {
                                 Text("Все средства").foregroundStyle(Color.bloomInk)
@@ -78,7 +122,7 @@ struct ShelfView: View {
                         .padding(.top, 16)
                     }
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 110)
+                    .padding(.bottom, BloomInsets.tabBar)
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -86,18 +130,25 @@ struct ShelfView: View {
                 switch route {
                 case .group(let group):
                     ShelfGroupView(group: group)
+                case .section(let id):
+                    if let section = TaxonomyCatalog.section(id: id) {
+                        ShelfSectionView(title: section.title, sectionKey: section.id, builtIn: section)
+                    }
                 case .travel:
-                    ProductListView(title: "Путешествия", products: travel,
-                                    emptyTitle: "Пусто",
-                                    emptyMessage: "Отметьте «Путешествия» в карточке средства")
+                    ProductListView(title: "В поездку", products: travel,
+                                    emptyTitle: "В поездку пока ничего",
+                                    emptyMessage: "Включите «Беру в поездки» в карточке средства — оно появится здесь",
+                                    showsOrbWhenEmpty: true, prefillTravel: true)
                 case .all:
                     ProductListView(title: "Все средства", products: shelf,
                                     emptyTitle: "Полка пустая", emptyMessage: "",
-                                    showsTestingFilter: true)
+                                    showsTestingFilter: true, refillProducts: refill)
                 case .archive:
                     ProductListView(title: "Архив", products: archived, emptyTitle: "Архив пуст", emptyMessage: "")
                 case .mine:
                     ShelfCustomSectionsView()
+                case .refill:
+                    RefillListView()
                 }
             }
             .sheet(isPresented: $showSearch) {
@@ -105,6 +156,9 @@ struct ShelfView: View {
             }
             .sheet(isPresented: $showNotifications) {
                 NotificationsView()
+            }
+            .sheet(isPresented: $showTravelPicker) {
+                TravelPickSheet()
             }
             .newSectionAlert(isPresented: $showNewSection, title: $newSectionTitle) { title in
                 modelContext.insert(CustomSection(title: title))
@@ -120,13 +174,21 @@ struct ShelfView: View {
         didApplyLaunchRoute = true
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-shelf-open"), i + 1 < args.count else { return }
-        let route: ShelfRoute? = switch args[i + 1] {
+        let value = args[i + 1]
+        if value.hasPrefix("care-") || value.hasPrefix("makeup-") {
+            // `-shelf-open care-face` — сразу раздел, с группой под ним в стеке.
+            let group: BeautyGroup = value.hasPrefix("care-") ? .care : .makeup
+            path = [.group(group), .section(value)]
+            return
+        }
+        let route: ShelfRoute? = switch value {
         case "care": .group(.care)
         case "makeup": .group(.makeup)
         case "travel": .travel
         case "all": .all
         case "mine": .mine
         case "archive": .archive
+        case "refill": .refill
         default: nil
         }
         if let route { path = [route] }
@@ -142,15 +204,17 @@ struct ShelfView: View {
             }
             VStack(spacing: 12) {
                 NavigationLink(value: ShelfRoute.group(.makeup)) {
-                    ShelfSmallTile(title: "Косметичка", products: makeup, cool: true)
+                    ShelfSmallTile(title: "Косметичка", products: makeup, shader: .cool)
                 }
-                NavigationLink(value: ShelfRoute.travel) {
-                    ShelfSmallTile(title: "Путешествия", products: travel, cool: false)
+                if !travel.isEmpty {
+                    NavigationLink(value: ShelfRoute.travel) {
+                        ShelfSmallTile(title: "В поездку", products: travel, shader: .lilac, showsCount: true)
+                    }
                 }
             }
         }
         .buttonStyle(.plain)
-        .frame(height: 428)
+        .frame(height: travel.isEmpty ? 300 : 428)
     }
 
     // MARK: Поиск и меню
@@ -184,47 +248,13 @@ struct ShelfView: View {
                 newSectionTitle = ""
                 showNewSection = true
             }
-            Button("Уведомления", systemImage: "bell") { showNotifications = true }
+            Button("Напоминания о сроках", systemImage: "bell") { showNotifications = true }
         } label: {
             RoundIconLabel(systemName: "ellipsis")
         }
         .accessibilityLabel("Ещё: мои разделы, архив, новый раздел")
     }
 
-    // MARK: Оформление встроенных разделов
-
-    static func shortTitle(for section: ShelfSection) -> String {
-        switch section.area {
-        case .face: "Лицо"
-        case .hair: "Волосы"
-        case .body: "Тело"
-        default: section.title
-        }
-    }
-
-    static func icon(for section: ShelfSection) -> String {
-        switch (section.group, section.area) {
-        case (.care, .face): "face.smiling"
-        case (.care, .hair): "comb"
-        case (.care, .body): "drop"
-        case (.makeup, .face): "paintbrush.pointed"
-        case (.makeup, .hair): "sparkle"
-        case (.makeup, .body): "star"
-        default: "square.grid.2x2"
-        }
-    }
-
-    static func tint(for section: ShelfSection) -> BloomTint {
-        switch (section.group, section.area) {
-        case (.care, .face): .pink
-        case (.care, .hair): .peach
-        case (.care, .body): .mint
-        case (.makeup, .face): .lavender
-        case (.makeup, .hair): .violet
-        case (.makeup, .body): .pink
-        default: .blue
-        }
-    }
 }
 
 /// Высокая плитка «Уход»: тёплая аура, чип срочного, точечная цифра количества.
@@ -240,10 +270,14 @@ struct ShelfCareTile: View {
                     Text("Пусто").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                 } else {
                     DotNumber(text: "\(products.count)", size: products.count > 99 ? 44 : 70)
+                    Text(BloomFormat.plural(products.count, "средство", "средства", "средств"))
+                        .font(.app(size: 13, weight: .medium))
+                        .foregroundStyle(Color.bloomAuraText)
+                        .padding(.top, 8)
                 }
                 Text("Уход")
                     .font(.app(size: 17, weight: .semibold))
-                    .padding(.top, 22)
+                    .padding(.top, 14)
             }
             .padding(.horizontal, 18)
             .padding(.top, 18)
@@ -257,47 +291,38 @@ struct ShelfCareTile: View {
     }
 }
 
-/// Правая плитка бенто: «Косметичка» (холодная аура) или «Путешествия» (белая, с персонажем, если пусто).
+/// Правая плитка бенто: «Косметичка» (холодная аура) или «В поездку» (сиреневая аура r6, с точечной цифрой).
+/// Пустую «В поездку» не показываем вовсе — на полке вместо неё тихая ссылка.
 struct ShelfSmallTile: View {
     var title: String
     var products: [Product]
-    var cool: Bool
+    var shader: BloomShader = .cool
+    var showsCount = false
 
     var body: some View {
-        let content = VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .top) {
-                if !cool && products.isEmpty {
-                    Spacer()
-                    TravelOrb(size: 76)
-                    Spacer()
-                } else {
+        ShaderTile(shader: shader, radius: 30, padding: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .top) {
                     ShelfUrgencyBadge(products: products, compact: true)
                     Spacer()
                 }
+                Spacer(minLength: 4)
+                if showsCount, !products.isEmpty {
+                    DotNumber(text: "\(products.count)", size: 40)
+                        .padding(.bottom, 8)
+                }
+                Text(title)
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(1).minimumScaleFactor(0.85)
+                Text(products.isEmpty ? "Пусто" : BloomFormat.products(products.count))
+                    .font(.app(size: 15))
+                    .foregroundStyle(shader == .cool ? Color(hex: 0x2E3B33) : Color.bloomAuraText)
             }
-            .padding(.top, !cool && products.isEmpty ? 12 : 0)
-            Spacer(minLength: 4)
-            Text(title)
-                .font(.app(size: 17, weight: .semibold))
-                .foregroundStyle(Color.bloomInk)
-                .lineLimit(1).minimumScaleFactor(0.85)
-            Text(products.isEmpty ? "Пусто" : BloomFormat.products(products.count))
-                .font(.app(size: 15))
-                .foregroundStyle(cool ? Color(hex: 0x2E3B33) : Color.bloomMuted)
-        }
-        .padding(.horizontal, 18)
-        .padding(.top, 16)
-        .padding(.bottom, 18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-
-        Group {
-            if cool {
-                ShaderTile(shader: .cool, radius: 30, padding: 0) { content }
-            } else {
-                content
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-                    .bloomCardShadow()
-            }
+            .padding(.horizontal, 18)
+            .padding(.top, 16)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         .frame(maxHeight: .infinity)
         .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
@@ -342,10 +367,11 @@ struct ShelfUrgencyBadge: View {
         if compact, expired == 0, (nearest ?? 99) > 7 {
             EmptyView()
         } else if expired > 0 {
-            ExpiryChip(tone: .expired, text: "\(expired) разобрать")
-                .accessibilityLabel("\(expired) пора разобрать")
+            ExpiryChip(tone: .expired, text: "срок вышел · \(expired)")
+                .accessibilityLabel("У \(BloomFormat.products(expired)) вышел срок")
         } else if let nearest, nearest <= 30 {
-            ExpiryChip(tone: ExpiryTone(days: nearest), text: "\(nearest) дн")
+            ExpiryChip(tone: ExpiryTone(days: nearest),
+                       text: nearest == 0 ? "срок сегодня" : (compact ? "срок · \(nearest) дн" : "ближайший срок · \(nearest) дн"))
                 .accessibilityLabel("Ближайший срок через \(nearest) \(BloomFormat.days(nearest))")
         }
     }
@@ -380,7 +406,7 @@ struct ShelfGroupView: View {
 
     private func items(_ section: ShelfSection) -> [Product] {
         products.filter {
-            $0.state.isActive && CustomTaxonomy.product($0, belongsTo: section.id, builtIn: section, categories: customCategories)
+            $0.isOnShelf && CustomTaxonomy.product($0, belongsTo: section.id, builtIn: section, categories: customCategories)
         }
     }
 
@@ -393,15 +419,11 @@ struct ShelfGroupView: View {
                     BloomTitle(title: title).padding(.top, 14)
 
                     ShelfCard {
-                        let sections = ShelfView.areaOrder.map { ShelfSection(group: group, area: $0) }
+                        let sections = group.areas.map { ShelfSection(group: group, area: $0) }
                         ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                             let list = items(section)
-                            NavigationLink(destination: ShelfSectionView(title: section.title, sectionKey: section.id, builtIn: section)) {
-                                BloomRow(icon: ShelfView.icon(for: section), tint: ShelfView.tint(for: section),
-                                         title: ShelfView.shortTitle(for: section),
-                                         subtitle: list.isEmpty ? "Пусто" : BloomFormat.products(list.count)) {
-                                    ShelfUrgencyBadge(products: list)
-                                }
+                            NavigationLink(value: ShelfRoute.section(section.id)) {
+                                ZoneRow(section: section, products: list)
                             }
                             .buttonStyle(.plain)
                             if index < sections.count - 1 { ShelfDivider() }
@@ -410,10 +432,37 @@ struct ShelfGroupView: View {
                     .padding(.top, 18)
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 110)
+                .padding(.bottom, BloomInsets.tabBar)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Строка зоны: значок на цвете зоны, название, сколько средств и ближайший срок.
+struct ZoneRow: View {
+    let section: ShelfSection
+    let products: [Product]
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: section.systemImage)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(ZoneTint.ink)
+                .frame(width: 40, height: 40)
+                .background(ZoneTint.background(group: section.group, area: section.area), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(section.shortTitle).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(products.isEmpty ? "Пусто" : BloomFormat.products(products.count))
+                    .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+            }
+            Spacer(minLength: 8)
+            ShelfUrgencyBadge(products: products)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 }
 
@@ -493,7 +542,7 @@ struct ShelfCustomSectionsView: View {
                     .padding(.top, 18)
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 110)
+                .padding(.bottom, BloomInsets.tabBar)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -513,7 +562,7 @@ struct ShelfCustomSectionsView: View {
                 sectionToDelete = nil
             }
         } message: {
-            Text("Средства останутся в приложении, они попадут в «Другое».")
+            Text("Средства останутся на полке: в разделе по своему типу, а без типа — в «Другом».")
         }
     }
 }
@@ -522,11 +571,9 @@ struct ShelfCustomSectionsView: View {
 /// на корневом экране вкладки не показывается.
 struct ShelfBackButton: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.isPresented) private var isPresented
     var body: some View {
-        if isPresented {
-            RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
-        }
+        // Все экраны с этой кнопкой открываются поверх (push), поэтому кнопка видна всегда.
+        RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
     }
 }
 
@@ -619,20 +666,25 @@ struct ShelfSectionView: View {
                     }
 
                     ShelfProductGrid(products: sort.apply(to: products(for: filter)),
-                                     emptyTitle: "Пусто",
-                                     emptyMessage: "",
+                                     emptyTitle: "Здесь пока пусто",
+                                     emptyMessage: "Добавьте первое средство в этот раздел",
+                                     showsOrb: true,
                                      onAdd: { showsAdd = true })
                         .padding(.top, 14)
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 110)
+                .padding(.bottom, BloomInsets.tabBar)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAdd) {
             NavigationStack {
-                AddProductView(prefilledCategory: selectedCategory ?? builtIn?.categories.first,
-                               prefilledCustomCategoryID: selectedCustomID)
+                // Встроенный раздел: только зона, тип выбирает человек (BUG-07).
+                // Свой раздел: средство попадает в него только через подкатегорию — берём выбранную или первую (BUG-06).
+                AddProductView(prefilledCategory: selectedCategory,
+                               prefilledCustomCategoryID: selectedCustomID.isEmpty && builtIn == nil
+                                   ? (sectionCustomCategories.first?.id ?? "") : selectedCustomID,
+                               prefilledSection: builtIn)
             }
         }
         .alert("Новая подкатегория", isPresented: $showNewCategory) {
@@ -658,7 +710,7 @@ struct ShelfSectionView: View {
                 categoryToDelete = nil
             }
         } message: {
-            Text("Средства останутся в приложении, они попадут в «Другое».")
+            Text("Средства останутся на полке: в разделе по своему типу, а без типа — в «Другом».")
         }
     }
 
@@ -782,11 +834,12 @@ struct ProductRow: View {
 
     private var rowMarks: [(String, Color)] {
         var result: [(String, Color)] = []
-        if product.isFavorite { result.append(("heart.fill", BloomTint.pink.ink)) }
-        if product.isNew { result.append(("star.fill", BloomTint.mint.ink)) }
-        if product.isBrandGift { result.append(("gift.fill", BloomTint.violet.ink)) }
-        if product.needsReview { result.append(("video.fill", Color.bloomInk)) }
-        if product.isOpened { result.append(("seal.fill", BloomTint.lavender.ink)) }
+        // Монохром: без розового и фиолетового.
+        if product.isFavorite { result.append(("heart.fill", Color.heartOn)) }
+        if product.isNew { result.append(("sparkle", Color.bloomMuted)) }
+        if product.isBrandGift { result.append(("gift", Color.bloomMuted)) }
+        if product.needsReview { result.append(("video", Color.bloomMuted)) }
+        if product.isOpened { result.append(("seal", Color.bloomMuted)) }
         return result
     }
 
@@ -808,10 +861,15 @@ struct ProductRow: View {
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     .lineLimit(2)
-                Text(product.brand.isEmpty ? (product.hasCategory ? product.category.title : "Без категории") : product.brand)
-                    .font(.app(size: 15))
-                    .foregroundStyle(Color.bloomMuted)
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    if product.supportsShade, !product.shadeHex.isEmpty {
+                        ShadeSwatch(hex: product.shadeHex, size: 12)
+                    }
+                    Text(product.brand.isEmpty ? (product.hasCategory ? product.category.title : "Без категории") : product.brand)
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color.bloomMuted)
+                        .lineLimit(1)
+                }
                 if product.state.isActive, let days = product.daysUntilExpiry, days <= 30 {
                     ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
                         .padding(.top, 3)

@@ -27,6 +27,9 @@ final class Product {
     var storageLocation: String = ""
     var tags: [String] = []
     var quantity: Int = 1
+    /// Оттенок декоративного средства: название/номер и цвет образца ("#RRGGBB" или пусто).
+    var shade: String = ""
+    var shadeHex: String = ""
 
     var isFavorite: Bool = false
     var isBrandGift: Bool = false
@@ -35,7 +38,43 @@ final class Product {
     var customBadgeIDs: [String] = []
     var migrationVersion: Int = 1
 
+    /// Стабильный идентификатор для локальных уведомлений (пустой у старых записей — заполняет AppBootstrap).
+    var uid: String = ""
+    /// Напоминание о сроке для этого средства.
+    var reminderEnabled: Bool = true
+    /// За сколько дней до конца срока напомнить (0 — в день окончания).
+    var reminderLeadDays: Int = 30
+    /// Час напоминания (0...23).
+    var reminderHour: Int = 10
+
     var createdAt: Date = Date.now
+
+    // MARK: Жизненный цикл «Закончилось → Обновить → Купила снова»
+    /// Когда средство закончилось (или его выбросили). Пусто, пока оно на полке.
+    var finishedAt: Date?
+    /// Когда купила снова: карточка снова «Новое» неделю.
+    var renewedAt: Date?
+    /// Какая по счёту упаковка (1 — первая).
+    var packCount: Int = 1
+    /// Прошлые упаковки (JSON `[PackRecord]`).
+    var packHistoryData: Data?
+
+    /// Сколько осталось, 0...100 с шагом 5.
+    var remainingPercent: Int = 100
+
+    /// Объём: необязательный, по умолчанию пусто. Единица — `VolumeUnit.rawValue`.
+    var volumeValue: Double?
+    var volumeUnit: String = "мл"
+
+    /// Цена и магазин — только для себя: одна серая строка в карточке.
+    var price: Double?
+    var currencyCode: String = ""
+    var shop: String = ""
+
+    /// Основные цвета загруженного фото ("#RRGGBB"), считаются один раз при выборе фото.
+    var photoPaletteHex: [String] = []
+    /// Статус до включения «Тестирую» (чтобы вернуть «Постоянный уход» после выключения).
+    var stateBeforeTesting: String = ""
 
     @Relationship(deleteRule: .cascade, inverse: \ProductMetric.product)
     var metricRatings: [ProductMetric]? = []
@@ -46,6 +85,7 @@ final class Product {
         self.name = name
         self.brand = brand
         self.brandKey = Brand.key(for: brand)
+        self.uid = UUID().uuidString
     }
 
     var displayName: String {
@@ -57,7 +97,8 @@ final class Product {
     }
 
     var newUntil: Date {
-        Calendar.current.date(byAdding: .day, value: 7, to: createdAt) ?? createdAt
+        let start = max(createdAt, renewedAt ?? .distantPast)
+        return Calendar.current.date(byAdding: .day, value: 7, to: start) ?? start
     }
 
     var isOpened: Bool {
@@ -140,12 +181,25 @@ final class Product {
         copy.reviewText = reviewText
         copy.storageLocation = storageLocation
         copy.tags = tags
+        copy.shade = shade
+        copy.shadeHex = shadeHex
         copy.isFavorite = isFavorite
         copy.isBrandGift = isBrandGift
         copy.needsReview = needsReview
         copy.isDisliked = isDisliked
         copy.customBadgeIDs = customBadgeIDs
+        copy.reminderEnabled = reminderEnabled
+        copy.reminderLeadDays = reminderLeadDays
+        copy.reminderHour = reminderHour
+        copy.quantity = quantity
         copy.shipment = shipment
+        copy.remainingPercent = remainingPercent
+        copy.volumeValue = volumeValue
+        copy.volumeUnit = volumeUnit
+        copy.price = price
+        copy.currencyCode = currencyCode
+        copy.shop = shop
+        copy.photoPaletteHex = photoPaletteHex
         for rating in metricRatings ?? [] {
             let ratingCopy = ProductMetric(key: rating.key, value: rating.value, product: copy)
             copy.metricRatings?.append(ratingCopy)

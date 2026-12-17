@@ -17,12 +17,14 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Камера нужна, чтобы сфотографировать упаковку средства для карточки."
+        NSPhotoLibraryUsageDescription: "Доступ к фото нужен, чтобы добавить снимок средства в карточку."
         UIAppFonts:
           - Manrope.ttf
           - PlayfairDisplay.ttf
         UILaunchScreen:
           UIColorName: LaunchBackground
-          UIImageName: LaunchWave
+          UIImageName: LaunchOrb
           UIImageRespectsSafeAreaInsets: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

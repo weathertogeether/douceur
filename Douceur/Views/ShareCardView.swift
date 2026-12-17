@@ -21,9 +21,10 @@ struct ShareCardView: View {
             }
             VStack(spacing: 22) {
                 Spacer(minLength: 150)
-                Text(subtitle.uppercased())
-                    .font(.app(size: 13, weight: .semibold))
-                    .tracking(2)
+                // Бренд — как он пишется официально (celimax, NARS), без перевода в заглавные.
+                Text(subtitle)
+                    .font(.app(size: 15, weight: .semibold))
+                    .tracking(0.5)
                     .foregroundStyle(Color.appSecondary)
                 Text(title)
                     .font(.app(size: 40, weight: .bold))

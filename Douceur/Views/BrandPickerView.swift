@@ -1,6 +1,8 @@
 import SwiftUI
 import SwiftData
 
+/// Выбор бренда на тех же деталях, что и вкладка «Бренды»: поля 20, белая карточка 24,
+/// строки 56 с кружком-буквой 32. Любимые — только чипами сверху.
 struct BrandPickerView: View {
     @Binding var selectedBrand: String
     @Environment(\.dismiss) private var dismiss
@@ -11,85 +13,177 @@ struct BrandPickerView: View {
 
     private var filteredBrands: [Brand] {
         let query = Brand.key(for: searchText)
-        guard !query.isEmpty else { return brands }
-        return brands.filter { Brand.key(for: $0.name).contains(query) }
+        let hits = query.isEmpty ? brands : brands.filter { Brand.key(for: $0.name).contains(query) }
+        return hits.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private var favoriteBrands: [Brand] {
+        brands.filter(\.isFavorite).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private var groups: [(String, [Brand])] {
+        Dictionary(grouping: filteredBrands.prefix(200)) { brand -> String in
+            guard let first = brand.name.first, first.isLetter else { return "#" }
+            return String(first).uppercased()
+        }
+        .map { ($0.key, $0.value) }
+        .sorted { $0.0.localizedCompare($1.0) == .orderedAscending }
     }
 
     var body: some View {
-        List {
-            Section {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(Color.appSecondary)
-                    TextField("Найти бренд", text: $searchText)
-                        .textInputAutocapitalization(.never)
-                }
-            }
-            Button {
-                selectedBrand = ""
-                dismiss()
-            } label: {
-                HStack {
-                    Text("Без бренда")
-                    Spacer()
-                    if selectedBrand.isEmpty {
-                        Image(systemName: "checkmark")
-                            .foregroundStyle(Color.appViolet)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                BloomSheetHeader(title: "Бренд") { dismiss() }
+
+                searchField
+
+                if searchText.isEmpty, !favoriteBrands.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        sectionHeader("Любимые")
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 8) {
+                                ForEach(favoriteBrands) { brand in
+                                    BloomChip(title: brand.name, isOn: Brand.key(for: selectedBrand) == brand.key) {
+                                        select(brand.name)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                        .scrollIndicators(.hidden)
+                        .padding(.horizontal, -20)
                     }
                 }
-            }
-            .foregroundStyle(Color.appInk)
 
-            Section(searchText.isEmpty ? "Бренды" : "Подсказки по мере ввода") {
-                ForEach(Array(filteredBrands.prefix(100))) { brand in
-                    Button {
-                        selectedBrand = brand.name
-                        dismiss()
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(brand.name)
-                                Text(brand.isCustom ? "Ваш бренд" : "Бренд из справочника")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+                VStack(spacing: 0) {
+                    Button { select("") } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "minus")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.bloomInk)
+                                .frame(width: 32, height: 32)
+                                .background(Color.bloomCanvas, in: Circle())
+                            Text("Без бренда").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             Spacer()
-                            if Brand.key(for: selectedBrand) == brand.key {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(Color.appViolet)
+                            if selectedBrand.isEmpty { checkmark }
+                        }
+                        .frame(minHeight: 56)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    divider
+                    addOwnRow
+                }
+                .padding(.horizontal, 16)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+                if filteredBrands.isEmpty {
+                    QuietEmptyState(title: "Не найдено", message: "Добавьте его как свой бренд")
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(groups, id: \.0) { letter, items in
+                            sectionHeader(letter)
+                                .padding(.top, 14).padding(.bottom, 4)
+                            ForEach(items) { brand in
+                                Button { select(brand.name) } label: { row(brand) }
+                                    .buttonStyle(.plain)
+                                divider
                             }
                         }
+                        if filteredBrands.count > 200 {
+                            Text("Уточните запрос, чтобы сократить список")
+                                .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                                .padding(.vertical, 14)
+                        }
                     }
-                    .foregroundStyle(Color.appInk)
-                }
-                if filteredBrands.count > 100 {
-                    Text("Уточните запрос, чтобы сократить список")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 4)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
             }
-
-            Section {
-                Button {
-                    newBrandName = searchText
-                    showsAddBrand = true
-                } label: {
-                    Label("Добавить свой бренд · бесплатно", systemImage: "plus")
-                }
-            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 40)
         }
-        .navigationTitle("Выбор бренда")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Готово") { dismiss() }
-            }
-        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.bloomCanvas.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAddBrand) {
             AddBrandView(initialName: newBrandName) { brand in
-                selectedBrand = brand.name
-                dismiss()
+                select(brand.name)
             }
         }
     }
 
+    private var searchField: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.bloomMuted)
+            TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
+                .font(.app(size: 16))
+                .foregroundStyle(Color.bloomInk)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 50)
+        .background(Color.white, in: Capsule())
+    }
+
+    private func sectionHeader(_ text: String) -> some View {
+        Text(text)
+            .font(.app(size: 15, weight: .semibold))
+            .foregroundStyle(Color(hex: 0x111111))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var divider: some View { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+
+    private var checkmark: some View {
+        Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
+    }
+
+    private func row(_ brand: Brand) -> some View {
+        HStack(spacing: 12) {
+            Monogram(name: brand.name, background: BloomTint.stable(for: brand.key).soft, size: 32)
+            Text(brand.name)
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(1)
+            if brand.isCustom {
+                Text("свой").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+            }
+            Spacer(minLength: 8)
+            if Brand.key(for: selectedBrand) == brand.key { checkmark }
+        }
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+    }
+
+    private var addOwnRow: some View {
+        Button {
+            newBrandName = searchText
+            showsAddBrand = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 32, height: 32)
+                    .background(Color.bloomCanvas, in: Circle())
+                Text("Свой бренд").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+            }
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func select(_ name: String) {
+        selectedBrand = name
+        UISelectionFeedbackGenerator().selectionChanged()
+        dismiss()
+    }
 }

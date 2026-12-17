@@ -11,6 +11,7 @@ private struct BrandGroup: Identifiable {
 }
 
 struct BrandsDirectoryView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query private var brands: [Brand]
     @Query private var products: [Product]
     @State private var searchText = ""
@@ -51,6 +52,11 @@ struct BrandsDirectoryView: View {
             .sorted { $0.id.localizedCompare($1.id) == .orderedAscending }
     }
 
+    private var favoriteBrands: [Brand] {
+        brands.filter(\.isFavorite)
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
     private func count(for brand: Brand) -> Int { productsByBrand[brand.key]?.count ?? 0 }
 
 
@@ -64,8 +70,9 @@ struct BrandsDirectoryView: View {
                         BloomTitle(title: "Бренды")
                             .padding(.top, 12)
                         searchField
-                        BloomSegmented(options: [(BrandsMode.mine, "Мои \(ownedBrands.count)"),
-                                                 (.directory, "Справочник \(brands.count)")],
+                        if searchText.isEmpty { favoritesSection }
+                        BloomSegmented(options: [(BrandsMode.mine, "Мои · \(ownedBrands.count)"),
+                                                 (.directory, "Все бренды · \(brands.count)")],
                                        selection: $mode)
 
                         if mode == .mine {
@@ -74,9 +81,9 @@ struct BrandsDirectoryView: View {
                             directoryList
                         }
                     }
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 20)
                     // Запас под нижнее меню.
-                    .padding(.bottom, 110)
+                    .padding(.bottom, BloomInsets.tabBar)
                 }
                 .scrollIndicators(mode == .directory ? .hidden : .automatic)
                 .overlay(alignment: .trailing) {
@@ -142,6 +149,77 @@ struct BrandsDirectoryView: View {
         .padding(.trailing, 2)
     }
 
+    // MARK: Любимые
+
+    private var favoritesSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Любимые бренды")
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .accessibilityAddTraits(.isHeader)
+            if favoriteBrands.isEmpty {
+                Text("Нажмите на сердечко у бренда — он появится здесь и первым в подсказках.")
+                    .font(.app(size: 15))
+                    .foregroundStyle(Color.bloomMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(favoriteBrands) { brand in
+                            NavigationLink(destination: BrandDetailView(brand: brand)) {
+                                HStack(spacing: 8) {
+                                    Monogram(name: brand.name, background: BloomTint.stable(for: brand.key).soft, size: 30)
+                                    Text(brand.name)
+                                        .font(.app(size: 15, weight: .semibold))
+                                        .foregroundStyle(Color.bloomInk)
+                                        .lineLimit(1)
+                                }
+                                .padding(.leading, 6)
+                                .padding(.trailing, 16)
+                                .frame(height: 44)
+                                .background(Color.white, in: Capsule())
+                                .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+                .scrollIndicators(.hidden)
+                .padding(.horizontal, -20)
+            }
+        }
+    }
+
+    private func heartButton(_ brand: Brand) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) {
+                BrandFavorites.toggle(brand, context: modelContext)
+            }
+            Haptics.soft()
+        } label: {
+            Image(systemName: brand.isFavorite ? "heart.fill" : "heart")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(brand.isFavorite ? Color.heartOn : Color.heartOff)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(brand.isFavorite ? "Убрать \(brand.name) из любимых" : "Добавить \(brand.name) в любимые")
+    }
+
+    /// Строка бренда: переход на страницу бренда и отдельная кнопка-сердечко.
+    private func brandLine(_ brand: Brand) -> some View {
+        HStack(spacing: 0) {
+            NavigationLink(destination: BrandDetailView(brand: brand)) {
+                brandRow(brand)
+            }
+            .buttonStyle(.plain)
+            heartButton(brand)
+                .padding(.trailing, -10)
+        }
+    }
+
     // MARK: Мои
 
     private var mineList: some View {
@@ -150,17 +228,14 @@ struct BrandsDirectoryView: View {
                 emptyText(searchText.isEmpty ? "Пока пусто" : "Не найдено")
             }
             ForEach(visibleMine) { brand in
-                NavigationLink(destination: BrandDetailView(brand: brand)) {
-                    brandRow(brand)
-                }
-                .buttonStyle(.plain)
+                brandLine(brand)
                 divider
             }
             addOwnRow
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // MARK: Справочник
@@ -173,16 +248,13 @@ struct BrandsDirectoryView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(directoryGroups) { group in
                     Text(group.id)
-                        .font(.app(size: 13, weight: .medium))
-                        .foregroundStyle(Color.bloomMuted)
+                        .font(.app(size: 15, weight: .semibold))
+                        .foregroundStyle(Color(hex: 0x111111))
                         .padding(.top, 14).padding(.bottom, 4)
                         .accessibilityAddTraits(.isHeader)
                         .id("letter-\(group.id)")
                     ForEach(group.brands) { brand in
-                        NavigationLink(destination: BrandDetailView(brand: brand)) {
-                            brandRow(brand)
-                        }
-                        .buttonStyle(.plain)
+                        brandLine(brand)
                         divider
                     }
                 }
@@ -191,7 +263,7 @@ struct BrandsDirectoryView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // MARK: Строки
@@ -202,8 +274,6 @@ struct BrandsDirectoryView: View {
 
     private func emptyText(_ text: String) -> some View {
         VStack(spacing: 0) {
-            TravelOrb(size: 60)
-                .padding(.top, 22)
             Text(text)
                 .font(.app(size: 15))
                 .foregroundStyle(Color.bloomMuted)
@@ -217,7 +287,7 @@ struct BrandsDirectoryView: View {
     private func brandRow(_ brand: Brand) -> some View {
         let n = count(for: brand)
         return HStack(spacing: 14) {
-            Monogram(name: brand.name, background: BloomTint.stable(for: brand.key).soft, size: 44)
+            Monogram(name: brand.name, background: BloomTint.stable(for: brand.key).soft, size: 32)
             Text(brand.name)
                 .font(.app(size: 17, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
@@ -229,12 +299,8 @@ struct BrandsDirectoryView: View {
                     .foregroundStyle(Color.bloomMuted)
                     .monospacedDigit()
             }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.bloomChevron)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 58)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(n > 0 ? "\(brand.name), \(BloomFormat.products(n))" : brand.name)
@@ -249,7 +315,7 @@ struct BrandsDirectoryView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 32, height: 32)
                     .background(Color.bloomCanvas, in: Circle())
                 Text("Свой бренд")
                     .font(.app(size: 17, weight: .semibold))
@@ -259,8 +325,7 @@ struct BrandsDirectoryView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.bloomChevron)
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: 58)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -279,14 +344,14 @@ private enum BrandStats {
 }
 
 /// Первая буква бренда (Manrope) в пастельном круге.
-private struct Monogram: View {
+struct Monogram: View {
     var name: String
     var background: Color
     var size: CGFloat
 
     var body: some View {
         Text(name.first.map { String($0).uppercased() } ?? "·")
-            .font(.app(size: size >= 56 ? 20 : 15, weight: .semibold))
+            .font(.app(size: size >= 56 ? 20 : (size <= 32 ? 13 : 15), weight: .semibold))
             .foregroundStyle(Color.bloomInk)
             .frame(width: size, height: size)
             .background(background, in: Circle())
@@ -299,6 +364,7 @@ private struct Monogram: View {
 struct BrandDetailView: View {
     let brand: Brand
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @Query private var products: [Product]
     @State private var showsAdd = false
     @State private var showsShipments = false
@@ -323,6 +389,18 @@ struct BrandDetailView: View {
                 HStack {
                     RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
                     Spacer()
+                    Button {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) {
+                            BrandFavorites.toggle(brand, context: modelContext)
+                        }
+                        Haptics.soft()
+                    } label: {
+                        RoundIconLabel(systemName: brand.isFavorite ? "heart.fill" : "heart",
+                                       color: brand.isFavorite ? Color.heartOn : .bloomInk)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Любимый бренд")
+                    .accessibilityValue(brand.isFavorite ? "да" : "нет")
                     RoundIconButton(systemName: "plus", label: "Добавить средство бренда \(brand.name)") { showsAdd = true }
                 }
                 .padding(.top, 4)
@@ -360,7 +438,7 @@ struct BrandDetailView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 4)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
 
                 Button { showsShipments = true } label: {
@@ -371,8 +449,8 @@ struct BrandDetailView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 110)
+            .padding(.horizontal, 20)
+            .padding(.bottom, BloomInsets.tabBar)
         }
         .background { BloomBackground() }
         .toolbar(.hidden, for: .navigationBar)
@@ -395,10 +473,7 @@ struct BrandDetailView: View {
                 Spacer()
                 if let averageRating {
                     VStack(alignment: .trailing, spacing: 4) {
-                        HStack(spacing: 4) {
-                            Text(BrandStats.format(averageRating)).font(.app(size: 17, weight: .semibold))
-                            Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Color(hex: 0xE0A100))
-                        }
+                        RatingInline(rating: averageRating, textSize: 17, dot: 7)
                         Text("оценка")
                             .font(.app(size: 13, weight: .medium))
                     }

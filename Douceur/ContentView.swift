@@ -4,13 +4,16 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Product.createdAt) private var debugProducts: [Product]
-    /// Только для проверки в симуляторе: -screen card|section|expiry|add
+    /// Только для проверки в симуляторе: -screen card|card-makeup|section|section-makeup|section-empty|expiry|add|add-makeup|
+    /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night
     private let debugScreen: String? = {
         let a = ProcessInfo.processInfo.arguments
         guard let i = a.firstIndex(of: "-screen"), i + 1 < a.count else { return nil }
         return a[i + 1]
     }()
     @StateObject private var celebrations = CelebrationCenter.shared
+    @ObservedObject private var router = NotificationRouter.shared
+    @ObservedObject private var tabBar = TabBarVisibility.shared
     @State private var selectedTab: BloomTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-tab-shelf") { return .shelf }
@@ -19,6 +22,8 @@ struct ContentView: View {
         return .home
     }()
     @State private var showsAdd = false
+    /// Карточка, открытая нажатием на уведомление.
+    @State private var routed: Product?
     @State private var showsOnboarding: Bool = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-show-onboarding") { return true }
@@ -42,14 +47,27 @@ struct ContentView: View {
                 .toolbar(.hidden, for: .tabBar)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BloomTabBar(selection: $selectedTab, onAdd: { showsAdd = true })
-                .padding(.bottom, 4)
+            if !tabBar.isHidden {
+                BloomTabBar(selection: $selectedTab, onAdd: { showsAdd = true })
+                    .padding(.bottom, 4)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         .sheet(isPresented: $showsAdd) {
             NavigationStack { AddProductView() }
         }
         .onAppear {
             DemoData.seed(context: modelContext)
+            // Только для проверки: `-debug-reminder-in N` — разрешение и уведомление о сроке через N секунд.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-debug-reminder-in"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    let all = (try? modelContext.fetch(FetchDescriptor<Product>())) ?? []
+                    if let p = all.first(where: { $0.name == "Advanced Snail 96" }) ?? all.first {
+                        Task { await ExpiryReminders.shared.scheduleDebug(for: p, after: seconds) }
+                    }
+                }
+            }
             if ProcessInfo.processInfo.arguments.contains("-demo-celebration") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { CelebrationCenter.shared.shelfGrew(to: 10) }
             }
@@ -59,20 +77,105 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showsOnboarding) {
             OnboardingView { showsOnboarding = false }
         }
+        // Нажали на уведомление о сроке — открываем карточку этого средства.
+        .fullScreenCover(item: $routed) { product in
+            NavigationStack { ProductDetailView(product: product) }
+        }
+        .onReceive(router.$productUID) { uid in openRouted(uid) }
         .tint(Color.bloomInk)
     }
 }
 
 extension ContentView {
+    /// Открывает карточку из уведомления. Ищем средство прямо в базе (а не в @Query, который при холодном
+    /// запуске может быть ещё пуст). Если сверху уже что-то открыто (лист, онбординг, другая карточка),
+    /// сначала закрываем это — иначе SwiftUI молча не покажет второй экран поверх.
+    private func openRouted(_ uid: String?) {
+        guard let uid else { return }
+        let descriptor = FetchDescriptor<Product>(predicate: #Predicate { $0.uid == uid })
+        guard let product = try? modelContext.fetch(descriptor).first else {
+            // Нет такого средства (удалено) — просто открываем приложение.
+            router.productUID = nil
+            return
+        }
+        router.productUID = nil
+        let presented = Self.topPresentedController() != nil
+        if presented {
+            showsAdd = false
+            showsOnboarding = false
+            routed = nil
+            Self.dismissPresented()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (presented ? 0.5 : 0.05)) {
+            routed = product
+        }
+    }
+
+    private static func rootController() -> UIViewController? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first { $0.isKeyWindow }?.rootViewController
+    }
+
+    private static func topPresentedController() -> UIViewController? {
+        rootController()?.presentedViewController
+    }
+
+    private static func dismissPresented() {
+        rootController()?.dismiss(animated: false)
+    }
+
     @ViewBuilder var debugOverlay: some View {
         switch debugScreen {
         case "card":
             if let p = debugProducts.first(where: { $0.state == .testing }) ?? debugProducts.first {
                 NavigationStack { ProductDetailView(product: p) }
             }
+        case "card-name":
+            // `-screen card-name -card-name "Noni Toner"` — карточка конкретного средства.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-card-name"), i + 1 < args.count,
+               let p = debugProducts.first(where: { $0.name == args[i + 1] }) {
+                NavigationStack { ProductDetailView(product: p) }
+            }
+        case "add-serum":
+            NavigationStack { AddProductView(prefilledCategory: .serum) }
+        case "card-makeup":
+            if let p = debugProducts.first(where: { $0.supportsShade && !$0.shade.isEmpty && $0.state == .testing })
+                ?? debugProducts.first(where: { $0.supportsShade }) {
+                NavigationStack { ProductDetailView(product: p) }
+            }
+        case "section-makeup":
+            if let s = TaxonomyCatalog.section(id: "makeup-face") {
+                NavigationStack { ShelfSectionView(title: s.title, sectionKey: s.id, builtIn: s) }
+            }
+        case "notifications":
+            NotificationsView()
+        case "pro":
+            ProInfoView()
+        case "mood-gallery":
+            VStack(spacing: 24) {
+                ForEach(OrbMood.allCases, id: \.self) { m in
+                    HStack(spacing: 16) {
+                        Text(m.greeting).font(.app(size: 28, weight: .medium))
+                        MoodOrb(mood: m, size: 56)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.bloomCanvas)
+        case "add-makeup":
+            NavigationStack { AddProductView(prefilledCategory: .lipstick) }
+        case "brand-picker":
+            NavigationStack { BrandPickerView(selectedBrand: .constant("rhode")) }
         case "section":
             let s = TaxonomyCatalog.sections[0]
             NavigationStack { ShelfSectionView(title: s.title, sectionKey: s.id, builtIn: s) }
+        case "section-empty":
+            if let s = TaxonomyCatalog.section(id: "makeup-extra") {
+                NavigationStack { ShelfSectionView(title: s.title, sectionKey: s.id, builtIn: s) }
+            }
         case "expiry":
             NavigationStack { ExpiringProductsView() }
         case "add":

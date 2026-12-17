@@ -1,0 +1,294 @@
+import Foundation
+import SwiftData
+
+// Жизненный цикл средства: «Закончилось» → «Обновить» → «Купила снова» (или в архив),
+// история упаковок, «Сколько осталось», объём, цена и лимит бесплатной версии.
+
+/// Одна прошлая упаковка: когда начала и когда закончила.
+struct PackRecord: Codable, Hashable {
+    var number: Int
+    var start: Date
+    var end: Date
+    /// true — выбросила, а не допользовала.
+    var discarded: Bool = false
+
+    var days: Int {
+        let calendar = Calendar.current
+        return max(calendar.dateComponents([.day], from: calendar.startOfDay(for: start),
+                                           to: calendar.startOfDay(for: end)).day ?? 0, 0)
+    }
+}
+
+enum VolumeUnit: String, CaseIterable, Identifiable {
+    case ml = "мл"
+    case g = "г"
+    case pcs = "шт"
+    var id: String { rawValue }
+}
+
+extension Product {
+    var packHistory: [PackRecord] {
+        get {
+            guard let packHistoryData else { return [] }
+            return (try? JSONDecoder().decode([PackRecord].self, from: packHistoryData)) ?? []
+        }
+        set { packHistoryData = try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Начало текущей упаковки: вскрытие, покупка или создание карточки.
+    var currentPackStart: Date { openingDate ?? purchaseDate ?? renewedAt ?? createdAt }
+
+    private func closeCurrentPack(discarded: Bool, at date: Date) {
+        var history = packHistory
+        guard !history.contains(where: { $0.number == packCount }) else { return }
+        history.append(PackRecord(number: packCount, start: currentPackStart, end: date, discarded: discarded))
+        packHistory = history
+    }
+
+    /// «Закончилось»: в «Обновить», упаковка уходит в историю.
+    func markFinished(at date: Date = .now) {
+        closeCurrentPack(discarded: false, at: date)
+        state = .refill
+        finishedAt = date
+        remainingPercent = 0
+    }
+
+    /// «Выбросила»: сразу в архив, без вопросов.
+    func markDiscarded(at date: Date = .now) {
+        closeCurrentPack(discarded: true, at: date)
+        state = .archived
+        finishedAt = date
+    }
+
+    /// «Купила снова»: та же карточка (название, бренд, оттенок, фото, оценки, любимое, отметки),
+    /// новая закрытая упаковка с новыми датами — снова на полке как «Новое».
+    func buyAgain(purchaseDate date: Date, expiry: Date?) {
+        if !packHistory.contains(where: { $0.number == packCount }), state.isActive == false {
+            closeCurrentPack(discarded: false, at: finishedAt ?? .now)
+        }
+        packCount += 1
+        state = .closed
+        openingDate = nil
+        purchaseDate = date
+        expiryDate = expiry
+        finishedAt = nil
+        renewedAt = .now
+        remainingPercent = 100
+        lastUsedAt = nil
+    }
+
+    /// «Ещё одна такая»: отдельная закрытая карточка — всё то же, кроме дат.
+    func spareCopy() -> Product {
+        let copy = duplicate()
+        copy.state = .closed
+        copy.openingDate = nil
+        copy.expiryDate = nil
+        copy.purchaseDate = nil
+        copy.lastUsedAt = nil
+        copy.finishedAt = nil
+        copy.renewedAt = nil
+        copy.remainingPercent = 100
+        copy.packCount = 1
+        copy.packHistoryData = nil
+        copy.createdAt = .now
+        return copy
+    }
+
+    /// Любимое, которое закончилось меньше месяца назад: показываем в «Нет на полке» с «Купить снова?».
+    /// Через месяц уходит в архив и пропадает из «Любимого» (признак «любимое» не стираем).
+    var isRecentlyGone: Bool {
+        guard !isOnShelf, let finishedAt else { return false }
+        let days = Calendar.current.dateComponents([.day], from: finishedAt, to: .now).day ?? 0
+        return days < Lifecycle.goneFavoriteDays
+    }
+
+    /// Сколько дней осталось до автоархива из «Обновить» (nil — не уйдёт сам).
+    var daysUntilAutoArchive: Int? {
+        guard state == .refill, let finishedAt, let limit = Lifecycle.refillDays else { return nil }
+        let calendar = Calendar.current
+        let passed = calendar.dateComponents([.day], from: calendar.startOfDay(for: finishedAt),
+                                             to: calendar.startOfDay(for: .now)).day ?? 0
+        return max(limit - passed, 0)
+    }
+
+    /// «250 мл», «12 шт», «3,5 г» или nil.
+    var volumeText: String? {
+        guard let volumeValue, volumeValue > 0 else { return nil }
+        let number = volumeValue.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "ru_RU")))
+        return "\(number) \(volumeUnit)"
+    }
+
+    /// «1 290 ₽» или nil.
+    var priceText: String? {
+        guard let price, price > 0 else { return nil }
+        // Валюта — из настройки профиля (одна на все цены), см. «Валюта».
+        let code = Lifecycle.defaultCurrency
+        return price.formatted(.currency(code: code).precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
+    }
+
+    /// Серая строка «1 290 ₽ · Золотое яблоко» (nil, если нечего показать).
+    var priceShopLine: String? {
+        let shopName = shop.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = [priceText, shopName.isEmpty ? nil : shopName].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// Ключ самой нижней категории для лимита: своя подкатегория или встроенный тип.
+    var limitKey: String {
+        if !customCategoryID.isEmpty { return "custom:" + customCategoryID }
+        return hasCategory ? "type:" + category.rawValue : "type:none"
+    }
+}
+
+enum Lifecycle {
+    /// Ключ настройки «Сколько держать в „Обновить“» (дни; 0 — не убирать). Настройка — Pro.
+    static let refillDaysKey = "refill-days"
+    static let refillOptions: [Int] = [14, 30, 90, 0]
+    static let defaultRefillDays = 30
+
+    static func refillTitle(_ days: Int) -> String {
+        switch days {
+        case 0: "Никогда"
+        case 14: "2 недели"
+        case 30: "Месяц"
+        case 90: "3 месяца"
+        default: "\(days) \(BloomFormat.days(days))"
+        }
+    }
+
+    /// Срок в «Обновить» с учётом Pro; nil — не убирать.
+    static var refillDays: Int? {
+        guard ProAccess.isPro else { return defaultRefillDays }
+        let stored = UserDefaults.standard.object(forKey: refillDaysKey) as? Int ?? defaultRefillDays
+        return stored == 0 ? nil : stored
+    }
+
+    /// Валюта цены: из настройки «Валюта» в профиле, пусто — как в телефоне.
+    static let currencyKey = "currency-code"
+    static var defaultCurrency: String {
+        let chosen = UserDefaults.standard.string(forKey: currencyKey) ?? ""
+        return chosen.isEmpty ? (Locale.current.currency?.identifier ?? "RUB") : chosen
+    }
+    static let currencyOptions: [(code: String, title: String)] = [
+        ("RUB", "₽ Рубль"), ("USD", "$ Доллар"), ("EUR", "€ Евро"), ("KZT", "₸ Тенге"), ("UAH", "₴ Гривна"),
+        ("BYN", "Br Белорусский рубль"), ("GBP", "£ Фунт"), ("JPY", "¥ Иена"), ("CNY", "¥ Юань"), ("KRW", "₩ Вона"),
+        ("TRY", "₺ Лира"), ("PLN", "zł Злотый"), ("BRL", "R$ Реал"), ("GEL", "₾ Лари"), ("AED", "AED Дирхам"),
+    ]
+
+    /// Через сколько дней любимое из «Нет на полке» уходит в архив (и из «Любимого»).
+    static let goneFavoriteDays = 30
+
+    /// Переносит в архив всё, что пролежало в «Обновить» дольше срока. Вызывать при запуске и возврате в приложение.
+    @MainActor
+    static func sweep(context: ModelContext, now: Date = .now) {
+        guard let limit = refillDays else { return }
+        let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
+        var changed = false
+        let calendar = Calendar.current
+        // Старые архивные карточки без даты окончания получают её сейчас — от неё считается месяц в «Нет на полке».
+        for product in products where product.state.isArchived && product.finishedAt == nil {
+            product.finishedAt = now
+            changed = true
+        }
+        for product in products where product.state == .refill {
+            let finished = product.finishedAt ?? now
+            if product.finishedAt == nil { product.finishedAt = now; changed = true; continue }
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: finished),
+                                               to: calendar.startOfDay(for: now)).day ?? 0
+            if days >= limit {
+                product.state = .archived
+                changed = true
+            }
+        }
+        if changed { try? context.save() }
+    }
+
+    // MARK: Лимит бесплатной версии
+
+    static let freeLimit = 5
+
+    /// Можно ли положить на полку ещё одно средство этого типа (без Pro — до 5 в самой нижней категории).
+    @MainActor
+    static func canAdd(key: String, context: ModelContext, excluding: Product? = nil) -> Bool {
+        guard !ProAccess.isPro else { return true }
+        return count(key: key, context: context, excluding: excluding) < freeLimit
+    }
+
+    @MainActor
+    static func count(key: String, context: ModelContext, excluding: Product? = nil) -> Int {
+        let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
+        return products.filter {
+            $0.isOnShelf && $0.limitKey == key && $0.persistentModelID != excluding?.persistentModelID
+        }.count
+    }
+
+    static func limitKey(category: ProductCategory?, customCategoryID: String) -> String {
+        if !customCategoryID.isEmpty { return "custom:" + customCategoryID }
+        guard let category else { return "type:none" }
+        return "type:" + category.rawValue
+    }
+}
+
+// MARK: - Отменить «Закончилось» / «Выбросила»
+
+/// Тихий тост «Отменить» на 5 секунд после «Закончилось» и «Выбросила».
+@MainActor
+final class UndoCenter: ObservableObject {
+    static let shared = UndoCenter()
+    struct Item: Identifiable {
+        let id = UUID()
+        let message: String
+        let undo: () -> Void
+    }
+    @Published private(set) var item: Item?
+    private var hideTask: Task<Void, Never>?
+
+    func offer(_ message: String, undo: @escaping () -> Void) {
+        ToastWindow.install()
+        item = Item(message: message, undo: undo)
+        hideTask?.cancel()
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            self?.item = nil
+        }
+    }
+
+    func performUndo() {
+        item?.undo()
+        item = nil
+        hideTask?.cancel()
+    }
+
+    func clear() { item = nil }
+}
+
+extension Product {
+    private struct LifecycleSnapshot {
+        var state: ProductState, finishedAt: Date?, remaining: Int, history: Data?
+    }
+
+    /// «Закончилось» с возможностью отменить.
+    @MainActor
+    func finishWithUndo() {
+        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        markFinished()
+        UndoCenter.shared.offer("«\(displayName)» — в «Обновить»") { [weak self] in self?.restore(snap) }
+    }
+
+    /// «Выбросила» с возможностью отменить.
+    @MainActor
+    func discardWithUndo() {
+        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        markDiscarded()
+        UndoCenter.shared.offer("«\(displayName)» — в архиве") { [weak self] in self?.restore(snap) }
+    }
+
+    private func restore(_ snap: LifecycleSnapshot) {
+        state = snap.state
+        finishedAt = snap.finishedAt
+        remainingPercent = snap.remaining
+        packHistoryData = snap.history
+        try? modelContext?.save()
+    }
+}

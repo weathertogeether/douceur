@@ -17,18 +17,19 @@ struct FavoritesView: View {
     @Query(sort: \Product.createdAt, order: .reverse) private var products: [Product]
     @State private var filter: FavoritesFilter = .all
     @State private var buyAgainProduct: Product?
-    @State private var addedName: String?
 
     private static func key(_ product: Product) -> String {
         product.brandKey + "|" + Brand.key(for: product.name)
     }
 
     /// Любимое = isFavorite или отношение «Любимое». Повторные покупки одного средства схлопываются в одну карточку.
-    private var favorites: [FavoriteItem] {
-        let counts = Dictionary(grouping: products, by: Self.key).mapValues(\.count)
+    private var allFavorites: [FavoriteItem] {
+        let counts = Dictionary(grouping: products, by: Self.key).mapValues { $0.map(\.packCount).reduce(0, +) }
         var seen = Set<String>()
         var result: [FavoriteItem] = []
-        for product in products where product.isFavorite || product.attitude == .favorite {
+        // Сначала то, что на полке: если такое же средство есть и в архиве, показываем живую карточку.
+        let ordered = products.filter(\.isOnShelf) + products.filter { !$0.isOnShelf }
+        for product in ordered where product.isFavorite || product.attitude == .favorite {
             let key = Self.key(product)
             guard seen.insert(key).inserted else { continue }
             result.append(FavoriteItem(product: product, timesBought: counts[key] ?? 1))
@@ -36,15 +37,20 @@ struct FavoritesView: View {
         return result
     }
 
-    private func items(for filter: FavoritesFilter) -> [FavoriteItem] {
+    /// Любимое на полке.
+    private var favorites: [FavoriteItem] { allFavorites.filter { $0.product.isOnShelf } }
+    /// Любимое, которое закончилось («Обновить» или архив): «Нет на полке · Купить снова?».
+    private var gone: [FavoriteItem] { applyFilter(allFavorites.filter { !$0.product.isOnShelf && $0.product.isRecentlyGone }) }
+
+    private func applyFilter(_ list: [FavoriteItem]) -> [FavoriteItem] {
         switch filter {
-        case .all: favorites
-        case .care: favorites.filter { $0.product.category.group == .care }
-        case .makeup: favorites.filter { $0.product.category.group == .makeup }
+        case .all: list
+        case .care: list.filter { $0.product.category.group == .care }
+        case .makeup: list.filter { $0.product.category.group == .makeup }
         }
     }
 
-    private var filtered: [FavoriteItem] { items(for: filter) }
+    private var filtered: [FavoriteItem] { applyFilter(favorites) }
 
     /// Лучшее на полке: выше оценка, затем чаще покупали, затем недавно пользовались.
     private var best: FavoriteItem? {
@@ -62,13 +68,14 @@ struct FavoritesView: View {
 
     var body: some View {
         NavigationStack {
+          ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     BloomTitle(title: "Любимое")
                         .padding(.top, 12)
 
-                    if favorites.isEmpty {
-                        emptyState("Пока пусто")
+                    if allFavorites.isEmpty {
+                        emptyState("Нажмите на сердечко в карточке средства — оно появится здесь")
                     } else {
                         chips
                         if let best {
@@ -78,7 +85,7 @@ struct FavoritesView: View {
                             .buttonStyle(.plain)
                         }
                         if filtered.isEmpty {
-                            emptyState("Пока пусто")
+                            if gone.isEmpty { emptyState("Пока пусто") }
                         } else {
                             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                                 ForEach(rest) { item in
@@ -89,29 +96,23 @@ struct FavoritesView: View {
                                 }
                             }
                         }
+                        if !gone.isEmpty { goneBlock.padding(.top, 8).id("gone") }
                     }
                 }
                 .padding(.horizontal, 24)
                 // Запас под нижнее меню.
-                .padding(.bottom, 110)
+                .padding(.bottom, BloomInsets.tabBar)
             }
             .background { BloomBackground() }
             .toolbar(.hidden, for: .navigationBar)
-            .confirmationDialog("Купить снова?",
-                                isPresented: Binding(get: { buyAgainProduct != nil }, set: { if !$0 { buyAgainProduct = nil } }),
-                                titleVisibility: .visible,
-                                presenting: buyAgainProduct) { product in
-                Button("Добавить новую упаковку") { buyAgain(product) }
-                Button("Отмена", role: .cancel) {}
-            } message: { product in
-                Text("На полку добавится закрытая упаковка «\(product.displayName)» с сегодняшней датой покупки")
+            .sheet(item: $buyAgainProduct) { BuyAgainSheet(product: $0) }
+            .onAppear {
+                // Только для проверки в симуляторе: `-favorites-gone` прокручивает к «Нет на полке».
+                if ProcessInfo.processInfo.arguments.contains("-favorites-gone") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("gone", anchor: .center) }
+                }
             }
-            .alert("Добавлено на полку",
-                   isPresented: Binding(get: { addedName != nil }, set: { if !$0 { addedName = nil } })) {
-                Button("Хорошо", role: .cancel) {}
-            } message: {
-                Text(addedName ?? "")
-            }
+          }
         }
     }
 
@@ -141,26 +142,12 @@ struct FavoritesView: View {
                         .font(.app(size: 17, weight: .semibold))
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
+                    if !product.brand.isEmpty {
+                        Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomAuraText).lineLimit(1)
+                    }
                     if product.rating > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "star.fill").font(.system(size: 12, weight: .semibold))
-                            Text(Double(product.rating).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "ru_RU"))))
-                                .font(.app(size: 13, weight: .medium))
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel("Оценка \(product.rating)")
+                        RatingInline(rating: Double(product.rating))
                     }
-                    Button { buyAgainProduct = product } label: {
-                        Text("Купить снова")
-                            .font(.app(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 18)
-                            .frame(minHeight: 44)
-                            .background(Color.bloomInk, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 2)
-                    .accessibilityHint("Добавит новую упаковку на полку")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -205,23 +192,51 @@ struct FavoritesView: View {
             .background(Color.white, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
-    // MARK: Действия
-
-    /// Новая закрытая упаковка того же средства.
-    private func buyAgain(_ product: Product) {
-        let copy = product.duplicate()
-        copy.state = .closed
-        copy.openingDate = nil
-        copy.expiryDate = nil
-        copy.purchaseDate = .now
-        copy.lastUsedAt = nil
-        copy.shipment = nil
-        copy.isBrandGift = false
-        copy.source = .bought
-        copy.createdAt = .now
-        modelContext.insert(copy)
-        try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        addedName = "«\(product.displayName)» ждёт на полке закрытой упаковкой"
+    /// «Нет на полке»: любимое закончилось. Не утверждаем — спрашиваем: «Купить снова?»
+    private var goneBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Нет на полке")
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(gone.enumerated()), id: \.element.id) { i, item in
+                    if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                    HStack(spacing: 12) {
+                        NavigationLink(destination: ProductDetailView(product: item.product)) {
+                            HStack(spacing: 12) {
+                                ProductThumb(product: item.product, size: CGSize(width: 44, height: 44), radius: 14)
+                                    .opacity(0.85)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(item.product.displayName).font(.app(size: 17, weight: .semibold))
+                                        .foregroundStyle(Color.bloomInk).lineLimit(1)
+                                    Text(item.product.brand.isEmpty ? item.product.category.title : item.product.brand)
+                                        .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                                }
+                                Spacer(minLength: 4)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Button { buyAgainProduct = item.product } label: {
+                            Text("Купить снова?")
+                                .font(.app(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.bloomInk)
+                                .padding(.horizontal, 14)
+                                .frame(height: 34)
+                                .overlay(Capsule().strokeBorder(Color.bloomInk, lineWidth: 1.2))
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Вернёт карточку на полку с новыми датами")
+                    }
+                    .frame(minHeight: 64)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomCardShadow()
+        }
     }
 }

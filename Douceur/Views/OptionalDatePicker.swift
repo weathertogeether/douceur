@@ -14,7 +14,7 @@ struct OptionalDatePicker: View {
     }
 
     var body: some View {
-        Toggle(title, isOn: enabled)
+        Toggle(title, isOn: enabled).toggleStyle(InkToggleStyle())
         if date != nil {
             DatePicker(
                 "Дата",
@@ -25,7 +25,7 @@ struct OptionalDatePicker: View {
                 displayedComponents: .date
             )
             .labelsHidden()
-            .tint(Color.appViolet)
+            .tint(Color.bloomInk)
         }
     }
 }

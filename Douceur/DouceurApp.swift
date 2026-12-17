@@ -4,6 +4,8 @@ import SwiftData
 
 @main
 struct DouceurApp: App {
+    @UIApplicationDelegateAdaptor(DouceurAppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
 
     init() {
@@ -36,8 +38,19 @@ struct DouceurApp: App {
             RootView()
                 .environment(\.locale, Locale(identifier: "ru_RU"))
                 .toggleStyle(AppToggleStyle())
-                .tint(Color.appViolet)
+                .tint(Color.bloomInk)
         }
         .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            // Уходя в фон, сверяем напоминания с последними правками.
+            // Вернулись в приложение — убираем в архив то, что пролежало в «Обновить» дольше срока.
+            if phase == .active {
+                Lifecycle.sweep(context: container.mainContext)
+            }
+            if phase == .background {
+                let context = container.mainContext
+                Task { await ExpiryReminders.shared.rescheduleAll(context: context) }
+            }
+        }
     }
 }

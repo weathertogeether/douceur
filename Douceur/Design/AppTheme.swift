@@ -11,10 +11,12 @@ extension Color {
     static let appAmber = Color(red: 0.74, green: 0.44, blue: 0.20)
     static let appDotEmpty = Color(red: 0.64, green: 0.61, blue: 0.72)
     static let appWarmPink = Color(red: 242.0 / 255.0, green: 186.0 / 255.0, blue: 175.0 / 255.0)
-    static let appOrchid = Color(red: 0.82, green: 0.38, blue: 0.54)
-    static let appViolet = Color(red: 0.26, green: 0.20, blue: 0.44)
+    /// Раньше розово-лиловый; по решению основательницы — без фиолетового и ярко-розового.
+    static let appOrchid = Color(red: 0.086, green: 0.082, blue: 0.11)
+    /// Акцент приложения — чёрный (фиолетовый убран).
+    static let appViolet = Color(red: 0.086, green: 0.082, blue: 0.11)
     static let appBlush = Color(red: 1.0, green: 0.92, blue: 0.94)
-    static let appLavender = Color(red: 0.94, green: 0.91, blue: 0.99)
+    static let appLavender = Color(red: 0.949, green: 0.949, blue: 0.957)
     static let appNewGreen = Color(red: 0.20, green: 0.64, blue: 0.38)
 }
 
@@ -52,7 +54,10 @@ extension Font {
         let ui = AppFont.uiFont(family: family, size: size, weight: weight)
         // Если шрифт по какой-то причине не загрузился, остаётся системный, а не пустой текст.
         guard ui.familyName == family else { return .system(size: size, weight: weight) }
-        return Font(ui)
+        // Крупный шрифт из настроек iPhone (BUG-17). Рост ограничен: у плиток фиксированная высота,
+        // без потолка AX-размеры ломают вёрстку. Крупные заголовки растут меньше.
+        let cap = size >= 22 ? size * 1.3 : size * 1.5
+        return Font(UIFontMetrics.default.scaledFont(for: ui, maximumPointSize: cap))
     }
 }
 

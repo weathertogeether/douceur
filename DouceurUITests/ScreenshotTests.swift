@@ -4,7 +4,7 @@ import XCTest
 /// Папка вывода: переменная DOUCEUR_SHOTS_DIR или /tmp/douceur-shots.
 final class ScreenshotTests: XCTestCase {
     private var variant: String { ProcessInfo.processInfo.environment["FONT_VARIANT"] ?? "" }
-    private var outDir: String { "/private/tmp/claude-501/s/097364913407/scratchpad/shots" + (variant.isEmpty ? "" : "-f\(variant)") }
+    private var outDir: String { (NSTemporaryDirectory() + "douceur-shots") + (variant.isEmpty ? "" : "-f\(variant)") }
     private var extraArgs: [String] { variant.isEmpty ? [] : ["-font-variant", variant] }
 
     @MainActor

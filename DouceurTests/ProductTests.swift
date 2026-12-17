@@ -80,9 +80,11 @@ final class ProductTests: XCTestCase {
         XCTAssertTrue(cleansing.contains { $0.key == "tightness" && $0.lowerIsBetter })
 
         let foundation = MetricCatalog.definitions(for: .foundation)
-        XCTAssertTrue(foundation.contains { $0.key == "density" })
+        // «Плотность» убрали — дублировала «Покрытие».
+        XCTAssertFalse(foundation.contains { $0.key == "density" })
         XCTAssertTrue(foundation.contains { $0.key == "coverage" })
-        XCTAssertTrue(MetricCatalog.definitions(for: nil).isEmpty)
+        // Без типа — общий набор, чтобы было что оценить (BUG-16).
+        XCTAssertEqual(MetricCatalog.definitions(for: nil).map(\.key).sorted(), ["comfort", "longevity"])
     }
 
     @MainActor
@@ -170,7 +172,7 @@ final class ProductTests: XCTestCase {
         let image = try XCTUnwrap(renderer.uiImage)
         XCTAssertGreaterThan(image.size.height, image.size.width)
         if let data = image.pngData() {
-            try? data.write(to: URL(fileURLWithPath: "/private/tmp/claude-501/s/097364913407/scratchpad/shots/20-share-card.png"))
+            try? data.write(to: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("20-share-card.png"))
         }
     }
 }

@@ -32,6 +32,13 @@ struct AddProductView: View {
     @State private var selectedShipmentID: PersistentIdentifier?
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
+    @State private var shade = ""
+    @State private var shadeHex = ""
+    @State private var showsShadePicker = false
+    @State private var volumeText = ""
+    @State private var volumeUnit = VolumeUnit.ml.rawValue
+    @State private var showsLimit = false
+    @State private var showsDiscard = false
 
     // Шаги и выбор раздела
     @State private var step: Int
@@ -43,19 +50,30 @@ struct AddProductView: View {
     @State private var confirmedBrand: String
     @FocusState private var focus: Field?
 
-    private enum AddKind: Hashable { case care, makeup, travel }
+    private enum AddKind: Hashable { case care, makeup }
     private enum Field: Hashable { case name, brand }
     private enum DateRow: Hashable { case opened, expiry }
 
-    init(prefilledBrand: String = "", prefilledCategory: ProductCategory? = nil, prefilledCustomCategoryID: String = "") {
+    /// `prefilledSection` — открыть первый шаг сразу в нужной зоне, не выбирая тип за человека (BUG-07);
+    /// `prefilledTravel` — «+» из «В поездку» сразу ставит отметку (BUG-06).
+    init(prefilledBrand: String = "", prefilledCategory: ProductCategory? = nil, prefilledCustomCategoryID: String = "",
+         prefilledSection: ShelfSection? = nil, prefilledTravel: Bool = false) {
         _customCategoryID = State(initialValue: prefilledCustomCategoryID)
         _brand = State(initialValue: prefilledBrand)
         _confirmedBrand = State(initialValue: prefilledBrand)
         _category = State(initialValue: prefilledCategory)
+        _isTravel = State(initialValue: prefilledTravel)
         let hasPrefill = prefilledCategory != nil || !prefilledCustomCategoryID.isEmpty
         _step = State(initialValue: hasPrefill ? 2 : 1)
-        _kind = State(initialValue: prefilledCategory?.group == .makeup ? .makeup : .care)
-        _area = State(initialValue: prefilledCategory?.area ?? .face)
+        let group = prefilledCategory?.group ?? prefilledSection?.group
+        _kind = State(initialValue: group == .makeup ? .makeup : .care)
+        _area = State(initialValue: prefilledCategory?.area ?? prefilledSection?.area ?? .face)
+    }
+
+    /// Что-то уже введено — крестик спросит «Не сохранять?».
+    private var isDirty: Bool {
+        !trimmedName.isEmpty || !trimmedBrand.isEmpty || photoData != nil || openingDate != nil || expiryDate != nil
+            || !storageLocation.isEmpty || !comment.isEmpty || !volumeText.isEmpty
     }
 
     var body: some View {
@@ -68,11 +86,22 @@ struct AddProductView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear(perform: syncSectionFromCustomCategory)
+        .onAppear {
+            syncSectionFromCustomCategory()
+            // Для проверки в симуляторе: открыть первый шаг даже с подставленным типом.
+            if ProcessInfo.processInfo.arguments.contains("-add-step1") { step = 1 }
+            if ProcessInfo.processInfo.arguments.contains("-add-more") { showsMoreDetails = true }
+            if ProcessInfo.processInfo.arguments.contains("-add-limit") { showsLimit = true }
+        }
+        .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: limitTypeTitle) }
+        .sheet(isPresented: $showsDiscard) {
+            DiscardConfirmSheet { dismiss() }
+        }
+        .interactiveDismissDisabled(isDirty)
         .onChange(of: photoItem) { _, item in
             Task {
                 if let data = try? await item?.loadTransferable(type: Data.self) {
-                    photoData = data
+                    photoData = ProductPhoto.prepared(data) ?? data
                 }
             }
         }
@@ -97,7 +126,7 @@ struct AddProductView: View {
     private var stepOne: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                topBar(leading: "xmark", leadingLabel: "Закрыть") { dismiss() } trailing: {
+                topBar(leading: "xmark", leadingLabel: "Закрыть") { close() } trailing: {
                     NavigationLink {
                         CategoryPickerView(selection: $category, customCategoryID: $customCategoryID)
                     } label: {
@@ -114,16 +143,25 @@ struct AddProductView: View {
                 BloomTitle(title: "Что это за средство?")
                     .padding(.top, 4)
 
-                BloomSegmented(options: [(AddKind.care, "Уход"), (.makeup, "Косметичка"), (.travel, "Путешествия")],
+                BloomSegmented(options: [(AddKind.care, "Уход"), (.makeup, "Косметичка")],
                                selection: $kind)
+                    .onChange(of: kind) { _, newKind in
+                        let areas = (newKind == .makeup ? BeautyGroup.makeup : .care).areas
+                        if !areas.contains(area) { area = .face }
+                    }
 
-                HStack(spacing: 8) {
-                    ForEach([BeautyArea.face, .hair, .body]) { item in
-                        BloomChip(title: item.title, isOn: area == item) {
-                            withAnimation(.snappy) { area = item }
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach((kind == .makeup ? BeautyGroup.makeup : .care).areas) { item in
+                            BloomChip(title: item.title, isOn: area == item) {
+                                withAnimation(.snappy) { area = item }
+                            }
                         }
                     }
+                    .padding(.horizontal, 24)
                 }
+                .scrollIndicators(.hidden)
+                .padding(.horizontal, -24)
 
                 typeGrid
 
@@ -144,8 +182,13 @@ struct AddProductView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) {
-            bottomAction(title: "Дальше", showsArrow: true, isEnabled: true) {
-                goTo(step: 2)
+            bottomAction(title: "Дальше", showsArrow: true, isEnabled: hasSelection, hint: "Выберите тип") {
+                // Тип уже выбран и в нём 5 средств — мягко предлагаем Pro до заполнения формы.
+                if hasSelection, !Lifecycle.canAdd(key: limitKey, context: modelContext) {
+                    showsLimit = true
+                } else {
+                    goTo(step: 2)
+                }
             }
         }
     }
@@ -156,11 +199,7 @@ struct AddProductView: View {
 
     /// Типы раздела: сначала основные, затем свои категории, в конце «Другое».
     private var gridCategories: [ProductCategory] {
-        let order: [ProductCategory] = [.serum, .cream, .spf, .toner, .mask, .cleanser, .faceScrub, .eyeCream, .faceOil]
-        let base = currentSection.categories.sorted { a, b in
-            (order.firstIndex(of: a) ?? Int.max) < (order.firstIndex(of: b) ?? Int.max)
-        }
-        return base
+        currentSection.categories
     }
 
     private var gridCustom: [CustomCategory] {
@@ -178,22 +217,23 @@ struct AddProductView: View {
 
     private var typeGrid: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-        let tints: [BloomTint] = [.lavender, .pink, .peach, .mint, .violet, .blue]
+        // Фон значков — цвет зоны (лицо, глаза, губы…), а не случайный по плиткам.
+        let zone = ZoneTint.background(group: currentSection.group, area: currentSection.area)
         return LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(Array(gridCategories.enumerated()), id: \.element) { index, item in
-                typeTile(title: item.title, icon: item.systemImage, tint: tints[index % tints.count],
+            ForEach(gridCategories) { item in
+                typeTile(title: item.title, icon: item.systemImage, background: zone,
                          isOn: customCategoryID.isEmpty && category == item) {
                     category = item
                     customCategoryID = ""
                 }
             }
             ForEach(gridCustom) { custom in
-                typeTile(title: custom.title, icon: "folder", tint: .lavender, isOn: customCategoryID == custom.id) {
+                typeTile(title: custom.title, icon: "folder", background: zone, isOn: customCategoryID == custom.id) {
                     category = nil
                     customCategoryID = custom.id
                 }
             }
-            typeTile(title: ProductCategory.other.title, icon: "plus", tint: .mint,
+            typeTile(title: ProductCategory.other.title, icon: "plus", background: Color.bloomCanvas,
                      isOn: customCategoryID.isEmpty && category == .other) {
                 category = .other
                 customCategoryID = ""
@@ -201,13 +241,18 @@ struct AddProductView: View {
         }
     }
 
-    private func typeTile(title: String, icon: String, tint: BloomTint, isOn: Bool, action: @escaping () -> Void) -> some View {
+    private func typeTile(title: String, icon: String, background: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button {
             withAnimation(.snappy) { action() }
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
             VStack(spacing: 8) {
-                SoftIcon(systemName: icon, tint: tint, size: 40)
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(ZoneTint.ink)
+                    .frame(width: 40, height: 40)
+                    .background(background, in: Circle())
+                    .accessibilityHidden(true)
                 // Две строки всегда: плитки одной высоты, длинные подписи не обрезаются.
                 Text(title)
                     .font(.app(size: 13, weight: isOn ? .semibold : .medium))
@@ -299,7 +344,21 @@ struct AddProductView: View {
                     bloomTextField("Начните вводить", text: $brand, field: .brand)
                         .submitLabel(.done)
                         .onSubmit { confirmedBrand = brand; focus = nil }
-                    if showsBrandSuggestions { brandSuggestions }
+                    if showsBrandSuggestions {
+                        brandSuggestions
+                    } else if !favoriteBrands.isEmpty {
+                        favoriteBrandChips
+                    }
+                }
+
+                if isMakeupSelection {
+                    ShadeRow(shade: shade, shadeHex: shadeHex, placeholder: "Необязательно", titleSize: 17) {
+                        focus = nil
+                        showsShadePicker = true
+                    }
+                    .padding(.horizontal, 16)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .padding(.top, 4)
                 }
 
                 fieldLabel("Срок после вскрытия").padding(.top, 4)
@@ -315,25 +374,53 @@ struct AddProductView: View {
                     }
                 }
                 .scrollIndicators(.hidden)
+                Text("Значок открытой баночки на упаковке, например 12M")
+                    .font(.app(size: 13))
+                    .foregroundStyle(Color.bloomMuted)
+                    .padding(.leading, 4)
+                    .padding(.top, -4)
 
                 datesCard
+
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Беру в поездки").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text("Появится в «В поездку» на полке").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    }
+                    Spacer(minLength: 8)
+                    Toggle("Беру в поездки", isOn: $isTravel).toggleStyle(InkToggleStyle())
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+
                 moreDetails
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 16)
+            .padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .sheet(isPresented: $showsShadePicker) {
+            ShadePickerSheet(shade: $shade, shadeHex: $shadeHex)
+        }
         .safeAreaInset(edge: .bottom) {
-            bottomAction(title: "Сохранить на полку", showsArrow: false,
-                         isEnabled: !trimmedName.isEmpty, action: save)
+            // Пока открыта клавиатура, кнопка не поднимается поверх подсказок брендов (BUG-03).
+            if focus == nil {
+                bottomAction(title: "Сохранить на полку", showsArrow: false,
+                             isEnabled: !trimmedName.isEmpty, hint: "Введите название", action: save)
+            }
         }
     }
 
     private var typeChip: some View {
         Button { goTo(step: 1) } label: {
             HStack(spacing: 12) {
-                SoftIcon(systemName: selectedIcon, tint: .lavender, size: 40)
+                Image(systemName: selectedIcon)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(ZoneTint.ink)
+                    .frame(width: 40, height: 40)
+                    .background(selectedZoneColor, in: Circle())
                 Text(selectedTypeTitle)
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
@@ -354,7 +441,21 @@ struct AddProductView: View {
         .accessibilityLabel("Тип: \(selectedTypeTitle). Изменить")
     }
 
+    /// Оттенок предлагаем для косметички: тип макияжа или своя подкатегория в разделе макияжа.
+    private var isMakeupSelection: Bool {
+        if let custom = customCategories.first(where: { $0.id == customCategoryID }) {
+            return custom.sectionKey.hasPrefix(BeautyGroup.makeup.rawValue)
+        }
+        if let category { return category.group == .makeup }
+        return kind == .makeup
+    }
+
     private var hasSelection: Bool { category != nil || !customCategoryID.isEmpty }
+
+    private var selectedZoneColor: Color {
+        if let category, let area = category.area { return ZoneTint.background(group: category.group, area: area) }
+        return ZoneTint.background(group: currentSection.group, area: currentSection.area)
+    }
 
     private var selectedIcon: String {
         if !customCategoryID.isEmpty { return "folder" }
@@ -367,11 +468,10 @@ struct AddProductView: View {
             parts.append(custom.title)
         } else if let category {
             parts.append(category.title)
-            if let area = category.area { parts.append(area.title.lowercased()) }
+            if let area = category.area { parts.append(area.inlineTitle) }
         } else {
             parts.append("Тип не выбран")
         }
-        if isTravel { parts.append("в путешествия") }
         return parts.joined(separator: " · ")
     }
 
@@ -388,6 +488,7 @@ struct AddProductView: View {
         guard !query.isEmpty else { return [] }
         let hits = brands.filter { $0.key.contains(query) }
         return hits.sorted { a, b in
+            if a.isFavorite != b.isFavorite { return a.isFavorite }
             let ap = a.key.hasPrefix(query), bp = b.key.hasPrefix(query)
             if ap != bp { return ap }
             let ac = productCount(for: a), bc = productCount(for: b)
@@ -399,6 +500,39 @@ struct AddProductView: View {
 
     private func productCount(for brand: Brand) -> Int {
         products.reduce(0) { $0 + (Brand.key(for: $1.brand) == brand.key ? 1 : 0) }
+    }
+
+    private var favoriteBrands: [Brand] {
+        brands.filter(\.isFavorite)
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// Любимые бренды — быстрый выбор под полем.
+    private var favoriteBrandChips: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
+                Image(systemName: "heart.fill").font(.system(size: 10, weight: .semibold))
+                Text("Любимые").font(.app(size: 13, weight: .medium))
+            }
+            .foregroundStyle(Color.bloomMuted)
+            .padding(.leading, 4)
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(favoriteBrands) { item in
+                        BloomChip(title: item.name, isOn: Brand.key(for: brand) == item.key) {
+                            brand = item.name
+                            confirmedBrand = item.name
+                            focus = nil
+                            UISelectionFeedbackGenerator().selectionChanged()
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+            }
+            .padding(.horizontal, -24)
+            .scrollIndicators(.hidden)
+        }
+        .padding(.top, 2)
     }
 
     private var brandSuggestions: some View {
@@ -498,8 +632,8 @@ struct AddProductView: View {
                 if editingDate == row {
                     editingDate = nil
                 } else {
+                    // Только раскрываем: дату ставит явное «Вскрыто сегодня» или выбор в календаре (BUG-14).
                     editingDate = row
-                    if row == .opened, openingDate == nil { openingDate = .now }
                 }
             }
         } label: {
@@ -520,7 +654,30 @@ struct AddProductView: View {
         .buttonStyle(.plain)
     }
 
+    @ViewBuilder
     private func dateEditor(date: Binding<Date?>, clearTitle: String) -> some View {
+        if date.wrappedValue == nil {
+            HStack(spacing: 10) {
+                Button {
+                    withAnimation(.snappy) { date.wrappedValue = Calendar.current.startOfDay(for: .now) }
+                } label: {
+                    Text(editingDate == .opened ? "Вскрыто сегодня" : "Указать дату")
+                        .font(.app(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 40)
+                        .background(Color.bloomInk, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                Spacer()
+            }
+            .padding(.bottom, 12)
+        } else {
+            dateEditorPicker(date: date, clearTitle: clearTitle)
+        }
+    }
+
+    private func dateEditorPicker(date: Binding<Date?>, clearTitle: String) -> some View {
         HStack {
             DatePicker("Дата",
                        selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
@@ -572,6 +729,29 @@ struct AddProductView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Divider().overlay(Color.bloomLine)
 
+                    HStack(spacing: 10) {
+                        Text("Объём").font(.app(size: 15))
+                        TextField("", text: $volumeText, prompt: Text("необязательно").foregroundStyle(Color.bloomMuted))
+                            .keyboardType(.decimalPad)
+                            .font(.app(size: 15))
+                            .multilineTextAlignment(.trailing)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(Color.bloomCanvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .accessibilityLabel("Объём")
+                        Picker("Единица", selection: $volumeUnit) {
+                            ForEach(VolumeUnit.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 120)
+                    }
+
+                    HStack {
+                        Text("Откуда").font(.app(size: 15))
+                        Spacer()
+                        SourceSegmented(isGift: $isBrandGift).frame(width: 190)
+                    }
+
                     HStack {
                         Text("Статус").font(.app(size: 15))
                         Spacer()
@@ -611,9 +791,7 @@ struct AddProductView: View {
                     .font(.app(size: 15))
 
                     Group {
-                        Toggle("Путешествия", isOn: $isTravel)
                         Toggle("Любимое", isOn: $isFavorite)
-                        Toggle("Подарок от бренда", isOn: $isBrandGift)
                         if isBrandGift {
                             HStack {
                                 Text("Получение")
@@ -667,7 +845,7 @@ struct AddProductView: View {
         .padding(.top, 8)
     }
 
-    private func bottomAction(title: String, showsArrow: Bool, isEnabled: Bool,
+    private func bottomAction(title: String, showsArrow: Bool, isEnabled: Bool, hint: String,
                               action: @escaping () -> Void) -> some View {
         VStack(spacing: 10) {
             Button(action: action) {
@@ -678,7 +856,12 @@ struct AddProductView: View {
             }
             .buttonStyle(BloomPrimaryButtonStyle())
             .disabled(!isEnabled)
-            .opacity(isEnabled ? 1 : 0.4)
+            .opacity(isEnabled ? 1 : 0.25)
+            if !isEnabled {
+                Text(hint)
+                    .font(.app(size: 13))
+                    .foregroundStyle(Color.bloomMuted)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 10)
@@ -725,6 +908,7 @@ struct AddProductView: View {
             .font(.app(size: 17))
             .foregroundStyle(Color.bloomInk)
             .focused($focus, equals: field)
+            .accessibilityLabel(field == .brand ? "Бренд" : "Название")
             .autocorrectionDisabled(field == .brand)
             .textInputAutocapitalization(field == .brand ? .never : .sentences)
             .padding(.horizontal, 18)
@@ -747,10 +931,13 @@ struct AddProductView: View {
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private func close() {
+        focus = nil
+        if isDirty { showsDiscard = true } else { dismiss() }
+    }
+
     private func goTo(step newStep: Int) {
         focus = nil
-        if newStep == 2, step == 1 { isTravel = kind == .travel }
-        if newStep == 1, isTravel { kind = .travel }
         withAnimation(.snappy) { step = newStep }
     }
 
@@ -763,9 +950,20 @@ struct AddProductView: View {
         kind = section.group == .makeup ? .makeup : .care
     }
 
+    private var limitKey: String { Lifecycle.limitKey(category: category, customCategoryID: customCategoryID) }
+
+    private var limitTypeTitle: String {
+        customCategories.first { $0.id == customCategoryID }?.title ?? category?.title ?? "Средство"
+    }
+
     private func save() {
         let cleanedName = trimmedName
         guard !cleanedName.isEmpty else { return }
+        guard Lifecycle.canAdd(key: limitKey, context: modelContext) else {
+            focus = nil
+            showsLimit = true
+            return
+        }
         let cleanedBrand = trimmedBrand
         let product = Product(name: cleanedName, brand: cleanedBrand)
         product.category = category ?? .other
@@ -785,6 +983,13 @@ struct AddProductView: View {
         product.isTravel = isTravel
         product.source = isBrandGift ? .brandPR : .bought
         product.photoData = photoData
+        product.refreshPhotoPalette()
+        product.volumeValue = ProductDetailView.number(volumeText)
+        product.volumeUnit = volumeUnit
+        if isMakeupSelection {
+            product.shade = shade.trimmingCharacters(in: .whitespacesAndNewlines)
+            product.shadeHex = shadeHex
+        }
         if let selectedShipmentID {
             product.shipment = shipments.first { $0.persistentModelID == selectedShipmentID }
         }
@@ -794,8 +999,40 @@ struct AddProductView: View {
         }
         modelContext.insert(product)
         try? modelContext.save()
+        ExpiryReminders.shared.scheduleSoon(context: modelContext)
         dismiss()
         let total = (try? modelContext.fetchCount(FetchDescriptor<Product>())) ?? 0
         CelebrationCenter.shared.shelfGrew(to: total)
+    }
+}
+
+/// Своё подтверждение вместо системного алерта: «Не сохранять?» (BUG-15).
+struct DiscardConfirmSheet: View {
+    var onDiscard: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Не сохранять?").font(.display(size: 26)).foregroundStyle(Color.bloomInk)
+                .padding(.top, 24)
+            Text("Введённое пропадёт.").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+            Spacer(minLength: 8)
+            Button("Продолжить заполнять") { dismiss() }
+                .buttonStyle(BloomPrimaryButtonStyle())
+            Button {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onDiscard() }
+            } label: {
+                Text("Не сохранять").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomExpText)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+        .background(BloomBackground())
+        .presentationDetents([.height(270)])
+        .presentationCornerRadius(32)
     }
 }

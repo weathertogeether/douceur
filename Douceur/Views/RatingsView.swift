@@ -42,6 +42,7 @@ struct RatingsView: View {
                             }
                         }
                         .pickerStyle(.menu)
+                        .tint(Color.bloomInk)
                         .padding(14)
                         .background(Color.appLavender, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
@@ -125,7 +126,7 @@ struct RatingsView: View {
                     .foregroundStyle(Color.appInk)
             }
             ProgressView(value: Double(score), total: 5)
-                .tint(selectedDefinition?.lowerIsBetter == true ? Color.appOrchid : Color.appViolet)
+                .tint(Color.bloomInk)
         }
     }
 }

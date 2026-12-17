@@ -1,7 +1,8 @@
 import Foundation
 import SwiftData
 
-@MainActor
+/// Не привязан к главному потоку: при запуске работает на фоновом ModelContext,
+/// чтобы заставка не замирала (BUG-24).
 enum AppBootstrap {
     static func prepare(context: ModelContext) {
         do {
@@ -14,7 +15,9 @@ enum AppBootstrap {
                let data = try? Data(contentsOf: url),
                let names = try? JSONDecoder().decode([String].self, from: data) {
                 for name in names {
-                    ensureBrand(name, isCustom: false, context: context, brands: &brandsByKey)
+                    let brand = ensureBrand(name, isCustom: false, context: context, brands: &brandsByKey)
+                    // Справочник уточнил написание (celimax, Aesop) — обновляем старую запись.
+                    if let brand, !brand.isCustom, brand.name != name { brand.name = name }
                 }
                 pruneObsoleteBrands(catalog: names, products: products, shipments: shipments, context: context, brands: &brandsByKey)
             }
@@ -42,6 +45,7 @@ enum AppBootstrap {
                     if product.source == .brandPR { product.isBrandGift = true }
                     product.migrationVersion = 1
                 }
+                if product.uid.isEmpty { product.uid = UUID().uuidString }
                 product.brandKey = Brand.key(for: product.brand)
                 if !product.brand.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     ensureBrand(product.brand, isCustom: true, context: context, brands: &brandsByKey)
@@ -52,9 +56,55 @@ enum AppBootstrap {
                 ensureBrand(shipment.brandName, isCustom: true, context: context, brands: &brandsByKey)
             }
             try context.save()
+            migrateMakeupZones(context: context)
+            if !UserDefaults.standard.bool(forKey: travelMigrationKey) {
+                migrateTravelSection(context: context)
+                UserDefaults.standard.set(true, forKey: travelMigrationKey)
+            }
         } catch {
             assertionFailure("Не удалось подготовить хранилище: \(error)")
         }
+    }
+
+    private static let travelMigrationKey = "migration-travel-flag-v1"
+
+    /// Свои подкатегории из прежних разделов «Макияж для тела / волос» переезжают в «Тело и волосы» косметички.
+    static func migrateMakeupZones(context: ModelContext) {
+        let old = ["makeup-body", "makeup-hair"]
+        let newKey = ShelfSection(group: .makeup, area: .extra).id
+        let categories = (try? context.fetch(FetchDescriptor<CustomCategory>())) ?? []
+        var changed = false
+        for category in categories where old.contains(category.sectionKey) {
+            category.sectionKey = newKey
+            changed = true
+        }
+        if changed { try? context.save() }
+    }
+
+    /// «Путешествия» теперь отметка «Беру в поездки», а не раздел.
+    /// Средства из своего раздела «Путешествия» получают отметку и возвращаются в свой встроенный тип,
+    /// подкатегории раздела и сам опустевший раздел удаляются. Другие свои разделы не трогаем.
+    static func migrateTravelSection(context: ModelContext) {
+        let sections = (try? context.fetch(FetchDescriptor<CustomSection>())) ?? []
+        let travelSections = sections.filter {
+            Brand.key(for: $0.title) == Brand.key(for: "Путешествия") || Brand.key(for: $0.title) == Brand.key(for: "Путешествие")
+        }
+        guard !travelSections.isEmpty else { return }
+        let categories = (try? context.fetch(FetchDescriptor<CustomCategory>())) ?? []
+        let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
+        for section in travelSections {
+            let sectionCategories = categories.filter { $0.sectionKey == section.id }
+            let ids = Set(sectionCategories.map(\.id))
+            for product in products where ids.contains(product.customCategoryID) {
+                product.isTravel = true
+                product.customCategoryID = ""
+                // Тип был выбран только своей подкатегорией — тогда средство попадёт в «Другое».
+                if product.category == .other { product.hasCategory = false }
+            }
+            sectionCategories.forEach(context.delete)
+            context.delete(section)
+        }
+        try? context.save()
     }
 
     /// Убирает из базы бренды, которые убрали из справочника. Не трогает:
