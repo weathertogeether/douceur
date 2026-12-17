@@ -16,6 +16,7 @@ enum AppBootstrap {
                 for name in names {
                     ensureBrand(name, isCustom: false, context: context, brands: &brandsByKey)
                 }
+                pruneObsoleteBrands(catalog: names, products: products, shipments: shipments, context: context, brands: &brandsByKey)
             }
 
             for product in products {
@@ -53,6 +54,24 @@ enum AppBootstrap {
             try context.save()
         } catch {
             assertionFailure("Не удалось подготовить хранилище: \(error)")
+        }
+    }
+
+    /// Убирает из базы бренды, которые убрали из справочника. Не трогает:
+    /// свои бренды (isCustom), бренды с карточками и бренды с поставками.
+    private static func pruneObsoleteBrands(
+        catalog: [String],
+        products: [Product],
+        shipments: [BrandShipment],
+        context: ModelContext,
+        brands: inout [String: Brand]
+    ) {
+        let catalogKeys = Set(catalog.map { Brand.key(for: $0) })
+        let usedKeys = Set(products.map { Brand.key(for: $0.brand) })
+            .union(shipments.map { Brand.key(for: $0.brandName) })
+        for (key, brand) in brands where !brand.isCustom && !catalogKeys.contains(key) && !usedKeys.contains(key) {
+            context.delete(brand)
+            brands[key] = nil
         }
     }
 

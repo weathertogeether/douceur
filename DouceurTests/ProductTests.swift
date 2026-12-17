@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import SwiftUI
 @testable import Douceur
 
 final class ProductTests: XCTestCase {
@@ -87,7 +88,7 @@ final class ProductTests: XCTestCase {
     @MainActor
     func testLegacyProductMigrationPreservesData() throws {
         let container = try ModelContainer(
-            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self,
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
@@ -109,5 +110,67 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(product.migrationVersion, 1)
         let brands = try context.fetch(FetchDescriptor<Brand>())
         XCTAssertTrue(brands.contains { $0.key == Brand.key(for: "Nivea") })
+    }
+
+    @MainActor
+    func testCustomCategoryMembershipAndDeletion() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let section = CustomSection(title: "Путешествия")
+        let category = CustomCategory(title: "Дорожный набор", sectionKey: section.id)
+        let product = Product(name: "Мини-крем")
+        product.customCategoryID = category.id
+        context.insert(section); context.insert(category); context.insert(product)
+        try context.save()
+
+        XCTAssertTrue(CustomTaxonomy.product(product, belongsTo: section.id, builtIn: nil, categories: [category]))
+        XCTAssertFalse(CustomTaxonomy.product(product, belongsTo: "care-face", builtIn: TaxonomyCatalog.sections[0], categories: [category]))
+
+        CustomTaxonomy.delete(section: section, categories: [category], products: [product], context: context)
+        XCTAssertEqual(product.customCategoryID, "")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Product>()).count, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<CustomCategory>()).count, 0)
+    }
+
+    @MainActor
+    func testBrandCatalogPruningKeepsCustomAndUsedBrands() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self,
+            CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        context.insert(Brand(name: "Zzz Obsolete Reference", isCustom: false))
+        context.insert(Brand(name: "Zzz Used Reference", isCustom: false))
+        context.insert(Brand(name: "Zzz My Own Brand", isCustom: true))
+        context.insert(Product(name: "Cream", brand: "Zzz Used Reference"))
+        try context.save()
+
+        AppBootstrap.prepare(context: context)
+
+        let names = Set(try context.fetch(FetchDescriptor<Brand>()).map(\.name))
+        XCTAssertFalse(names.contains("Zzz Obsolete Reference"), "неиспользуемый справочный бренд должен исчезнуть")
+        XCTAssertTrue(names.contains("Zzz Used Reference"), "бренд с карточкой должен остаться")
+        XCTAssertTrue(names.contains("Zzz My Own Brand"), "свой бренд должен остаться")
+        XCTAssertTrue(names.contains("CeraVe"), "справочник должен загрузиться")
+        XCTAssertFalse(names.contains("ADIDAS"), "бренды не из косметики убраны")
+    }
+
+    @MainActor
+    func testShareCardRenders() throws {
+        let a = Product(name: "Advanced Snail 96", brand: "COSRX"); a.category = .serum
+        let b = Product(name: "Hydrating Serum", brand: "CeraVe"); b.category = .serum
+        let c = Product(name: "Noni Energy Ampoule", brand: "celimax"); c.category = .serum
+        let view = ShareCardView(title: "Мои любимые: сыворотка", subtitle: "Увлажнение", products: [a, b, c])
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.uiImage)
+        XCTAssertGreaterThan(image.size.height, image.size.width)
+        if let data = image.pngData() {
+            try? data.write(to: URL(fileURLWithPath: "/private/tmp/claude-501/s/097364913407/scratchpad/shots/20-share-card.png"))
+        }
     }
 }

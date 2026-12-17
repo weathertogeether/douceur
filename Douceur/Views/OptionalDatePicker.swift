@@ -25,6 +25,7 @@ struct OptionalDatePicker: View {
                 displayedComponents: .date
             )
             .labelsHidden()
+            .tint(Color.appViolet)
         }
     }
 }

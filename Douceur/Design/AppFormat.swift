@@ -21,3 +21,11 @@ func expiryCaption(_ days: Int) -> String {
     if days == 0 { return "Ближайший срок — сегодня" }
     return "Ближайший — через \(days) дн."
 }
+
+
+extension Date {
+    /// «11 мая 2027 г.» — всегда по-русски, независимо от языка системы.
+    var ruLong: String {
+        formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "ru_RU")))
+    }
+}

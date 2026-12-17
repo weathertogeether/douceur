@@ -8,6 +8,7 @@ final class Product {
     var brandKey: String = ""
     var category: ProductCategory = ProductCategory.other
     var hasCategory: Bool = false
+    var customCategoryID: String = ""
     var source: ProductSource = ProductSource.bought
     var state: ProductState = ProductState.closed
     var attitude: Attitude = Attitude.undecided
@@ -127,6 +128,7 @@ final class Product {
         let copy = Product(name: name, brand: brand)
         copy.category = category
         copy.hasCategory = hasCategory
+        copy.customCategoryID = customCategoryID
         copy.source = source
         copy.state = state
         copy.photoData = photoData

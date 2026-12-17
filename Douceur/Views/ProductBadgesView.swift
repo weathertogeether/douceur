@@ -32,7 +32,10 @@ struct ProductBadgesStack: View {
                 label: "Любимое",
                 active: product.isFavorite
             ) {
-                product.isFavorite.toggle()
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) {
+                    product.isFavorite.toggle()
+                }
+                Haptics.soft()
             }
             badgeButton(
                 icon: product.isBrandGift ? "gift.fill" : "gift",
@@ -91,14 +94,14 @@ struct ProductBadgesStack: View {
     private var dialogMessage: String {
         switch dialog {
         case .new:
-            return "Зелёная звезда отображается 7 дней после добавления карточки — до \(product.newUntil.formatted(date: .abbreviated, time: .omitted))."
+            return "Зелёная звезда отображается 7 дней после добавления карточки — до \(product.newUntil.ruLong)."
         case .gift:
             return "Средство получено от бренда. Это независимая отметка, её можно снять в любой момент."
         case .review:
             return "Отметка помогает найти средства, для которых вы планируете подготовить обзор."
         case .opened:
             if let date = product.openingDate {
-                return "Дата вскрытия: \(date.formatted(date: .abbreviated, time: .omitted)). Её можно изменить в разделе сроков."
+                return "Дата вскрытия: \(date.ruLong). Её можно изменить в разделе сроков."
             }
             return "При отметке вскрытия приложение запишет сегодняшнюю дату и переведёт средство в статус «Открыто»."
         case nil:
@@ -144,6 +147,7 @@ struct ProductBadgesStack: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
+                .symbolEffect(.bounce, value: active)
                 .foregroundStyle(active ? color : Color.appSecondary.opacity(0.65))
                 .frame(width: 34, height: 34)
                 .background(Color.appPaper.opacity(0.94), in: Circle())

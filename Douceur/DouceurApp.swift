@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import SwiftData
 
 @main
@@ -6,12 +7,23 @@ struct DouceurApp: App {
     private let container: ModelContainer
 
     init() {
+        let navFont = AppFont.uiFont(family: AppFont.titleFamily, size: 34, weight: .bold)
+        let inline = AppFont.uiFont(family: AppFont.titleFamily, size: 17, weight: .bold)
+        let ink = UIColor(red: 0.10, green: 0.09, blue: 0.13, alpha: 1)
+        let nav = UINavigationBarAppearance()
+        nav.configureWithTransparentBackground()
+        nav.largeTitleTextAttributes = [.font: navFont, .foregroundColor: ink]
+        nav.titleTextAttributes = [.font: inline, .foregroundColor: ink]
+        UINavigationBar.appearance().standardAppearance = nav
+        UINavigationBar.appearance().scrollEdgeAppearance = nav
+        UITabBar.appearance().unselectedItemTintColor = UIColor(red: 0.45, green: 0.42, blue: 0.53, alpha: 1)
         // UI-тесты запускаются с чистым хранилищем при каждом запуске.
         let inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
         do {
             container = try ModelContainer(
                 for: Product.self, BrandShipment.self, DayNote.self, Brand.self,
                      CustomBadge.self, ProductMetric.self,
+                     CustomSection.self, CustomCategory.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
             )
         } catch {
@@ -22,6 +34,9 @@ struct DouceurApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(\.locale, Locale(identifier: "ru_RU"))
+                .toggleStyle(AppToggleStyle())
+                .tint(Color.appViolet)
         }
         .modelContainer(container)
     }

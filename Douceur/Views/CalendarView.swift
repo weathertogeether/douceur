@@ -88,9 +88,10 @@ struct CalendarView: View {
 
                     if selectedNotes.isEmpty && selectedShipments.isEmpty {
                         VStack(spacing: 10) {
-                            Image(systemName: "calendar")
-                                .font(.system(size: 22, weight: .medium))
-                                .foregroundStyle(Color.appViolet)
+                            ArtImage(name: "empty-calendar")
+                                .scaledToFit()
+                                .frame(height: 110)
+                                .accessibilityHidden(true)
                             Text("На этот день записей нет")
                                 .font(.app(size: 15, weight: .semibold))
                             Text("Добавьте заметку или план на день.")

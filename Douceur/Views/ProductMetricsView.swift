@@ -12,9 +12,15 @@ struct ProductMetricsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Text("Общая оценка")
+                Text("Оценка")
                     .font(.app(size: 14, weight: .semibold))
-                Spacer()
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                Spacer(minLength: 8)
+                Text(product.rating > 0 ? "\(product.rating) из 5" : "не оценено")
+                    .font(.app(size: 12, weight: .medium))
+                    .foregroundStyle(Color.appSecondary)
+                    .layoutPriority(1)
                 StarRatingView(rating: $product.rating)
             }
 
@@ -26,6 +32,9 @@ struct ProductMetricsView: View {
                     HStack(spacing: 12) {
                         Text(definition.title)
                             .font(.app(size: 14, weight: .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .layoutPriority(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         MetricDots(
                             value: product.metricValue(for: definition.key),
@@ -41,20 +50,20 @@ struct ProductMetricsView: View {
                     }
                     if definition.lowerIsBetter {
                         Text("Для этого показателя меньше — лучше")
-                            .font(.app(size: 11))
+                            .font(.app(size: 13))
                             .foregroundStyle(Color.appSecondary)
                             .padding(.top, -12)
                     }
                 }
                 Text("Оценки сохраняются автоматически")
-                    .font(.app(size: 11))
+                    .font(.app(size: 13))
                     .foregroundStyle(Color.appSecondary)
             }
         }
     }
 }
 
-private struct MetricDots: View {
+struct MetricDots: View {
     let value: Int
     let lowerIsBetter: Bool
     let title: String
@@ -67,16 +76,19 @@ private struct MetricDots: View {
                     action(value == score ? 0 : score)
                 } label: {
                     Circle()
-                        .fill(score <= value ? (lowerIsBetter ? Color.appOrchid : Color.appViolet) : Color.appFaint)
-                        .frame(width: 12, height: 12)
-                        .frame(width: 25, height: 30)
+                        .fill(score <= value ? (lowerIsBetter ? Color.appOrchid : Color.appViolet) : Color(red: 0.93, green: 0.91, blue: 0.97))
+                        .overlay(Circle().stroke(score <= value ? Color.clear : Color(red: 0.49, green: 0.46, blue: 0.60), lineWidth: 1.5))
+                        .frame(width: 18, height: 18)
+                        .frame(width: 32, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(title): \(score)")
                 .accessibilityValue(value == score ? "Выбрано" : "")
+                .accessibilityHint("\(score) из 5")
             }
         }
+        .sensoryFeedback(.selection, trigger: value)
     }
 }
 
@@ -84,18 +96,6 @@ struct StarRatingView: View {
     @Binding var rating: Int
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(1...5, id: \.self) { star in
-                Button {
-                    rating = rating == star ? 0 : star
-                } label: {
-                    Image(systemName: star <= rating ? "star.fill" : "star")
-                        .foregroundStyle(Color.appWarmPink)
-                        .frame(width: 25, height: 30)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Общая оценка: \(star)")
-            }
-        }
+        MetricDots(value: rating, lowerIsBetter: false, title: "Общая оценка") { rating = $0 }
     }
 }

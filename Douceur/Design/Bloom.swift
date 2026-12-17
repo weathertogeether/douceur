@@ -1,0 +1,655 @@
+import SwiftUI
+
+// Визуальный язык Douceur «Гибрид»: фон #F2F2F4, белые карточки, одна аура-плитка
+// (размытое многоцветное свечение кодом) с тёмным текстом, точечные цифры,
+// тёмная штрих-шкала, лаймовый чип срочного, чёрные кнопки, Playfair + Manrope.
+// Эталон — макеты TH (THHome / THShelf / THCard).
+
+extension Color {
+    static let bloomCanvas = Color(hex: 0xF2F2F4)
+    static let bloomCard = Color.white
+    static let bloomInk = Color(hex: 0x16151C)
+    static let bloomMuted = Color(hex: 0x64616E)
+    static let bloomLine = Color(hex: 0xEFEEF2)
+    /// Подпись на ауре (чуть теплее чёрного).
+    static let bloomAuraText = Color(hex: 0x3A2A33)
+    /// ≤7 дней — лайм с тёмным текстом.
+    static let bloomLime = Color(hex: 0xD8F25A)
+    static let bloomLimeText = Color(hex: 0x1E2600)
+    /// Срок вышел.
+    static let bloomExpBG = Color(hex: 0xFFE6E1)
+    static let bloomExpText = Color(hex: 0xB3261E)
+    /// Заглушка под фото.
+    static let bloomPlate = Color(hex: 0xF2F2F4)
+    static let bloomChevron = Color(hex: 0x9A97A3)
+
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(.sRGB,
+                  red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255,
+                  opacity: opacity)
+    }
+}
+
+// MARK: - Пастельные оттенки для иконок
+
+enum BloomTint: CaseIterable {
+    case lavender, pink, peach, mint, violet, blue, lime
+
+    var soft: Color {
+        switch self {
+        case .lavender: Color(hex: 0xEFEAFF)
+        case .pink: Color(hex: 0xFFE4EE)
+        case .peach: Color(hex: 0xFFE9E4)
+        case .mint: Color(hex: 0xE6F6EC)
+        case .violet: Color(hex: 0xEDE2FF)
+        case .blue: Color(hex: 0xE3EBFF)
+        case .lime: Color(hex: 0xF0FBC8)
+        }
+    }
+
+    var ink: Color {
+        switch self {
+        case .lavender: Color(hex: 0x6A4FD6)
+        case .pink: Color(hex: 0xC93B72)
+        case .peach: Color(hex: 0xC2412F)
+        case .mint: Color(hex: 0x2F8A55)
+        case .violet: Color(hex: 0x7F45D6)
+        case .blue: Color(hex: 0x3F67C9)
+        case .lime: Color(hex: 0x5C7700)
+        }
+    }
+
+    static func stable(for key: String) -> BloomTint {
+        let all = BloomTint.allCases.filter { $0 != .lime }
+        let sum = key.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
+        return all[abs(sum) % all.count]
+    }
+}
+
+// MARK: - Фон и карточки
+
+struct BloomBackground: View {
+    var body: some View { Color.bloomCanvas.ignoresSafeArea() }
+}
+
+private struct BloomCardModifier: ViewModifier {
+    var radius: CGFloat
+    var padding: CGFloat
+    func body(content: Content) -> some View {
+        content
+            .padding(padding)
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .bloomCardShadow()
+    }
+}
+
+extension View {
+    func bloomCard(radius: CGFloat = 24, padding: CGFloat = 16) -> some View {
+        modifier(BloomCardModifier(radius: radius, padding: padding))
+    }
+
+    /// Мягкая нейтральная тень белой карточки (без цвета).
+    func bloomCardShadow() -> some View {
+        shadow(color: Color(hex: 0x1E1932).opacity(0.06), radius: 10, y: 5)
+    }
+}
+
+// MARK: - Аура-плитки
+
+/// Стиль ауры: тёплая (коралл/розовый/сирень) или холодная (лайм/мята/голубой).
+enum BloomShader {
+    /// Главная: коралл справа, сирень снизу справа, голубое пятно сверху слева, персик снизу.
+    case warm
+    /// Высокая плитка «Уход»: свечение по центру.
+    case tall
+    /// Небольшая плитка карточки.
+    case compact
+    /// «Косметичка»: лайм + мята + голубой.
+    case cool
+}
+
+private struct AuraSpot {
+    var x: CGFloat, y: CGFloat, rx: CGFloat, ry: CGFloat
+    var color: Color
+}
+
+/// Размытое многоцветное свечение (как radial-gradient + blur в макете).
+struct AuraBackground: View {
+    var style: BloomShader
+
+    private var base: Color { style == .cool ? Color(hex: 0xF0FAF2) : Color(hex: 0xFFE8EE) }
+
+    private var spots: [AuraSpot] {
+        switch style {
+        case .warm:
+            [AuraSpot(x: 0.30, y: 1.00, rx: 0.50, ry: 0.60, color: Color(hex: 0xFFBE96, opacity: 0.6)),
+             AuraSpot(x: 0.02, y: 0.04, rx: 0.40, ry: 0.60, color: Color(hex: 0x7A96FF, opacity: 0.55)),
+             AuraSpot(x: 1.00, y: 0.96, rx: 0.48, ry: 0.70, color: Color(hex: 0xAA82FF, opacity: 0.9)),
+             AuraSpot(x: 0.72, y: 0.50, rx: 0.48, ry: 0.62, color: Color(hex: 0xFF6FA0, opacity: 0.95)),
+             AuraSpot(x: 0.76, y: 0.52, rx: 0.26, ry: 0.38, color: Color(hex: 0xFF6A4D))]
+        case .tall:
+            [AuraSpot(x: 0.00, y: 0.00, rx: 0.60, ry: 0.34, color: Color(hex: 0x7A96FF, opacity: 0.5)),
+             AuraSpot(x: 1.00, y: 1.00, rx: 0.70, ry: 0.40, color: Color(hex: 0xAA82FF, opacity: 0.9)),
+             AuraSpot(x: 0.50, y: 0.56, rx: 0.70, ry: 0.44, color: Color(hex: 0xFF6FA0, opacity: 0.95)),
+             AuraSpot(x: 0.56, y: 0.58, rx: 0.34, ry: 0.26, color: Color(hex: 0xFF6A4D))]
+        case .compact:
+            [AuraSpot(x: 0.00, y: 0.00, rx: 0.50, ry: 0.60, color: Color(hex: 0x7A96FF, opacity: 0.5)),
+             AuraSpot(x: 1.00, y: 1.00, rx: 0.60, ry: 0.70, color: Color(hex: 0xAA82FF, opacity: 0.9)),
+             AuraSpot(x: 0.70, y: 0.50, rx: 0.60, ry: 0.70, color: Color(hex: 0xFF6FA0, opacity: 0.95)),
+             AuraSpot(x: 0.74, y: 0.46, rx: 0.30, ry: 0.40, color: Color(hex: 0xFF6A4D))]
+        case .cool:
+            [AuraSpot(x: 0.06, y: 0.00, rx: 0.50, ry: 0.60, color: Color(hex: 0x82A0FF, opacity: 0.6)),
+             AuraSpot(x: 0.70, y: 0.70, rx: 0.55, ry: 0.60, color: Color(hex: 0x6EE0BE, opacity: 0.85)),
+             AuraSpot(x: 0.62, y: 0.62, rx: 0.34, ry: 0.40, color: Color(hex: 0xB8F06A))]
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            // Свечение строится на области на 30 pt шире плитки, как inset:-30px в макете.
+            let w = geo.size.width + 60, h = geo.size.height + 60
+            ZStack(alignment: .topLeading) {
+                base
+                ForEach(Array(spots.enumerated()), id: \.offset) { _, s in
+                    Rectangle()
+                        .fill(EllipticalGradient(colors: [s.color, s.color.opacity(0)], center: .center,
+                                                 startRadiusFraction: 0, endRadiusFraction: 0.5))
+                        .frame(width: w * s.rx * 2, height: h * s.ry * 2)
+                        .position(x: w * s.x, y: h * s.y)
+                }
+            }
+            .frame(width: w, height: h)
+            .blur(radius: style == .cool ? 20 : 22)
+            .offset(x: -30, y: -30)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Плитка с аурой и тёмным текстом. Неоновый контур — только у героя экрана.
+struct ShaderTile<Content: View>: View {
+    var shader: BloomShader = .warm
+    var radius: CGFloat = 30
+    var padding: CGFloat = 18
+    var neon = false
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content()
+            .foregroundStyle(Color.bloomInk)
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { AuraBackground(style: shader) }
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1))
+            .shadow(color: neon ? glow.opacity(0.14) : Color(hex: 0x1E1932).opacity(0.06),
+                    radius: neon ? 18 : 10, y: neon ? 0 : 5)
+    }
+
+    private var glow: Color { shader == .cool ? Color(hex: 0x5AC896) : Color(hex: 0xFF6278) }
+}
+
+/// Штрих-шкала: прошедшее — тёмные штрихи, метка — чёрная, остаток — светлые.
+struct TickRuler: View {
+    /// 0...1 — где стоит метка.
+    var mark: Double
+    var gap: CGFloat = 5
+
+    var body: some View {
+        GeometryReader { geo in
+            let step = 1.5 + gap
+            let count = max(Int((geo.size.width + gap) / step), 2)
+            let markIndex = Int((Double(count - 1) * min(max(mark, 0), 1)).rounded())
+            HStack(alignment: .bottom, spacing: gap) {
+                ForEach(0..<count, id: \.self) { i in
+                    if i == markIndex {
+                        RoundedRectangle(cornerRadius: 1).fill(Color.bloomInk).frame(width: 2, height: 22)
+                    } else {
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(i < markIndex ? Color.bloomInk.opacity(0.35) : Color.white.opacity(0.75))
+                            .frame(width: 1.5, height: 14)
+                    }
+                }
+            }
+            .frame(width: geo.size.width, height: 22, alignment: .bottomLeading)
+        }
+        .frame(height: 22)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Точечные цифры (как шрифт Doto)
+
+/// Число квадратными точками по матрице 5×7. `size` — высота цифры.
+struct DotNumber: View {
+    var text: String
+    var size: CGFloat = 40
+    var color: Color = .bloomInk
+
+    private static let glyphs: [Character: [String]] = [
+        "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+        "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+        "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+        "3": ["11111", "00010", "00100", "00010", "00001", "10001", "01110"],
+        "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+        "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+        "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+        "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+        "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+        "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+        "-": ["000", "000", "000", "111", "000", "000", "000"],
+        ",": ["0", "0", "0", "0", "0", "1", "1"],
+        ".": ["0", "0", "0", "0", "0", "0", "1"],
+    ]
+
+    private var cell: CGFloat { size / 7 }
+    private var glyphList: [[String]] { text.compactMap { Self.glyphs[$0] } }
+
+    private var width: CGFloat {
+        let cols = glyphList.reduce(0) { $0 + ($1.first?.count ?? 0) } + max(glyphList.count - 1, 0)
+        return CGFloat(cols) * cell
+    }
+
+    var body: some View {
+        Canvas { ctx, _ in
+            let dot = cell * 0.8
+            var x: CGFloat = 0
+            for g in glyphList {
+                for (r, row) in g.enumerated() {
+                    for (c, ch) in row.enumerated() where ch == "1" {
+                        let rect = CGRect(x: x + CGFloat(c) * cell, y: CGFloat(r) * cell, width: dot, height: dot)
+                        ctx.fill(Path(roundedRect: rect, cornerRadius: dot * 0.12), with: .color(color))
+                    }
+                }
+                x += CGFloat((g.first?.count ?? 0) + 1) * cell
+            }
+        }
+        .frame(width: width, height: size)
+        .accessibilityElement()
+        .accessibilityLabel(text)
+    }
+}
+
+// MARK: - Сроки: одно правило цвета на всё приложение
+
+enum ExpiryTone {
+    case soon, month, expired, neutral
+
+    /// ≤7 дней — лаймовый чип, 8–30 — нейтральный текст, вышел — красный чип.
+    init(days: Int?) {
+        guard let days else { self = .neutral; return }
+        if days < 0 { self = .expired }
+        else if days <= 7 { self = .soon }
+        else if days <= 30 { self = .month }
+        else { self = .neutral }
+    }
+
+    var background: Color {
+        switch self {
+        case .soon: .bloomLime
+        case .expired: .bloomExpBG
+        case .month, .neutral: .clear
+        }
+    }
+
+    var foreground: Color {
+        switch self {
+        case .soon: .bloomLimeText
+        case .expired: .bloomExpText
+        case .month, .neutral: .bloomMuted
+        }
+    }
+}
+
+extension Product {
+    var expiryTone: ExpiryTone { ExpiryTone(days: daysUntilExpiry) }
+
+    /// Короткая подпись срока для чипа: «5 дн», «Срок вышел 3 дек», «Не вскрыто».
+    var expiryChipText: String {
+        if let days = daysUntilExpiry {
+            if days < 0, let date = effectiveExpiry { return "Срок вышел \(BloomFormat.dayMonthShort(date))" }
+            if days <= 30, let date = effectiveExpiry { return "\(days) дн · до \(BloomFormat.dayMonthShort(date))" }
+            if let date = effectiveExpiry { return "до \(BloomFormat.dayMonthShort(date))" }
+        }
+        return isOpened ? "Без срока" : "Не вскрыто"
+    }
+}
+
+enum BloomFormat {
+    private static let ru = Locale(identifier: "ru_RU")
+
+    static func dayMonthShort(_ date: Date) -> String {
+        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM"
+        return f.string(from: date).replacingOccurrences(of: ".", with: "")
+    }
+
+    static func dayMonth(_ date: Date) -> String {
+        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMMM"
+        return f.string(from: date)
+    }
+
+    static func weekdayDate(_ date: Date) -> String {
+        let f = DateFormatter(); f.locale = ru; f.dateFormat = "EEEE, d MMMM"
+        let s = f.string(from: date)
+        return s.prefix(1).uppercased() + s.dropFirst()
+    }
+
+    /// «1 средство», «2 средства», «5 средств».
+    static func products(_ n: Int) -> String { "\(n) \(plural(n, "средство", "средства", "средств"))" }
+    static func days(_ n: Int) -> String { plural(n, "день", "дня", "дней") }
+
+    static func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
+        let n10 = abs(n) % 10, n100 = abs(n) % 100
+        if n10 == 1 && n100 != 11 { return one }
+        if (2...4).contains(n10) && !(12...14).contains(n100) { return few }
+        return many
+    }
+}
+
+/// Чип срока: лайм «5 дн», нейтральный текст «12 дн», красный «Срок вышел».
+struct ExpiryChip: View {
+    var tone: ExpiryTone
+    var text: String
+    var body: some View {
+        let filled = tone == .soon || tone == .expired
+        Text(text)
+            .font(.app(size: 13, weight: .medium))
+            .foregroundStyle(tone.foreground)
+            .lineLimit(1)
+            .padding(.horizontal, filled ? 11 : 2)
+            .frame(height: 28)
+            .background(tone.background, in: Capsule())
+    }
+}
+
+// MARK: - Иконки, чипы, кнопки
+
+/// Плоская пастельная иконка: мягкий круг + линейный символ.
+struct SoftIcon: View {
+    var systemName: String
+    var tint: BloomTint
+    var size: CGFloat = 36
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: size * 0.44, weight: .medium))
+            .foregroundStyle(tint.ink)
+            .frame(width: size, height: size)
+            .background(tint.soft, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+struct BloomChip: View {
+    var title: String
+    var isOn: Bool
+    var action: () -> Void = {}
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.app(size: 15, weight: isOn ? .semibold : .regular))
+                .foregroundStyle(isOn ? .white : Color.bloomInk)
+                .padding(.horizontal, 16)
+                .frame(height: 38)
+                .background(isOn ? Color.bloomInk : Color.white, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Сегментированный переключатель: белая капсула, чёрная капсула у выбранного.
+struct BloomSegmented<T: Hashable>: View {
+    var options: [(T, String)]
+    @Binding var selection: T
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options, id: \.0) { value, title in
+                Button {
+                    withAnimation(.snappy) { selection = value }
+                } label: {
+                    Text(title)
+                        .font(.app(size: 15, weight: selection == value ? .semibold : .regular))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(selection == value ? .white : Color.bloomMuted)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(selection == value ? Color.bloomInk : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == value ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(Color.white, in: Capsule())
+        .bloomCardShadow()
+    }
+}
+
+struct BloomPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.app(size: 17, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Color.bloomInk, in: Capsule())
+            .shadow(color: Color.bloomInk.opacity(0.22), radius: 12, y: 8)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+    }
+}
+
+/// Белая круглая кнопка 44 pt (назад, колокольчик, «…»).
+struct RoundIconButton: View {
+    var systemName: String
+    var label: String
+    var showsDot = false
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            RoundIconLabel(systemName: systemName, showsDot: showsDot)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+struct RoundIconLabel: View {
+    var systemName: String
+    var showsDot = false
+    var color: Color = .bloomInk
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(color)
+            .frame(width: 44, height: 44)
+            .background(Color.white, in: Circle())
+            .bloomCardShadow()
+            .overlay(alignment: .topTrailing) {
+                if showsDot {
+                    Circle().fill(Color.bloomLime)
+                        .overlay(Circle().stroke(Color.bloomInk.opacity(0.25), lineWidth: 0.5))
+                        .frame(width: 9, height: 9).offset(x: -9, y: 9)
+                }
+            }
+            .contentShape(Circle())
+    }
+}
+
+/// Место под фото средства: фото пользователя или нейтральная светлая заглушка с иконкой.
+/// Никаких цветных подложек и персонажей.
+struct ProductThumb: View {
+    var product: Product?
+    var tint: BloomTint = .lavender
+    var size: CGSize
+    var radius: CGFloat = 18
+    var showsBackdrop = true
+
+    var body: some View {
+        ZStack {
+            Color.bloomPlate
+            if let data = product?.photoData, let ui = UIImage(data: data) {
+                Image(uiImage: ui).resizable().scaledToFill()
+            } else {
+                Image(systemName: product?.category.systemImage ?? "drop")
+                    .font(.system(size: min(size.width, size.height) * 0.26, weight: .light))
+                    .foregroundStyle(Color(hex: 0xA9A6B2))
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Заголовок экрана крупным Playfair с подписью.
+struct BloomTitle: View {
+    var title: String
+    var subtitle: String?
+    var eyebrow: String?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let eyebrow {
+                Text(eyebrow).font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
+            }
+            Text(title).font(.app(size: 34, weight: .medium)).foregroundStyle(Color.bloomInk)
+                .lineLimit(2).minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+            if let subtitle {
+                Text(subtitle).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Строка списка с иконкой и шевроном.
+struct BloomRow<Trailing: View>: View {
+    var icon: String
+    var tint: BloomTint
+    var title: String
+    var subtitle: String?
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SoftIcon(systemName: icon, tint: tint, size: 36)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                if let subtitle {
+                    Text(subtitle).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                }
+            }
+            Spacer(minLength: 8)
+            trailing()
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Нижнее меню: лёгкое стекло, подписи, чёрная «+»
+
+enum BloomTab: Int, CaseIterable {
+    case home, shelf, brands, favorites
+
+    var title: String {
+        switch self {
+        case .home: "Главная"
+        case .shelf: "Полка"
+        case .brands: "Бренды"
+        case .favorites: "Любимое"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .home: "house"
+        case .shelf: "square.grid.2x2"
+        case .brands: "rosette"
+        case .favorites: "heart"
+        }
+    }
+}
+
+struct BloomTabBar: View {
+    @Binding var selection: BloomTab
+    var onAdd: () -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            item(.home); item(.shelf)
+            NeonPlusButton(action: onAdd).frame(maxWidth: .infinity)
+            item(.brands); item(.favorites)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: 68)
+        .background(.ultraThinMaterial, in: Capsule())
+        .background(Color.white.opacity(0.72), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1))
+        .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 15, y: 8)
+        .padding(.horizontal, 16)
+    }
+
+    private func item(_ tab: BloomTab) -> some View {
+        let on = selection == tab
+        return Button {
+            selection = tab
+            UISelectionFeedbackGenerator().selectionChanged()
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: tab.icon).font(.system(size: 19, weight: on ? .semibold : .regular))
+                    .frame(height: 24)
+                Text(tab.title).font(.app(size: 13, weight: .medium))
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(on ? Color.bloomInk : Color(hex: 0x7A7783))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tab.title)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Чёрная «+» без ореола.
+struct NeonPlusButton: View {
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus").font(.system(size: 21, weight: .medium)).foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(Color.bloomInk, in: Circle())
+                .shadow(color: Color.bloomInk.opacity(0.3), radius: 10, y: 6)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Добавить средство")
+    }
+}
+
+// MARK: - Путешествия и отметки использования
+
+extension Product {
+    /// Тег, которым средство кладётся в раздел «Путешествия».
+    static let travelTag = "travel"
+
+    var isTravel: Bool {
+        get { tags.contains(Product.travelTag) }
+        set {
+            if newValue, !tags.contains(Product.travelTag) { tags.append(Product.travelTag) }
+            if !newValue { tags.removeAll { $0 == Product.travelTag } }
+        }
+    }
+
+    var usedToday: Bool {
+        guard let lastUsedAt else { return false }
+        return Calendar.current.isDateInToday(lastUsedAt)
+    }
+
+    /// Цвет подложки под фото, постоянный для средства.
+    var tint: BloomTint { BloomTint.stable(for: name + brand) }
+}

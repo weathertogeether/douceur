@@ -1,84 +1,86 @@
 import SwiftUI
 import SwiftData
 
+// Главная (по понравившемуся первому варианту 00-Home2) и «Сроки годности».
+
 struct AttentionView: View {
     var openShelf: () -> Void = {}
     @Query private var products: [Product]
-    @Query private var shipments: [BrandShipment]
-    @Query private var notes: [DayNote]
     @State private var showAddProduct = false
     @State private var showAddNote = false
     @State private var showNotifications = false
+    @State private var showCalendar = false
+    @State private var picker: QuickPick?
 
-    private var expiringSoon: [Product] {
-        products
-            .filter { $0.state.isActive && ($0.daysUntilExpiry.map { $0 <= 30 } ?? false) }
-            .sorted { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }
+    private var active: [Product] { products.filter { $0.state.isActive } }
+
+    /// Ближайший ещё не вышедший срок.
+    private var nearest: Product? {
+        active
+            .filter { ($0.daysUntilExpiry ?? -1) >= 0 }
+            .min { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }
     }
 
-    private var todayNotes: [DayNote] {
-        notes
-            .filter { $0.day.isSameDay(as: .now) }
-            .sorted { $0.createdAt > $1.createdAt }
+    /// Истёкшие и до 30 дней, ближайшие сверху.
+    private var needAttention: [Product] {
+        let picked = active.filter { ($0.daysUntilExpiry ?? 99) <= 30 }
+        return Array(picked.sorted { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }.prefix(3))
     }
 
-    private var nextPlan: DayPlan? {
-        let notePlans = notes
-            .filter { $0.day.dayKey > Date.now.dayKey }
-            .map { DayPlan(date: $0.day, title: "Запись", detail: $0.text) }
-        let shipmentPlans = shipments
-            .filter { ($0.deadline?.dayKey ?? .distantPast) > Date.now.dayKey }
-            .map {
-                DayPlan(
-                    date: $0.deadline ?? .now,
-                    title: $0.brandName.isEmpty ? "План бренда" : $0.brandName,
-                    detail: "\(productCountTitle($0.products.count)) · \($0.status.title)"
-                )
-            }
-        return (notePlans + shipmentPlans).sorted { $0.date < $1.date }.first
+    /// Вскрытые и тестируемые — то, чем пользуются.
+    private var openedProducts: [Product] {
+        active.filter { $0.state.impliesOpened }.sorted { a, b in
+            if (a.state == .testing) != (b.state == .testing) { return a.state == .testing }
+            return a.displayName < b.displayName
+        }
     }
+
+    private var hasAlerts: Bool {
+        active.contains { ($0.daysUntilExpiry ?? 99) <= 30 }
+    }
+
+    private var greeting: String {
+        switch Calendar.current.component(.hour, from: .now) {
+        case 5..<12: "Доброе утро"
+        case 12..<18: "Добрый день"
+        case 18..<23: "Добрый вечер"
+        default: "Доброй ночи"
+        }
+    }
+
+    @State private var showPro = false
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                AppBackground()
-                VStack(spacing: 0) {
-                    AppHeader(
-                        title: "Главная",
-                        subtitle: Date.now.dayTitle,
-                        addAction: { showAddProduct = true },
-                        notificationAction: { showNotifications = true }
-                    )
-                    ScrollView {
-                        VStack(spacing: 16) {
-                            if expiringSoon.isEmpty {
-                                CalmExpiryCard()
-                            } else {
-                                NavigationLink(destination: ExpiringProductsView(products: expiringSoon)) {
-                                    ExpiryCard(products: Array(expiringSoon.prefix(2)), totalCount: expiringSoon.count)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            TodayCalendarCard(notes: todayNotes, addAction: { showAddNote = true })
-                            NavigationLink(destination: CalendarView(initialDate: nextPlan?.date ?? .now)) {
-                                UpcomingPlanCard(plan: nextPlan)
-                            }
-                            .buttonStyle(.plain)
-                            Button(action: openShelf) {
-                                HStack {
-                                    Text("Моя косметичка")
-                                    Spacer()
-                                    Image(systemName: "arrow.right")
-                                }
-                            }
-                            .buttonStyle(AppPrimaryButtonStyle())
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header.padding(.top, 8)
+
+                    if products.isEmpty {
+                        WelcomeCard(addAction: { showAddProduct = true })
+                            .padding(.top, 24)
+                    } else {
+                        NavigationLink(destination: ExpiringProductsView()) {
+                            NearestExpiryTile(product: nearest)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 22)
+                        .buttonStyle(.plain)
+                        .padding(.top, 24)
+
+                        quickActions.padding(.top, 24)
+
+                        if !needAttention.isEmpty {
+                            AttentionCard(products: needAttention)
+                                .padding(.top, 28)
+                        }
                     }
                 }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 32)
             }
+            .scrollIndicators(.hidden)
+            .background { BloomBackground() }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showCalendar) { CalendarView() }
             .sheet(isPresented: $showAddProduct) {
                 NavigationStack { AddProductView() }
             }
@@ -88,221 +90,465 @@ struct AttentionView: View {
             .sheet(isPresented: $showNotifications) {
                 NotificationsView()
             }
+            .sheet(isPresented: $showPro) { ProInfoView() }
+            .sheet(item: $picker) { kind in
+                ProductPickSheet(kind: kind,
+                                 products: kind == .used ? openedProducts : active.sorted { $0.displayName < $1.displayName })
+                    .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(greeting)
+                .font(.app(size: 34, weight: .medium))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Menu {
+                Button("Календарь", systemImage: "calendar") { showCalendar = true }
+                Button("Напоминания", systemImage: "bell") { showNotifications = true }
+                Button("Профиль и Pro", systemImage: "person.crop.circle") { showPro = true }
+            } label: {
+                Text("М")
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 44, height: 44)
+                    .background(Color.white, in: Circle())
+                    .bloomCardShadow()
+                    .overlay(alignment: .topTrailing) {
+                        if hasAlerts {
+                            Circle().fill(Color.bloomLime)
+                                .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                .frame(width: 10, height: 10).offset(x: -1, y: 1)
+                        }
+                    }
+            }
+            .accessibilityLabel("Профиль, календарь и напоминания")
+        }
+    }
+
+    private var quickActions: some View {
+        HStack(spacing: 10) {
+            QuickActionButton(title: "Использовала", icon: "checkmark", tint: .peach) { picker = .used }
+            QuickActionButton(title: "Закончилось", icon: "archivebox", tint: .lavender) { picker = .finished }
+            QuickActionButton(title: "Заметка", icon: "doc.text", tint: .mint) { showAddNote = true }
         }
     }
 }
 
-private struct DayPlan {
-    let date: Date
-    let title: String
-    let detail: String
+// MARK: - Главная: блоки
+
+private struct NearestExpiryTile: View {
+    let product: Product?
+
+    var body: some View {
+        ShaderTile(shader: .warm, radius: 30, padding: 0, neon: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center) {
+                    Text("Ближайший срок").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                    Spacer()
+                    if let days = product?.daysUntilExpiry, days <= 7 {
+                        ExpiryChip(tone: .soon, text: days == 0 ? "Сегодня" : "Срочно")
+                    }
+                }
+                .frame(height: 28)
+
+                if let product, let days = product.daysUntilExpiry {
+                    HStack(alignment: .bottom, spacing: 10) {
+                        DotNumber(text: "\(days)", size: days > 99 ? 54 : 70)
+                        Text(days == 0 ? "сегодня" : BloomFormat.days(days))
+                            .font(.app(size: 17, weight: .semibold))
+                            .padding(.bottom, -3)
+                    }
+                    .padding(.top, 14)
+                    (Text(product.displayName).font(.app(size: 17, weight: .semibold))
+                     + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
+                        .foregroundColor(Color.bloomAuraText))
+                        .lineLimit(1)
+                        .padding(.top, 18)
+                    Spacer(minLength: 12)
+                    TickRuler(mark: 1 - min(Double(days) / 30, 1))
+                } else {
+                    Text("Сроков рядом нет")
+                        .font(.app(size: 17, weight: .semibold))
+                        .padding(.top, 20)
+                    Spacer(minLength: 12)
+                    TickRuler(mark: 0)
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 16)
+            .padding(.bottom, 18)
+            .frame(height: 224, alignment: .top)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityHint("Открыть все сроки")
+    }
+
+    private var accessibilityText: String {
+        guard let product, let days = product.daysUntilExpiry else { return "Сроков рядом нет" }
+        return "Ближайший срок: через \(days) \(BloomFormat.days(days)), \(product.displayName)"
+    }
 }
 
-private struct CalmExpiryCard: View {
+private struct QuickActionButton: View {
+    let title: String
+    let icon: String
+    let tint: BloomTint
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                SoftIcon(systemName: icon, tint: tint, size: 36)
+                Text(title)
+                    .font(.app(size: 13, weight: .medium))
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 84)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .bloomCardShadow()
+            .contentShape(RoundedRectangle(cornerRadius: 22))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+    }
+}
+
+/// Короткий текст срока для строк: «5 дн», «Сегодня», «Срок вышел».
+func bloomDaysText(_ p: Product) -> String {
+    guard let d = p.daysUntilExpiry else { return "" }
+    if d < 0 { return "Срок вышел" }
+    if d == 0 { return "Сегодня" }
+    return "\(d) дн"
+}
+
+/// Строка средства в белой карточке: фото-место 44, название, бренд, чип.
+struct BloomProductLine: View {
+    let product: Product
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "checkmark.circle")
-                .font(.system(size: 24, weight: .medium))
-                .foregroundStyle(Color.appViolet)
-                .frame(width: 48, height: 48)
-                .background(Color.appLavender, in: Circle())
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Сроки под контролем")
+            ProductThumb(product: product, size: CGSize(width: 44, height: 44), radius: 14)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(product.displayName)
                     .font(.app(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.appInk)
-                Text("Нет средств, срок которых скоро закончится")
-                    .font(.app(size: 12, weight: .medium))
-                    .foregroundStyle(Color.appSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(1)
+                if !product.brand.isEmpty {
+                    Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 8)
+            ExpiryChip(tone: product.expiryTone, text: bloomDaysText(product))
         }
-        .padding(18)
-        .frame(minHeight: 112)
-        .appCard(radius: 26)
+        .frame(minHeight: 68)
+        .contentShape(Rectangle())
     }
 }
 
-private struct ExpiryCard: View {
+private struct AttentionCard: View {
     let products: [Product]
-    let totalCount: Int
 
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
-            VStack(alignment: .leading, spacing: 7) {
-                Text("СРОКИ ГОДНОСТИ")
-                    .font(.app(size: 10, weight: .bold))
-                    .tracking(1.3)
-                    .foregroundStyle(Color.appSecondary)
-                Text(productCountTitle(totalCount))
-                    .font(.app(size: 28, weight: .bold))
-                    .foregroundStyle(Color.appInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Text("Скоро закончится срок годности")
-                    .font(.app(size: 11.5, weight: .medium))
-                    .foregroundStyle(Color.appSecondary)
-                    .lineLimit(2)
-                Text(expiryCaption(products.first?.daysUntilExpiry ?? 0))
-                    .font(.app(size: 10.5, weight: .medium))
-                    .foregroundStyle(Color.appViolet)
-                Text("Посмотреть")
-                    .font(.app(size: 12, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 108, height: 35)
-                    .background(Color.appInk, in: Capsule())
-                    .padding(.top, 3)
-            }
-            Spacer(minLength: 0)
-            ZStack {
-                Circle()
-                    .fill(.white.opacity(0.58))
-                    .frame(width: 112, height: 112)
-                if products.indices.contains(0) {
-                    ProductPhotoView(photoData: products[0].photoData, size: 72)
-                        .rotationEffect(.degrees(-5))
-                        .offset(x: products.count > 1 ? -19 : 0, y: -7)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Требуют внимания")
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                NavigationLink(destination: ExpiringProductsView()) {
+                    Text("Все")
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color.bloomMuted)
+                        .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
-                if products.indices.contains(1) {
-                    ProductPhotoView(photoData: products[1].photoData, size: 67)
-                        .rotationEffect(.degrees(6))
-                        .offset(x: 25, y: 28)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Все сроки")
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(products.enumerated()), id: \.element.id) { i, p in
+                    if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                    NavigationLink(destination: ProductDetailView(product: p)) {
+                        BloomProductLine(product: p)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .frame(width: 117, height: 132)
-        }
-        .padding(.horizontal, 18)
-        .frame(minHeight: 184)
-        .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.995, green: 0.985, blue: 0.99),
-                            Color(red: 0.985, green: 0.921, blue: 0.919),
-                            Color(red: 0.965, green: 0.94, blue: 0.99)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .stroke(.white.opacity(0.95), lineWidth: 1)
-                }
-                .shadow(color: .appViolet.opacity(0.05), radius: 14, y: 6)
+            .padding(.horizontal, 16)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomCardShadow()
         }
     }
 }
 
-private struct TodayCalendarCard: View {
-    let notes: [DayNote]
+/// Выбор средства для быстрых действий главной.
+private enum QuickPick: String, Identifiable {
+    case used, finished
+    var id: String { rawValue }
+}
+
+private struct ProductPickSheet: View {
+    let kind: QuickPick
+    let products: [Product]
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if products.isEmpty {
+                        Text(kind == .used ? "Нет открытых средств" : "Полка пуста")
+                            .font(.app(size: 15))
+                            .foregroundStyle(Color.bloomMuted)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 24)
+                    }
+                    ForEach(Array(products.enumerated()), id: \.element.id) { i, p in
+                        if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                        Button { pick(p) } label: {
+                            HStack(spacing: 12) {
+                                ProductThumb(product: p, size: CGSize(width: 44, height: 44), radius: 14)
+                                Text(p.displayName)
+                                    .font(.app(size: 17, weight: .semibold))
+                                    .foregroundStyle(Color.bloomInk)
+                                    .lineLimit(1)
+                                Spacer(minLength: 8)
+                                if kind == .used, p.usedToday {
+                                    Image(systemName: "checkmark").font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(Color.bloomInk)
+                                }
+                            }
+                            .padding(.vertical, 10)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(kind == .used && p.usedToday ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+            }
+            .background { BloomBackground() }
+            .navigationTitle(kind == .used ? "Использовала" : "Закончилось")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Закрыть") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func pick(_ p: Product) {
+        switch kind {
+        case .used:
+            p.lastUsedAt = .now
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case .finished:
+            withAnimation(.snappy) { p.changeState(to: .archived) }
+            let total = ((try? modelContext.fetch(FetchDescriptor<Product>())) ?? []).filter { $0.state == .archived }.count
+            CelebrationCenter.shared.archived(total: total)
+        }
+        dismiss()
+    }
+}
+
+private struct WelcomeCard: View {
     let addAction: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            HStack(spacing: 11) {
-                Image(systemName: "calendar")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.appViolet)
-                    .frame(width: 42, height: 42)
-                    .background(Color.appLavender, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                Text(notes.isEmpty ? "На сегодня записей нет" : "Записи на сегодня")
-                    .font(.app(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.appInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.9)
-            }
-            Text(notes.first?.text ?? "Добавьте заметку или посмотрите планы в календаре.")
-                .font(.app(size: 12, weight: .medium))
-                .foregroundStyle(Color.appSecondary)
-                .lineSpacing(2)
-                .lineLimit(2)
-            HStack(spacing: 10) {
-                NavigationLink(destination: CalendarView()) {
-                    Label("Календарь", systemImage: "calendar")
-                        .font(.app(size: 12.5, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 41)
-                        .background(Color.appInk, in: Capsule())
-                }
-                Button(action: addAction) {
-                    Label("Добавить", systemImage: "plus")
-                }
-                .buttonStyle(AppSecondaryButtonStyle())
-                .accessibilityLabel("Добавить запись")
-            }
+        VStack(alignment: .leading, spacing: 16) {
+            TravelOrb(size: 92)
+                .frame(maxWidth: .infinity)
+                .frame(height: 120)
+            Text("Полка пока пуста")
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+            Button("Добавить средство", action: addAction)
+                .buttonStyle(BloomPrimaryButtonStyle())
         }
-        .padding(16)
-        .appCard(radius: 25)
+        .bloomCard(radius: 28, padding: 20)
     }
 }
 
-private struct UpcomingPlanCard: View {
-    let plan: DayPlan?
-
-    var body: some View {
-        VStack(spacing: 14) {
-            HStack {
-                Text("Ближайший план")
-                    .font(.app(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.appInk)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.appSecondary)
-            }
-            if let plan {
-                HStack(spacing: 12) {
-                    VStack(spacing: 1) {
-                        Text("\(Calendar.current.component(.day, from: plan.date))")
-                            .font(.app(size: 20, weight: .bold))
-                            .foregroundStyle(Color.appInk)
-                        Text(plan.date.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: "ru_RU"))).uppercased())
-                            .font(.app(size: 9, weight: .bold))
-                            .foregroundStyle(Color.appViolet)
-                    }
-                    .frame(width: 50, height: 54)
-                    .background(Color.appLavender, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(plan.title)
-                            .font(.app(size: 13, weight: .semibold))
-                            .foregroundStyle(Color.appInk)
-                            .lineLimit(1)
-                        Text(plan.detail)
-                            .font(.app(size: 10.5, weight: .medium))
-                            .foregroundStyle(Color.appSecondary)
-                            .lineLimit(2)
-                    }
-                    Spacer()
-                }
-            } else {
-                Text("Планов пока нет. Можно добавить запись на любой день в календаре.")
-                    .font(.app(size: 12, weight: .medium))
-                    .foregroundStyle(Color.appSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(16)
-        .frame(minHeight: 132)
-        .appCard(radius: 25)
-    }
-}
+// MARK: - Сроки годности
 
 struct ExpiringProductsView: View {
-    let products: [Product]
+    @Environment(\.dismiss) private var dismiss
+    @Query private var allProducts: [Product]
+    @State private var showNotifications = false
+
+    init() {}
+    /// Совместимость со старым вызовом: список всё равно берётся из базы.
+    init(products: [Product]) {}
+
+    private var active: [Product] { allProducts.filter { $0.state.isActive } }
+
+    private func byDays(_ items: [Product]) -> [Product] {
+        items.sorted { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }
+    }
+
+    private var thisWeek: [Product] {
+        byDays(active.filter { guard let d = $0.daysUntilExpiry else { return false }; return d >= 0 && d <= 7 })
+    }
+    private var thisMonth: [Product] {
+        byDays(active.filter { guard let d = $0.daysUntilExpiry else { return false }; return d > 7 && d <= 30 })
+    }
+    /// Сначала недавно вышедшие.
+    private var overdue: [Product] {
+        byDays(active.filter { ($0.daysUntilExpiry ?? 0) < 0 }).reversed()
+    }
+    private var soon: [Product] { thisWeek + thisMonth }
 
     var body: some View {
-        List {
-            ForEach(products) { product in
-                NavigationLink(destination: ProductDetailView(product: product)) {
-                    ProductRow(product: product)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    Spacer()
+                    RoundIconButton(systemName: "bell", label: "Напоминания") { showNotifications = true }
+                }
+                .padding(.top, 4)
+                Text("Сроки годности")
+                    .font(.app(size: 34, weight: .medium))
+                    .foregroundStyle(Color.bloomInk)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 16)
+
+                summary.padding(.top, 20)
+
+                if !thisWeek.isEmpty { group("Эта неделя", thisWeek, row: plainRow) }
+                if !thisMonth.isEmpty { group("В этом месяце", thisMonth, row: plainRow) }
+                if !overdue.isEmpty { group("Пора разобрать", overdue, row: overdueRow) }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 32)
+        }
+        .scrollIndicators(.hidden)
+        .background { BloomBackground() }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showNotifications) { NotificationsView() }
+    }
+
+    private var summary: some View {
+        ShaderTile(shader: .warm, radius: 30, padding: 0, neon: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Скоро истекают").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                    Spacer()
+                    if !thisWeek.isEmpty { ExpiryChip(tone: .soon, text: "\(thisWeek.count) на неделе") }
+                }
+                .frame(height: 28)
+                if soon.isEmpty {
+                    Text("Ближайший месяц чисто")
+                        .font(.app(size: 17, weight: .semibold))
+                        .padding(.top, 20)
+                } else {
+                    HStack(alignment: .bottom, spacing: 10) {
+                        DotNumber(text: "\(soon.count)", size: 56)
+                        Text(BloomFormat.plural(soon.count, "средство", "средства", "средств"))
+                            .font(.app(size: 17, weight: .semibold))
+                            .padding(.bottom, -3)
+                    }
+                    .padding(.top, 12)
+                    if let date = soon.first?.effectiveExpiry {
+                        Text("ближайшее — \(BloomFormat.dayMonth(date))")
+                            .font(.app(size: 15))
+                            .foregroundStyle(Color.bloomAuraText)
+                            .lineLimit(1)
+                            .padding(.top, 12)
+                    }
+                }
+                Spacer(minLength: 12)
+                TickRuler(mark: nearestMark)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 16)
+            .padding(.bottom, 18)
+            .frame(height: 196, alignment: .topLeading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var nearestMark: Double {
+        guard let d = soon.first?.daysUntilExpiry else { return 0 }
+        return 1 - min(Double(d) / 30, 1)
+    }
+
+    private func group<Row: View>(_ title: String, _ items: [Product], row: @escaping (Product) -> Row) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, p in
+                    if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                    row(p)
                 }
             }
+            .padding(.horizontal, 16)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomCardShadow()
         }
-        .navigationTitle("Сроки годности")
-        .navigationBarTitleDisplayMode(.inline)
+        .padding(.top, 28)
+    }
+
+    private func plainRow(_ p: Product) -> some View {
+        NavigationLink(destination: ProductDetailView(product: p)) {
+            BloomProductLine(product: p)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func overdueRow(_ p: Product) -> some View {
+        HStack(spacing: 12) {
+            NavigationLink(destination: ProductDetailView(product: p)) {
+                HStack(spacing: 14) {
+                    ProductThumb(product: p, size: CGSize(width: 44, height: 44), radius: 14)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(p.displayName).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(1)
+                        Text(p.effectiveExpiry.map { "Срок вышел \(BloomFormat.dayMonthShort($0))" } ?? "Срок вышел")
+                            .font(.app(size: 15)).foregroundStyle(Color.bloomExpText).lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Menu {
+                Button("Допользовала", systemImage: "checkmark.circle") { archive(p) }
+                Button("Выбросила", systemImage: "trash") { archive(p) }
+            } label: {
+                Text("Убрать")
+                    .font(.app(size: 13, weight: .medium))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .frame(height: 34)
+                    .background(Color.bloomInk, in: Capsule())
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Убрать \(p.displayName)")
+        }
+        .frame(minHeight: 68)
+    }
+
+    private func archive(_ p: Product) {
+        withAnimation(.snappy) { p.changeState(to: .archived) }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 }

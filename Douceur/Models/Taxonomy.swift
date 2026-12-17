@@ -22,10 +22,10 @@ struct ShelfSection: Identifiable, Hashable {
         switch (group, area) {
         case (.care, .face): "face.smiling"
         case (.makeup, .face): "paintpalette"
-        case (.care, .body): "figure.stand"
+        case (.care, .body): "hands.and.sparkles"
         case (.makeup, .body): "sparkles"
         case (.care, .hair): "comb"
-        case (.makeup, .hair): "scissors"
+        case (.makeup, .hair): "wand.and.stars"
         default: "square.grid.2x2"
         }
     }
@@ -44,4 +44,22 @@ enum TaxonomyCatalog {
         ShelfSection(group: .care, area: .hair),
         ShelfSection(group: .makeup, area: .hair)
     ]
+}
+
+extension ProductCategory {
+    var systemImage: String {
+        switch self {
+        case .cleanser, .bodyCleanser, .shampoo: "drop"
+        case .toner: "humidity"
+        case .serum, .hairOil, .faceOil, .bodyOil: "sparkles"
+        case .cream, .bodyCream, .eyeCream, .bodyCare: "cube"
+        case .spf, .bodySPF: "sun.max"
+        case .mask, .hairMask: "moon"
+        case .faceScrub, .bodyScrub: "circle.dotted"
+        case .lipstick, .lipGloss: "mouth"
+        case .mascara, .eyeliner, .eyeshadow, .browMakeup: "eye"
+        case .fragrance: "wind"
+        default: group == .makeup ? "paintpalette" : "drop"
+        }
+    }
 }

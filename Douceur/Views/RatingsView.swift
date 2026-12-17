@@ -81,6 +81,20 @@ struct RatingsView: View {
         }
         .navigationTitle("Лучшие средства")
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            if ratedProducts.count >= 1,
+               let image = ShareCardView.render(
+                    title: "Мои любимые: \(category.title.lowercased())",
+                    subtitle: selectedDefinition?.title ?? "Лучшее на полке",
+                    products: ratedProducts) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareLink(item: image, preview: SharePreview("Мои лучшие средства", image: image)) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel("Поделиться")
+                }
+            }
+        }
         .onAppear {
             if selectedMetricKey.isEmpty { selectedMetricKey = definitions.first?.key ?? "" }
         }

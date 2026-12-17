@@ -1,38 +1,58 @@
 import SwiftUI
+import SwiftData
 import UIKit
 
 extension Color {
     static let appCanvas = Color(red: 0.975, green: 0.970, blue: 0.983)
     static let appPaper = Color(red: 0.998, green: 0.997, blue: 1.0)
     static let appInk = Color(red: 0.105, green: 0.098, blue: 0.122)
-    static let appSecondary = Color(red: 0.39, green: 0.37, blue: 0.43)
+    static let appSecondary = Color(red: 0.27, green: 0.25, blue: 0.33)
     static let appFaint = Color(red: 0.91, green: 0.90, blue: 0.925)
+    static let appAmber = Color(red: 0.74, green: 0.44, blue: 0.20)
+    static let appDotEmpty = Color(red: 0.64, green: 0.61, blue: 0.72)
     static let appWarmPink = Color(red: 242.0 / 255.0, green: 186.0 / 255.0, blue: 175.0 / 255.0)
-    static let appOrchid = Color(red: 0.90, green: 0.37, blue: 0.65)
-    static let appViolet = Color(red: 0.52, green: 0.38, blue: 0.90)
+    static let appOrchid = Color(red: 0.82, green: 0.38, blue: 0.54)
+    static let appViolet = Color(red: 0.26, green: 0.20, blue: 0.44)
     static let appBlush = Color(red: 1.0, green: 0.92, blue: 0.94)
     static let appLavender = Color(red: 0.94, green: 0.91, blue: 0.99)
     static let appNewGreen = Color(red: 0.20, green: 0.64, blue: 0.38)
 }
 
+/// Шрифты приложения: заголовки и крупные числа — Playfair Display, остальной текст — Manrope (оба SIL OFL, с кириллицей).
+/// Это переменные шрифты: толщина задаётся осью wght.
+enum AppFont {
+    static let titleFamily = "Playfair Display"
+    static let bodyFamily = "Manrope"
+    static let titleThreshold: CGFloat = 28
+
+    static func weightValue(_ w: Font.Weight) -> CGFloat {
+        switch w {
+        case .ultraLight, .thin: return 200
+        case .light: return 300
+        case .medium: return 500
+        case .semibold: return 600
+        case .bold: return 700
+        case .heavy: return 800
+        case .black: return 900
+        default: return 400
+        }
+    }
+
+    static func uiFont(family: String, size: CGFloat, weight: Font.Weight) -> UIFont {
+        let wght: Int = 0x77676874
+        let desc = UIFontDescriptor(fontAttributes: [.family: family])
+            .addingAttributes([UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wght: weightValue(weight)]])
+        return UIFont(descriptor: desc, size: size)
+    }
+}
+
 extension Font {
     static func app(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        let suffix: String
-        switch weight {
-        case .thin, .ultraLight: suffix = "Thin"
-        case .light: suffix = "Light"
-        case .medium: suffix = "Medium"
-        case .semibold: suffix = "DemiBold"
-        case .bold: suffix = "Bold"
-        case .heavy: suffix = "ExtraBold"
-        case .black: suffix = "Black"
-        default: suffix = "Regular"
-        }
-        let name = "TTHovesPro-\(suffix)"
-        if UIFont(name: name, size: size) != nil {
-            return .custom(name, size: size)
-        }
-        return .system(size: size, weight: weight)
+        let family = size >= AppFont.titleThreshold ? AppFont.titleFamily : AppFont.bodyFamily
+        let ui = AppFont.uiFont(family: family, size: size, weight: weight)
+        // Если шрифт по какой-то причине не загрузился, остаётся системный, а не пустой текст.
+        guard ui.familyName == family else { return .system(size: size, weight: weight) }
+        return Font(ui)
     }
 }
 
@@ -82,6 +102,12 @@ extension View {
 
 struct BrandBar: View {
     var notificationAction: (() -> Void)?
+    @State private var showsPro = false
+    @Query private var products: [Product]
+
+    private var hasAlerts: Bool {
+        products.contains { $0.state.isActive && ($0.daysUntilExpiry.map { $0 <= 30 } ?? false) }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -93,24 +119,29 @@ struct BrandBar: View {
             } label: {
                 Image(systemName: "bell")
                     .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 34, height: 34)
+                    .frame(width: 44, height: 44)
                     .background(.regularMaterial, in: Circle())
                     .overlay(alignment: .topTrailing) {
-                        Circle()
+                        if hasAlerts { Circle()
                             .fill(Color.appOrchid)
                             .frame(width: 7, height: 7)
                             .overlay(Circle().stroke(.white, lineWidth: 1.5))
-                            .offset(x: -1, y: 1)
+                            .offset(x: -1, y: 1) }
                     }
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Напоминания")
-            Text("М")
-                .font(.app(size: 12, weight: .semibold))
-                .frame(width: 34, height: 34)
-                .background(Color.appBlush, in: Circle())
-                .overlay(Circle().stroke(.white, lineWidth: 1))
+            Button { showsPro = true } label: {
+                Text("М")
+                    .font(.app(size: 12, weight: .semibold))
+                    .frame(width: 34, height: 34)
+                    .background(Color.appBlush, in: Circle())
+                    .overlay(Circle().stroke(.white, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Профиль и Pro")
         }
+        .sheet(isPresented: $showsPro) { ProInfoView() }
         .foregroundStyle(Color.appInk)
         .frame(height: 36)
     }
@@ -130,7 +161,7 @@ struct AppHeader: View {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(.app(size: 30, weight: .bold))
+                        .font(.app(size: 36, weight: .bold))
                         .foregroundStyle(Color.appInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -172,10 +203,11 @@ struct AppHeader: View {
 struct AppPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.app(size: 12.5, weight: .semibold))
+            .font(.app(size: 14, weight: .semibold))
             .foregroundStyle(.white)
+            .padding(.horizontal, 22)
             .frame(maxWidth: .infinity)
-            .frame(height: 41)
+            .frame(height: 52)
             .background(Color.appInk, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }

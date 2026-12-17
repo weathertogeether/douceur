@@ -5,76 +5,175 @@ struct ProductListView: View {
     let title: String
     let products: [Product]
     var category: ProductCategory?
+    var customCategoryID: String = ""
     var brand: String = ""
+    var emptyArt: String = "empty-shelf"
+    var emptyTitle: String = "Пока нет средств"
+    var emptyMessage: String = "Добавьте первое средство кнопкой +"
+    /// Чипы «Все N / Тестирую N» (для «Все средства»).
+    var showsTestingFilter = false
 
     @State private var showsAdd = false
+    @State private var sort: ShelfSort = .expiry
+    @State private var onlyTesting = false
+
+    private var testing: [Product] { products.filter { $0.state.modernized == .testing } }
+    private var visible: [Product] { onlyTesting ? testing : products }
 
     var body: some View {
         ZStack {
-            AppBackground()
+            BloomBackground()
             ScrollView {
-                VStack(spacing: 14) {
-                    HStack {
-                        Text(productCountTitle(products.count))
-                            .font(.app(size: 12, weight: .medium))
-                            .foregroundStyle(Color.appSecondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 10) {
+                        ShelfBackButton()
                         Spacer()
+                        if products.count > 1 { ShelfSortMenu(sort: $sort) }
+                        RoundIconButton(systemName: "plus", label: "Добавить продукт") { showsAdd = true }
+                    }
+                    .padding(.top, 4)
+
+                    BloomTitle(title: title).padding(.top, 14)
+
+                    if showsTestingFilter && !testing.isEmpty {
+                        HStack(spacing: 8) {
+                            BloomChip(title: "Все \(products.count)", isOn: !onlyTesting) { onlyTesting = false }
+                            BloomChip(title: "Тестирую \(testing.count)", isOn: onlyTesting) { onlyTesting = true }
+                        }
+                        .padding(.top, 14)
                     }
 
                     if let category {
                         NavigationLink(destination: RatingsView(category: category)) {
-                            HStack {
-                                Label("Лучшие средства", systemImage: "chart.bar.fill")
-                                Spacer()
-                                Image(systemName: "chevron.right")
+                            ShelfCard {
+                                BloomRow(icon: "chart.bar", tint: .lime, title: "Лучшие средства") { EmptyView() }
                             }
-                            .font(.app(size: 14, weight: .semibold))
-                            .foregroundStyle(Color.appViolet)
-                            .padding(16)
-                            .background(Color.appLavender, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Лучшие средства")
+                        .padding(.top, 14)
                     }
 
-                    if products.isEmpty {
-                        ContentUnavailableView(
-                            "Пока нет средств",
-                            systemImage: "square.grid.2x2",
-                            description: Text("Добавьте первое средство кнопкой +")
-                        )
-                        .frame(minHeight: 330)
-                    } else {
-                        LazyVStack(spacing: 10) {
-                            ForEach(products) { product in
-                                NavigationLink(destination: ProductDetailView(product: product)) {
-                                    ProductRow(product: product)
-                                        .padding(14)
-                                        .appCard(radius: 20)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
+                    ShelfProductGrid(products: sort.apply(to: visible), emptyArt: emptyArt,
+                                     emptyTitle: emptyTitle, emptyMessage: emptyMessage)
+                        .padding(.top, 14)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 110)
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showsAdd = true } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel("Добавить продукт")
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAdd) {
             NavigationStack {
-                AddProductView(prefilledBrand: brand, prefilledCategory: category)
+                AddProductView(prefilledBrand: brand, prefilledCategory: category, prefilledCustomCategoryID: customCategoryID)
             }
         }
+    }
+}
+
+/// Сетка карточек средств в две колонки (раздел, «Все средства», «Тестирую», списки).
+struct ShelfProductGrid: View {
+    let products: [Product]
+    var emptyArt: String = "empty-shelf"
+    var emptyTitle: String = "Пока нет средств"
+    var emptyMessage: String = "Добавьте первое средство кнопкой +"
+    var onAdd: (() -> Void)?
+
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    var body: some View {
+        if products.isEmpty {
+            VStack(spacing: 0) {
+                EmptyArtView(art: emptyArt, title: emptyTitle, message: emptyMessage, size: 150)
+                if let onAdd {
+                    Button("Добавить средство", action: onAdd)
+                        .buttonStyle(BloomPrimaryButtonStyle())
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 20)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        } else {
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(products) { product in
+                    NavigationLink(destination: ProductDetailView(product: product)) {
+                        ShelfProductCard(product: product)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+/// Карточка средства: фото на цветной подложке, название, бренд, срок внизу.
+struct ShelfProductCard: View {
+    @Environment(\.modelContext) private var modelContext
+    let product: Product
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GeometryReader { geo in
+                ProductThumb(product: product, tint: product.tint, size: geo.size, radius: 16)
+            }
+            .frame(height: 122)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(product.displayName)
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !product.brand.isEmpty {
+                    Text(product.brand)
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color.bloomMuted)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                if product.state.isActive {
+                    // Чип только если есть срок: «Без срока» / «Не вскрыто» не показываем.
+                    if product.daysUntilExpiry != nil {
+                        ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
+                    }
+                } else {
+                    ExpiryChip(tone: .neutral, text: product.state.title)
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+            .frame(height: 118, alignment: .top)
+        }
+        .padding(8)
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomCardShadow()
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .contextMenu {
+            Button(product.usedToday ? "Сегодня уже отмечено" : "Использовала сегодня", systemImage: "checkmark.circle") {
+                product.lastUsedAt = .now
+                try? modelContext.save()
+            }
+            .disabled(product.usedToday)
+            Button(product.isFavorite ? "Убрать из любимого" : "В любимое",
+                   systemImage: product.isFavorite ? "heart.slash" : "heart") {
+                product.isFavorite.toggle()
+                try? modelContext.save()
+            }
+            if product.state.isActive {
+                Menu("Убрать с полки") {
+                    Button("Допользовала", systemImage: "checkmark") { archive() }
+                    Button("Выбросила", systemImage: "trash") { archive() }
+                }
+            }
+        }
+    }
+
+    private func archive() {
+        product.changeState(to: .archived)
+        try? modelContext.save()
     }
 }
 

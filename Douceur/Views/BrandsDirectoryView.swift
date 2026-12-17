@@ -1,6 +1,10 @@
 import SwiftUI
 import SwiftData
 
+private enum BrandsMode: Hashable {
+    case mine, directory
+}
+
 private struct BrandGroup: Identifiable {
     let id: String
     let brands: [Brand]
@@ -10,102 +14,80 @@ struct BrandsDirectoryView: View {
     @Query private var brands: [Brand]
     @Query private var products: [Product]
     @State private var searchText = ""
+    @State private var mode: BrandsMode = .mine
     @State private var showsAddBrand = false
     @State private var newBrandName = ""
-    @State private var showsNotifications = false
 
-    private var filteredBrands: [Brand] {
+    // MARK: Данные
+
+    private var productsByBrand: [String: [Product]] {
+        Dictionary(grouping: products.filter { !$0.brandKey.isEmpty }, by: \.brandKey)
+    }
+
+    /// Бренды, у которых есть средства. Если бренда нет в справочнике, создаётся временный (не сохраняется).
+    private var ownedBrands: [Brand] {
+        let byKey = Dictionary(brands.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        return productsByBrand.map { key, items in
+            byKey[key] ?? Brand(name: items.first?.brand ?? key)
+        }
+        .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private func matches(_ brand: Brand) -> Bool {
         let query = Brand.key(for: searchText)
-        return brands
-            .filter { query.isEmpty || Brand.key(for: $0.name).contains(query) }
+        return query.isEmpty || Brand.key(for: brand.name).contains(query)
+    }
+
+    private var visibleMine: [Brand] { ownedBrands.filter(matches) }
+
+    private var visibleDirectory: [Brand] {
+        brands.filter(matches)
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    private var groups: [BrandGroup] {
-        Dictionary(grouping: filteredBrands, by: groupKey)
+    private var directoryGroups: [BrandGroup] {
+        Dictionary(grouping: visibleDirectory, by: groupKey)
             .map { BrandGroup(id: $0.key, brands: $0.value) }
             .sorted { $0.id.localizedCompare($1.id) == .orderedAscending }
     }
 
+    private func count(for brand: Brand) -> Int { productsByBrand[brand.key]?.count ?? 0 }
+
+
+    // MARK: Экран
+
     var body: some View {
         NavigationStack {
-            ZStack {
-                AppBackground()
-                VStack(spacing: 0) {
-                    AppHeader(
-                        title: "Бренды",
-                        subtitle: "\(brands.count) в справочнике · ваша коллекция",
-                        addLabel: "Добавить бренд",
-                        addAction: { showsAddBrand = true },
-                        notificationAction: { showsNotifications = true }
-                    )
-                    searchField
-                    ScrollViewReader { proxy in
-                        ScrollView {
-                            LazyVStack(alignment: .leading, spacing: 0) {
-                                ForEach(groups) { group in
-                                    Text(group.id)
-                                        .font(.app(size: 11, weight: .semibold))
-                                        .foregroundStyle(Color.appSecondary)
-                                        .padding(.top, 20)
-                                        .padding(.bottom, 7)
-                                        .id(group.id)
-                                    ForEach(group.brands) { brand in
-                                        NavigationLink(destination: BrandDetailView(brand: brand)) {
-                                            brandRow(brand)
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                                if filteredBrands.isEmpty {
-                                    ContentUnavailableView(
-                                        "Бренд не найден",
-                                        systemImage: "magnifyingglass",
-                                        description: Text("Можно добавить его в свой справочник бесплатно")
-                                    )
-                                    .frame(minHeight: 300)
-                                }
-                                Button {
-                                    newBrandName = searchText
-                                    showsAddBrand = true
-                                } label: {
-                                    Label("Добавить свой бренд · бесплатно", systemImage: "plus")
-                                        .font(.app(size: 13, weight: .semibold))
-                                        .foregroundStyle(Color.appViolet)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 48)
-                                        .background(Color.appLavender, in: Capsule())
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.vertical, 22)
-                            }
-                            .padding(.horizontal, 20)
-                            .padding(.trailing, searchText.isEmpty ? 14 : 0)
-                            .padding(.bottom, 20)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        BloomTitle(title: "Бренды")
+                            .padding(.top, 12)
+                        searchField
+                        BloomSegmented(options: [(BrandsMode.mine, "Мои \(ownedBrands.count)"),
+                                                 (.directory, "Справочник \(brands.count)")],
+                                       selection: $mode)
+
+                        if mode == .mine {
+                            mineList
+                        } else {
+                            directoryList
                         }
-                        .scrollDismissesKeyboard(.interactively)
-                        .overlay(alignment: .trailing) {
-                            if searchText.isEmpty && groups.count > 1 {
-                                VStack(spacing: 2) {
-                                    ForEach(groups) { group in
-                                        Button(group.id) {
-                                            withAnimation { proxy.scrollTo(group.id, anchor: .top) }
-                                        }
-                                        .font(.app(size: 9, weight: .semibold))
-                                        .foregroundStyle(Color.appViolet)
-                                        .frame(width: 24, height: 16)
-                                    }
-                                }
-                                .padding(.trailing, 2)
-                            }
-                        }
+                    }
+                    .padding(.horizontal, 24)
+                    // Запас под нижнее меню.
+                    .padding(.bottom, 110)
+                }
+                .scrollIndicators(mode == .directory ? .hidden : .automatic)
+                .overlay(alignment: .trailing) {
+                    if mode == .directory, searchText.isEmpty, directoryGroups.count > 1 {
+                        alphabetIndex(proxy: proxy)
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background { BloomBackground() }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showsNotifications) {
-                NotificationsView()
-            }
             .sheet(isPresented: $showsAddBrand) {
                 AddBrandView(initialName: newBrandName)
             }
@@ -113,59 +95,210 @@ struct BrandsDirectoryView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(Color.appSecondary)
-            TextField("Найти бренд", text: $searchText)
-                .font(.app(size: 14))
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.bloomMuted)
+            TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
+                .font(.app(size: 16))
+                .foregroundStyle(Color.bloomInk)
                 .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
             if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
+                Button { searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Color.appSecondary)
+                        .foregroundStyle(Color.bloomMuted)
+                        .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("Очистить поиск бренда")
+                .buttonStyle(.plain)
+                .accessibilityLabel("Очистить поиск")
             }
         }
-        .padding(.horizontal, 15)
-        .frame(height: 46)
-        .background(Color.appPaper, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .padding(.horizontal, 20)
-        .padding(.bottom, 6)
+        .padding(.leading, 18)
+        .padding(.trailing, searchText.isEmpty ? 18 : 4)
+        .frame(height: 50)
+        .background(Color.white, in: Capsule())
+        .overlay(Capsule().stroke(Color.bloomLine))
+    }
+
+    /// Алфавитный указатель справочника: нажатие прокручивает к букве.
+    private func alphabetIndex(proxy: ScrollViewProxy) -> some View {
+        VStack(spacing: 1) {
+            ForEach(directoryGroups) { group in
+                Button {
+                    withAnimation(.snappy) { proxy.scrollTo("letter-\(group.id)", anchor: .top) }
+                    UISelectionFeedbackGenerator().selectionChanged()
+                } label: {
+                    Text(group.id)
+                        .font(.app(size: 11, weight: .semibold))
+                        .foregroundStyle(Color.bloomMuted)
+                        .frame(width: 20, height: 15)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Буква \(group.id)")
+            }
+        }
+        .padding(.trailing, 2)
+    }
+
+    // MARK: Мои
+
+    private var mineList: some View {
+        VStack(spacing: 0) {
+            if visibleMine.isEmpty {
+                emptyText(searchText.isEmpty ? "Пока пусто" : "Не найдено")
+            }
+            ForEach(visibleMine) { brand in
+                NavigationLink(destination: BrandDetailView(brand: brand)) {
+                    brandRow(brand)
+                }
+                .buttonStyle(.plain)
+                divider
+            }
+            addOwnRow
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    // MARK: Справочник
+
+    private var directoryList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if visibleDirectory.isEmpty {
+                emptyText("Не найдено")
+            }
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(directoryGroups) { group in
+                    Text(group.id)
+                        .font(.app(size: 13, weight: .medium))
+                        .foregroundStyle(Color.bloomMuted)
+                        .padding(.top, 14).padding(.bottom, 4)
+                        .accessibilityAddTraits(.isHeader)
+                        .id("letter-\(group.id)")
+                    ForEach(group.brands) { brand in
+                        NavigationLink(destination: BrandDetailView(brand: brand)) {
+                            brandRow(brand)
+                        }
+                        .buttonStyle(.plain)
+                        divider
+                    }
+                }
+            }
+            addOwnRow
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    // MARK: Строки
+
+    private var divider: some View {
+        Rectangle().fill(Color.bloomLine).frame(height: 1)
+    }
+
+    private func emptyText(_ text: String) -> some View {
+        VStack(spacing: 0) {
+            TravelOrb(size: 60)
+                .padding(.top, 22)
+            Text(text)
+                .font(.app(size: 15))
+                .foregroundStyle(Color.bloomMuted)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 22)
+            divider
+        }
     }
 
     private func brandRow(_ brand: Brand) -> some View {
-        let count = products.filter { $0.brandKey == brand.key }.count
-        return VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Text(brand.name)
-                    .font(.app(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.appInk)
-                    .lineLimit(1)
-                Spacer()
-                Text(productCountTitle(count))
-                    .font(.app(size: 11))
-                    .foregroundStyle(Color.appSecondary)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.appSecondary)
+        let n = count(for: brand)
+        return HStack(spacing: 14) {
+            Monogram(name: brand.name, background: BloomTint.stable(for: brand.key).soft, size: 44)
+            Text(brand.name)
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            if n > 0 {
+                Text("\(n)")
+                    .font(.app(size: 15))
+                    .foregroundStyle(Color.bloomMuted)
+                    .monospacedDigit()
             }
-            .frame(minHeight: 51)
-            Divider().overlay(Color.appFaint)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.bloomChevron)
         }
+        .padding(.vertical, 8)
+        .frame(minHeight: 58)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(n > 0 ? "\(brand.name), \(BloomFormat.products(n))" : brand.name)
+    }
+
+    private var addOwnRow: some View {
+        Button {
+            newBrandName = searchText
+            showsAddBrand = true
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 44, height: 44)
+                    .background(Color.bloomCanvas, in: Circle())
+                Text("Свой бренд")
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.bloomChevron)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 58)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func groupKey(for brand: Brand) -> String {
         guard let first = brand.name.first else { return "#" }
         return first.isLetter ? String(first).uppercased() : "#"
     }
-
 }
+
+private enum BrandStats {
+    static func format(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "ru_RU")))
+    }
+}
+
+/// Первая буква бренда (Manrope) в пастельном круге.
+private struct Monogram: View {
+    var name: String
+    var background: Color
+    var size: CGFloat
+
+    var body: some View {
+        Text(name.first.map { String($0).uppercased() } ?? "·")
+            .font(.app(size: size >= 56 ? 20 : 15, weight: .semibold))
+            .foregroundStyle(Color.bloomInk)
+            .frame(width: size, height: size)
+            .background(background, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Страница бренда
 
 struct BrandDetailView: View {
     let brand: Brand
+    @Environment(\.dismiss) private var dismiss
     @Query private var products: [Product]
     @State private var showsAdd = false
     @State private var showsShipments = false
@@ -176,93 +309,128 @@ struct BrandDetailView: View {
             .sorted { $0.createdAt > $1.createdAt }
     }
 
+    private var activeCount: Int { brandProducts.filter { $0.state.isActive }.count }
+
+    private var averageRating: Double? {
+        let rated = brandProducts.filter { $0.rating > 0 }
+        guard !rated.isEmpty else { return nil }
+        return Double(rated.map(\.rating).reduce(0, +)) / Double(rated.count)
+    }
+
     var body: some View {
-        ZStack {
-            AppBackground()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Button { showsAdd = true } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .background(Color.appInk, in: Circle())
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text("Новое средство")
-                                    .font(.app(size: 16, weight: .semibold))
-                                Text("\(brand.name) подставится автоматически")
-                                    .font(.app(size: 12))
-                                    .foregroundStyle(Color.appSecondary)
-                            }
-                            Spacer()
-                        }
-                        .foregroundStyle(Color.appInk)
-                        .padding(16)
-                        .background(Color.appLavender.opacity(0.7), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Добавить средство бренда \(brand.name)")
-
-                    Text("ВАШИ СРЕДСТВА")
-                        .font(.app(size: 10, weight: .semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(Color.appSecondary)
-                        .padding(.top, 8)
-
-                    if brandProducts.isEmpty {
-                        ContentUnavailableView(
-                            "Пока нет средств",
-                            systemImage: "square.grid.2x2",
-                            description: Text("Остальные поля при создании можно не заполнять")
-                        )
-                        .frame(minHeight: 230)
-                    } else {
-                        LazyVStack(spacing: 10) {
-                            ForEach(brandProducts) { product in
-                                NavigationLink(destination: ProductDetailView(product: product)) {
-                                    ProductRow(product: product)
-                                        .padding(14)
-                                        .appCard(radius: 20)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-
-                    Button { showsShipments = true } label: {
-                        HStack {
-                            Label("Получения и сотрудничества", systemImage: "shippingbox")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                        }
-                        .font(.app(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.appInk)
-                        .padding(16)
-                        .background(Color.appPaper, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    Spacer()
+                    RoundIconButton(systemName: "plus", label: "Добавить средство бренда \(brand.name)") { showsAdd = true }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-        }
-        .navigationTitle(brand.name)
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+                .padding(.top, 4)
+
+                HStack(spacing: 14) {
+                    Monogram(name: brand.name, background: BloomTint.stable(for: brand.key).soft, size: 56)
+                    BloomTitle(title: brand.name)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                }
+
+                if !brandProducts.isEmpty {
+                    statsTile
+                }
+
                 Button { showsAdd = true } label: {
-                    Image(systemName: "plus")
+                    Label("Новое средство \(brand.name)", systemImage: "plus")
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
                 }
-                .accessibilityLabel("Добавить продукт")
+                .buttonStyle(BloomPrimaryButtonStyle())
+                .accessibilityHint("Бренд подставится автоматически")
+
+                if !brandProducts.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(Array(brandProducts.enumerated()), id: \.element.id) { index, product in
+                            NavigationLink(destination: ProductDetailView(product: product)) {
+                                productRow(product)
+                            }
+                            .buttonStyle(.plain)
+                            if index < brandProducts.count - 1 {
+                                Rectangle().fill(Color.bloomLine).frame(height: 1)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 4)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                }
+
+                Button { showsShipments = true } label: {
+                    BloomRow(icon: "shippingbox", tint: .peach, title: "Получения и сотрудничества") { EmptyView() }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 4)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+                .buttonStyle(.plain)
             }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 110)
         }
+        .background { BloomBackground() }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAdd) {
             NavigationStack { AddProductView(prefilledBrand: brand.name) }
         }
         .sheet(isPresented: $showsShipments) {
             ShipmentsView()
         }
+    }
+
+    private var statsTile: some View {
+        ShaderTile(shader: .compact, radius: 30, padding: 18) {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 8) {
+                    DotNumber(text: "\(activeCount)", size: 42)
+                    Text("на полке")
+                        .font(.app(size: 13, weight: .medium))
+                }
+                Spacer()
+                if let averageRating {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        HStack(spacing: 4) {
+                            Text(BrandStats.format(averageRating)).font(.app(size: 17, weight: .semibold))
+                            Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Color(hex: 0xE0A100))
+                        }
+                        Text("оценка")
+                            .font(.app(size: 13, weight: .medium))
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("На полке \(BloomFormat.products(activeCount))" + (averageRating.map { ", средняя оценка \(BrandStats.format($0))" } ?? ""))
+    }
+
+    private func productRow(_ product: Product) -> some View {
+        HStack(spacing: 12) {
+            ProductThumb(product: product, size: CGSize(width: 44, height: 44), radius: 14)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(product.displayName)
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(1)
+                if product.state.isActive {
+                    ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
+                } else {
+                    Text(product.state.title)
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color.bloomMuted)
+                }
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.bloomChevron)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 }

@@ -4,7 +4,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testProductBadgesMetricsAndRatingsFlow() throws {
         let app = launchForTesting()
-        XCTAssertTrue(app.staticTexts["Сроки под контролем"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["Ваша косметика — в одном месте"].waitForExistence(timeout: 12))
 
         app.tabBars.buttons["Полка"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Моя полка"].waitForExistence(timeout: 5))
@@ -56,10 +56,10 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Вскрыто"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Открыто"].exists)
 
-        let paoStepper = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'После вскрытия:'")).firstMatch
-        scrollToVisible(paoStepper, in: app)
-        paoStepper.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        XCTAssertTrue(app.steppers["После вскрытия: 1 мес."].waitForExistence(timeout: 3))
+        let paoPlus = app.buttons["Увеличить"]
+        scrollToVisible(paoPlus, in: app)
+        paoPlus.tap()
+        XCTAssertTrue(app.staticTexts["После вскрытия: 1 мес."].waitForExistence(timeout: 3))
 
         let hydration = app.buttons["Увлажнение: 4"]
         tapAfterScrolling(hydration, in: app)
@@ -90,7 +90,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testBrandDirectoryCreationAndShipmentsFlow() throws {
         let app = launchForTesting()
-        XCTAssertTrue(app.staticTexts["Сроки под контролем"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["Ваша косметика — в одном месте"].waitForExistence(timeout: 12))
         app.tabBars.buttons["Бренды"].firstMatch.tap()
 
         let search = app.textFields["Найти бренд"]
@@ -136,8 +136,10 @@ final class DouceurUITests: XCTestCase {
 
     @MainActor
     func testCalendarAndShelfShortcutFlow() throws {
-        let app = launchForTesting()
-        XCTAssertTrue(app.staticTexts["На сегодня записей нет"].waitForExistence(timeout: 12))
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-demo-data"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Добавить запись"].waitForExistence(timeout: 12))
         app.buttons["Добавить запись"].tap()
         let noteField = app.textFields["Заметка"]
         noteField.tap()
@@ -145,10 +147,10 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Сохранить"].tap()
         XCTAssertTrue(app.staticTexts["Проверить крем"].waitForExistence(timeout: 5))
 
-        app.buttons["Календарь"].tap()
+        app.buttons["Календарь"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Проверить крем"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["Моя косметичка"].tap()
+        app.tabBars.buttons["Полка"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Моя полка"].waitForExistence(timeout: 5))
     }
 
