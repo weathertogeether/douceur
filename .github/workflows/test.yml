@@ -2,6 +2,9 @@ name: Tests and screenshots
 
 on:
   workflow_dispatch:
+  push:
+    branches: [redesign-v2]
+    paths-ignore: ['Design/**', '**.md']
 
 concurrency:
   group: tests-${{ github.ref }}
