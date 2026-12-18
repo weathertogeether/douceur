@@ -8,6 +8,8 @@ struct AttentionView: View {
     @Query private var products: [Product]
     @State private var showAddProduct = false
     @State private var showAddNote = false
+    /// Только для снимков: `-open-calendar` сразу открывает календарь.
+    @State private var showCalendar = ProcessInfo.processInfo.arguments.contains("-open-calendar")
     /// Только для проверки в симуляторе: `-screen profile` сразу открывает профиль.
     @State private var showProfile: Bool = {
         let a = ProcessInfo.processInfo.arguments
@@ -15,7 +17,7 @@ struct AttentionView: View {
         return a[i + 1] == "profile"
     }()
     @AppStorage("profile-name") private var profileName = ""
-    @State private var picker: QuickPick?
+    @State private var picker: QuickPick? = ProcessInfo.processInfo.arguments.contains("-open-used") ? .used : nil
 
     private var active: [Product] { products.filter { $0.state.isActive } }
     private var refill: [Product] { Product.refillSorted(products) }
@@ -35,12 +37,23 @@ struct AttentionView: View {
 
     private var expiredCount: Int { active.filter { ($0.daysUntilExpiry ?? 0) < 0 }.count }
 
+    /// Ревью r10: при просрочке большая плитка показывает само просроченное средство (последнее вышедшее).
+    private var latestExpired: Product? {
+        active.filter { ($0.daysUntilExpiry ?? 0) < 0 }
+            .max { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }
+    }
+
     /// Вскрытые и тестируемые — то, чем пользуются.
     private var openedProducts: [Product] {
         active.filter { $0.state.impliesOpened }.sorted { a, b in
             if (a.state == .testing) != (b.state == .testing) { return a.state == .testing }
             return a.displayName < b.displayName
         }
+    }
+
+    /// «Использовала»: всё на полке — сначала вскрытые, потом новые (отметка откроет их).
+    private var usableProducts: [Product] {
+        openedProducts + active.filter { !$0.state.impliesOpened }.sorted { $0.displayName < $1.displayName }
     }
 
     /// Срочное: срок вышел или до конца ≤7 дней. Только тогда на аватаре коралловая точка.
@@ -66,7 +79,7 @@ struct AttentionView: View {
                         }
                     } else {
                         NavigationLink(destination: ExpiringProductsView()) {
-                            NearestExpiryTile(product: nearest, expiredCount: expiredCount)
+                            NearestExpiryTile(product: latestExpired ?? nearest, expiredCount: expiredCount)
                         }
                         .buttonStyle(.plain)
                         .padding(.top, 24)
@@ -99,6 +112,7 @@ struct AttentionView: View {
             .background { BloomBackground() }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showProfile) { ProfileView() }
+            .navigationDestination(isPresented: $showCalendar) { CalendarView() }
             .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
                 let now = OrbMood.current()
                 if now != mood { withAnimation(.easeInOut) { mood = now } }
@@ -111,44 +125,100 @@ struct AttentionView: View {
             }
             .sheet(item: $picker) { kind in
                 ProductPickSheet(kind: kind,
-                                 products: kind == .used ? openedProducts : active.sorted { $0.displayName < $1.displayName })
+                                 products: kind == .used ? usableProducts : active.sorted { $0.displayName < $1.displayName })
                     .presentationDetents([.medium, .large])
             }
         }
     }
 
+    /// «Добрый вечер, Мария» — всегда одной строкой (см. ниже), Спун рядом,
+    /// под приветствием — пожелание Спуна на сегодня. Если на полке есть просрочка — Спун грустит,
+    /// а вместо пожелания тихая строка «Кое-что на полке уже просрочено», ведущая к срокам.
     private var header: some View {
-        HStack(alignment: .center, spacing: 6) {
-            Text(mood.greeting)
-                .font(.app(size: 34, weight: .medium))
-                .foregroundStyle(Color.bloomInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-            MoodOrb(mood: mood, size: 44)
-            Spacer(minLength: 4)
-            Button { showProfile = true } label: {
-                ProfileAvatar(name: profileName)
-                    .overlay(alignment: .topTrailing) {
-                        if hasUrgent {
-                            Circle().fill(Color.bloomCoral)
-                                .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
-                                .frame(width: 10, height: 10).offset(x: -1, y: 1)
-                                .accessibilityLabel("Требует внимания")
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 6) {
+                // Решение основательницы: всегда без имени и всегда одного размера.
+                // Пустая главная — без маленького Спуна: большой уже в карточке «Полка пока пуста».
+                greetingWithOrb(greetingText, size: 34, orb: 44, showsOrb: !active.isEmpty)
+                Spacer(minLength: 8)
+                Button { showProfile = true } label: {
+                    ProfileAvatar(name: profileName)
+                        .overlay(alignment: .topTrailing) {
+                            if hasUrgent {
+                                Circle().fill(Color.bloomCoral)
+                                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                    .frame(width: 10, height: 10).offset(x: -1, y: 1)
+                                    .accessibilityLabel("Требует внимания")
+                            }
                         }
-                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Профиль")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Профиль")
+            if expiredCount > 0 {
+                NavigationLink(destination: ExpiringProductsView()) {
+                    HStack(spacing: 6) {
+                        Circle().fill(Color.bloomExpText.opacity(0.75)).frame(width: 6, height: 6)
+                        Text("Кое-что на полке уже просрочено")
+                            .font(.app(size: 15))
+                            .foregroundStyle(Color.bloomInk)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.bloomMuted)
+                    }
+                    .frame(minHeight: 28)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Кое-что на полке уже просрочено. Открыть сроки")
+            } else if !active.isEmpty {
+                // Пожелание Спуна — только когда на полке что-то есть: иначе «любимая маска» звучит странно.
+                Text(mood.wish())
+                    .font(.app(size: 15))
+                    .foregroundStyle(Color.bloomMuted)
+                    .lineLimit(2)
+                    .accessibilityLabel("Спун желает: \(mood.wish())")
+            }
         }
     }
 
-    private var quickActions: some View {
-        HStack(spacing: 10) {
-            QuickActionButton(title: "Использовала", icon: "checkmark", tint: .peach) { picker = .used }
-            QuickActionButton(title: "Закончилось", icon: "archivebox", tint: .lavender) { picker = .finished }
-            QuickActionButton(title: "Заметка", icon: "doc.text", tint: .mint) { showAddNote = true }
+    /// «Добрый вечер» — без имени (решение основательницы).
+    private var greetingText: String { mood.greeting }
+
+    private static func greetingFont(_ size: CGFloat) -> UIFont {
+        let base = AppFont.uiFont(family: AppFont.titleFamily, size: size, weight: .medium)
+        return UIFontMetrics.default.scaledFont(for: base, maximumPointSize: size * 1.3)
+    }
+
+    private func greetingWithOrb(_ text: String, size: CGFloat, orb: CGFloat, showsOrb: Bool) -> some View {
+        HStack(spacing: 6) {
+            greetingLine(text, size: size)
+                .foregroundStyle(Color.bloomInk)
+                .accessibilityAddTraits(.isHeader)
+            if showsOrb {
+                MoodOrb(mood: mood, size: orb, isSad: expiredCount > 0)
+            }
         }
+        .frame(minHeight: 44)
+    }
+
+    private func greetingLine(_ text: String, size: CGFloat) -> some View {
+        Text(text)
+            // Всегда шрифт заголовка (Font.app ниже 28 pt переключился бы на основной).
+            .font(Font(Self.greetingFont(size)))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var quickActions: some View {
+        // Вариант A: три одинаковые компактные кнопки, вход в календарь — третьей.
+        HStack(spacing: 10) {
+            QuickActionButton(title: "Использовала", icon: "checkmark", tint: .lime, compact: true) { picker = .used }
+            QuickActionButton(title: "Заметка", icon: "square.and.pencil", tint: .mint, compact: true) { showAddNote = true }
+            QuickActionButton(title: "Календарь", icon: "calendar", tint: .lavender, compact: true) { showCalendar = true }
+        }
+        // QA M9: три равные кнопки и при AX5 — потолок размера вместо кнопки во всю ширину.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -162,15 +232,33 @@ private struct NearestExpiryTile: View {
         ShaderTile(shader: .warm, radius: 30, padding: 0, neon: true) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center) {
-                    Text("Ближайший срок").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                    Text(product.map { ($0.daysUntilExpiry ?? 0) < 0 } == true ? "Просрочено" : "Ближайший срок").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                     Spacer()
-                    if let days = product?.daysUntilExpiry, days <= 7 {
+                    if let days = product?.daysUntilExpiry, days < 0 {
+                        ExpiryChip(tone: .expired, text: "Срок вышел")
+                    } else if let days = product?.daysUntilExpiry, days <= 7 {
                         ExpiryChip(tone: .soon, text: days == 0 ? "Сегодня" : "Срочно")
                     }
                 }
                 .frame(height: 28)
 
-                if let product, let days = product.daysUntilExpiry {
+                if let product, let days = product.daysUntilExpiry, days < 0 {
+                    // Просрочено: сколько дней назад вышел срок и что это за средство.
+                    HStack(alignment: .bottom, spacing: 10) {
+                        DotNumber(text: "\(-days)", size: -days > 99 ? 54 : 70)
+                        Text("\(BloomFormat.days(-days)) назад")
+                            .font(.app(size: 17, weight: .semibold))
+                            .padding(.bottom, -3)
+                    }
+                    .padding(.top, 14)
+                    (Text(product.displayName).font(.app(size: 17, weight: .semibold))
+                     + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
+                        .foregroundColor(Color.bloomAuraText))
+                        .lineLimit(1)
+                        .padding(.top, 18)
+                    Spacer(minLength: 12)
+                    TickRuler(mark: 1)
+                } else if let product, let days = product.daysUntilExpiry {
                     HStack(alignment: .bottom, spacing: 10) {
                         DotNumber(text: "\(days)", size: days > 99 ? 54 : 70)
                         Text(days == 0 ? "сегодня" : BloomFormat.days(days))
@@ -217,6 +305,7 @@ private struct NearestExpiryTile: View {
     private var accessibilityText: String {
         if product == nil, expiredCount > 0 { return "Срок вышел у \(BloomFormat.products(expiredCount))" }
         guard let product, let days = product.daysUntilExpiry else { return "Сроков рядом нет" }
+        if days < 0 { return "Срок вышел \(-days) \(BloomFormat.days(-days)) назад: \(product.displayName)" }
         return "Ближайший срок: через \(days) \(BloomFormat.days(days)), \(product.displayName)"
     }
 }
@@ -225,25 +314,43 @@ private struct QuickActionButton: View {
     let title: String
     let icon: String
     let tint: BloomTint
+    var compact = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
-                SoftIcon(systemName: icon, tint: tint, size: 36)
+            if compact {
+                VStack(spacing: 8) {
+                    SoftIcon(systemName: icon, tint: tint, size: 36)
+                    Text(title)
+                        .font(.app(size: 13, weight: .medium))
+                        .foregroundStyle(Color.bloomInk)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, minHeight: 84)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .bloomCardShadow()
+                .contentShape(RoundedRectangle(cornerRadius: 22))
+            } else {
+            HStack(spacing: 8) {
+                SoftIcon(systemName: icon, tint: tint, size: 32)
                 Text(title)
-                    .font(.app(size: 13, weight: .medium))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, minHeight: 84)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 64)
             .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .bloomCardShadow()
             .contentShape(RoundedRectangle(cornerRadius: 22))
+            }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
+        .accessibilityLabel(title.replacingOccurrences(of: "\n", with: " "))
     }
 }
 
@@ -258,21 +365,39 @@ func bloomDaysText(_ p: Product) -> String {
 /// Строка средства в белой карточке: фото-место 44, название, бренд, чип.
 struct BloomProductLine: View {
     let product: Product
+    private var isExpired: Bool { (product.daysUntilExpiry ?? 0) < 0 }
     var body: some View {
         HStack(spacing: 14) {
             ProductThumb(product: product, size: CGSize(width: 44, height: 44), radius: 14)
             VStack(alignment: .leading, spacing: 0) {
+                // Длинное название переносится на вторую строку, а не обрезается.
                 Text(product.displayName)
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1)
-                if !product.brand.isEmpty {
-                    Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if isExpired {
+                    // Ревью r10: «Срок вышел» — строкой под названием, а не чипом, который выдавливал название на 2 строки.
+                    (Text("Срок вышел").foregroundColor(Color.bloomExpText)
+                     + Text(product.brand.isEmpty ? "" : " · \(product.brand)").foregroundColor(Color.bloomMuted))
+                        .font(.app(size: 15)).lineLimit(1)
+                } else if !product.brand.isEmpty || !product.activeMarks.isEmpty {
+                    // r14: значки — маленькими цветными кружками после бренда.
+                    HStack(spacing: 6) {
+                        if !product.brand.isEmpty {
+                            Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                        }
+                        LineMarks(product: product)
+                    }
                 }
             }
             Spacer(minLength: 8)
-            ExpiryChip(tone: product.expiryTone, text: bloomDaysText(product))
+            if !isExpired {
+                ExpiryChip(tone: product.expiryTone, text: bloomDaysText(product))
+                    .fixedSize()
+            }
         }
+        .padding(.vertical, 8)
         .frame(minHeight: 68)
         .contentShape(Rectangle())
     }
@@ -291,7 +416,7 @@ private struct AttentionCard: View {
                 Spacer()
                 NavigationLink(destination: ExpiringProductsView()) {
                     Text("Все")
-                        .font(.app(size: 15))
+                        .font(.app(size: 15, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
                         .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
                         .contentShape(Rectangle())
@@ -306,6 +431,7 @@ private struct AttentionCard: View {
                         BloomProductLine(product: p)
                     }
                     .buttonStyle(.plain)
+                    .productContextMenu(p)
                 }
             }
             .padding(.horizontal, 16)
@@ -332,7 +458,7 @@ private struct ProductPickSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if products.isEmpty {
-                        Text(kind == .used ? "Нет открытых средств" : "Полка пуста")
+                        Text("Полка пуста")
                             .font(.app(size: 15))
                             .foregroundStyle(Color.bloomMuted)
                             .frame(maxWidth: .infinity)
@@ -349,8 +475,11 @@ private struct ProductPickSheet: View {
                                     .lineLimit(1)
                                 Spacer(minLength: 8)
                                 if kind == .used, p.usedToday {
-                                    Image(systemName: "checkmark").font(.system(size: 15, weight: .semibold))
-                                        .foregroundStyle(Color.bloomInk)
+                                    // Ревью r10: галочка «Использовала» — лайм.
+                                    Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
+                                        .foregroundStyle(Color.bloomLimeText)
+                                        .frame(width: 28, height: 28)
+                                        .background(Color.bloomLime, in: Circle())
                                 }
                             }
                             .padding(.vertical, 10)
@@ -380,14 +509,22 @@ private struct ProductPickSheet: View {
     private func pick(_ p: Product) {
         switch kind {
         case .used:
-            p.lastUsedAt = .now
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            // Вопрос QA 2: повторное нажатие на отмеченное — снять сегодняшнюю отметку (с плашкой «Отменить»).
+            if p.usedToday {
+                p.unmarkUsedWithUndo(on: .now)
+            } else {
+                p.markUsed()
+                try? modelContext.save()
+                ExpiryReminders.shared.scheduleSoon(context: modelContext)
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
         case .finished:
             // «Закончилось» → «Обновить»: купить снова одним нажатием, иначе через срок — в архив.
-            withAnimation(.snappy) { p.finishWithUndo() }
+            let context = modelContext
+            withAnimation(.snappy) {
+                p.finishWithUndo { CelebrationCenter.shared.archived(total: Lifecycle.usedUpTotal(context: context)) }
+            }
             try? modelContext.save()
-            let total = ((try? modelContext.fetch(FetchDescriptor<Product>())) ?? []).filter { !$0.isOnShelf }.count
-            CelebrationCenter.shared.archived(total: total)
         }
         dismiss()
     }
@@ -447,9 +584,10 @@ struct ExpiringProductsView: View {
                     RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
                     Spacer()
                     RoundIconButton(systemName: "bell", label: "Напоминания") { showNotifications = true }
+                    ProfileHeaderButton()
                 }
                 .padding(.top, 4)
-                Text("Сроки годности")
+                Text("Требуют внимания")
                     .font(.app(size: 34, weight: .medium))
                     .foregroundStyle(Color.bloomInk)
                     .accessibilityAddTraits(.isHeader)
@@ -457,8 +595,9 @@ struct ExpiringProductsView: View {
 
                 summary.padding(.top, 20)
 
-                if !thisWeek.isEmpty { group("Эта неделя", thisWeek, row: plainRow) }
-                if !thisMonth.isEmpty { group("В этом месяце", thisMonth, row: plainRow) }
+                // Ревью r10: не «Эта неделя / В этом месяце» — 11 января в декабре не «этот месяц».
+                if !thisWeek.isEmpty { group("В ближайшие 7 дней", thisWeek, row: plainRow) }
+                if !thisMonth.isEmpty { group("В ближайшие 30 дней", thisMonth, row: plainRow) }
                 if !overdue.isEmpty { group("Пора разобрать", overdue, row: overdueRow) }
             }
             .padding(.horizontal, 24)
@@ -476,7 +615,7 @@ struct ExpiringProductsView: View {
                 HStack {
                     Text("Скоро истекают").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                     Spacer()
-                    if !thisWeek.isEmpty { ExpiryChip(tone: .soon, text: "\(thisWeek.count) на неделе") }
+                    if !thisWeek.isEmpty { ExpiryChip(tone: .soon, text: "срочно · \(thisWeek.count)") }
                 }
                 .frame(height: 28)
                 if soon.isEmpty {
@@ -539,6 +678,7 @@ struct ExpiringProductsView: View {
             BloomProductLine(product: p)
         }
         .buttonStyle(.plain)
+        .productContextMenu(p)
     }
 
     private func overdueRow(_ p: Product) -> some View {
@@ -576,11 +716,9 @@ struct ExpiringProductsView: View {
 
     private func finish(_ p: Product) {
         withAnimation(.snappy) { p.finishWithUndo() }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
     private func discard(_ p: Product) {
         withAnimation(.snappy) { p.discardWithUndo() }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 }

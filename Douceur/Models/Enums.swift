@@ -27,7 +27,7 @@ enum ProductState: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .closed, .purchased: "Закрыто"
+        case .closed, .purchased: "Новое"
         case .open: "Открыто"
         case .awaitingTesting: "Ждёт тестирования"
         case .testing, .inUse: "Тестирую"
@@ -35,7 +35,7 @@ enum ProductState: String, Codable, CaseIterable, Identifiable {
         case .toGift: "Подарить"
         case .toDiscard: "Выбросить"
         case .finished, .gone, .archived: "Архив"
-        case .refill: "Обновить"
+        case .refill: "Пора обновить"
         }
     }
 

@@ -17,6 +17,7 @@ struct AddProductView: View {
     @State private var brand: String
     @State private var category: ProductCategory?
     @State private var customCategoryID: String
+    @State private var showsNewSubcategory = false
     @State private var state: ProductState = .closed
     @State private var storageLocation = ""
     @State private var comment = ""
@@ -31,6 +32,9 @@ struct AddProductView: View {
     @State private var isTravel = false
     @State private var selectedShipmentID: PersistentIdentifier?
     @State private var photoItem: PhotosPickerItem?
+    @State private var showsCamera = false
+    @State private var showsNoCamera = false
+    @State private var showsLibrary = false
     @State private var photoData: Data?
     @State private var shade = ""
     @State private var shadeHex = ""
@@ -51,7 +55,7 @@ struct AddProductView: View {
     @FocusState private var focus: Field?
 
     private enum AddKind: Hashable { case care, makeup }
-    private enum Field: Hashable { case name, brand }
+    private enum Field: Hashable { case name, brand, volume, comment }
     private enum DateRow: Hashable { case opened, expiry }
 
     /// `prefilledSection` — открыть первый шаг сразу в нужной зоне, не выбирая тип за человека (BUG-07);
@@ -85,7 +89,21 @@ struct AddProductView: View {
                 stepTwo.transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .trailing)))
             }
         }
+        // r14: прокрученный заголовок не просвечивает под часами.
+        .overlay(alignment: .top) { StatusBarScrim() }
         .toolbar(.hidden, for: .navigationBar)
+        // «Готово» над клавиатурой — только у объёма и комментария: у названия и бренда есть своя клавиша,
+        // а плавающая кнопка закрывала бы подсказки брендов.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if focus == .volume || focus == .comment {
+                    Spacer()
+                    Button { focus = nil } label: {
+                        Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    }
+                }
+            }
+        }
         .onAppear {
             syncSectionFromCustomCategory()
             // Для проверки в симуляторе: открыть первый шаг даже с подставленным типом.
@@ -181,6 +199,8 @@ struct AddProductView: View {
             .padding(.bottom, 16)
         }
         .scrollIndicators(.hidden)
+        // Только для снимков r14: `-add-scroll-bottom` — сетка типов прокручена вниз, к своей подкатегории.
+        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-add-scroll-bottom") ? .bottom : .top)
         .safeAreaInset(edge: .bottom) {
             bottomAction(title: "Дальше", showsArrow: true, isEnabled: hasSelection, hint: "Выберите тип") {
                 // Тип уже выбран и в нём 5 средств — мягко предлагаем Pro до заполнения формы.
@@ -228,20 +248,32 @@ struct AddProductView: View {
                 }
             }
             ForEach(gridCustom) { custom in
-                typeTile(title: custom.title, icon: "folder", background: zone, isOn: customCategoryID == custom.id) {
+                // r14: свой значок подкатегории на его пастельной плашке (вместо папки).
+                let icon = CategoryIcons.icon(for: custom.symbol)
+                typeTile(title: custom.title, icon: icon.symbol, background: icon.palette.soft, ink: icon.palette.ink,
+                         isOn: customCategoryID == custom.id) {
                     category = nil
                     customCategoryID = custom.id
                 }
             }
-            typeTile(title: ProductCategory.other.title, icon: "plus", background: Color.bloomCanvas,
+            typeTile(title: ProductCategory.other.title, icon: "square.dashed", background: Color.bloomCanvas,
                      isOn: customCategoryID.isEmpty && category == .other) {
                 category = .other
                 customCategoryID = ""
             }
+            // Своя подкатегория — на уровне типов этой зоны; создаём и сразу выбираем.
+            typeTile(title: "Своя категория", icon: "plus", background: Color.bloomCanvas, isOn: false) {
+                showsNewSubcategory = true
+            }
+        }
+        .newSubcategoryFlow(isPresented: $showsNewSubcategory, sectionKey: currentSection.id) { custom in
+            category = nil
+            customCategoryID = custom.id
         }
     }
 
-    private func typeTile(title: String, icon: String, background: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
+    private func typeTile(title: String, icon: String, background: Color, ink: Color = ZoneTint.ink, isOn: Bool,
+                          action: @escaping () -> Void) -> some View {
         Button {
             withAnimation(.snappy) { action() }
             UISelectionFeedbackGenerator().selectionChanged()
@@ -249,7 +281,7 @@ struct AddProductView: View {
             VStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(ZoneTint.ink)
+                    .foregroundStyle(ink)
                     .frame(width: 40, height: 40)
                     .background(background, in: Circle())
                     .accessibilityHidden(true)
@@ -290,26 +322,50 @@ struct AddProductView: View {
     }
 
     /// Сканера нет — честно предлагаем сфотографировать этикетку: фото сохранится в карточке.
+    /// QA M5: строка открывает камеру; справа — отдельная кнопка галереи. Без камеры — понятное сообщение.
     private var scanRow: some View {
-        PhotosPicker(selection: $photoItem, matching: .images) {
-            HStack(spacing: 14) {
-                photoSquare(size: 44, radius: 14)
-                Text(photoData == nil ? "Сфотографировать упаковку" : "Фото упаковки добавлено")
-                    .font(.app(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.bloomChevron)
+        HStack(spacing: 8) {
+            Button {
+                if ProductPhoto.isCameraAvailable { showsCamera = true } else { showsNoCamera = true }
+            } label: {
+                HStack(spacing: 14) {
+                    photoSquare(size: 44, radius: 14)
+                    Text(photoData == nil ? "Сфотографировать упаковку" : "Фото упаковки добавлено")
+                        .font(.app(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.bloomInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer(minLength: 4)
+                }
+                .contentShape(Rectangle())
             }
-            .padding(14)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .buttonStyle(.plain)
+            Button { showsLibrary = true } label: {
+                Image(systemName: "photo.on.rectangle")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 44, height: 44)
+                    .background(Color.bloomCanvas, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Выбрать из галереи")
         }
-        .buttonStyle(.plain)
+        .padding(14)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.top, 4)
+        .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
+        .fullScreenCover(isPresented: $showsCamera) {
+            CameraPicker { image in
+                if let prepared = ProductPhoto.prepared(image) { photoData = prepared }
+            }
+            .ignoresSafeArea()
+        }
+        .alert("Камера недоступна", isPresented: $showsNoCamera) {
+            Button("Выбрать из галереи") { showsLibrary = true }
+            Button("Отмена", role: .cancel) {}
+        } message: {
+            Text("На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи.")
+        }
     }
 
     // MARK: - Шаг 2
@@ -385,7 +441,7 @@ struct AddProductView: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Беру в поездки").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        Text("Появится в «В поездку» на полке").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                        Text("Фильтр «В поездку» во «Все средства»").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     }
                     Spacer(minLength: 8)
                     Toggle("Беру в поездки", isOn: $isTravel).toggleStyle(InkToggleStyle())
@@ -399,6 +455,8 @@ struct AddProductView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
         }
+        // Только для снимков: `-add-more-bottom` — сразу низ «Ещё деталей».
+        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-add-more-bottom") ? .bottom : .top)
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .sheet(isPresented: $showsShadePicker) {
@@ -458,7 +516,9 @@ struct AddProductView: View {
     }
 
     private var selectedIcon: String {
-        if !customCategoryID.isEmpty { return "folder" }
+        if !customCategoryID.isEmpty {
+            return CategoryIcons.icon(for: customCategories.first { $0.id == customCategoryID }?.symbol ?? "").symbol
+        }
         return category?.systemImage ?? "square.grid.2x2"
     }
 
@@ -733,8 +793,8 @@ struct AddProductView: View {
                         Text("Объём").font(.app(size: 15))
                         TextField("", text: $volumeText, prompt: Text("необязательно").foregroundStyle(Color.bloomMuted))
                             .keyboardType(.decimalPad)
+                            .focused($focus, equals: .volume)
                             .font(.app(size: 15))
-                            .multilineTextAlignment(.trailing)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .background(Color.bloomCanvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -775,6 +835,7 @@ struct AddProductView: View {
                                   prompt: Text("Можно добавить в любой момент").foregroundStyle(Color.bloomMuted),
                                   axis: .vertical)
                             .lineLimit(3...6)
+                            .focused($focus, equals: .comment)
                             .font(.app(size: 15))
                             .padding(14)
                             .background(Color.bloomCanvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -911,7 +972,21 @@ struct AddProductView: View {
             .accessibilityLabel(field == .brand ? "Бренд" : "Название")
             .autocorrectionDisabled(field == .brand)
             .textInputAutocapitalization(field == .brand ? .never : .sentences)
-            .padding(.horizontal, 18)
+            .padding(.leading, 18)
+            .padding(.trailing, focus == field ? 84 : 18)
+            // «Готово» прямо в поле, пока оно в фокусе: над клавиатурой оно закрывало бы подсказки брендов.
+            .overlay(alignment: .trailing) {
+                if focus == field {
+                    Button { focus = nil } label: {
+                        Text("Готово").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 4)
+                }
+            }
             .frame(minHeight: 56)
             .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
@@ -924,6 +999,7 @@ struct AddProductView: View {
     private func plainField(_ prompt: String, text: Binding<String>) -> some View {
         TextField("", text: text, prompt: Text(prompt).foregroundStyle(Color.bloomMuted))
             .font(.app(size: 15))
+            .submitLabel(.done)
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
             .background(Color.bloomCanvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -968,6 +1044,8 @@ struct AddProductView: View {
         let product = Product(name: cleanedName, brand: cleanedBrand)
         product.category = category ?? .other
         product.customCategoryID = customCategoryID
+        product.reminderAnchorAt = .now
+        if category == .other, customCategoryID.isEmpty { product.otherSectionKey = currentSection.id }
         product.hasCategory = category != nil || !customCategoryID.isEmpty
         product.changeState(to: state)
         product.storageLocation = storageLocation.trimmingCharacters(in: .whitespacesAndNewlines)

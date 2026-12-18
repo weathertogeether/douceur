@@ -12,20 +12,25 @@ struct ProductListView: View {
     var emptyMessage: String = "Добавьте первое средство кнопкой +"
     /// Чипы «Все N / Тестирую N» (для «Все средства»).
     var showsTestingFilter = false
-    /// Персонаж в пустом состоянии — только там, где ещё ничего нет («В поездку»).
+    /// Персонаж в пустом состоянии — только там, где ещё ничего нет (фильтр «В поездку»).
     var showsOrbWhenEmpty = false
     /// Закончившиеся — фильтр «Обновить» (для «Все средства»).
     var refillProducts: [Product] = []
-    /// «+» из «В поездку» сразу ставит отметку.
+    /// «+» сразу ставит отметку «Беру в поездки».
     var prefillTravel = false
 
-    private enum ListFilter { case all, testing, refill }
+    private enum ListFilter { case all, testing, refill, travel }
 
     @State private var showsAdd = false
     @State private var sort: ShelfSort = .expiry
     @State private var filter: ListFilter = {
-        ProcessInfo.processInfo.arguments.contains("-list-refill") ? .refill : .all
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-list-travel") { return .travel }
+        return args.contains("-list-refill") ? .refill : .all
     }()
+
+    /// Отмеченные «Беру в поездки» (решение основательницы: фильтр в «Все средства» вместо плитки).
+    private var travel: [Product] { products.filter(\.isTravel) }
 
     private var testing: [Product] { products.filter { $0.state.modernized == .testing } }
     private var visible: [Product] {
@@ -33,7 +38,13 @@ struct ProductListView: View {
         case .all: products
         case .testing: testing
         case .refill: refillProducts
+        case .travel: travel
         }
+    }
+
+    private var gridEmptyTitle: String { filter == .travel ? "В поездку пока ничего" : emptyTitle }
+    private var gridEmptyMessage: String {
+        filter == .travel ? "Включите «Беру в поездки» в карточке средства — оно появится в этом фильтре" : emptyMessage
     }
 
     var body: some View {
@@ -46,21 +57,29 @@ struct ProductListView: View {
                         Spacer()
                         if products.count > 1 { ShelfSortMenu(sort: $sort) }
                         RoundIconButton(systemName: "plus", label: "Добавить продукт") { showsAdd = true }
+                        ProfileHeaderButton()
                     }
                     .padding(.top, 4)
 
                     BloomTitle(title: title).padding(.top, 14)
 
-                    if showsTestingFilter && (!testing.isEmpty || !refillProducts.isEmpty) {
+                    if showsTestingFilter {
+                        ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             BloomChip(title: "Все \(products.count)", isOn: filter == .all) { filter = .all }
+                            // Всегда виден, даже пустой: так отметку «Беру в поездки» можно найти.
+                            BloomChip(title: travel.isEmpty ? "В поездку" : "В поездку \(travel.count)", isOn: filter == .travel) { filter = .travel }
                             if !testing.isEmpty {
                                 BloomChip(title: "Тестирую \(testing.count)", isOn: filter == .testing) { filter = .testing }
                             }
                             if !refillProducts.isEmpty {
-                                BloomChip(title: "Обновить \(refillProducts.count)", isOn: filter == .refill) { filter = .refill }
+                                BloomChip(title: "Пора обновить \(refillProducts.count)", isOn: filter == .refill) { filter = .refill }
                             }
                         }
+                        .padding(.horizontal, 24)
+                        }
+                        .scrollIndicators(.hidden)
+                        .padding(.horizontal, -24)
                         .padding(.top, 14)
                     }
 
@@ -76,8 +95,8 @@ struct ProductListView: View {
                     }
 
                     ShelfProductGrid(products: sort.apply(to: visible), emptyArt: emptyArt,
-                                     emptyTitle: emptyTitle, emptyMessage: emptyMessage,
-                                     showsOrb: showsOrbWhenEmpty)
+                                     emptyTitle: gridEmptyTitle, emptyMessage: gridEmptyMessage,
+                                     showsOrb: showsOrbWhenEmpty || filter == .travel)
                         .padding(.top, 14)
                 }
                 .padding(.horizontal, 24)
@@ -88,7 +107,7 @@ struct ProductListView: View {
         .sheet(isPresented: $showsAdd) {
             NavigationStack {
                 AddProductView(prefilledBrand: brand, prefilledCategory: category, prefilledCustomCategoryID: customCategoryID,
-                               prefilledTravel: prefillTravel)
+                               prefilledTravel: prefillTravel || filter == .travel)
             }
         }
     }
@@ -146,11 +165,16 @@ struct ShelfProductCard: View {
                 ProductThumb(product: product, tint: product.tint, size: geo.size, radius: 16)
             }
             .frame(height: 122)
-            .overlay(alignment: .bottomLeading) {
-                if product.isOnShelf, product.isOpened, product.remainingPercent < 100 {
-                    RemainingPill(percent: product.remainingPercent).padding(8)
-                }
-            }
+            // r14: статус и значки видны прямо на плитке (A — на фото, B — строкой под брендом).
+            .overlay { GridMarksOverlayA(product: product) }
+            // Ревью r10: «65%» — тонкой полосой под фото, а не поверх флакона.
+            // Место под полосу есть у всех плиток — чтобы карточки в ряду были одной высоты.
+            let showsRemaining = product.isOnShelf && product.isOpened && product.remainingPercent < 100
+            RemainingLine(percent: product.remainingPercent)
+                .padding(.horizontal, 6)
+                .padding(.top, 8)
+                .opacity(showsRemaining ? 1 : 0)
+                .accessibilityHidden(!showsRemaining)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.displayName)
@@ -189,24 +213,7 @@ struct ShelfProductCard: View {
         .bloomCardShadow()
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
-        .contextMenu {
-            Button(product.usedToday ? "Сегодня уже отмечено" : "Использовала сегодня", systemImage: "checkmark.circle") {
-                product.lastUsedAt = .now
-                try? modelContext.save()
-            }
-            .disabled(product.usedToday)
-            Button(product.isFavorite ? "Убрать из любимого" : "В любимое",
-                   systemImage: product.isFavorite ? "heart.slash" : "heart") {
-                product.isFavorite.toggle()
-                try? modelContext.save()
-            }
-            if product.state.isActive {
-                Menu("Убрать с полки") {
-                    Button("Закончилось", systemImage: "checkmark") { product.finishWithUndo(); try? modelContext.save() }
-                    Button("Выбросила", systemImage: "trash") { product.discardWithUndo(); try? modelContext.save() }
-                }
-            }
-        }
+        .productContextMenu(product)
     }
 }
 
@@ -214,6 +221,8 @@ struct ProductSearchView: View {
     @Query(sort: \Product.createdAt, order: .reverse) private var products: [Product]
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
+    /// Поле поиска сразу в фокусе, с клавиатурой (NEW-14).
+    @State private var searchActive = false
 
     private var results: [Product] {
         let query = Brand.key(for: searchText)
@@ -231,6 +240,7 @@ struct ProductSearchView: View {
             NavigationLink(destination: ProductDetailView(product: product)) {
                 ProductRow(product: product)
             }
+            .productContextMenu(product)
         }
         .overlay {
             if results.isEmpty {
@@ -242,7 +252,12 @@ struct ProductSearchView: View {
             }
         }
         .navigationTitle("Поиск")
-        .searchable(text: $searchText, prompt: "Найти средство")
+        .searchable(text: $searchText, isPresented: $searchActive, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Найти средство")
+        .task {
+            try? await Task.sleep(for: .milliseconds(350))
+            searchActive = true
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Готово") { dismiss() }

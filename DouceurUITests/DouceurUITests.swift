@@ -42,6 +42,9 @@ final class DouceurUITests: XCTestCase {
         }
         suggestion.tap()
         let save = app.buttons["Сохранить на полку"]
+        if !save.waitForExistence(timeout: 3) {
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); shot.lifetime = .keepAlways; add(shot)
+        }
         XCTAssertTrue(save.waitForExistence(timeout: 3))
         save.tap()
 
@@ -64,6 +67,11 @@ final class DouceurUITests: XCTestCase {
         let editName = app.textFields["Название"]
         XCTAssertTrue(editName.waitForExistence(timeout: 5))
         editName.tap()
+        // Лист ещё может доезжать — если фокус не встал, нажимаем ещё раз.
+        if !((editName.value(forKey: "hasKeyboardFocus") as? Bool) ?? false) {
+            sleep(1)
+            editName.tap()
+        }
         editName.typeText(" 2")
         app.buttons["Сохранить"].tap()
         // Курсор может встать в середину слова — проверяем, что новое имя сохранилось и лист закрылся.
@@ -89,6 +97,44 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(new.waitForExistence(timeout: 30))
         new.tap()
         XCTAssertTrue(card.staticTexts["Не вскрыта"].waitForExistence(timeout: 3))
+    }
+
+    // MARK: Долгое нажатие: меню с превью и быстрыми действиями
+
+    @MainActor
+    func testLongPressMenuAndDeleteUndo() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf", "-shelf-open", "all"])
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Shampoo Repair")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 30))
+        card.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Беру в поездки"].waitForExistence(timeout: 5)
+                      || app.buttons["Не беру в поездки"].exists)
+        XCTAssertTrue(app.buttons["Использовала сегодня"].exists || app.buttons["Сегодня уже отмечено"].exists)
+        // Только для снимка меню: TEST_RUNNER_HOLD_MENU=1 — держим меню открытым.
+        if ProcessInfo.processInfo.environment["HOLD_MENU"] != nil { sleep(40) }
+        app.buttons["Удалить"].firstMatch.tap()
+        let undo = app.buttons["Отменить"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Shampoo Repair")).firstMatch.waitForExistence(timeout: 1))
+        undo.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shampoo Repair")).firstMatch.waitForExistence(timeout: 10))
+    }
+
+    // MARK: Своя категория: один лист «Изменить», удаление с подтверждением
+
+    @MainActor
+    func testCustomCategoryEditAndDelete() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-demo-subcategory", "-screen", "section-makeup", "-select-custom"])
+        let edit = app.buttons["Изменить свою категорию «Кушоны»"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 30))
+        edit.tap()
+        XCTAssertTrue(app.staticTexts["Изменить"].waitForExistence(timeout: 5))
+        app.buttons["Удалить категорию"].firstMatch.tap()
+        let confirm = app.buttons.matching(identifier: "Удалить категорию")
+        XCTAssertTrue(app.staticTexts["Удалить свою категорию?"].waitForExistence(timeout: 5))
+        confirm.element(boundBy: confirm.count - 1).tap()
+        XCTAssertFalse(app.buttons["Изменить свою категорию «Кушоны»"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Кушоны")).firstMatch.exists)
     }
 
     // MARK: Закончилось → Обновить → Купила снова
@@ -128,7 +174,7 @@ final class DouceurUITests: XCTestCase {
         let gone = app.staticTexts["Нет на полке"]
         for _ in 0..<4 where !gone.isHittable { app.swipeUp() }
         XCTAssertTrue(gone.exists)
-        XCTAssertTrue(app.buttons["Купить снова?"].firstMatch.exists)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Купить снова, ")).firstMatch.exists)
     }
 
     // MARK: Лимит бесплатной версии
@@ -147,6 +193,41 @@ final class DouceurUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.buttons["Подробнее о Pro"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Не сейчас"].exists)
+    }
+
+    // MARK: Свой раздел без Pro — лист Pro (QA run-3 S4)
+
+    @MainActor
+    func testFreeNewSectionShowsProSheet() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-free", "-tab-shelf"])
+        let more = app.buttons["Ещё: мои разделы, архив, новый раздел"]
+        XCTAssertTrue(more.waitForExistence(timeout: 30))
+        more.tap()
+        app.buttons["Новый раздел · Pro"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Подробнее о Pro"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts["Новый раздел"].exists)
+    }
+
+    // MARK: Нижняя панель: вкладка открывает свой корень с любой глубины
+
+    @MainActor
+    func testTabTapPopsToRoot() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf", "-shelf-open", "refill"])
+        let refillTitle = app.staticTexts["Пора обновить"].firstMatch
+        XCTAssertTrue(refillTitle.waitForExistence(timeout: 30))
+        let search = app.buttons["Поиск по полке"]
+        XCTAssertFalse(search.isHittable)
+        // Повторное нажатие на текущую вкладку — к корню.
+        app.buttons["Полка"].firstMatch.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(search.isHittable)
+        // Из глубины — на другую вкладку и обратно.
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Пора обновить:")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Купила снова: Lip Sleeping Mask"].waitForExistence(timeout: 5))
+        app.buttons["Главная"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Профиль"].waitForExistence(timeout: 5))
+        app.buttons["Полка"].firstMatch.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
     }
 
     @MainActor

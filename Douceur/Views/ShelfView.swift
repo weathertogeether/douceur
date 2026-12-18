@@ -27,6 +27,7 @@ struct ShelfView: View {
     @State private var newSectionTitle = ""
     @State private var showNewSection = false
     @State private var didApplyLaunchRoute = false
+    @MainActor private static var launchRouteApplied = false
     @State private var showTravelPicker = false
 
     /// На полке — всё, что не в архиве.
@@ -58,7 +59,10 @@ struct ShelfView: View {
                                 .foregroundStyle(Color.bloomInk)
                                 .accessibilityAddTraits(.isHeader)
                             Spacer()
-                            moreMenu
+                            HStack(spacing: 10) {
+                                moreMenu
+                                ProfileHeaderButton()
+                            }
                         }
                         .padding(.top, 8)
 
@@ -66,32 +70,16 @@ struct ShelfView: View {
 
                         bento.padding(.top, 24)
 
-                        if travel.isEmpty {
-                            // Пустую белую плитку «В поездку» не рисуем — только тихая ссылка.
-                            Button { showTravelPicker = true } label: {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "suitcase").font(.system(size: 14, weight: .medium))
-                                    Text("Отметить средства для поездки").font(.app(size: 15))
-                                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                                }
-                                .foregroundStyle(Color.bloomMuted)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .padding(.top, 8)
-                        }
-
                         if !refill.isEmpty {
                             NavigationLink(value: ShelfRoute.refill) {
-                                ShelfQuietRow(title: "Обновить", trailing: BloomFormat.products(refill.count))
+                                ShelfQuietRow(title: "Пора обновить", trailing: BloomFormat.products(refill.count))
                                     .padding(.horizontal, 16)
                                     .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                                     .bloomCardShadow()
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Обновить: закончились \(BloomFormat.products(refill.count))")
-                            .padding(.top, travel.isEmpty ? 4 : 12)
+                            .accessibilityLabel("Пора обновить: закончились \(BloomFormat.products(refill.count))")
+                            .padding(.top, 12)
                         }
 
                         if restCount > 0 {
@@ -105,21 +93,6 @@ struct ShelfView: View {
                             .padding(.top, 12)
                         }
 
-                        NavigationLink(value: ShelfRoute.all) {
-                            HStack(spacing: 6) {
-                                Text("Все средства").foregroundStyle(Color.bloomInk)
-                                Text("· \(shelf.count)").foregroundStyle(Color.bloomMuted)
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(Color.bloomMuted)
-                            }
-                            .font(.app(size: 15))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Все средства, \(BloomFormat.products(shelf.count))")
-                        .padding(.top, 16)
                     }
                     .padding(.horizontal, 24)
                     .padding(.bottom, BloomInsets.tabBar)
@@ -170,8 +143,10 @@ struct ShelfView: View {
 
     /// Для проверки в симуляторе: `-shelf-open care|makeup|travel|all|mine|archive`.
     private func applyLaunchRoute() {
-        guard !didApplyLaunchRoute else { return }
+        // Один раз за запуск: полка пересоздаётся при нажатии на вкладку, маршрут не должен открываться снова.
+        guard !didApplyLaunchRoute, !Self.launchRouteApplied else { return }
         didApplyLaunchRoute = true
+        Self.launchRouteApplied = true
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-shelf-open"), i + 1 < args.count else { return }
         let value = args[i + 1]
@@ -206,15 +181,14 @@ struct ShelfView: View {
                 NavigationLink(value: ShelfRoute.group(.makeup)) {
                     ShelfSmallTile(title: "Косметичка", products: makeup, shader: .cool)
                 }
-                if !travel.isEmpty {
-                    NavigationLink(value: ShelfRoute.travel) {
-                        ShelfSmallTile(title: "В поездку", products: travel, shader: .lilac, showsCount: true)
-                    }
+                // На месте прежней «В поездку» — голубая «Все средства» с общим числом (решение основательницы).
+                NavigationLink(value: ShelfRoute.all) {
+                    ShelfSmallTile(title: "Все средства", products: shelf, shader: .sky, showsUrgency: false)
                 }
             }
         }
         .buttonStyle(.plain)
-        .frame(height: travel.isEmpty ? 300 : 428)
+        .frame(height: 428)
     }
 
     // MARK: Поиск и меню
@@ -266,18 +240,12 @@ struct ShelfCareTile: View {
             VStack(alignment: .leading, spacing: 0) {
                 ShelfUrgencyBadge(products: products, compact: true)
                 Spacer(minLength: 8)
-                if products.isEmpty {
-                    Text("Пусто").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
-                } else {
-                    DotNumber(text: "\(products.count)", size: products.count > 99 ? 44 : 70)
-                    Text(BloomFormat.plural(products.count, "средство", "средства", "средств"))
-                        .font(.app(size: 13, weight: .medium))
-                        .foregroundStyle(Color.bloomAuraText)
-                        .padding(.top, 8)
-                }
+                // Цифра всегда, и при 0, и при 1.
+                // Ревью r10: одна схема плиток — цифра, под ней название, без повтора «6 средств».
+                DotNumber(text: "\(products.count)", size: products.count > 99 ? 44 : 70)
                 Text("Уход")
                     .font(.app(size: 17, weight: .semibold))
-                    .padding(.top, 14)
+                    .padding(.top, 12)
             }
             .padding(.horizontal, 18)
             .padding(.top, 18)
@@ -291,33 +259,32 @@ struct ShelfCareTile: View {
     }
 }
 
-/// Правая плитка бенто: «Косметичка» (холодная аура) или «В поездку» (сиреневая аура r6, с точечной цифрой).
-/// Пустую «В поездку» не показываем вовсе — на полке вместо неё тихая ссылка.
+/// Правая плитка бенто «Косметичка» (холодная аура) с точечной цифрой — всегда, и при 0, и при 1.
 struct ShelfSmallTile: View {
     var title: String
     var products: [Product]
     var shader: BloomShader = .cool
     var showsCount = false
+    /// У «Все средства» чип срока не нужен: он уже есть на «Уходе» и «Косметичке».
+    var showsUrgency = true
 
     var body: some View {
         ShaderTile(shader: shader, radius: 30, padding: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .top) {
-                    ShelfUrgencyBadge(products: products, compact: true)
+                    if showsUrgency { ShelfUrgencyBadge(products: products, compact: true) }
                     Spacer()
                 }
                 Spacer(minLength: 4)
-                if showsCount, !products.isEmpty {
-                    DotNumber(text: "\(products.count)", size: 40)
-                        .padding(.bottom, 8)
-                }
+                // Цифра на всех плитках, в том числе при одном средстве; пустая — только «Пусто».
+                DotNumber(text: "\(products.count)", size: 40)
+                    .padding(.bottom, 8)
+                // При крупном шрифте (AX5) — в две строки, без обрезки «Все средст…».
                 Text(title)
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1).minimumScaleFactor(0.85)
-                Text(products.isEmpty ? "Пусто" : BloomFormat.products(products.count))
-                    .font(.app(size: 15))
-                    .foregroundStyle(shader == .cool ? Color(hex: 0x2E3B33) : Color.bloomAuraText)
+                    .lineLimit(2).minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 18)
             .padding(.top, 16)
@@ -379,18 +346,42 @@ struct ShelfUrgencyBadge: View {
 
 extension View {
     /// Алерт «Новый раздел» — общий для полки и «Моих разделов».
+    /// S4: свои разделы — Pro; в бесплатной версии вместо алерта мягкий лист Pro.
     func newSectionAlert(isPresented: Binding<Bool>, title: Binding<String>, onCreate: @escaping (String) -> Void) -> some View {
-        alert("Новый раздел", isPresented: isPresented) {
-            TextField("Название", text: title)
-            Button("Создать") {
-                let clean = CustomTaxonomy.clean(title.wrappedValue)
-                guard !clean.isEmpty else { return }
-                onCreate(clean)
+        modifier(NewSectionFlow(isPresented: isPresented, title: title, onCreate: onCreate))
+    }
+}
+
+private struct NewSectionFlow: ViewModifier {
+    @Binding var isPresented: Bool
+    @Binding var title: String
+    var onCreate: (String) -> Void
+    @State private var showsAlert = false
+    @State private var showsPro = false
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isPresented) { _, open in
+                guard open else { return }
+                isPresented = false
+                if ProAccess.isPro { showsAlert = true } else { showsPro = true }
             }
-            Button("Отмена", role: .cancel) {}
-        } message: {
-            Text("Например, «Парфюмерия» или «Для дома»")
-        }
+            .alert("Новый раздел", isPresented: $showsAlert) {
+                TextField("Название", text: $title)
+                Button("Создать") {
+                    let clean = CustomTaxonomy.clean(title)
+                    guard !clean.isEmpty else { return }
+                    onCreate(clean)
+                }
+                Button("Отмена", role: .cancel) {}
+            } message: {
+                Text("Например, «Парфюмерия» или «Для дома»")
+            }
+            .sheet(isPresented: $showsPro) {
+                ProLimitSheet(typeTitle: "", limit: 0,
+                              headline: "Свои разделы — в Pro",
+                              message: "Парфюмерия, «Для дома» или что угодно своё — отдельным разделом на полке. Всё, что уже есть, остаётся с вами.")
+            }
     }
 }
 
@@ -415,7 +406,7 @@ struct ShelfGroupView: View {
             BloomBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack { ShelfBackButton(); Spacer() }.padding(.top, 4)
+                    HStack { ShelfBackButton(); Spacer(); ProfileHeaderButton() }.padding(.top, 4)
                     BloomTitle(title: title).padding(.top, 14)
 
                     ShelfCard {
@@ -479,7 +470,7 @@ struct ShelfCustomSectionsView: View {
 
     private var shelf: [Product] { products.filter { $0.state.isActive } }
     private var otherProducts: [Product] {
-        shelf.filter { $0.customCategoryID.isEmpty && $0.category.group == .other }
+        shelf.filter { $0.customCategoryID.isEmpty && $0.zoneGroup == .other }
     }
 
     var body: some View {
@@ -487,7 +478,7 @@ struct ShelfCustomSectionsView: View {
             BloomBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack { ShelfBackButton(); Spacer() }.padding(.top, 4)
+                    HStack { ShelfBackButton(); Spacer(); ProfileHeaderButton() }.padding(.top, 4)
                     BloomTitle(title: "Мои разделы").padding(.top, 14)
 
                     ShelfCard {
@@ -503,7 +494,7 @@ struct ShelfCustomSectionsView: View {
                             }
                             .buttonStyle(.plain)
                             .contextMenu {
-                                Button("Удалить раздел", systemImage: "trash", role: .destructive) { sectionToDelete = custom }
+                                Button("Удалить раздел", systemImage: "trash", role: .destructive) { sectionToDelete = custom; Haptics.warning() }
                             }
                             ShelfDivider()
                         }
@@ -613,6 +604,7 @@ struct ShelfSectionView: View {
     @State private var newCategoryTitle = ""
     @State private var showNewCategory = false
     @State private var categoryToDelete: CustomCategory?
+    @State private var categoryToEdit: CustomCategory?
 
     private var sectionCustomCategories: [CustomCategory] {
         customCategories.filter { $0.sectionKey == sectionKey }
@@ -653,6 +645,9 @@ struct ShelfSectionView: View {
                         .padding(.top, 14)
 
                     chips.padding(.top, 14)
+                    // Своя подкатегория — на уровне типов зоны (рядом с «Хайлайтер», «Тон», «Румяна»).
+                    NewSubcategoryChip { showNewCategory = true }
+                        .padding(.top, 6)
 
                     if let category = selectedCategory {
                         NavigationLink(destination: RatingsView(category: category)) {
@@ -687,22 +682,35 @@ struct ShelfSectionView: View {
                                prefilledSection: builtIn)
             }
         }
-        .alert("Новая подкатегория", isPresented: $showNewCategory) {
-            TextField("Название", text: $newCategoryTitle)
-            Button("Создать") {
-                let name = CustomTaxonomy.clean(newCategoryTitle)
-                guard !name.isEmpty else { return }
-                modelContext.insert(CustomCategory(title: name, sectionKey: sectionKey))
-                try? modelContext.save()
+        .newSubcategoryFlow(isPresented: $showNewCategory, sectionKey: sectionKey) { custom in
+            filter = .custom(custom.id)
+        }
+        .onAppear {
+            // Только для проверки в симуляторе: сразу «+ Своя подкатегория».
+            if ProcessInfo.processInfo.arguments.contains("-open-new-subcategory") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showNewCategory = true }
             }
-            Button("Отмена", role: .cancel) {}
+            // Только для снимков: `-select-custom` — выбрать свою категорию, `-open-edit-category` — открыть «Изменить».
+            if ProcessInfo.processInfo.arguments.contains("-select-custom"), let first = sectionCustomCategories.first {
+                filter = .custom(first.id)
+            }
+            if ProcessInfo.processInfo.arguments.contains("-open-edit-category") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { categoryToEdit = sectionCustomCategories.first }
+            }
+        }
+        .sheet(item: $categoryToEdit) { custom in
+            // Один лист «Изменить»: название, значок, «Сохранить» и «Удалить категорию» (подтверждение внутри листа).
+            SubcategoryEditorSheet(mode: .edit(custom), onDelete: { category in
+                if filter == .custom(category.id) { filter = .all }
+                CustomTaxonomy.delete(category: category, products: products, context: modelContext)
+            })
         }
         .confirmationDialog(
-            "Удалить подкатегорию?",
+            "Удалить свою категорию?",
             isPresented: Binding(get: { categoryToDelete != nil }, set: { if !$0 { categoryToDelete = nil } }),
             titleVisibility: .visible
         ) {
-            Button("Удалить подкатегорию", role: .destructive) {
+            Button("Удалить категорию", role: .destructive) {
                 if let category = categoryToDelete {
                     if filter == .custom(category.id) { filter = .all }
                     CustomTaxonomy.delete(category: category, products: products, context: modelContext)
@@ -710,7 +718,15 @@ struct ShelfSectionView: View {
                 categoryToDelete = nil
             }
         } message: {
-            Text("Средства останутся на полке: в разделе по своему типу, а без типа — в «Другом».")
+            Text("Средства не удалятся: останутся в этом разделе.")
+        }
+    }
+
+    @ViewBuilder private func customCategoryActions(_ custom: CustomCategory) -> some View {
+        Button("Изменить", systemImage: "pencil") { categoryToEdit = custom }
+        Button("Удалить категорию", systemImage: "trash", role: .destructive) {
+            categoryToDelete = custom
+            Haptics.warning()
         }
     }
 
@@ -720,52 +736,71 @@ struct ShelfSectionView: View {
             Spacer()
             ShelfSortMenu(sort: $sort)
             RoundIconButton(systemName: "plus", label: "Добавить продукт") { showsAdd = true }
+            ProfileHeaderButton()
         }
     }
 
     private var chips: some View {
+        ScrollViewReader { proxy in
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 BloomChip(title: "Все \(sectionProducts.count)", isOn: filter == .all) { filter = .all }
+                // Все типы зоны (и пустые): свои подкатегории стоят с ними в одном ряду, на том же уровне.
                 ForEach(builtIn?.categories ?? []) { category in
                     let count = products(for: .builtIn(category)).count
-                    if count > 0 {
-                        BloomChip(title: "\(category.title) \(count)", isOn: filter == .builtIn(category)) {
-                            filter = .builtIn(category)
+                    BloomChip(title: count > 0 ? "\(category.title) \(count)" : category.title,
+                              isOn: filter == .builtIn(category)) {
+                        filter = .builtIn(category)
+                    }
+                }
+                // QA V7: средства «Другого» этого раздела (например, после удаления своей категории) — отдельным чипом.
+                if !(builtIn?.categories ?? []).contains(.other) {
+                    let otherCount = products(for: .builtIn(.other)).count
+                    if otherCount > 0 {
+                        BloomChip(title: "\(ProductCategory.other.title) \(otherCount)", isOn: filter == .builtIn(.other)) {
+                            filter = .builtIn(.other)
                         }
                     }
                 }
                 ForEach(sectionCustomCategories) { custom in
-                    BloomChip(title: "\(custom.title) \(products(for: .custom(custom.id)).count)",
-                              isOn: filter == .custom(custom.id)) { filter = .custom(custom.id) }
-                        .contextMenu {
-                            Button("Удалить подкатегорию", systemImage: "trash", role: .destructive) {
-                                categoryToDelete = custom
-                            }
+                    // QA V6: у пустой своей категории число не показываем, как у встроенных типов.
+                    let customCount = products(for: .custom(custom.id)).count
+                    CustomCategoryChip(title: customCount > 0 ? "\(custom.title) \(customCount)" : custom.title,
+                                       symbol: custom.symbol,
+                                       isOn: filter == .custom(custom.id)) { filter = .custom(custom.id) }
+                        .contextMenu { customCategoryActions(custom) }
+                    // У выбранной своей категории — явная кнопка «…»: один лист «Изменить» (название, значок, удаление).
+                    if filter == .custom(custom.id) {
+                        Button { categoryToEdit = custom } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Color.bloomInk)
+                                .frame(width: 36, height: 36)
+                                .background(Color.white, in: Circle())
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
-                }
-                Button {
-                    newCategoryTitle = ""
-                    showNewCategory = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
-                        Text("Подкатегория").font(.app(size: 13, weight: .semibold))
-                        ProTag()
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Изменить свою категорию «\(custom.title)»")
+                        .id("custom-actions")
                     }
-                    .foregroundStyle(Color.bloomInk)
-                    .padding(.horizontal, 14)
-                    .frame(height: 38)
-                    .overlay(Capsule().stroke(Color.bloomLine, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                    .frame(minHeight: 44)
-                    .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Новая подкатегория")
             }
             .padding(.horizontal, 24)
         }
         .padding(.horizontal, -24)
+        // Выбранная своя категория стоит в конце ряда — прокручиваем к ней, чтобы «…» было видно.
+        .onChange(of: filter) { _, new in
+            if case .custom = new {
+                withAnimation(.snappy) { proxy.scrollTo("custom-actions", anchor: .trailing) }
+            }
+        }
+        .onAppear {
+            if case .custom = filter {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("custom-actions", anchor: .trailing) }
+            }
+        }
+        }
     }
 }
 
@@ -836,20 +871,19 @@ struct ProductRow: View {
         var result: [(String, Color)] = []
         // Монохром: без розового и фиолетового.
         if product.isFavorite { result.append(("heart.fill", Color.heartOn)) }
-        if product.isNew { result.append(("sparkle", Color.bloomMuted)) }
+        // «Новое» — только статус (авто-значка на 7 дней больше нет); «Открыто» не показываем.
+        if product.isOnShelf, ShelfPhase(product) == .new { result.append(("sparkle", Color.bloomMuted)) }
         if product.isBrandGift { result.append(("gift", Color.bloomMuted)) }
         if product.needsReview { result.append(("video", Color.bloomMuted)) }
-        if product.isOpened { result.append(("seal", Color.bloomMuted)) }
         return result
     }
 
     private var rowMarkLabels: [String] {
         var result: [String] = []
         if product.isFavorite { result.append("Любимое") }
-        if product.isNew { result.append("Новое") }
+        if product.isOnShelf, ShelfPhase(product) == .new { result.append("Новое") }
         if product.isBrandGift { result.append("Подарок от бренда") }
         if product.needsReview { result.append("Сделать обзор") }
-        if product.isOpened { result.append("Вскрыто") }
         return result
     }
 
@@ -922,5 +956,31 @@ struct ProductPhotoView: View {
                     ProductGlyph(kind: GlyphKind(category: category), size: size * 0.92, seed: initial)
                 }
         }
+    }
+}
+
+/// Широкая голубая плитка «Все средства · N» (дизайн r9): название слева, точечная цифра справа.
+struct ShelfAllTile: View {
+    var count: Int
+
+    var body: some View {
+        ShaderTile(shader: .sky, radius: 30, padding: 0) {
+            HStack(alignment: .bottom, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Все средства")
+                        .font(.app(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.bloomInk)
+                    Text("на полке")
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color(hex: 0x27305A))
+                }
+                Spacer(minLength: 8)
+                DotNumber(text: "\(count)", size: 40)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .bottomLeading)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 }

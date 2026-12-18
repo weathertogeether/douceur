@@ -4,6 +4,7 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Product.createdAt) private var debugProducts: [Product]
+    @Query private var debugShipments: [BrandShipment]
     /// Только для проверки в симуляторе: -screen card|card-makeup|section|section-makeup|section-empty|expiry|add|add-makeup|
     /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night
     private let debugScreen: String? = {
@@ -22,6 +23,8 @@ struct ContentView: View {
         return .home
     }()
     @State private var showsAdd = false
+    /// Нажатие на вкладку открывает её корень с любой глубины: меняем id стека — он пересоздаётся с корня.
+    @State private var rootIDs: [BloomTab: Int] = [:]
     /// Карточка, открытая нажатием на уведомление.
     @State private var routed: Product?
     @State private var showsOnboarding: Bool = {
@@ -34,27 +37,34 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             AttentionView(openShelf: { selectedTab = .shelf })
+                .id(rootIDs[.home, default: 0])
                 .tag(BloomTab.home)
                 .toolbar(.hidden, for: .tabBar)
             ShelfView()
+                .id(rootIDs[.shelf, default: 0])
                 .tag(BloomTab.shelf)
                 .toolbar(.hidden, for: .tabBar)
             BrandsDirectoryView()
+                .id(rootIDs[.brands, default: 0])
                 .tag(BloomTab.brands)
                 .toolbar(.hidden, for: .tabBar)
             FavoritesView()
+                .id(rootIDs[.favorites, default: 0])
                 .tag(BloomTab.favorites)
                 .toolbar(.hidden, for: .tabBar)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !tabBar.isHidden {
-                BloomTabBar(selection: $selectedTab, onAdd: { showsAdd = true })
+                BloomTabBar(selection: $selectedTab, onAdd: { showsAdd = true }, onTap: { tab in
+                    // Корень вкладки при каждом нажатии: и при переходе из глубины другой вкладки, и при повторном.
+                    rootIDs[tab, default: 0] += 1
+                })
                     .padding(.bottom, 4)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .sheet(isPresented: $showsAdd) {
-            NavigationStack { AddProductView() }
+            NavigationStack { AddProductView(prefilledCategory: ProcessInfo.processInfo.arguments.contains("-add-more") ? .serum : nil) }
         }
         .onAppear {
             DemoData.seed(context: modelContext)
@@ -152,6 +162,22 @@ extension ContentView {
             }
         case "notifications":
             NotificationsView()
+        case "add-shipment":
+            NavigationStack { AddShipmentView() }
+        case "toast-demo":
+            // Только для снимков: плашка «Отменить» поверх «Всех средств».
+            NavigationStack { ProductListView(title: "Все средства", products: debugProducts.filter(\.isOnShelf)) }
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        UndoCenter.shared.offer("«Noni Toner» удалено") {}
+                    }
+                }
+        case "stats":
+            NavigationStack { StatsView() }
+        case "shipment":
+            if let s = debugShipments.first(where: { $0.hasObligation }) ?? debugShipments.first {
+                NavigationStack { ShipmentDetailView(shipment: s) }
+            }
         case "pro":
             ProInfoView()
         case "mood-gallery":
@@ -165,6 +191,9 @@ extension ContentView {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.bloomCanvas)
+        case "add-makeup-face":
+            // Первый шаг «+» в макияже лица — видна своя категория со значком.
+            NavigationStack { AddProductView(prefilledSection: TaxonomyCatalog.section(id: "makeup-face")) }
         case "add-makeup":
             NavigationStack { AddProductView(prefilledCategory: .lipstick) }
         case "brand-picker":
@@ -179,7 +208,7 @@ extension ContentView {
         case "expiry":
             NavigationStack { ExpiringProductsView() }
         case "add":
-            NavigationStack { AddProductView() }
+            NavigationStack { AddProductView(prefilledCategory: ProcessInfo.processInfo.arguments.contains("-add-more") ? .serum : nil) }
         case "mascots":
             MascotGallery()
         case "m1":

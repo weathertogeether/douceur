@@ -16,11 +16,10 @@ extension Date {
         ).capitalizingFirstLetter()
     }
 
+    /// «Декабрь 2026» — без «г.», как в календаре.
     var monthTitle: String {
-        formatted(
-            .dateTime.month(.wide).year()
-                .locale(Locale(identifier: "ru_RU"))
-        ).capitalizingFirstLetter()
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "LLLL yyyy"
+        return f.string(from: self).capitalizingFirstLetter()
     }
 
     var shortDayTitle: String {

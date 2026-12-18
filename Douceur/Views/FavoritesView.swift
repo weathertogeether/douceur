@@ -45,8 +45,8 @@ struct FavoritesView: View {
     private func applyFilter(_ list: [FavoriteItem]) -> [FavoriteItem] {
         switch filter {
         case .all: list
-        case .care: list.filter { $0.product.category.group == .care }
-        case .makeup: list.filter { $0.product.category.group == .makeup }
+        case .care: list.filter { $0.product.zoneGroup == .care }
+        case .makeup: list.filter { $0.product.zoneGroup == .makeup }
         }
     }
 
@@ -71,8 +71,11 @@ struct FavoritesView: View {
           ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    BloomTitle(title: "Любимое")
-                        .padding(.top, 12)
+                    HStack(alignment: .center) {
+                        BloomTitle(title: "Любимое")
+                        ProfileHeaderButton()
+                    }
+                    .padding(.top, 8)
 
                     if allFavorites.isEmpty {
                         emptyState("Нажмите на сердечко в карточке средства — оно появится здесь")
@@ -175,7 +178,7 @@ struct FavoritesView: View {
         }
         .padding(8)
         .padding(.bottom, 6)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(PastelAuraFill(cornerRadius: 26, variant: product.name.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 2))
     }
 
     private func emptyState(_ text: String) -> some View {
@@ -229,6 +232,7 @@ struct FavoritesView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Купить снова, \(item.product.displayName)")
                         .accessibilityHint("Вернёт карточку на полку с новыми датами")
                     }
                     .frame(minHeight: 64)

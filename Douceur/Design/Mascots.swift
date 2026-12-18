@@ -329,6 +329,35 @@ enum OrbMood: String, CaseIterable {
         }
     }
 
+    /// Короткие пожелания Спуна — на «ты»: по 5 на часть суток, меняются раз в день.
+    var wishes: [String] {
+        switch self {
+        // Общие, без конкретных средств и типов — чтобы не промахнуться с тем, что есть на полке.
+        case .morning: ["Доброе утро! Сейчас время позаботиться о себе", "Выпей стакан воды — коже приятно",
+                        "Хорошего утра, я присмотрю за полкой", "Начни день не спеша",
+                        "Пусть утро будет мягким"]
+        case .day: ["Сделай паузу — это тоже уход", "Средства на полке на месте, не убежали, я смотрю!",
+                    "Пусть день будет лёгким", "Не забудь подышать и улыбнуться",
+                    "Ты отлично справляешься"]
+        case .evening: ["Пора смыть день и выдохнуть", "Спокойного вечера, ты сегодня молодец",
+                        "Вечер — время позаботиться о себе", "Пусть твой вечер будет тёплым",
+                        "Не забудь нанести уход перед сном"]
+        case .night: ["Сладких снов", "Хороший сон — лучший уход",
+                      "Подушка ждёт, полка подождёт", "Спун уже спит — и тебе пора",
+                      "Я посторожу полку, а ты отдыхай"]
+        }
+    }
+
+    /// Пожелание на сегодня: одно и то же весь день, завтра — следующее. `-wish-index N` — для снимков.
+    func wish(on date: Date = .now) -> String {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-wish-index"), i + 1 < args.count, let n = Int(args[i + 1]) {
+            return wishes[abs(n) % wishes.count]
+        }
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+        return wishes[day % wishes.count]
+    }
+
     var greeting: String {
         switch self {
         case .morning: "Доброе утро"
@@ -346,6 +375,8 @@ enum OrbMood: String, CaseIterable {
 struct MoodOrb: View {
     var mood: OrbMood
     var size: CGFloat = 52
+    /// r9: на полке есть просрочка — Спун грустит (глаза-капельки вниз, маленький ротик-скобка, слезинка).
+    var isSad = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date.now
@@ -361,7 +392,8 @@ struct MoodOrb: View {
     }
 
     private var accessibilityText: String {
-        switch mood {
+        if isSad { return "Спун грустит: на полке есть просроченное" }
+        return switch mood {
         case .morning: "Шарик просыпается"
         case .day: "Шарик улыбается"
         case .evening: "Шарик отдыхает"
@@ -375,7 +407,7 @@ struct MoodOrb: View {
         return ZStack {
             OrbShell(size: size, swirl: false)
                 .hueRotation(.degrees(sin(t * 2 * .pi / 9) * 6))
-            OrbFace(mood: mood, size: size, t: t, sleepingZ: false)
+            OrbFace(mood: mood, size: size, t: t, sleepingZ: false, isSad: isSad)
                 .frame(width: size, height: h)
         }
         .frame(width: size, height: h)
@@ -385,7 +417,7 @@ struct MoodOrb: View {
         .rotationEffect(.degrees(m.tilt), anchor: .bottom)
         .offset(y: m.dy)
         .overlay(alignment: .topTrailing) {
-            if mood == .night { SleepZ(size: size, t: t, still: reduceMotion) }
+            if mood == .night, !isSad { SleepZ(size: size, t: t, still: reduceMotion) }
         }
     }
 
@@ -393,6 +425,14 @@ struct MoodOrb: View {
 
     private func motion(t: Double) -> Motion {
         var m = Motion()
+        if isSad {
+            // медленно «вздыхает»: чуть оседает и покачивается
+            let b = sin(t * 2 * .pi / 4.6)
+            m.sy = 1 - 0.035 * CGFloat(max(0, b))
+            m.sx = 1 + 0.02 * CGFloat(max(0, b))
+            m.tilt = sin(t * 2 * .pi / 9) * 2.5
+            return m
+        }
         switch mood {
         case .morning:
             // потягивание во время зевка: вытягивается вверх, сужается
@@ -427,6 +467,7 @@ private struct OrbFace: View {
     var size: CGFloat
     var t: Double
     var sleepingZ: Bool
+    var isSad = false
 
     /// Зевок: раз в 6 с, плавно 0 → 1 → 0 за ~1,6 с.
     static func yawn(_ t: Double) -> Double {
@@ -483,6 +524,37 @@ private struct OrbFace: View {
                 ctx.stroke(m, with: .color(ink), style: style)
             }
 
+            if isSad {
+                // Глаза открыты, но чуть опущены; над ними — бровки «домиком».
+                let b = blink(t)
+                openEye(cx - dx, open: b * 0.85); openEye(cx + dx, open: b * 0.85)
+                for (x, dir) in [(cx - dx, CGFloat(1)), (cx + dx, CGFloat(-1))] {
+                    var brow = Path()
+                    let by = eyeY - sz.width * 0.1
+                    brow.move(to: CGPoint(x: x - w * dir * 1.1, y: by + w * 0.55))
+                    brow.addLine(to: CGPoint(x: x + w * dir * 0.9, y: by - w * 0.15))
+                    ctx.stroke(brow, with: .color(ink.opacity(0.8)), style: StrokeStyle(lineWidth: lw * 0.85, lineCap: .round))
+                }
+                cheeks(0.35)
+                // ротик-скобка вниз
+                var m = Path()
+                let mw = sz.width * 0.065
+                m.move(to: CGPoint(x: cx - mw, y: mouthY + w * 0.7))
+                m.addQuadCurve(to: CGPoint(x: cx + mw, y: mouthY + w * 0.7), control: CGPoint(x: cx, y: mouthY - w * 0.5))
+                ctx.stroke(m, with: .color(ink), style: style)
+                // слезинка под правым глазом: медленно набегает и тает
+                let cycle = (t / 3.2).truncatingRemainder(dividingBy: 1)
+                let fall = t == 0 ? 0.45 : cycle
+                let tr = sz.width * 0.03
+                let tx = cx + dx + w * 0.2, ty = eyeY + sz.width * 0.07 + CGFloat(fall) * sz.width * 0.08
+                var tear = Path()
+                tear.move(to: CGPoint(x: tx, y: ty - tr * 1.7))
+                tear.addQuadCurve(to: CGPoint(x: tx + tr, y: ty), control: CGPoint(x: tx + tr * 0.9, y: ty - tr * 0.9))
+                tear.addArc(center: CGPoint(x: tx, y: ty), radius: tr, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
+                tear.addQuadCurve(to: CGPoint(x: tx, y: ty - tr * 1.7), control: CGPoint(x: tx - tr * 0.9, y: ty - tr * 0.9))
+                ctx.fill(tear, with: .color(Color(hex: 0x8FB6FF).opacity(0.95 * (1 - max(0, fall - 0.7) / 0.3))))
+                return
+            }
             switch mood {
             case .night:
                 closedArc(cx - dx, down: true); closedArc(cx + dx, down: true)

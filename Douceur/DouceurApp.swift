@@ -39,6 +39,8 @@ struct DouceurApp: App {
                 .environment(\.locale, Locale(identifier: "ru_RU"))
                 .toggleStyle(AppToggleStyle())
                 .tint(Color.bloomInk)
+                // Тёмной темы пока нет: стекло панели и листы всегда светлые (NEW-06).
+                .preferredColorScheme(.light)
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in

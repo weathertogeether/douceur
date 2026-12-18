@@ -123,6 +123,7 @@ struct ShadePickerSheet: View {
                         .foregroundStyle(Color.bloomInk)
                         .focused($nameFocused)
                         .submitLabel(.done)
+                        .onSubmit { nameFocused = false }
                         .autocorrectionDisabled()
                         .accessibilityLabel("Название оттенка")
                 }
@@ -174,7 +175,7 @@ struct ShadePickerSheet: View {
                     Button {
                         shade = ""
                         shadeHex = ""
-                        Haptics.soft()
+                        Haptics.selection()
                     } label: {
                         Text("Сбросить оттенок")
                             .font(.app(size: 15, weight: .semibold))
@@ -191,6 +192,13 @@ struct ShadePickerSheet: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneBar()
+        .onAppear {
+            // Только для проверки в симуляторе: поле оттенка сразу в фокусе.
+            if ProcessInfo.processInfo.arguments.contains("-focus-shade") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { nameFocused = true }
+            }
+        }
         .background(Color.bloomCanvas.ignoresSafeArea())
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)

@@ -120,6 +120,7 @@ struct BrandPickerView: View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
             TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
+                .submitLabel(.search)
                 .font(.app(size: 16))
                 .foregroundStyle(Color.bloomInk)
                 .textInputAutocapitalization(.never)

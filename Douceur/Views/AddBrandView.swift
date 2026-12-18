@@ -27,6 +27,7 @@ struct AddBrandView: View {
                 }
             }
             .navigationTitle("Добавить бренд")
+            .keyboardDoneBar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

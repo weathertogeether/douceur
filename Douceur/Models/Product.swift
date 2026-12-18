@@ -21,6 +21,14 @@ final class Product {
     var expiryDate: Date?
     var paoMonths: Int = 0
     var lastUsedAt: Date?
+    /// Календарь (макет): дни, когда отмечала «Использовала». Одна запись на день.
+    var usageLog: [Date] = []
+    /// Когда последний раз меняли напоминание или срок: от этого дня считаем «завтра»,
+    /// если «за N дней» уже прошло (QA M2). nil — старые записи.
+    var reminderAnchorAt: Date?
+    /// «Другое», выбранное внутри зоны (например, Уход → Лицо): id этой зоны, чтобы средство осталось в ней.
+    /// Пусто — общее «Другое» в «Своих разделах».
+    var otherSectionKey: String = ""
 
     var rating: Int = 0
     var reviewText: String = ""
@@ -92,14 +100,6 @@ final class Product {
         name.isEmpty ? "Без названия" : name
     }
 
-    var isNew: Bool {
-        Date.now < newUntil
-    }
-
-    var newUntil: Date {
-        let start = max(createdAt, renewedAt ?? .distantPast)
-        return Calendar.current.date(byAdding: .day, value: 7, to: start) ?? start
-    }
 
     var isOpened: Bool {
         openingDate != nil || state.impliesOpened
@@ -126,6 +126,32 @@ final class Product {
 
     func metricValue(for key: String) -> Int {
         metricRatings?.first { $0.key == key }?.value ?? 0
+    }
+
+    /// Показатель в процентах 0–100; nil — не оценён. Старые оценки 1–5 читаются как ×20.
+    func metricPercent(for key: String) -> Int? {
+        guard let metric = metricRatings?.first(where: { $0.key == key }) else { return nil }
+        if let percent = metric.percent { return percent }
+        return metric.value > 0 ? metric.value * 20 : nil
+    }
+
+    /// nil — сбросить оценку. `value` (1–5) держим в согласии для старых экранов («Лучшие средства»).
+    func setMetricPercent(_ key: String, percent: Int?, context: ModelContext) {
+        if let existing = metricRatings?.first(where: { $0.key == key }) {
+            if let percent {
+                existing.percent = percent
+                existing.value = max(1, Int((Double(percent) / 20).rounded(.up)))
+            } else {
+                metricRatings?.removeAll { $0.persistentModelID == existing.persistentModelID }
+                context.delete(existing)
+            }
+            return
+        }
+        guard let percent else { return }
+        let rating = ProductMetric(key: key, value: max(1, Int((Double(percent) / 20).rounded(.up))), product: self)
+        rating.percent = percent
+        metricRatings?.append(rating)
+        context.insert(rating)
     }
 
     func setMetric(_ key: String, value: Int, context: ModelContext) {
@@ -170,6 +196,7 @@ final class Product {
         copy.category = category
         copy.hasCategory = hasCategory
         copy.customCategoryID = customCategoryID
+        copy.otherSectionKey = otherSectionKey
         copy.source = source
         copy.state = state
         copy.photoData = photoData
@@ -201,9 +228,52 @@ final class Product {
         copy.shop = shop
         copy.photoPaletteHex = photoPaletteHex
         for rating in metricRatings ?? [] {
+            // S3: вместе с процентом — иначе копия пересчитывала бы старое value × 20.
             let ratingCopy = ProductMetric(key: rating.key, value: rating.value, product: copy)
+            ratingCopy.percent = rating.percent
             copy.metricRatings?.append(ratingCopy)
         }
         return copy
+    }
+}
+
+extension Product {
+    /// Группа на полке с учётом «Другого» внутри зоны.
+    var zoneGroup: BeautyGroup {
+        if category == .other, customCategoryID.isEmpty, let s = TaxonomyCatalog.section(id: otherSectionKey) { return s.group }
+        return category.group
+    }
+
+    /// «Использовала сегодня»: время последнего использования + день в журнал для календаря.
+    func markUsed(_ date: Date = .now) {
+        // Решение основательницы: отметили «Новое» — значит, вскрыли: «Открыто», дата вскрытия — сегодня.
+        if state.isActive, !state.impliesOpened {
+            setOpened(true, date: date)
+            // QA V15: вскрыли — срок мог измениться; напоминание считаем от этого момента.
+            reminderAnchorAt = date
+        }
+        lastUsedAt = date
+        let day = Calendar.current.startOfDay(for: date)
+        if !usageLog.contains(day) { usageLog.append(day) }
+    }
+
+    /// Снять отметку «Использовала» за день (календарь).
+    func unmarkUsed(on date: Date) {
+        let day = Calendar.current.startOfDay(for: date)
+        usageLog.removeAll { Calendar.current.isDate($0, inSameDayAs: day) }
+        if let last = lastUsedAt, Calendar.current.isDate(last, inSameDayAs: day) {
+            lastUsedAt = usageLog.max()
+        }
+        // Решение по вопросу QA 1: эта отметка перевела «Новое» в «Открыто», а других отметок нет —
+        // возвращаем «Новое» и убираем дату вскрытия, которую она поставила.
+        if usageLog.isEmpty, state == .open, let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) {
+            openingDate = nil
+            state = .closed
+        }
+    }
+
+    func wasUsed(on date: Date) -> Bool {
+        let day = Calendar.current.startOfDay(for: date)
+        return usageLog.contains(day) || (lastUsedAt.map { Calendar.current.isDate($0, inSameDayAs: date) } ?? false)
     }
 }

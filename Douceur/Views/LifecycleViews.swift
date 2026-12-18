@@ -14,6 +14,9 @@ struct RemainingSlider: View {
                                          startPoint: .leading, endPoint: .trailing)
 
     private let knob: CGFloat = 28
+    /// Направление жеста решается на первых 10 pt: вертикальный свайп оставляем прокрутке (NEW-03).
+    @State private var horizontalDrag: Bool?
+    @State private var dragStart = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -29,22 +32,37 @@ struct RemainingSlider: View {
                     .frame(width: knob, height: knob)
                     .shadow(color: Color(hex: 0x1E1932).opacity(0.18), radius: 5, y: 2)
                     .overlay(Circle().stroke(Color.white, lineWidth: 1))
-                    .offset(x: x)
+                    // S1: тянуть можно только за бегунок (зона касания 48 pt вокруг него).
+                    // Свайп по остальной полосе и по заголовку достаётся перелистыванию разделов.
+                    .frame(width: 48, height: 44)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 4, coordinateSpace: .named("remaining-track"))
+                            .onChanged { g in
+                                if horizontalDrag == nil {
+                                    horizontalDrag = abs(g.translation.width) >= abs(g.translation.height)
+                                    dragStart = value
+                                }
+                                guard horizontalDrag == true else { return }
+                                let startX = travel * CGFloat(dragStart) / 100 + knob / 2
+                                set(x: startX + g.translation.width, travel: travel)
+                            }
+                            .onEnded { _ in
+                                if horizontalDrag == true { onRelease(value) }
+                                horizontalDrag = nil
+                            }
+                    )
+                    .offset(x: x - (48 - knob) / 2)
             }
             .frame(height: 44)
+            .coordinateSpace(.named("remaining-track"))
             .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { g in
-                        let raw = Double((g.location.x - knob / 2) / travel) * 100
-                        let stepped = min(max(Int((raw / 5).rounded()) * 5, 0), 100)
-                        if stepped != value {
-                            value = stepped
-                            UISelectionFeedbackGenerator().selectionChanged()
-                        }
-                    }
-                    .onEnded { _ in onRelease(value) }
-            )
+            // Касание ставит значение только на самой полосе (±14 pt по высоте), не на всей строке.
+            .onTapGesture(coordinateSpace: .local) { location in
+                guard abs(location.y - 22) <= 14 else { return }
+                set(x: location.x, travel: travel)
+                onRelease(value)
+            }
         }
         .frame(height: 44)
         .accessibilityElement()
@@ -58,6 +76,37 @@ struct RemainingSlider: View {
             }
             onRelease(value)
         }
+    }
+
+    private func set(x: CGFloat, travel: CGFloat) {
+        let raw = Double((x - knob / 2) / travel) * 100
+        let stepped = min(max(Int((raw / 5).rounded()) * 5, 0), 100)
+        if stepped != value {
+            value = stepped
+            // Отметки только на 0, 25, 50, 75 и 100 % — не на каждом шаге.
+            if stepped % 25 == 0 { Haptics.selection() }
+        }
+    }
+}
+
+/// Строка «сколько осталось» под фото на плитке: тонкая полоса ауры и «45%».
+struct RemainingLine: View {
+    var percent: Int
+    var body: some View {
+        HStack(spacing: 8) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.bloomInk.opacity(0.08))
+                    Capsule().fill(RemainingSlider.gradient)
+                        .frame(width: max(geo.size.width * CGFloat(percent) / 100, 4))
+                }
+            }
+            .frame(height: 5)
+            Text("\(percent)%").font(.app(size: 12, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                .monospacedDigit()
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Осталось \(percent) процентов")
     }
 }
 
@@ -93,6 +142,13 @@ struct BuyAgainSheet: View {
     @State private var expiry: Date?
     @State private var editsExpiry = false
     @State private var showsLimit = false
+    @Query private var customCategories: [CustomCategory]
+
+    /// Для листа лимита — своя подкатегория, если она есть (NEW-17).
+    private var limitTitle: String {
+        customCategories.first { $0.id == product.customCategoryID }?.title
+            ?? (product.hasCategory ? product.category.title : "Без типа")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -157,7 +213,7 @@ struct BuyAgainSheet: View {
         .presentationDetents([.medium])
         .presentationCornerRadius(32)
         .sheet(isPresented: $showsLimit) {
-            ProLimitSheet(typeTitle: product.category.title)
+            ProLimitSheet(typeTitle: limitTitle)
         }
     }
 
@@ -175,7 +231,7 @@ struct BuyAgainSheet: View {
         withAnimation(.snappy) { product.buyAgain(purchaseDate: purchaseDate, expiry: expiry) }
         try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onDone()
         dismiss()
     }
@@ -198,7 +254,8 @@ struct RefillRow: View {
                         Text(product.displayName).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(subtitle).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(2)
+                        // Подзаголовок не обрезаем: при длинном названии он просто переносится (NEW-10).
+                        Text(subtitle).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(4)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 4)
@@ -219,6 +276,7 @@ struct RefillRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Купила снова: \(product.displayName)")
         }
+        .padding(.vertical, 10)
         .frame(minHeight: 64)
         .contextMenu {
             Button("Выбросила", systemImage: "trash") {
@@ -262,8 +320,8 @@ struct RefillListView: View {
             BloomBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack { ShelfBackButton(); Spacer() }.padding(.top, 4)
-                    BloomTitle(title: "Обновить", subtitle: subtitle).padding(.top, 14)
+                    HStack { ShelfBackButton(); Spacer(); ProfileHeaderButton() }.padding(.top, 4)
+                    BloomTitle(title: "Пора обновить", subtitle: subtitle).padding(.top, 14)
                     if refill.isEmpty {
                         QuietEmptyState(title: "Всё на месте", message: "Сюда попадает то, что закончилось")
                             .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -333,6 +391,10 @@ struct RefillHomeBlock: View {
 /// Мягкий лист «В этом типе уже 5 средств»: что даёт Pro, чёрная кнопка и «Не сейчас». Ничего не блокирует.
 struct ProLimitSheet: View {
     var typeTitle: String
+    /// Для других лимитов (своя подкатегория): своё число, заголовок и пояснение.
+    var limit: Int = Lifecycle.freeLimit
+    var headline: String?
+    var message: String?
     @Environment(\.dismiss) private var dismiss
     @State private var showsPro = false
 
@@ -341,15 +403,17 @@ struct ProLimitSheet: View {
             ShaderTile(shader: .lilac, radius: 30, padding: 22, neon: true) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .bottom, spacing: 10) {
-                        DotNumber(text: "\(Lifecycle.freeLimit)", size: 56)
-                        Text("из \(Lifecycle.freeLimit)").font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
+                        if limit > 0 {
+                            DotNumber(text: "\(limit)", size: 56)
+                            Text("из \(limit)").font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
+                        }
                         Spacer()
                         TravelOrb(size: 64)
                     }
-                    Text("«\(typeTitle)» — уже \(Lifecycle.freeLimit) средств")
+                    Text(headline ?? "«\(typeTitle)» — уже \(Lifecycle.freeLimit) средств")
                         .font(.display(size: 24))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Бесплатно в одном типе — до \(Lifecycle.freeLimit). С Pro полка без ограничений. Всё, что уже есть, остаётся с вами.")
+                    Text(message ?? "Бесплатно в одном типе — до \(Lifecycle.freeLimit). С Pro полка без ограничений. Всё, что уже есть, остаётся с вами.")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -359,8 +423,8 @@ struct ProLimitSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 point("Без ограничений на полке")
                 point("Напоминания о сроках")
-                point("История упаковок и срок «Обновить»")
-                point("Свои разделы, подкатегории и значки")
+                point("История упаковок и срок «Пора обновить»")
+                point("Свои разделы, категории и значки")
             }
             .padding(.top, 20)
             .padding(.horizontal, 4)
@@ -444,7 +508,7 @@ struct TravelPickSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BloomSheetHeader(title: "В поездку") { dismiss() }
-                Text("Отмеченные появятся на полке в «В поездку»")
+                Text("Отметьте, что берёте с собой")
                     .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 VStack(spacing: 0) {
                     ForEach(Array(shelf.enumerated()), id: \.element.id) { i, p in
@@ -485,7 +549,8 @@ struct TravelPickSheet: View {
     }
 }
 
-/// Тост «Отменить» над нижней панелью.
+/// Плашка «Отменить» над нижней панелью (вместо «Вы уверены?»): белая, мягкая тень, текст и чёрная ссылка
+/// на лаймовой подложке. Держится 5 секунд.
 struct UndoToast: View {
     @ObservedObject var center = UndoCenter.shared
     var body: some View {
@@ -493,26 +558,37 @@ struct UndoToast: View {
             Spacer()
             if let item = center.item {
                 HStack(spacing: 12) {
-                    Text(item.message).font(.app(size: 15, weight: .medium)).foregroundStyle(.white)
+                    Image(systemName: "arrow.uturn.backward.circle.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Color.bloomLime, Color.bloomInk)
+                        .accessibilityHidden(true)
+                    Text(item.message).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 8)
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
-                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomLime)
+                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 14)
+                            .frame(height: 34)
+                            .background(Color.bloomLime, in: Capsule())
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 18)
-                .frame(minHeight: 52)
-                .background(Color.bloomInk, in: Capsule())
-                .shadow(color: Color.bloomInk.opacity(0.25), radius: 12, y: 6)
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .frame(minHeight: 56)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: Color(hex: 0x1E1932).opacity(0.14), radius: 18, y: 8)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 92)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .id(item.id)
+                .accessibilityElement(children: .contain)
             }
         }
         .animation(.snappy, value: center.item?.id)
+        .sensoryFeedback(.warning, trigger: center.item?.id) { _, new in new != nil }
     }
 }
 
@@ -530,6 +606,7 @@ enum ToastWindow {
         host.view.backgroundColor = .clear
         w.rootViewController = host
         w.windowLevel = .alert + 1
+        w.overrideUserInterfaceStyle = .light
         w.isHidden = false
         window = w
     }
@@ -547,11 +624,6 @@ private final class PassThroughWindow: UIWindow {
 }
 
 // MARK: - Значки карточки
-
-enum BadgeKind: String, Identifiable {
-    case new, gift, review, opened
-    var id: String { rawValue }
-}
 
 /// Мягкий чип значка: включён — пастельный фон и заливная иконка, выключен — серый фон и контур.
 struct BadgeChip: View {
@@ -580,97 +652,70 @@ struct BadgeChip: View {
     }
 }
 
-/// Короткое пояснение к значку и одно действие: поставить или снять.
-struct BadgeInfoSheet: View {
-    let kind: BadgeKind
-    @Bindable var product: Product
-    @Environment(\.dismiss) private var dismiss
+// MARK: - Своя категория
 
-    private var isOn: Bool {
-        switch kind {
-        case .new: true
-        case .gift: product.isBrandGift
-        case .review: product.needsReview
-        case .opened: product.isOpened
-        }
+/// «+ Своя категория»: живёт на уровне типов зоны (рядом с «Хайлайтер», «Тон», «Румяна»).
+/// Одна — бесплатно, дальше — мягкий лист Pro.
+struct NewSubcategoryFlow: ViewModifier {
+    @Binding var isPresented: Bool
+    var sectionKey: String
+    var onCreated: (CustomCategory) -> Void = { _ in }
+    @Environment(\.modelContext) private var modelContext
+    @State private var showsAlert = false
+    @State private var showsLimit = false
+    @State private var title = ""
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isPresented) { _, open in
+                guard open else { return }
+                isPresented = false
+                if Lifecycle.canCreateSubcategory(context: modelContext) {
+                    title = ""
+                    showsAlert = true
+                } else {
+                    showsLimit = true
+                }
+            }
+            // r14: вместо системного алерта — лист с названием и выбором значка.
+            .sheet(isPresented: $showsAlert) {
+                SubcategoryEditorSheet(mode: .create(sectionKey: sectionKey),
+                                       prefillTitle: DebugArgs.value("-category-title") ?? "", prefillSymbol: nil) { custom in
+                    onCreated(custom)
+                }
+            }
+            .sheet(isPresented: $showsLimit) {
+                ProLimitSheet(typeTitle: "", limit: Lifecycle.freeSubcategories,
+                              headline: "Своя категория уже есть",
+                              message: "Бесплатно — одна своя категория. С Pro — сколько угодно. Всё, что уже есть, остаётся с вами.")
+            }
     }
+}
 
-    private var title: String {
-        switch kind {
-        case .new: "Новое"
-        case .gift: "Подарок от бренда"
-        case .review: "Сделать обзор"
-        case .opened: product.isOpened ? "Открыто" : "Не вскрыто"
-        }
+extension View {
+    func newSubcategoryFlow(isPresented: Binding<Bool>, sectionKey: String,
+                            onCreated: @escaping (CustomCategory) -> Void = { _ in }) -> some View {
+        modifier(NewSubcategoryFlow(isPresented: isPresented, sectionKey: sectionKey, onCreated: onCreated))
     }
+}
 
-    private var icon: (String, BloomTint) {
-        switch kind {
-        case .new: ("star.fill", .mint)
-        case .gift: ("gift.fill", .violet)
-        case .review: ("video.fill", .blue)
-        case .opened: (product.isOpened ? "seal.fill" : "seal", .peach)
-        }
-    }
-
-    private var message: String {
-        switch kind {
-        case .new: "Появляется само, когда средство добавлено, и исчезает через 7 дней."
-        case .gift: "PR-рассылка или подарок от бренда. Тот же признак, что «Подарок» в блоке «Откуда»."
-        case .review: "Напоминание себе: снять обзор или написать отзыв об этом средстве."
-        case .opened:
-            if let date = product.openingDate { "Вскрыто \(BloomFormat.dayMonth(date)). Срок после вскрытия считается от этой даты." }
-            else { "Средство ещё не открывали. Отметьте, когда вскроете — начнётся отсчёт срока после вскрытия." }
-        }
-    }
-
-    private var actionTitle: String? {
-        switch kind {
-        case .new: nil
-        case .gift, .review: isOn ? "Снять значок" : "Поставить значок"
-        case .opened: isOn ? "Убрать дату вскрытия" : "Вскрыто сегодня"
-        }
-    }
-
+/// Плашка «+ Своя подкатегория» в ряду типов зоны.
+struct NewSubcategoryChip: View {
+    var action: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                SoftIcon(systemName: icon.0, tint: icon.1, size: 44)
-                Text(title).font(.display(size: 24)).foregroundStyle(Color.bloomInk)
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                Text("Своя категория").font(.app(size: 13, weight: .semibold))
             }
-            .padding(.top, 24)
-            Text(message).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            if let actionTitle {
-                Button(actionTitle) { perform() }
-                    .buttonStyle(BloomPrimaryButtonStyle())
-            }
-            Button { dismiss() } label: {
-                Text(actionTitle == nil ? "Понятно" : "Закрыть").font(.app(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.bloomMuted)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            .foregroundStyle(Color.bloomInk)
+            .padding(.horizontal, 14)
+            .frame(height: 38)
+            .overlay(Capsule().stroke(Color.bloomLine, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+            .frame(minHeight: 44)
+            .contentShape(Capsule())
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 8)
-        .background(BloomBackground())
-        .presentationDetents([.height(actionTitle == nil ? 240 : 300)])
-        .presentationCornerRadius(32)
-    }
-
-    private func perform() {
-        switch kind {
-        case .new: break
-        case .gift:
-            product.isBrandGift.toggle()
-            product.source = product.isBrandGift ? .brandPR : .bought
-        case .review: product.needsReview.toggle()
-        case .opened: product.setOpened(!product.isOpened)
-        }
-        Haptics.soft()
-        dismiss()
+        .buttonStyle(.plain)
+        .accessibilityLabel("Добавить свою категорию")
     }
 }

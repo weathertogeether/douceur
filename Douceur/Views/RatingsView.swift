@@ -51,7 +51,7 @@ struct RatingsView: View {
                         ContentUnavailableView(
                             "Пока нет оценок",
                             systemImage: "chart.bar",
-                            description: Text("Откройте карточку средства и выберите значения от 1 до 5")
+                            description: Text("Откройте карточку средства и оцените его в разделе «Оценка»")
                         )
                         .frame(minHeight: 350)
                     } else {

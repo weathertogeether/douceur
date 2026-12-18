@@ -5,6 +5,8 @@ import SwiftData
 final class ProductMetric {
     var key: String = ""
     var value: Int = 0
+    /// Новая шкала 0–100 % (дизайн r9). nil — старая оценка 1–5 в `value`.
+    var percent: Int?
     var product: Product?
 
     init(key: String, value: Int, product: Product? = nil) {
@@ -39,11 +41,14 @@ enum MetricCatalog {
     private static let whiteCast = MetricDefinition(key: "whiteCast", title: "Белые следы", lowerIsBetter: true)
     private static let protection = MetricDefinition(key: "protection", title: "Защита", lowerIsBetter: false)
     private static let sillage = MetricDefinition(key: "sillage", title: "Шлейф", lowerIsBetter: false)
+    // Оба «меньше — лучше», как «Стянутость»: звёздочки при 0–10 %.
+    private static let irritation = MetricDefinition(key: "irritation", title: "Раздражение", lowerIsBetter: true)
+    private static let oiliness = MetricDefinition(key: "oiliness", title: "Жирный блеск", lowerIsBetter: true)
 
     static let all: [MetricDefinition] = [
         hydration, nourishment, comfort, cleansing, tightness, density, coverage,
         longevity, pigmentation, blending, volume, length, softness, whiteCast,
-        protection, sillage
+        protection, sillage, irritation, oiliness
     ]
 
     static func definitions(for category: ProductCategory?) -> [MetricDefinition] {
@@ -51,18 +56,18 @@ enum MetricCatalog {
         guard let category else { return [comfort, longevity] }
         switch category {
         case .cleanser, .bodyCleanser:
-            return [cleansing, hydration, tightness]
+            return [cleansing, hydration, tightness, irritation]
         case .shampoo, .scalpCare:
             return [cleansing, softness, comfort]
         case .conditioner, .hairMask, .leaveInCare, .hairOil, .hairCare:
             return [nourishment, softness, comfort]
         case .spf, .bodySPF:
-            return [protection, comfort, whiteCast]
+            return [protection, comfort, whiteCast, oiliness, irritation]
         // «Плотность» дублировала «Покрытие» — оставили одно.
         case .foundation, .concealer, .colorCorrector, .bodyMakeup:
-            return [coverage, longevity, comfort]
+            return [coverage, longevity, comfort, oiliness]
         case .primer:
-            return [longevity, comfort]
+            return [longevity, comfort, oiliness]
         case .powder, .blush, .bronzer, .highlighter, .eyeshadow, .eyeshadowPalette, .browMakeup,
              .bodyHighlighter, .bodyGlitter, .hairGlitter:
             return [pigmentation, blending, longevity]
@@ -79,7 +84,7 @@ enum MetricCatalog {
         case .decorative, .other:
             return [comfort, longevity]
         default:
-            return [hydration, nourishment, comfort, tightness]
+            return [hydration, nourishment, comfort, tightness, irritation, oiliness]
         }
     }
 

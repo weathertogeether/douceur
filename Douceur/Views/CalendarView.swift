@@ -1,25 +1,51 @@
 import SwiftUI
 import SwiftData
 
+/// Календарь (макет r10): месяц с метками и список выбранного дня.
+/// Метки: сиреневое кольцо — кончается срок средства, голубая точка — дедлайн бренда, лаймовая — «Использовала»,
+/// маленький карандаш — есть заметка. Сегодня — тонкое кольцо, выбранный день — мягкая сиреневая заливка.
 struct CalendarView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @Query(sort: \DayNote.createdAt, order: .reverse) private var notes: [DayNote]
     @Query private var shipments: [BrandShipment]
+    @Query private var products: [Product]
     @State private var selectedDate: Date
     @State private var displayedMonth: Date
     @State private var showAdd = false
+    /// Заметка, открытая на правку нажатием.
+    @State private var editingNote: DayNote?
+    /// Заметка, которую просят удалить (с подтверждением).
+    @State private var noteToDelete: DayNote?
+
+    private static let lilac = Color(hex: 0xA98BFF)
+    /// Дедлайны поставок брендов — свой цвет: голубой из плитки «Все средства».
+    private static let sky = Color(hex: 0x7FA2FF)
 
     init(initialDate: Date = .now) {
-        _selectedDate = State(initialValue: initialDate)
-        _displayedMonth = State(initialValue: initialDate)
+        var start = initialDate
+        // Только для снимков: `-calendar-day N` — выбрать день через N дней от сегодня.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-calendar-day"), i + 1 < args.count, let n = Int(args[i + 1]) {
+            start = Calendar.current.date(byAdding: .day, value: n, to: .now) ?? start
+        }
+        _selectedDate = State(initialValue: start)
+        _displayedMonth = State(initialValue: start)
     }
 
-    private var selectedNotes: [DayNote] {
-        notes.filter { $0.day.isSameDay(as: selectedDate) }
-    }
+    // MARK: События дня
 
-    private var selectedShipments: [BrandShipment] {
-        shipments.filter { $0.deadline?.isSameDay(as: selectedDate) == true }
+    private var onShelf: [Product] { products.filter { $0.state.isActive } }
+
+    private func expiring(on date: Date) -> [Product] {
+        onShelf.filter { $0.effectiveExpiry?.isSameDay(as: date) == true }
+    }
+    private func used(on date: Date) -> [Product] {
+        products.filter { $0.wasUsed(on: date) }.sorted { $0.displayName < $1.displayName }
+    }
+    private func notes(on date: Date) -> [DayNote] { notes.filter { $0.day.isSameDay(as: date) } }
+    private func shipments(on date: Date) -> [BrandShipment] {
+        shipments.filter { $0.deadline?.isSameDay(as: date) == true }
     }
 
     private var monthDays: [Date?] {
@@ -35,157 +61,406 @@ struct CalendarView: View {
     }
 
     var body: some View {
-        ZStack {
-            AppBackground()
-            ScrollView {
-                VStack(spacing: 18) {
-                    VStack(spacing: 16) {
-                        HStack {
-                            Button(action: { changeMonth(by: -1) }) {
-                                Image(systemName: "chevron.left")
-                            }
-                            .accessibilityLabel("Предыдущий месяц")
-                            Spacer()
-                            Text(displayedMonth.monthTitle)
-                                .font(.app(size: 18, weight: .semibold))
-                            Spacer()
-                            Button(action: { changeMonth(by: 1) }) {
-                                Image(systemName: "chevron.right")
-                            }
-                            .accessibilityLabel("Следующий месяц")
-                        }
-                        .foregroundStyle(Color.appInk)
-                        HStack {
-                            ForEach(["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], id: \.self) { day in
-                                Text(day)
-                                    .font(.app(size: 11, weight: .medium))
-                                    .foregroundStyle(Color.appSecondary)
-                                    .frame(maxWidth: .infinity)
-                            }
-                        }
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 8) {
-                            ForEach(Array(monthDays.enumerated()), id: \.offset) { _, date in
-                                if let date {
-                                    dayButton(date)
-                                } else {
-                                    Color.clear.frame(height: 43)
-                                }
-                            }
-                        }
-                    }
-                    .padding(16)
-                    .appCard(radius: 25)
+        ScrollViewReader { proxy in
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    Spacer()
+                }
+                .padding(.top, 4)
+                Text("Календарь")
+                    .font(.app(size: 34, weight: .medium))
+                    .foregroundStyle(Color.bloomInk)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 14)
 
-                    HStack {
-                        Text(selectedDate.dayTitle)
-                            .font(.app(size: 18, weight: .semibold))
-                            .foregroundStyle(Color.appInk)
-                        Spacer()
-                        Button("Добавить", systemImage: "plus") { showAdd = true }
-                            .font(.app(size: 12, weight: .semibold))
-                    }
-                    .padding(.horizontal, 2)
+                monthCard.padding(.top, 18)
 
-                    if selectedNotes.isEmpty && selectedShipments.isEmpty {
-                        VStack(spacing: 10) {
-                            ArtImage(name: "empty-calendar")
-                                .scaledToFit()
-                                .frame(height: 110)
-                                .accessibilityHidden(true)
-                            Text("На этот день записей нет")
-                                .font(.app(size: 15, weight: .semibold))
-                            Text("Добавьте заметку или план на день.")
-                                .font(.app(size: 12))
-                                .foregroundStyle(Color.appSecondary)
-                        }
+                dayHeader.padding(.top, 26).id("day")
+                dayContent.padding(.top, 12)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, BloomInsets.tabBar)
+        }
+        .scrollIndicators(.hidden)
+        .onAppear {
+            // Только для снимков: `-calendar-scroll` — прокрутить к списку дня.
+            if ProcessInfo.processInfo.arguments.contains("-calendar-scroll") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("day", anchor: .top) }
+            }
+        }
+        }
+        .background { BloomBackground() }
+        .overlay(alignment: .top) { StatusBarScrim() }
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+        .sheet(isPresented: $showAdd) {
+            AddNoteView(initialDate: selectedDate)
+        }
+        .sheet(item: $editingNote) { note in
+            AddNoteView(note: note)
+        }
+        // Только для снимков: `-calendar-edit-note` — открыть первую заметку выбранного дня.
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("-calendar-edit-note") {
+                try? await Task.sleep(for: .milliseconds(900))
+                editingNote = notes(on: selectedDate).first ?? notes.first
+            }
+        }
+        .confirmationDialog("Удалить заметку?",
+                            isPresented: Binding(get: { noteToDelete != nil }, set: { if !$0 { noteToDelete = nil } }),
+                            titleVisibility: .visible) {
+            Button("Удалить", role: .destructive) {
+                if let note = noteToDelete { modelContext.delete(note); try? modelContext.save() }
+                noteToDelete = nil
+                Haptics.warning()
+            }
+            Button("Отмена", role: .cancel) { noteToDelete = nil }
+        }
+    }
+
+    // MARK: Месяц
+
+    private var monthCard: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text(Self.monthName(displayedMonth))
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                Spacer()
+                monthArrow("chevron.left", label: "Предыдущий месяц") { changeMonth(by: -1) }
+                monthArrow("chevron.right", label: "Следующий месяц") { changeMonth(by: 1) }
+            }
+            HStack(spacing: 0) {
+                ForEach(["пн", "вт", "ср", "чт", "пт", "сб", "вс"], id: \.self) { day in
+                    Text(day)
+                        .font(.app(size: 12, weight: .medium))
+                        .foregroundStyle(Color.bloomMuted)
                         .frame(maxWidth: .infinity)
-                        .padding(28)
-                        .appCard()
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 4) {
+                ForEach(Array(monthDays.enumerated()), id: \.offset) { _, date in
+                    if let date {
+                        dayCell(date)
                     } else {
-                        ForEach(selectedNotes) { note in
-                            HStack(spacing: 12) {
-                                Image(systemName: "note.text")
-                                    .foregroundStyle(Color.appViolet)
-                                Text(note.text)
-                                    .font(.app(size: 14, weight: .medium))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                Button(role: .destructive) {
-                                    modelContext.delete(note)
-                                } label: {
-                                    Image(systemName: "trash")
-                                }
-                                .accessibilityLabel("Удалить запись")
-                            }
-                            .padding(16)
-                            .appCard()
+                        Color.clear.frame(height: 50)
+                    }
+                }
+            }
+            legend.padding(.top, 2)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomCardShadow()
+    }
+
+    private func monthArrow(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .frame(width: 36, height: 36)
+                .background(Color.bloomCanvas, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func dayCell(_ date: Date) -> some View {
+        let selected = date.isSameDay(as: selectedDate)
+        let today = date.isSameDay(as: .now)
+        let expires = !expiring(on: date).isEmpty
+        let deadline = !shipments(on: date).isEmpty
+        let wasUsed = !used(on: date).isEmpty
+        let hasNote = !notes(on: date).isEmpty
+        return Button {
+            withAnimation(.snappy) { selectedDate = date }
+            UISelectionFeedbackGenerator().selectionChanged()
+        } label: {
+            VStack(spacing: 3) {
+                Text("\(Calendar.current.component(.day, from: date))")
+                    .font(.app(size: 15, weight: selected || today ? .semibold : .regular))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 34, height: 34)
+                    .background {
+                        if selected { Circle().fill(BloomTint.lavender.soft) }
+                    }
+                    .overlay {
+                        if expires { Circle().strokeBorder(Self.lilac, lineWidth: 1.6) }
+                        else if today { Circle().strokeBorder(Color.bloomInk, lineWidth: 1.2) }
+                    }
+                    .overlay(alignment: .bottom) {
+                        if today && expires {
+                            Capsule().fill(Color.bloomInk).frame(width: 10, height: 2).offset(y: 5)
                         }
-                        ForEach(selectedShipments) { shipment in
-                            NavigationLink(destination: ShipmentDetailView(shipment: shipment)) {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "shippingbox")
-                                        .foregroundStyle(Color.appOrchid)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(shipment.brandName.isEmpty ? "Бренд" : shipment.brandName)
-                                            .font(.app(size: 14, weight: .semibold))
-                                        Text(shipment.status.title)
-                                            .font(.app(size: 11))
-                                            .foregroundStyle(Color.appSecondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .foregroundStyle(Color.appSecondary)
+                    }
+                HStack(spacing: 3) {
+                    if deadline { Circle().fill(Self.sky).frame(width: 6, height: 6) }
+                    if wasUsed { Circle().fill(Color(hex: 0xB8DA2A)).frame(width: 6, height: 6) }
+                    if hasNote {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 7, weight: .bold))
+                            .foregroundStyle(Color.bloomMuted)
+                    }
+                }
+                .frame(height: 8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(dayAccessibility(date, expires: expires, deadline: deadline, used: wasUsed, note: hasNote))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func dayAccessibility(_ date: Date, expires: Bool, deadline: Bool, used: Bool, note: Bool) -> String {
+        var parts = [date.dayTitle]
+        if date.isSameDay(as: .now) { parts.append("сегодня") }
+        if expires { parts.append("кончается срок") }
+        if deadline { parts.append("дедлайн бренда") }
+        if used { parts.append("использовали") }
+        if note { parts.append("есть заметка") }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Легенда одной строкой.
+    private var legend: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 5) {
+                Circle().strokeBorder(Self.lilac, lineWidth: 1.6).frame(width: 10, height: 10)
+                Text("срок")
+            }
+            HStack(spacing: 5) {
+                Circle().fill(Self.sky).frame(width: 7, height: 7)
+                Text("дедлайн")
+            }
+            HStack(spacing: 5) {
+                Circle().fill(Color(hex: 0xB8DA2A)).frame(width: 7, height: 7)
+                Text("использовали")
+            }
+            HStack(spacing: 4) {
+                Image(systemName: "pencil").font(.system(size: 9, weight: .bold))
+                Text("заметка")
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.app(size: 12, weight: .medium))
+        .foregroundStyle(Color.bloomMuted)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: День
+
+    private var dayHeader: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(selectedDate.isSameDay(as: .now) ? "Сегодня" : selectedDate.dayTitle)
+                    .font(.app(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                if selectedDate.isSameDay(as: .now) {
+                    Text(selectedDate.dayTitle).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                }
+            }
+            Spacer()
+            Button { showAdd = true } label: {
+                Label("Заметка", systemImage: "plus")
+                    .font(.app(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .padding(.horizontal, 14)
+                    .frame(height: 40)
+                    .background(Color.white, in: Capsule())
+                    .bloomCardShadow()
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Добавить заметку")
+        }
+    }
+
+    @ViewBuilder private var dayContent: some View {
+        let exp = expiring(on: selectedDate)
+        let use = used(on: selectedDate)
+        let dayNotes = notes(on: selectedDate)
+        let ships = shipments(on: selectedDate)
+        if exp.isEmpty && use.isEmpty && dayNotes.isEmpty && ships.isEmpty {
+            emptyDay
+        } else {
+            VStack(alignment: .leading, spacing: 18) {
+                if !exp.isEmpty {
+                    group("Кончается срок") {
+                        ForEach(Array(exp.enumerated()), id: \.element.id) { i, p in
+                            if i > 0 { line }
+                            NavigationLink { ProductDetailView(product: p) } label: {
+                                productRow(p) {
+                                    Text("срок").font(.app(size: 13, weight: .medium))
+                                        .foregroundStyle(Color(hex: 0x5A43C2))
+                                        .padding(.horizontal, 10).frame(height: 26)
+                                        .background(BloomTint.lavender.soft, in: Capsule())
                                 }
-                                .padding(16)
-                                .appCard()
                             }
                             .buttonStyle(.plain)
                         }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 18)
+                if !ships.isEmpty {
+                    group("Дедлайны брендов") {
+                        ForEach(Array(ships.enumerated()), id: \.offset) { i, ship in
+                            if i > 0 { line }
+                            NavigationLink { ShipmentDetailView(shipment: ship) } label: {
+                                HStack(spacing: 12) {
+                                    SoftIcon(systemName: "shippingbox", tint: .blue, size: 44)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text("Обзор для \(ship.brandName)").font(.app(size: 15, weight: .semibold))
+                                            .foregroundStyle(Color.bloomInk)
+                                        Text(ship.hasObligation ? "Сотрудничество" : "Подарок от бренда")
+                                            .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                                    }
+                                    Spacer(minLength: 8)
+                                    Text("дедлайн").font(.app(size: 13, weight: .medium))
+                                        .foregroundStyle(Color(hex: 0x3F67C9))
+                                        .padding(.horizontal, 10).frame(height: 26)
+                                        .background(BloomTint.blue.soft, in: Capsule())
+                                }
+                                .frame(minHeight: 64)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                if !use.isEmpty {
+                    group("Использовали") {
+                        ForEach(Array(use.enumerated()), id: \.element.id) { i, p in
+                            if i > 0 { line }
+                            HStack(spacing: 8) {
+                                NavigationLink { ProductDetailView(product: p) } label: {
+                                    productRow(p) { EmptyView() }
+                                }
+                                .buttonStyle(.plain)
+                                // Решение основательницы: отметку можно снять одной кнопкой (без долгого нажатия).
+                                Button {
+                                    withAnimation(.snappy) { p.unmarkUsedWithUndo(on: selectedDate) }
+                                    try? modelContext.save()
+                                    Haptics.selection()
+                                } label: {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundStyle(Color.bloomLimeText)
+                                        .frame(width: 30, height: 30)
+                                        .background(Color.bloomLime, in: Circle())
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Снять отметку «Использовала»: \(p.displayName)")
+                            }
+                        }
+                    }
+                }
+                if !dayNotes.isEmpty {
+                    group("Заметки") {
+                        ForEach(Array(dayNotes.enumerated()), id: \.element.id) { i, note in
+                            if i > 0 { line }
+                            HStack(alignment: .top, spacing: 8) {
+                                // Нажатие — правка заметки.
+                                Button { editingNote = note } label: {
+                                    HStack(alignment: .top, spacing: 12) {
+                                        SoftIcon(systemName: "square.and.pencil", tint: .mint, size: 36)
+                                        Text(note.text)
+                                            .font(.app(size: 15))
+                                            .foregroundStyle(Color.bloomInk)
+                                            .multilineTextAlignment(.leading)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                            .padding(.top, 7)
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint("Изменить заметку")
+                                Button { noteToDelete = note } label: {
+                                    Image(systemName: "trash")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundStyle(Color.bloomMuted)
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Удалить заметку")
+                            }
+                            .padding(.vertical, 6)
+                        }
+                    }
+                }
             }
-        }
-        .navigationTitle("Календарь")
-        .navigationBarTitleDisplayMode(.inline)
-        // Экран профиля без заголовка — системная кнопка называлась «Back». Своя — «Назад».
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                CalendarBackButton()
-            }
-        }
-        .sheet(isPresented: $showAdd) {
-            AddNoteView(initialDate: selectedDate)
         }
     }
 
-    private func dayButton(_ date: Date) -> some View {
-        let selected = date.isSameDay(as: selectedDate)
-        let hasEvents = notes.contains { $0.day.isSameDay(as: date) }
-            || shipments.contains { $0.deadline?.isSameDay(as: date) == true }
-        return Button {
-            selectedDate = date
-        } label: {
-            VStack(spacing: 3) {
-                Text("\(Calendar.current.component(.day, from: date))")
-                    .font(.app(size: 13, weight: selected ? .semibold : .medium))
-                    .foregroundStyle(selected ? .white : Color.appInk)
-                    .frame(width: 32, height: 32)
-                    .background(selected ? Color.appInk : Color.clear, in: Circle())
-                Circle()
-                    .fill(hasEvents ? Color.appViolet : Color.clear)
-                    .frame(width: 4, height: 4)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 43)
+    private var line: some View { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+
+    private func group<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                .padding(.leading, 4)
+            VStack(spacing: 0) { content() }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomCardShadow()
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(date.dayTitle)
+    }
+
+    private func productRow<Trailing: View>(_ p: Product, @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack(spacing: 12) {
+            ProductThumb(product: p, size: CGSize(width: 44, height: 44), radius: 14)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(p.displayName).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(1)
+                if !p.brand.isEmpty {
+                    Text(p.brand).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            trailing()
+        }
+        .frame(minHeight: 64)
+        .contentShape(Rectangle())
+    }
+
+    /// Пустой день: маленький Спун и его реплика на «ты»; остальной текст — на «вы».
+    private var emptyDay: some View {
+        HStack(alignment: .center, spacing: 12) {
+            MoodOrb(mood: .evening, size: 46)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(selectedDate < Calendar.current.startOfDay(for: .now)
+                     ? "Тут тихо. Значит, полка отдыхала вместе с тобой"
+                     : "Пока ничего не запланировано. Я присмотрю")
+                    .font(.app(size: 15, weight: .medium))
+                    .foregroundStyle(Color.bloomInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Спун").font(.app(size: 12, weight: .medium)).foregroundStyle(Color.bloomMuted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomCardShadow()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// «Декабрь 2026» — именительный падеж, без «г.».
+    private static func monthName(_ date: Date) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "LLLL yyyy"
+        let s = f.string(from: date)
+        return s.prefix(1).uppercased() + s.dropFirst()
     }
 
     private func changeMonth(by value: Int) {
-        displayedMonth = Calendar.current.date(byAdding: .month, value: value, to: displayedMonth) ?? displayedMonth
+        withAnimation(.snappy) {
+            displayedMonth = Calendar.current.date(byAdding: .month, value: value, to: displayedMonth) ?? displayedMonth
+        }
     }
 }
 
@@ -194,36 +469,80 @@ struct AddNoteView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var day: Date
     @State private var text = ""
+    @State private var confirmsDelete = false
+    /// Правка существующей заметки; nil — новая.
+    private let note: DayNote?
 
     init(initialDate: Date) {
         _day = State(initialValue: initialDate)
+        note = nil
     }
 
+    init(note: DayNote) {
+        _day = State(initialValue: note.day)
+        _text = State(initialValue: note.text)
+        self.note = note
+    }
+
+    private var dayBinding: Binding<Date?> {
+        Binding(get: { day }, set: { if let d = $0 { day = d } })
+    }
+    private var canSave: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// QA V9: лист заметки в стиле приложения, дата «19 декабря 2026».
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("Запись") {
-                    DatePicker("День", selection: $day, displayedComponents: .date)
-                    TextField("Заметка", text: $text, axis: .vertical)
-                        .lineLimit(3...6)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                BloomSheetHeader(title: note == nil ? "Новая запись" : "Заметка",
+                                 doneTitle: "Сохранить", doneDisabled: !canSave) { save() }
+
+                BloomFormSection(title: "Запись") {
+                    BloomDateRow(title: "День", date: dayBinding, allowsClear: false)
+                    BloomFormDivider()
+                    BloomFormField(prompt: "Заметка", text: $text, multiline: true)
+                }
+
+                if note != nil {
+                    Button {
+                        Haptics.warning()
+                        confirmsDelete = true
+                    } label: {
+                        Text("Удалить заметку")
+                            .font(.app(size: 15, weight: .semibold))
+                            .foregroundStyle(Color.bloomExpText)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(Color.white, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 24)
                 }
             }
-            .navigationTitle("Новая запись")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Сохранить") { save() }
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 32)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .background { BloomBackground() }
+        .presentationDragIndicator(.visible)
+        .keyboardDoneBar()
+        .confirmationDialog("Удалить заметку?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button("Удалить", role: .destructive) {
+                if let note { modelContext.delete(note); try? modelContext.save() }
+                dismiss()
             }
+            Button("Отмена", role: .cancel) {}
         }
     }
 
     private func save() {
-        modelContext.insert(DayNote(day: day.dayKey, text: text.trimmingCharacters(in: .whitespacesAndNewlines)))
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let note {
+            note.text = clean
+            note.day = day.dayKey
+        } else {
+            modelContext.insert(DayNote(day: day.dayKey, text: clean))
+        }
+        try? modelContext.save()
         dismiss()
     }
 }

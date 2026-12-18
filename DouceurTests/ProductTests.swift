@@ -22,18 +22,6 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(product.effectiveExpiry, oneMonth)
     }
 
-    func testNewBadgeLastsSevenDays() {
-        let product = Product(name: "Новое средство")
-        XCTAssertTrue(product.isNew)
-        XCTAssertEqual(
-            product.newUntil.timeIntervalSince1970,
-            Calendar.current.date(byAdding: .day, value: 7, to: product.createdAt)?.timeIntervalSince1970
-        )
-
-        product.createdAt = Calendar.current.date(byAdding: .day, value: -8, to: .now) ?? .distantPast
-        XCTAssertFalse(product.isNew)
-    }
-
     func testOpeningBadgeSynchronizesDateAndStatus() {
         let product = Product(name: "Крем")
         let opening = Date(timeIntervalSince1970: 1_700_000_000)
@@ -72,6 +60,276 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(product.metricValue(for: "hydration"), 4)
         XCTAssertEqual(copy.metricValue(for: "hydration"), 1)
         XCTAssertTrue(product.reviewText.isEmpty)
+    }
+
+    /// QA run-3 S3: «Ещё одна такая» копирует проценты показателей, любимое и бренд — без дат, использования и остатка.
+    func testSpareCopyKeepsMetricPercentsButNotUsage() {
+        let product = Product(name: "Noni", brand: "celimax")
+        product.isFavorite = true
+        let metric = ProductMetric(key: "hydration", value: 5)
+        metric.percent = 94
+        product.metricRatings = [metric]
+        product.markUsed()
+        product.remainingPercent = 40
+        product.openingDate = .now
+        product.state = .open
+
+        let spare = product.spareCopy()
+        XCTAssertEqual(spare.metricRatings?.first?.percent, 94)
+        XCTAssertTrue(spare.isFavorite)
+        XCTAssertEqual(spare.brand, "celimax")
+        XCTAssertNil(spare.openingDate)
+        XCTAssertNil(spare.lastUsedAt)
+        XCTAssertTrue(spare.usageLog.isEmpty)
+        XCTAssertEqual(spare.remainingPercent, 100)
+        XCTAssertEqual(spare.state, .closed)
+    }
+
+    /// «Другое», выбранное в Уход → Лицо, остаётся в этой зоне.
+    func testOtherInsideZoneStaysInZone() {
+        let product = Product(name: "Патчи")
+        product.category = .other
+        product.otherSectionKey = "care-face"
+        let careFace = TaxonomyCatalog.section(id: "care-face")
+        XCTAssertTrue(CustomTaxonomy.product(product, belongsTo: "care-face", builtIn: careFace, categories: []))
+        XCTAssertEqual(product.zoneGroup, .care)
+    }
+
+    /// QA M2: «за 30 дней», когда до срока 12, — напоминание завтра, а не в день окончания.
+    @MainActor
+    func testReminderLeadPassedFiresNextDay() {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let product = Product(name: "Крем")
+        product.createdAt = calendar.date(byAdding: .month, value: -6, to: today)!
+        product.expiryDate = calendar.date(byAdding: .day, value: 12, to: today)
+        product.reminderEnabled = true
+        product.reminderLeadDays = 30
+        product.reminderHour = 10
+        product.reminderAnchorAt = .now
+        let fire = ExpiryReminders.fireDate(for: product)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
+        XCTAssertNotNil(fire)
+        XCTAssertTrue(calendar.isDate(fire!, inSameDayAs: tomorrow))
+    }
+
+    /// Календарь: у старых записей последний день «Использовала» переносится в журнал один раз, без дублей.
+    @MainActor
+    func testUsageLogMigrationFromLastUsed() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let old = Product(name: "Старый крем")
+        old.lastUsedAt = Calendar.current.date(byAdding: .day, value: -3, to: .now)
+        let fresh = Product(name: "Новый")
+        fresh.markUsed()
+        context.insert(old); context.insert(fresh)
+        AppBootstrap.migrateUsageLog(context: context)
+        AppBootstrap.migrateUsageLog(context: context)
+        XCTAssertEqual(old.usageLog.count, 1)
+        XCTAssertTrue(old.wasUsed(on: old.lastUsedAt!))
+        XCTAssertEqual(fresh.usageLog.count, 1)
+    }
+
+    func testMarkUsedOpensNewProductAndUnmarkRemovesDay() {
+        let product = Product(name: "Новый крем")
+        XCTAssertFalse(product.state.impliesOpened)
+        XCTAssertNil(product.openingDate)
+        product.markUsed()
+        XCTAssertEqual(product.state, .open)
+        XCTAssertNotNil(product.openingDate)
+        XCTAssertTrue(product.wasUsed(on: .now))
+
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: .now)!
+        product.markUsed(yesterday)
+        product.unmarkUsed(on: .now)
+        XCTAssertFalse(product.wasUsed(on: .now))
+        XCTAssertTrue(product.wasUsed(on: yesterday))
+        XCTAssertTrue(Calendar.current.isDate(product.lastUsedAt!, inSameDayAs: yesterday))
+    }
+
+    @MainActor
+    func testDeletingCustomCategoryKeepsProductsInParentSection() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let face = ShelfSection(group: .makeup, area: .face)
+        let category = CustomCategory(title: "Кушоны", sectionKey: face.id)
+        let product = Product(name: "Кушон")
+        product.customCategoryID = category.id
+        product.hasCategory = false
+        context.insert(category); context.insert(product)
+        CustomTaxonomy.delete(category: category, products: [product], context: context)
+        XCTAssertEqual(product.customCategoryID, "")
+        XCTAssertEqual(product.category, .other)
+        XCTAssertEqual(product.otherSectionKey, face.id)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Product>()).count, 1)
+    }
+
+    @MainActor
+    func testReminderAnchorMigrationSetsMissingAnchorsOnly() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let old = Product(name: "Старый")
+        let anchored = Product(name: "С якорем")
+        let earlier = Date(timeIntervalSince1970: 1_700_000_000)
+        anchored.reminderAnchorAt = earlier
+        context.insert(old); context.insert(anchored)
+        let now = Date()
+        AppBootstrap.migrateReminderAnchor(context: context, now: now)
+        XCTAssertEqual(old.reminderAnchorAt, now)
+        XCTAssertEqual(anchored.reminderAnchorAt, earlier)
+    }
+
+    func testStatsSpendSeparatesCurrenciesAndSkipsGifts() {
+        let now = Date()
+        let rub = Product(name: "Крем"); rub.price = 1000; rub.currencyCode = "RUB"; rub.purchaseDate = now
+        let rub2 = Product(name: "Тушь"); rub2.price = 500; rub2.currencyCode = "RUB"; rub2.purchaseDate = now
+        let sgd = Product(name: "Сыворотка"); sgd.price = 85; sgd.currencyCode = "SGD"; sgd.purchaseDate = now
+        let gift = Product(name: "Подарок"); gift.price = 9000; gift.currencyCode = "RUB"; gift.isBrandGift = true; gift.purchaseDate = now
+        let old = Product(name: "Давно"); old.price = 700; old.currencyCode = "RUB"
+        old.purchaseDate = Calendar.current.date(byAdding: .year, value: -2, to: now)
+        rub2.packHistory = [PackRecord(number: 1, start: now.addingTimeInterval(-86_400 * 40), end: now)]
+        rub.usageLog = [now]
+
+        let stats = StatsSummary(products: [rub, rub2, sgd, gift, old], period: .month, now: now)
+        XCTAssertEqual(stats.spend.mainCurrency, "RUB")
+        XCTAssertEqual(stats.spend.mainTotal, 1500)
+        XCTAssertEqual(stats.spend.otherCurrencies.count, 1)
+        XCTAssertEqual(stats.spend.otherCurrencies.first?.code, "SGD")
+        XCTAssertEqual(stats.spend.otherCurrencies.first?.total, 85)
+        XCTAssertEqual(stats.finished, 1)
+        XCTAssertEqual(stats.streak, 1)
+        XCTAssertEqual(stats.daysWithCareLastWeek, 1)
+        XCTAssertEqual(stats.mostUsed.first?.product.name, "Крем")
+        XCTAssertFalse(stats.isSparse)
+        XCTAssertTrue(StatsSummary(products: [], period: .year, now: now).isSparse)
+    }
+
+    func testPackPriceGoesToHistoryAndStatsCountAllPacks() {
+        let now = Date()
+        let product = Product(name: "Тонер")
+        product.price = 1000; product.currencyCode = "RUB"
+        product.purchaseDate = Calendar.current.date(byAdding: .day, value: -1, to: now)
+        product.markFinished(at: now)
+        XCTAssertEqual(product.packHistory.first?.price, 1000)
+        XCTAssertEqual(product.packHistory.first?.currencyCode, "RUB")
+        XCTAssertEqual(product.purchases.count, 1, "Закрытая упаковка не считается второй раз с карточки")
+
+        product.buyAgain(purchaseDate: now, expiry: nil)
+        product.price = 1200
+        XCTAssertEqual(product.purchases.map(\.price).sorted(), [1000, 1200])
+        let stats = StatsSummary(products: [product], period: .year, now: now)
+        XCTAssertEqual(stats.spend.mainTotal, 2200)
+    }
+
+    @MainActor
+    func testPackPriceMigrationMovesCardPriceIntoClosedPack() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        // Как в 1.2 (14): упаковка закрыта, но в истории цены нет — цена только на карточке.
+        let old = Product(name: "Крем")
+        old.price = 890; old.currencyCode = "RUB"
+        old.packHistory = [PackRecord(number: 1, start: Date(timeIntervalSince1970: 1_700_000_000), end: .now)]
+        // Открытое средство: цена остаётся текущей упаковкой.
+        let open = Product(name: "Сыворотка")
+        open.price = 1500; open.currencyCode = "RUB"
+        context.insert(old); context.insert(open)
+        AppBootstrap.migratePackPrices(context: context)
+        XCTAssertEqual(old.packHistory.first?.price, 890)
+        XCTAssertEqual(old.purchases.count, 1)
+        XCTAssertTrue(open.packHistory.isEmpty)
+        XCTAssertEqual(open.purchases.first?.price, 1500)
+        // Старый JSON истории без полей цены читается.
+        let legacy = #"[{"number":1,"start":0,"end":100,"discarded":false}]"#.data(using: .utf8)!
+        XCTAssertEqual(try JSONDecoder().decode([PackRecord].self, from: legacy).first?.price, nil)
+    }
+
+    func testCustomCategorySymbolDefaultsAndSurvives() {
+        let category = CustomCategory(title: "Кушоны", sectionKey: "makeup-face")
+        XCTAssertEqual(category.symbol, "")
+        category.symbol = "drop"
+        XCTAssertEqual(category.symbol, "drop")
+    }
+
+    @MainActor
+    func testDeleteWithUndoRestoresProduct() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let product = Product(name: "Крем")
+        product.brand = "Aesop"; product.isFavorite = true; product.usageLog = [.now]
+        context.insert(product)
+        try context.save()
+        let pending = Lifecycle.delete(product, context: context)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Product>()).count, 0)
+        pending.undo()
+        let restored = try context.fetch(FetchDescriptor<Product>())
+        XCTAssertEqual(restored.count, 1)
+        XCTAssertEqual(restored.first?.brand, "Aesop")
+        XCTAssertEqual(restored.first?.isFavorite, true)
+        XCTAssertEqual(restored.first?.usageLog.count, 1)
+    }
+
+    @MainActor
+    func testAnchorMigrationDoesNotRepeatFiredLeadReminder() {
+        let now = Date()
+        let cal = Calendar.current
+        // На полке давно, до срока 5 дней, «за 7 дней» — напоминание уже приходило.
+        let fired = Product(name: "Крем")
+        fired.createdAt = cal.date(byAdding: .day, value: -60, to: now)!
+        fired.expiryDate = cal.date(byAdding: .day, value: 5, to: now)
+        fired.reminderLeadDays = 7
+        fired.reminderAnchorAt = AppBootstrap.migratedAnchor(for: fired, now: now)
+        let next = ExpiryReminders.fireDate(for: fired, now: now)!
+        XCTAssertTrue(cal.isDate(next, inSameDayAs: cal.startOfDay(for: fired.expiryDate!)), "Следующее — в день окончания, без повтора")
+
+        // Добавили, когда до срока уже меньше N дней: напоминание ещё не приходило — придёт завтра.
+        let late = Product(name: "Сыворотка")
+        late.createdAt = cal.date(byAdding: .day, value: -1, to: now)!
+        late.expiryDate = cal.date(byAdding: .day, value: 10, to: now)
+        late.reminderLeadDays = 30
+        late.reminderAnchorAt = AppBootstrap.migratedAnchor(for: late, now: now)
+        XCTAssertEqual(late.reminderAnchorAt, now)
+    }
+
+    func testStatsMainCurrencyTieIsDeterministicAndExpiredCountsOnlyGoneBySpoilage() {
+        let now = Date()
+        let usd = Product(name: "A"); usd.price = 10; usd.currencyCode = "USD"; usd.purchaseDate = now
+        let eur = Product(name: "B"); eur.price = 10; eur.currencyCode = "EUR"; eur.purchaseDate = now
+        // Ничья, валюты устройства среди покупок может не быть — тогда по алфавиту: EUR.
+        let main = StatsSummary(products: [usd, eur], period: .month, now: now).spend.mainCurrency
+        XCTAssertEqual(main, ["EUR", "USD"].contains(Lifecycle.defaultCurrency) ? Lifecycle.defaultCurrency : "EUR")
+        XCTAssertEqual(StatsSummary(products: [eur, usd], period: .month, now: now).spend.mainCurrency, main)
+
+        let tossed = Product(name: "Выбросила"); tossed.markDiscarded(at: now)
+        let usedUp = Product(name: "До дна"); usedUp.markFinished(at: now)
+        let spoiled = Product(name: "Истёк"); spoiled.expiryDate = now.addingTimeInterval(-86_400)
+        spoiled.state = .archived; spoiled.finishedAt = now
+        let stats = StatsSummary(products: [tossed, usedUp, spoiled], period: .month, now: now)
+        XCTAssertEqual(Set(stats.expiredProducts.map(\.name)), ["Выбросила", "Истёк"])
+        XCTAssertEqual(stats.finished, 1)
+    }
+
+    func testUnmarkRevertsOpeningMadeByMark() {
+        let p = Product(name: "Новый")
+        p.markUsed()
+        XCTAssertEqual(p.state, .open)
+        p.unmarkUsed(on: .now)
+        XCTAssertEqual(p.state, .closed)
+        XCTAssertNil(p.openingDate)
     }
 
     func testMetricDirectoryDependsOnCategory() {

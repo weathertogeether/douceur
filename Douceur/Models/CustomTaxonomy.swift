@@ -6,10 +6,10 @@ import SwiftData
 final class CustomSection {
     var id: String = UUID().uuidString
     var title: String = ""
-    var symbol: String = "folder"
+    var symbol: String = "sparkles"
     var createdAt: Date = Date.now
 
-    init(title: String, symbol: String = "folder") {
+    init(title: String, symbol: String = "sparkles") {
         self.title = title
         self.symbol = symbol
     }
@@ -22,6 +22,8 @@ final class CustomCategory {
     var id: String = UUID().uuidString
     var title: String = ""
     var sectionKey: String = ""
+    /// r14: значок своей категории из набора `CategoryIcons` (пусто — «sparkles»; папки больше нет).
+    var symbol: String = ""
     var createdAt: Date = Date.now
 
     init(title: String, sectionKey: String) {
@@ -31,19 +33,34 @@ final class CustomCategory {
 }
 
 enum CustomTaxonomy {
-    static let symbols = [
-        "folder", "heart", "star", "sparkles", "leaf", "drop", "sun.max", "moon",
-        "suitcase", "gift", "flame", "cross.case"
-    ]
+    static var symbols: [String] { CategoryIcons.all.map(\.symbol) }
 
     static func clean(_ title: String) -> String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// QA V3–V5: длина имени своей категории.
+    static let maxTitleLength = 24
+
+    /// Имя уже занято в этом разделе: своей категорией или встроенным типом (без учёта регистра).
+    static func isDuplicate(_ title: String, sectionKey: String, categories: [CustomCategory], excluding: CustomCategory? = nil) -> Bool {
+        let key = clean(title).lowercased()
+        guard !key.isEmpty else { return false }
+        if categories.contains(where: { $0.sectionKey == sectionKey && $0.id != excluding?.id && clean($0.title).lowercased() == key }) {
+            return true
+        }
+        let builtIn = TaxonomyCatalog.section(id: sectionKey)?.categories ?? []
+        return builtIn.contains { $0.title.lowercased() == key }
     }
 
     /// Принадлежит ли средство разделу с ключом `key` (встроенному или своему).
     static func product(_ product: Product, belongsTo key: String, builtIn: ShelfSection?, categories: [CustomCategory]) -> Bool {
         if !product.customCategoryID.isEmpty {
             return categories.first { $0.id == product.customCategoryID }?.sectionKey == key
+        }
+        // «Другое», выбранное в зоне, остаётся в этой зоне (QA run-3).
+        if product.category == .other, !product.otherSectionKey.isEmpty {
+            return product.otherSectionKey == key
         }
         guard let builtIn else { return false }
         return product.category.group == builtIn.group && product.category.area == builtIn.area
@@ -53,13 +70,21 @@ enum CustomTaxonomy {
         for category in categories where category.sectionKey == section.id {
             delete(category: category, products: products, context: context)
         }
+        // Раздел удалён целиком — его средства уходят в общее «Другое», без потери данных.
+        for product in products where product.otherSectionKey == section.id { product.otherSectionKey = "" }
         context.delete(section)
         try? context.save()
     }
 
     static func delete(category: CustomCategory, products: [Product], context: ModelContext) {
+        // Средства своей категории остаются в родительском разделе (как «Другое» этого раздела).
         for product in products where product.customCategoryID == category.id {
             product.customCategoryID = ""
+            if !product.hasCategory || product.category == .other {
+                product.category = .other
+                product.hasCategory = true
+                product.otherSectionKey = category.sectionKey
+            }
         }
         context.delete(category)
         try? context.save()

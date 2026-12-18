@@ -39,7 +39,7 @@ struct ProductReminderSheet: View {
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if product.effectiveExpiry == nil {
-                    Text("Сначала укажите срок годности или срок после вскрытия в «Сроках и датах» — тогда будет о чём напомнить.")
+                    Text("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки» — тогда будет о чём напомнить.")
                         .font(.app(size: 13))
                         .foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -139,6 +139,9 @@ struct ProductReminderSheet: View {
         .onDisappear {
             ExpiryReminders.shared.scheduleSoon(context: modelContext)
         }
+        .onChange(of: product.reminderLeadDays) { _, _ in product.reminderAnchorAt = .now }
+        .onChange(of: product.reminderHour) { _, _ in product.reminderAnchorAt = .now }
+        .onChange(of: product.reminderEnabled) { _, _ in product.reminderAnchorAt = .now }
     }
 
     private var divider: some View { Rectangle().fill(Color.bloomLine).frame(height: 1) }
@@ -174,7 +177,7 @@ struct ProductReminderSheet: View {
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Напомним \(BloomFormat.dayMonth(date)) в \(hourText(product.reminderHour))")
+                    Text("Напомним \(BloomFormat.dayMonthYear(date)) в \(hourText(product.reminderHour))")
                         .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
                     Text(ExpiryReminders.body(for: product, fireDate: date))

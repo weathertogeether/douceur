@@ -9,7 +9,7 @@ extension Color {
     static let bloomCanvas = Color(hex: 0xF2F2F4)
     static let bloomCard = Color.white
     static let bloomInk = Color(hex: 0x16151C)
-    static let bloomMuted = Color(hex: 0x64616E)
+    static let bloomMuted = Color(hex: 0x57545F)
     static let bloomLine = Color(hex: 0xEFEEF2)
     /// Подпись на ауре (чуть теплее чёрного).
     static let bloomAuraText = Color(hex: 0x3A2A33)
@@ -23,7 +23,7 @@ extension Color {
     static let bloomPlate = Color(hex: 0xF2F2F4)
     static let bloomChevron = Color(hex: 0x9A97A3)
     /// Сердечко: включено — почти чёрное, выключено — светло-серый контур.
-    static let heartOn = Color(hex: 0x111111)
+    static let heartOn = Color(hex: 0xFF3B5C)
     static let heartOff = Color(hex: 0xC7C7CC)
     /// Пустая точка оценки.
     static let dotEmpty = Color(hex: 0xE5E5EA)
@@ -117,6 +117,8 @@ enum BloomShader {
     case cool
     /// Pro: сирень и голубой, без коралла (коралл значит «срочно»).
     case lilac
+    /// «Все средства» (r9): мягкий голубой с каплей сирени — из той же семьи, что голубые пятна других аур.
+    case sky
 }
 
 private struct AuraSpot {
@@ -132,6 +134,7 @@ struct AuraBackground: View {
         switch style {
         case .cool: Color(hex: 0xF0FAF2)
         case .lilac: Color(hex: 0xF1EDFF)
+        case .sky: Color(hex: 0xEAF1FF)
         default: Color(hex: 0xFFE8EE)
         }
     }
@@ -163,6 +166,11 @@ struct AuraBackground: View {
              AuraSpot(x: 0.96, y: 0.96, rx: 0.58, ry: 0.70, color: Color(hex: 0xA98BFF, opacity: 0.85)),
              AuraSpot(x: 0.70, y: 0.36, rx: 0.42, ry: 0.55, color: Color(hex: 0xD4C2FF, opacity: 0.9)),
              AuraSpot(x: 0.28, y: 0.92, rx: 0.40, ry: 0.50, color: Color(hex: 0xB9D2FF, opacity: 0.7))]
+        case .sky:
+            [AuraSpot(x: 0.02, y: 0.04, rx: 0.46, ry: 0.70, color: Color(hex: 0xA9E4FF, opacity: 0.75)),
+             AuraSpot(x: 0.72, y: 0.62, rx: 0.56, ry: 0.70, color: Color(hex: 0x7FA2FF, opacity: 0.85)),
+             AuraSpot(x: 0.98, y: 0.10, rx: 0.36, ry: 0.50, color: Color(hex: 0xC4B4FF, opacity: 0.6)),
+             AuraSpot(x: 0.66, y: 0.66, rx: 0.26, ry: 0.36, color: Color(hex: 0x6C8CFF, opacity: 0.8))]
         }
     }
 
@@ -216,6 +224,7 @@ struct ShaderTile<Content: View>: View {
         switch shader {
         case .cool: Color(hex: 0x5AC896)
         case .lilac: Color(hex: 0x8C7BFF)
+        case .sky: Color(hex: 0x6C8CFF)
         default: Color(hex: 0xFF6278)
         }
     }
@@ -272,6 +281,10 @@ struct DotNumber: View {
         "-": ["000", "000", "000", "111", "000", "000", "000"],
         ",": ["0", "0", "0", "0", "0", "1", "1"],
         ".": ["0", "0", "0", "0", "0", "0", "1"],
+        // Разделитель тысяч в «15 900»: пустой столбец (плюс обычные промежутки между цифрами).
+        " ": ["0", "0", "0", "0", "0", "0", "0"],
+        "\u{00A0}": ["0", "0", "0", "0", "0", "0", "0"],
+        "\u{202F}": ["0", "0", "0", "0", "0", "0", "0"],
     ]
 
     private var cell: CGFloat { size / 7 }
@@ -361,6 +374,19 @@ enum BloomFormat {
         return f.string(from: date)
     }
 
+    /// QA V14: с годом, если год не текущий («15 сент 2027»).
+    static func dayMonthShortYear(_ date: Date) -> String {
+        guard !Calendar.current.isDate(date, equalTo: .now, toGranularity: .year) else { return dayMonthShort(date) }
+        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM yyyy"
+        return f.string(from: date).replacingOccurrences(of: ".", with: "")
+    }
+
+    static func dayMonthYear(_ date: Date) -> String {
+        guard !Calendar.current.isDate(date, equalTo: .now, toGranularity: .year) else { return dayMonth(date) }
+        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMMM yyyy"
+        return f.string(from: date)
+    }
+
     static func weekdayDate(_ date: Date) -> String {
         let f = DateFormatter(); f.locale = ru; f.dateFormat = "EEEE, d MMMM"
         let s = f.string(from: date)
@@ -418,7 +444,10 @@ struct BloomChip: View {
     var isOn: Bool
     var action: () -> Void = {}
     var body: some View {
-        Button(action: action) {
+        Button {
+            action()
+            Haptics.selection()
+        } label: {
             Text(title)
                 .font(.app(size: 15, weight: isOn ? .semibold : .regular))
                 .foregroundStyle(isOn ? .white : Color.bloomInk)
@@ -439,11 +468,12 @@ struct BloomSegmented<T: Hashable>: View {
         HStack(spacing: 4) {
             ForEach(options, id: \.0) { value, title in
                 Button {
+                    if selection != value { Haptics.selection() }
                     withAnimation(.snappy) { selection = value }
                 } label: {
                     Text(title)
                         .font(.app(size: 15, weight: selection == value ? .semibold : .regular))
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(selection == value ? .white : Color.bloomMuted)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(selection == value ? Color.bloomInk : .clear, in: Capsule())
@@ -618,18 +648,44 @@ enum BloomTab: Int, CaseIterable {
 struct BloomTabBar: View {
     @Binding var selection: BloomTab
     var onAdd: () -> Void
-    @Namespace private var lens
+    /// Любое нажатие на вкладку (и повторное): открыть её корень.
+    var onTap: (BloomTab) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Вся панель — стекло (как в Instagram/Telegram на iOS 26): контент виден под ней при прокрутке.
-    /// Линза под активной вкладкой и чёрная «+» лежат поверх стекла.
+    /// Дизайн r9 (как в iOS 26/27): линза — капля жидкого стекла. По нажатию она перетекает к вкладке,
+    /// а по панели её можно вести пальцем. Через чёрную «+» линза не ползёт поверх: сжимается,
+    /// ныряет под кнопку и раскрывается с другой стороны.
+    @State private var dragX: CGFloat?
+    @State private var squashed = false
+    @State private var lifted = false
+
+    private let plusWidth: CGFloat = 64
+    private let inset: CGFloat = 6
+
+    /// Только для снимков: `-tab-lens-x 0…1` — линза замирает под пальцем в этой точке панели.
+    private static let debugLensX: CGFloat? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-tab-lens-x"), i + 1 < args.count, let v = Double(args[i + 1]) else { return nil }
+        return CGFloat(v)
+    }()
+
     var body: some View {
-        let row = HStack(spacing: 0) {
-            item(.home); item(.shelf)
-            NeonPlusButton(action: onAdd).frame(width: 64)
-            item(.brands); item(.favorites)
+        let row = GeometryReader { geo in
+            let width = geo.size.width
+            ZStack(alignment: .topLeading) {
+                lens(width: width)
+                HStack(spacing: 0) {
+                    item(.home, width: width); item(.shelf, width: width)
+                    NeonPlusButton(action: onAdd).frame(width: plusWidth)
+                    item(.brands, width: width); item(.favorites, width: width)
+                }
+                .padding(.horizontal, inset)
+                .frame(height: 68)
+            }
+            .contentShape(Capsule())
+            .simultaneousGesture(dragGesture(width: width))
         }
-        .padding(.horizontal, 6)
         .frame(height: 68)
 
         Group {
@@ -646,40 +702,155 @@ struct BloomTabBar: View {
         }
         .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 14, y: 6)
         .padding(.horizontal, 16)
+        .task {
+            // Только для видео: `-tab-demo` — сама нажимает вкладки и ведёт линзу «пальцем».
+            guard ProcessInfo.processInfo.arguments.contains("-tab-demo") else { return }
+            let width = UIScreen.main.bounds.width - 32
+            func pause(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+            await pause(1.2)
+            while !Task.isCancelled {
+            for tab in [BloomTab.shelf, .brands, .favorites, .home] {
+                move(to: tab, width: width); await pause(1.1)
+            }
+            // Ведём пальцем от «Главной» до «Любимого» и обратно до «Полки».
+            let path: [CGFloat] = Array(stride(from: center(of: .home, width: width), through: center(of: .favorites, width: width), by: 6))
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { lifted = true; dragX = path.first }
+            for x in path {
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { dragX = x; squashed = isOverPlus(x, width: width) }
+                await pause(0.02)
+            }
+            await pause(0.3)
+            for x in path.reversed() where x >= center(of: .shelf, width: width) {
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { dragX = x; squashed = isOverPlus(x, width: width) }
+                await pause(0.02)
+            }
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { dragX = nil; lifted = false; squashed = false; selection = .shelf }
+            await pause(1.0)
+            move(to: .home, width: width)
+            await pause(1.2)
+            }
+        }
+        .onAppear {
+            if let fraction = Self.debugLensX {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    let width = UIScreen.main.bounds.width - 32
+                    lifted = true
+                    dragX = width * fraction
+                    squashed = isOverPlus(dragX!, width: width)
+                }
+            }
+        }
     }
 
-    private func item(_ tab: BloomTab) -> some View {
-        let on = selection == tab
-        return Button {
-            guard selection != tab else { return }
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.74)) {
-                selection = tab
+    // MARK: Геометрия
+
+    private func tabWidth(_ width: CGFloat) -> CGFloat { (width - inset * 2 - plusWidth) / 4 }
+
+    private func center(of tab: BloomTab, width: CGFloat) -> CGFloat {
+        let w = tabWidth(width)
+        let i = CGFloat(tab.rawValue)
+        return inset + w * (i + 0.5) + (tab.rawValue >= 2 ? plusWidth : 0)
+    }
+
+    private func isOverPlus(_ x: CGFloat, width: CGFloat) -> Bool { abs(x - width / 2) < plusWidth / 2 }
+
+    private func nearest(to x: CGFloat, width: CGFloat) -> BloomTab {
+        BloomTab.allCases.min { abs(center(of: $0, width: width) - x) < abs(center(of: $1, width: width) - x) } ?? selection
+    }
+
+    /// Вкладка, над которой сейчас линза (при ведении пальцем — под пальцем).
+    private func highlighted(width: CGFloat) -> BloomTab {
+        guard let dragX else { return selection }
+        return nearest(to: dragX, width: width)
+    }
+
+    // MARK: Линза
+
+    private func lens(width: CGFloat) -> some View {
+        let w = tabWidth(width)
+        let x = dragX.map { min(max($0, inset + w / 2), width - inset - w / 2) } ?? center(of: selection, width: width)
+        let scale: CGFloat = squashed ? 0.5 : (lifted ? 1.08 : 1)
+        return GlassLens()
+            .frame(width: w + 4, height: 60)
+            .scaleEffect(x: scale * (lifted && !squashed ? 1.06 : 1), y: scale)
+            .opacity(squashed ? 0.55 : 1)
+            .position(x: x, y: 34)
+            .allowsHitTesting(false)
+    }
+
+    private func move(to tab: BloomTab, width: CGFloat) {
+        // Любое нажатие (и повторное) — корень вкладки; переход линзы — только при смене.
+        onTap(tab)
+        guard selection != tab else { return }
+        let crossesPlus = (selection.rawValue < 2) != (tab.rawValue < 2)
+        if reduceMotion {
+            withAnimation(.easeInOut(duration: 0.15)) { selection = tab }
+            return
+        }
+        if crossesPlus {
+            withAnimation(.easeIn(duration: 0.12)) { squashed = true }
+            withAnimation(.spring(response: 0.46, dampingFraction: 0.78)) { selection = tab }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) {
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.6)) { squashed = false }
             }
-            UISelectionFeedbackGenerator().selectionChanged()
+        } else {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { selection = tab }
+        }
+    }
+
+    private func dragGesture(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { g in
+                // Жест с «+» — не про линзу.
+                guard !isOverPlus(g.startLocation.x, width: width) else { return }
+                let before = dragX.map { nearest(to: $0, width: width) }
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
+                    lifted = true
+                    dragX = g.location.x
+                    squashed = isOverPlus(g.location.x, width: width)
+                }
+                if before != nearest(to: g.location.x, width: width) { Haptics.selection() }
+            }
+            .onEnded { g in
+                guard dragX != nil else { return }
+                var target = nearest(to: g.location.x, width: width)
+                if isOverPlus(g.location.x, width: width) { target = g.translation.width > 0 ? .brands : .shelf }
+                onTap(target)
+                withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.4, dampingFraction: 0.7)) {
+                    dragX = nil
+                    lifted = false
+                    squashed = false
+                    selection = target
+                }
+            }
+    }
+
+    private func item(_ tab: BloomTab, width: CGFloat) -> some View {
+        let on = highlighted(width: width) == tab
+        return Button {
+            move(to: tab, width: width)
+            Haptics.selection()
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: on ? tab.activeIcon : tab.icon)
                     .font(.system(size: 19, weight: on ? .semibold : .regular))
                     .frame(height: 24)
-                Text(tab.title).font(.app(size: 12, weight: on ? .semibold : .medium))
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                // При очень крупном шрифте подписи слипаются — оставляем только иконки
+                // (названия читает VoiceOver и показывает «большой» вид долгим нажатием).
+                if !typeSize.isAccessibilitySize {
+                    Text(tab.title).font(.app(size: 12, weight: on ? .semibold : .medium))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
             }
             // Под стеклом бывает пёстрый контент — неактивные подписи темнее прежнего, чтобы читались.
             .foregroundStyle(on ? Color(hex: 0x111111) : Color(hex: 0x55525F))
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background {
-                if on {
-                    GlassLens()
-                        .matchedGeometryEffect(id: "lens", in: lens)
-                        .padding(.vertical, 2)
-                        .padding(.horizontal, -2)
-                }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.activeIcon) }
+        .accessibilityAddTraits(selection == tab ? .isSelected : [])
     }
 }
 
@@ -750,9 +921,35 @@ extension Product {
 final class TabBarVisibility: ObservableObject {
     static let shared = TabBarVisibility()
     @Published private(set) var hiddenCount = 0
-    var isHidden: Bool { hiddenCount > 0 }
+    /// S6: пока открыта клавиатура, панель вкладок не поднимается над ней, а прячется.
+    @Published private(set) var keyboardShown = false
+    var isHidden: Bool { hiddenCount > 0 || keyboardShown }
     func hide() { hiddenCount += 1 }
     func show() { hiddenCount = max(hiddenCount - 1, 0) }
+
+    private var observers: [NSObjectProtocol] = []
+    private init() {
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keyboardShown = true }
+        })
+        observers.append(center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keyboardShown = false }
+        })
+    }
+}
+
+/// S5: системный свайп назад от края работает и там, где своя кнопка «‹» вместо навигационной панели.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer == interactivePopGestureRecognizer else { return true }
+        return viewControllers.count > 1
+    }
 }
 
 extension View {
@@ -760,5 +957,24 @@ extension View {
     func hidesBloomTabBar() -> some View {
         onAppear { TabBarVisibility.shared.hide() }
             .onDisappear { TabBarVisibility.shared.show() }
+    }
+}
+
+// MARK: - Клавиатура: всегда есть «Готово»
+
+extension View {
+    /// «Готово» над клавиатурой: у цифровых и многострочных полей нет клавиши «Готово»,
+    /// а у остальных она не всем очевидна. Ставится один раз на экран (иначе кнопки задвоятся).
+    func keyboardDoneBar() -> some View {
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                } label: {
+                    Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                }
+            }
+        }
     }
 }

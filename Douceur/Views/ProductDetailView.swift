@@ -9,7 +9,6 @@ struct ProductDetailView: View {
     @Bindable var product: Product
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @State private var showsDeleteConfirmation = false
     @State private var shareImage: Image?
     @State private var showsShadePicker = false
     @State private var showsPhotoLibrary = false
@@ -17,6 +16,7 @@ struct ProductDetailView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var scrollToMetrics = 0
     @State private var showsReminders = false
+    @State private var showsPro = false
     @State private var scrollToDates = 0
     @State private var editingDate: DateField?
     @State private var showsBuyAgain = false
@@ -25,7 +25,11 @@ struct ProductDetailView: View {
     @State private var showsSpareConfirmation = false
     @State private var showsPacks = false
     @State private var showsEdit = false
-    @State private var badgeInfo: BadgeKind?
+    @State private var section: CardSection = .main
+    @State private var sectionDirection = 1
+    @State private var swipeOffset: CGFloat = 0
+    @State private var sectionSwipe: Bool?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var priceText = ""
     @State private var volumeText = ""
     @AppStorage(CardColorMode.storageKey) private var colorMode = CardColorMode.standard.rawValue
@@ -41,6 +45,17 @@ struct ProductDetailView: View {
             .joined(separator: "|")
     }
 
+    /// Всё, что правится прямо в карточке: при изменении сохраняем сразу (NEW-09),
+    /// а не ждём автосохранения SwiftData — иначе правка теряется при жёстком закрытии.
+    private var saveSignature: String {
+        [product.name, product.brand, product.reviewText, product.storageLocation, product.shop, product.shade,
+         "\(product.rating)", "\(product.remainingPercent)", "\(product.price ?? -1)", "\(product.volumeValue ?? -1)",
+         product.volumeUnit, "\(product.isFavorite)", "\(product.isBrandGift)", "\(product.needsReview)",
+         "\(product.isTravel)", "\(product.quantity)", product.customBadgeIDs.joined(separator: ","),
+         product.lastUsedAt?.description ?? "-", product.purchaseDate?.description ?? "-", reminderSignature]
+            .joined(separator: "|")
+    }
+
     var body: some View {
         mainBody
             .alert("Ещё одна такая — на полке", isPresented: $showsSpareConfirmation) {
@@ -52,55 +67,86 @@ struct ProductDetailView: View {
                 Button("Да, закончилось") { finish() }
                 Button("Ещё есть", role: .cancel) { product.remainingPercent = 5 }
             } message: {
-                Text("Перенесём в «Обновить» — купить снова можно одним нажатием.")
+                Text("Перенесём в «Пора обновить» — купить снова можно одним нажатием.")
             }
             .sheet(isPresented: $showsBuyAgain) { BuyAgainSheet(product: product) }
             .sheet(isPresented: $showsEdit) { EditProductSheet(product: product) }
             .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: categoryTitle) }
     }
 
+    /// Дизайн r9: верх карточки (фото, название, статус) — общий, ниже — разделы с переключателем
+    /// «Главное · Сроки · Оценка · Покупка». Переключатель прилипает к верху при прокрутке,
+    /// разделы листаются свайпом вбок.
     private var mainBody: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 16) {
+                LazyVStack(spacing: 16, pinnedViews: [.sectionHeaders]) {
                     header
                     photo.padding(.top, -14)
                     titleBlock.padding(.top, 8)
-                    statusSegmented
-                    if !product.isOnShelf { lifecycleCard }
-                    // Закончившемуся средству сроки, «Тестирую» и напоминание уже не нужны.
-                    if product.isOnShelf {
-                        tiles
-                        if product.isOpened { remainingCard }
-                        mainCard
+                    // Закончившееся средство возвращается на полку только через «Купила снова» (NEW-01).
+                    // r14 (вариант B): белый блок «Статус и значки» сразу под названием.
+                    if product.isOnShelf { CardMarksB(product: product, phase: shelfPhase) } else { lifecycleCard }
+                    Section {
+                        sectionPages
+                    } header: {
+                        CardSectionBar(selection: sectionBinding)
+                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity)
+                            .background(Color.bloomCanvas.padding(.horizontal, -24))
+                            .id("sections")
                     }
-                    metricsCard.id("metrics")
-                    extraCard
-                    datesCard.id("dates")
-                    purchaseCard
-                    if showsPackHistory { packsCard }
-                    marksCard
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
             .onChange(of: scrollToMetrics) { _, _ in
-                withAnimation(.snappy) { proxy.scrollTo("metrics", anchor: .top) }
+                go(to: .rating)
+                withAnimation(.snappy) { proxy.scrollTo("sections", anchor: .top) }
             }
             .onChange(of: scrollToDates) { _, _ in
-                withAnimation(.snappy) { proxy.scrollTo("dates", anchor: .top) }
+                go(to: ProcessInfo.processInfo.arguments.contains("-card-scroll-purchase") ? .purchase : .dates)
+                withAnimation(.snappy) { proxy.scrollTo("sections", anchor: .top) }
+            }
+            .onAppear {
+                // `-card-section 0…3` и `-card-section-scroll` — только для снимков.
+                let args = ProcessInfo.processInfo.arguments
+                if let i = args.firstIndex(of: "-card-section"), i + 1 < args.count, let n = Int(args[i + 1]),
+                   let s = CardSection(rawValue: n) { section = s }
+                if let i = args.firstIndex(of: "-card-swipe-offset"), i + 1 < args.count, let dx = Double(args[i + 1]) {
+                    swipeOffset = dx
+                }
+                if args.contains("-card-section-scroll") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("sections", anchor: .top) }
+                }
             }
         }
         .scrollDismissesKeyboard(.interactively)
         .background(cardBackground)
         .overlay(alignment: .top) { StatusBarScrim() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if product.isOnShelf { usedTodayButton }
+            // Пока печатают, большая кнопка не нужна: она закрывала поле и «Готово» над клавиатурой.
+            if focusedField != nil {
+                // Системная панель над клавиатурой в карточке не появляется — своя «Готово» справа.
+                HStack {
+                    Spacer()
+                    Button { focusedField = nil } label: {
+                        Text("Готово").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 18)
+                            .frame(height: 40)
+                            .background(.regularMaterial, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.7), lineWidth: 0.6))
+                            .shadow(color: Color(hex: 0x1E1932).opacity(0.12), radius: 8, y: 3)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+            } else if product.isOnShelf { usedTodayButton }
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .hidesBloomTabBar()
-        .simultaneousGesture(edgeSwipeBack)
         .onAppear {
             renderShareImage()
             // Старые фото без посчитанных цветов — считаем один раз.
@@ -109,8 +155,8 @@ struct ProductDetailView: View {
             volumeText = product.volumeValue.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...1))) } ?? ""
             if ProcessInfo.processInfo.arguments.contains("-open-buy-again"), !product.isOnShelf { showsBuyAgain = true }
             if ProcessInfo.processInfo.arguments.contains("-card-open-packs") { showsPacks = true }
-            if ProcessInfo.processInfo.arguments.contains("-open-badge-gift") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { badgeInfo = .gift }
+            if ProcessInfo.processInfo.arguments.contains("-card-focus-price") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { focusedField = .price }
             }
             if ProcessInfo.processInfo.arguments.contains("-card-scroll-purchase") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { scrollToDates += 1 }
@@ -118,6 +164,7 @@ struct ProductDetailView: View {
         }
         // Дата вскрытия меняет только «Закрыто ↔ Открыто»: архив, «Подарить», «Тестирую»
         // и «Постоянный уход» без спроса не трогаем (BUG-11).
+        .onChange(of: product.effectiveExpiry) { _, _ in product.reminderAnchorAt = .now }
         .onChange(of: product.openingDate) { _, date in
             if date != nil {
                 if product.state == .closed || product.state == .purchased { product.state = .open }
@@ -149,9 +196,18 @@ struct ProductDetailView: View {
             .ignoresSafeArea()
         }
         .sheet(isPresented: $showsReminders) { ProductReminderSheet(product: product) }
+        .sheet(isPresented: $showsPro) { ProInfoView() }
         .onChange(of: reminderSignature) { _, _ in
             ExpiryReminders.shared.scheduleSoon(context: modelContext)
         }
+        .task(id: saveSignature) {
+            // Небольшая пауза: пока печатают, не пишем на диск на каждую букву.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, modelContext.hasChanges else { return }
+            try? modelContext.save()
+        }
+        .onChange(of: focusedField) { _, _ in if modelContext.hasChanges { try? modelContext.save() } }
+        .onDisappear { if modelContext.hasChanges { try? modelContext.save() } }
         .sheet(isPresented: $showsShadePicker) {
             ShadePickerSheet(shade: $product.shade, shadeHex: $product.shadeHex)
         }
@@ -162,18 +218,109 @@ struct ProductDetailView: View {
             if ProcessInfo.processInfo.arguments.contains("-card-scroll-dates") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { scrollToDates += 1 }
             }
-            if ProcessInfo.processInfo.arguments.contains("-card-scroll-metrics") {
+            if ProcessInfo.processInfo.arguments.contains("-card-scroll-metrics")
+                || ProcessInfo.processInfo.arguments.contains("-card-scroll-reminder") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { scrollToMetrics += 1 }
             }
         }
-        .alert("Удалить средство?", isPresented: $showsDeleteConfirmation) {
-            Button("Удалить", role: .destructive) {
-                modelContext.delete(product)
-                ExpiryReminders.shared.scheduleSoon(context: modelContext)
-                dismiss()
-            }
-            Button("Отмена", role: .cancel) {}
+    }
+
+    // MARK: - Разделы карточки
+
+    private var sectionBinding: Binding<CardSection> {
+        Binding(get: { section }, set: { go(to: $0) })
+    }
+
+    private func go(to target: CardSection) {
+        guard target != section else { return }
+        sectionDirection = target.rawValue > section.rawValue ? 1 : -1
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.38, dampingFraction: 0.86)) {
+            section = target
+            swipeOffset = 0
         }
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    private var sectionContent: some View { content(for: section) }
+
+    /// Соседний раздел, который «выглядывает» сбоку, пока карточку тянут пальцем.
+    private var peekingSection: CardSection? {
+        guard swipeOffset != 0 else { return nil }
+        return CardSection(rawValue: section.rawValue + (swipeOffset < 0 ? 1 : -1))
+    }
+
+    @ViewBuilder private func content(for section: CardSection) -> some View {
+        switch section {
+        case .main:
+            VStack(spacing: 16) {
+                // Закончившемуся средству сроки, «Тестирую» и напоминание уже не нужны.
+                if product.isOnShelf {
+                    tiles
+                    if product.isOpened { remainingCard }
+                    mainCard
+                }
+                extraCard
+            }
+        case .dates:
+            VStack(spacing: 16) {
+                if product.isOnShelf { reminderCard }
+                datesCard
+            }
+        case .rating:
+            VStack(spacing: 16) {
+                ProductMetricsView(product: product)
+            }
+        case .purchase:
+            VStack(spacing: 16) {
+                purchaseCard
+                if showsPackHistory { packsCard }
+            }
+        }
+    }
+
+    /// Текущий раздел; свайп вбок тянет его за пальцем и перелистывает на соседний.
+    private var sectionPages: some View {
+        sectionContent
+            .id(section)
+            .transition(reduceMotion ? .opacity : .asymmetric(
+                insertion: .move(edge: sectionDirection > 0 ? .trailing : .leading).combined(with: .opacity),
+                removal: .move(edge: sectionDirection > 0 ? .leading : .trailing).combined(with: .opacity)))
+            .offset(x: swipeOffset)
+            .overlay(alignment: .top) {
+                if let peek = peekingSection {
+                    let page = UIScreen.main.bounds.width - 24
+                    content(for: peek)
+                        .offset(x: swipeOffset + (swipeOffset < 0 ? page : -page))
+                        .allowsHitTesting(false)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 20)
+                    .onChanged { g in
+                        if sectionSwipe == nil {
+                            sectionSwipe = abs(g.translation.width) > abs(g.translation.height) * 1.4
+                                && g.startLocation.x > 28
+                        }
+                        guard sectionSwipe == true else { return }
+                        let dx = g.translation.width
+                        let atEdge = (dx > 0 && section == .main) || (dx < 0 && section == CardSection.allCases.last)
+                        swipeOffset = atEdge ? dx * 0.25 : dx * 0.85
+                    }
+                    .onEnded { g in
+                        defer { sectionSwipe = nil }
+                        guard sectionSwipe == true else { return }
+                        let dx = g.predictedEndTranslation.width
+                        if dx < -90, let next = CardSection(rawValue: section.rawValue + 1) {
+                            go(to: next)
+                        } else if dx > 90, let previous = CardSection(rawValue: section.rawValue - 1) {
+                            go(to: previous)
+                        } else {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { swipeOffset = 0 }
+                        }
+                    }
+            )
     }
 
     // MARK: - Шапка
@@ -182,23 +329,28 @@ struct ProductDetailView: View {
         HStack(spacing: 12) {
             RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
             Spacer(minLength: 0)
-            Button {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { product.isFavorite.toggle() }
-                Haptics.soft()
-            } label: {
-                RoundIconLabel(systemName: product.isFavorite ? "heart.fill" : "heart",
-                               color: product.isFavorite ? Color.heartOn : .bloomInk)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Любимое")
-            .accessibilityValue(product.isFavorite ? "да" : "нет")
+            // Сердечко живёт в блоке «Статус и значки», в шапке его нет.
             moreMenu
+            ProfileHeaderButton()
         }
         .padding(.top, 4)
     }
 
     private var moreMenu: some View {
         Menu {
+            if !product.isOnShelf {
+                Button { showsBuyAgain = true } label: {
+                    Label("Купила снова", systemImage: "arrow.triangle.2.circlepath")
+                }
+                if product.state == .refill {
+                    Button {
+                        withAnimation(.snappy) { product.discardWithUndo() }
+                        try? modelContext.save()
+                    } label: {
+                        Label("Выбросила", systemImage: "trash")
+                    }
+                }
+            } else {
             Menu {
                 ForEach(ProductState.selectableCases) { status in
                     Button {
@@ -213,6 +365,7 @@ struct ProductDetailView: View {
                 }
             } label: {
                 Label("Статус: \(product.state.title)", systemImage: product.state.systemImage)
+            }
             }
             Button {
                 showsEdit = true
@@ -231,7 +384,11 @@ struct ProductDetailView: View {
             }
             Divider()
             Button(role: .destructive) {
-                showsDeleteConfirmation = true
+                // Без «Вы уверены?»: закрываем карточку, удаляем, внизу плашка «Отменить» на 5 секунд.
+                let context = modelContext
+                let target = product
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Lifecycle.deleteWithUndo(target, context: context) }
             } label: {
                 Label("Удалить средство", systemImage: "trash")
             }
@@ -305,7 +462,7 @@ struct ProductDetailView: View {
                 .foregroundStyle(Color.bloomInk)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text(([product.brand, categoryTitle.lowercased()] + (product.quantity > 1 ? ["\(product.quantity) шт."] : [])
+            Text(([product.brand, categoryTitle] + (product.quantity > 1 ? ["\(product.quantity) шт."] : [])
                    + [product.volumeText].compactMap { $0 })
                     .filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.app(size: 15))
@@ -314,7 +471,7 @@ struct ProductDetailView: View {
             if let line = product.priceShopLine {
                 Text(line)
                     .font(.app(size: 13))
-                    .foregroundStyle(Color.bloomChevron)
+                    .foregroundStyle(Color.bloomMuted)
                     .lineLimit(1)
                     .padding(.top, 2)
                     .accessibilityLabel("Цена и магазин: \(line)")
@@ -361,26 +518,49 @@ struct ProductDetailView: View {
         )
     }
 
+    private var shelfPhase: Binding<ShelfPhase> {
+        Binding(
+            get: { ShelfPhase(product) },
+            set: { newValue in
+                switch newValue {
+                case .new: phase.wrappedValue = .new
+                case .open: phase.wrappedValue = .open
+                case .finished: phase.wrappedValue = .finished
+                }
+            }
+        )
+    }
+
     private var statusSegmented: some View {
         BloomSegmented(options: [(Phase.new, "Новое"), (.open, "Открыто"), (.finished, "Закончилось")],
                        selection: phase)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func setState(_ status: ProductState) {
         if status == .refill { finish(); return }
-        if status.isArchived { product.markDiscarded(); Haptics.soft(); return }
+        // «Статус → Архив»: просто в архив, без записи упаковки как «выбросила», с «Отменить» (NEW-16).
+        if status.isArchived {
+            withAnimation(.snappy) { product.archiveWithUndo() }
+            try? modelContext.save()
+            Haptics.success()
+            return
+        }
         // Из «Обновить»/архива обратно на полку без «Купила снова» — просто снимаем отметку окончания.
         if !product.isOnShelf { product.finishedAt = nil }
         product.changeState(to: status)
-        Haptics.soft()
     }
 
     /// «Закончилось» → «Обновить».
     private func finish() {
-        withAnimation(.snappy) { product.finishWithUndo() }
+        let context = modelContext
+        // Праздник — после тоста «Отменить» и только если не отменили (NEW-04).
+        withAnimation(.snappy) {
+            product.finishWithUndo {
+                CelebrationCenter.shared.archived(total: Lifecycle.usedUpTotal(context: context))
+            }
+        }
         try? modelContext.save()
-        let total = ((try? modelContext.fetch(FetchDescriptor<Product>())) ?? []).filter { !$0.isOnShelf }.count
-        CelebrationCenter.shared.archived(total: total)
     }
 
     // MARK: - Закончилось: купить снова или выбросить
@@ -405,7 +585,6 @@ struct ProductDetailView: View {
                     Button {
                         withAnimation(.snappy) { product.discardWithUndo() }
                         try? modelContext.save()
-                        Haptics.soft()
                     } label: {
                         Text("Выбросила").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -475,9 +654,10 @@ struct ProductDetailView: View {
             divider
             HStack(spacing: 10) {
                 Text("Объём").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                TextField("", text: $volumeText, prompt: Text("не указан").foregroundStyle(Color.bloomMuted))
+                // Подсказка исчезает при фокусе: иначе курсор стоит после неё (справа), будто поле не пустое.
+                TextField("", text: $volumeText, prompt: focusedField == .volume ? nil : Text("не указан").foregroundStyle(Color.bloomMuted))
                     .keyboardType(.decimalPad)
-                    .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                    .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .volume)
                     .onChange(of: volumeText) { _, text in product.volumeValue = Self.number(text) }
@@ -499,12 +679,14 @@ struct ProductDetailView: View {
                 .accessibilityLabel("Единица объёма: \(product.volumeUnit)")
             }
             .frame(minHeight: 54)
+            // Ревью r10: у подарка цены и магазина нет — строки прячем (данные не стираем).
+            if !product.isBrandGift {
             divider
             HStack(spacing: 10) {
                 Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                TextField("", text: $priceText, prompt: Text("только для вас").foregroundStyle(Color.bloomMuted))
+                TextField("", text: $priceText, prompt: focusedField == .price ? nil : Text("только для вас").foregroundStyle(Color.bloomMuted))
                     .keyboardType(.decimalPad)
-                    .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                    .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .price)
                     .onChange(of: priceText) { _, text in
@@ -512,38 +694,50 @@ struct ProductDetailView: View {
                         if product.currencyCode.isEmpty { product.currencyCode = Lifecycle.defaultCurrency }
                     }
                     .accessibilityLabel("Цена")
-                Text(currencySymbol).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                // Своя валюта у каждого средства; выбранная становится валютой по умолчанию для следующих.
+                Menu {
+                    Picker("Валюта", selection: currencyBinding) {
+                        ForEach(Lifecycle.currencyOptions(including: currencyCode), id: \.code) { Text($0.title).tag($0.code) }
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text(currencySymbol).font(.app(size: 15, weight: .semibold))
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                    }
+                    .foregroundStyle(Color.bloomInk)
+                    .padding(.horizontal, 10)
+                    .frame(height: 32)
+                    .background(Color.bloomCanvas, in: Capsule())
+                }
+                .accessibilityLabel("Валюта: \(currencySymbol)")
             }
             .frame(minHeight: 54)
             divider
             HStack(spacing: 12) {
                 Text("Магазин").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                TextField("", text: $product.shop, prompt: Text("где купила").foregroundStyle(Color.bloomMuted))
-                    .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                TextField("", text: $product.shop, prompt: focusedField == .shop ? nil : Text("где купила").foregroundStyle(Color.bloomMuted))
+                    .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .shop)
                     .submitLabel(.done)
+                    .onSubmit { focusedField = nil }
                     .accessibilityLabel("Магазин")
             }
             .frame(minHeight: 54)
+            }
         }
         .padding(.horizontal, 18)
         .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                if focusedField == .volume || focusedField == .price {
-                    Spacer()
-                    Button("Готово") { focusedField = nil }
-                }
-            }
-        }
     }
 
-    private var currencySymbol: String {
-        let code = Lifecycle.defaultCurrency
-        let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = code; f.locale = Locale(identifier: "ru_RU")
-        return f.currencySymbol ?? code
+    private var currencyCode: String { product.currencyCode.isEmpty ? Lifecycle.defaultCurrency : product.currencyCode }
+    private var currencySymbol: String { Lifecycle.symbol(for: currencyCode) }
+    private var currencyBinding: Binding<String> {
+        Binding(get: { currencyCode }, set: { code in
+            product.currencyCode = code
+            Lifecycle.rememberCurrency(code)
+        })
     }
 
     static func number(_ text: String) -> Double? {
@@ -647,7 +841,7 @@ struct ProductDetailView: View {
         VStack(alignment: .leading, spacing: 0) { content() }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(PastelAuraFill(cornerRadius: 24))
             .bloomCardShadow()
     }
 
@@ -738,7 +932,7 @@ struct ProductDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Перейти к оценке и показателям")
-            RatingDots(value: product.rating, title: "Общая оценка") { value in
+            RatingStars(value: product.rating, size: 15, spacing: 0, title: "Общая оценка") { value in
                 withAnimation(.snappy) { product.rating = value }
             }
             .frame(height: 26)
@@ -768,12 +962,13 @@ struct ProductDetailView: View {
                 Text("Где лежит").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .fixedSize()
                 TextField("", text: $product.storageLocation,
-                          prompt: Text("ванная · полка").foregroundStyle(Color.bloomMuted))
+                          prompt: focusedField == .location ? nil : Text("ванная · полка").foregroundStyle(Color.bloomMuted))
                     .font(.app(size: 15))
                     .foregroundStyle(Color.bloomMuted)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .location)
                     .submitLabel(.done)
+                    .onSubmit { focusedField = nil }
                     .accessibilityLabel("Где лежит")
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                     .accessibilityHidden(true)
@@ -781,20 +976,34 @@ struct ProductDetailView: View {
             .frame(minHeight: 54)
             .contentShape(Rectangle())
             .onTapGesture { focusedField = .location }
-            divider
 
             if isMakeup {
-                ShadeRow(shade: product.shade, shadeHex: product.shadeHex) { showsShadePicker = true }
                 divider
+                ShadeRow(shade: product.shade, shadeHex: product.shadeHex) { showsShadePicker = true }
             }
+        }
+        .padding(.horizontal, 18)
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomCardShadow()
+    }
 
+    /// Напоминание о сроке — в разделе «Сроки», над датами.
+    private var reminderCard: some View {
+        VStack(spacing: 0) {
             // NotificationsView — самостоятельный экран со своим NavigationStack: открываем листом.
             // Раньше он пушился в стек карточки (стек в стеке) — на устройстве это роняло приложение.
-            Button { showsReminders = true } label: {
+            // Без Pro напоминания не ставятся — не обещаем дату, показываем замок Pro (NEW-05).
+            Button { if ProAccess.isPro { showsReminders = true } else { showsPro = true } } label: {
                 HStack(spacing: 12) {
                     Text("Напоминание").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer(minLength: 8)
-                    Text(reminderValue).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                    if ProAccess.isPro {
+                        Text(reminderValue).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                    } else {
+                        Image(systemName: "lock.fill").font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Color.bloomMuted)
+                        ProTag()
+                    }
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                 }
                 .frame(minHeight: 54)
@@ -891,7 +1100,7 @@ struct ProductDetailView: View {
                     product.changeState(to: back.impliesOpened || back == .closed ? back : .open)
                     product.stateBeforeTesting = ""
                 }
-                Haptics.soft()
+                Haptics.selection()
             }
         )
     }
@@ -907,7 +1116,8 @@ struct ProductDetailView: View {
         guard product.reminderEnabled else { return "Выкл" }
         guard product.effectiveExpiry != nil else { return "Нет срока" }
         guard let date = ExpiryReminders.fireDate(for: product) else { return "Срок прошёл" }
-        return "\(BloomFormat.dayMonthShort(date)), \(String(format: "%02d:00", product.reminderHour))"
+        let time = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Locale(identifier: "ru_RU")))
+        return "\(BloomFormat.dayMonthShortYear(date)), \(time)"
     }
 
     // MARK: - Сроки и даты (функции старого экрана)
@@ -986,72 +1196,20 @@ struct ProductDetailView: View {
         }
     }
 
-    // MARK: - Отметки и свои значки
-
-    private var activeCustomBadges: [CustomBadge] {
-        customBadges.filter { product.customBadgeIDs.contains($0.id) }
-    }
-
-    /// Значки по исходному ТЗ: Новое (само, 7 дней) → Любимое (одним касанием) → Подарок от бренда →
-    /// Сделать обзор (пояснение и «Снять значок») → Не вскрыто / Открыто; ниже — свои значки (Pro, до 3).
-    /// Мягкие чипы с иконкой, без чёрной заливки: чёрная на карточке только главная кнопка.
-    private var marksCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Значки").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            FlowChips(spacing: 8) {
-                if product.isNew {
-                    BadgeChip(title: "Новое", icon: "star.fill", tint: .mint, isOn: true) { badgeInfo = .new }
-                }
-                BadgeChip(title: "Любимое", icon: product.isFavorite ? "heart.fill" : "heart", tint: .pink,
-                          isOn: product.isFavorite) {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { product.isFavorite.toggle() }
-                    Haptics.soft()
-                }
-                BadgeChip(title: "Подарок от бренда", icon: product.isBrandGift ? "gift.fill" : "gift", tint: .violet,
-                          isOn: product.isBrandGift) { badgeInfo = .gift }
-                BadgeChip(title: "Сделать обзор", icon: product.needsReview ? "video.fill" : "video", tint: .blue,
-                          isOn: product.needsReview) { badgeInfo = .review }
-                BadgeChip(title: product.isOpened ? "Открыто" : "Не вскрыто",
-                          icon: product.isOpened ? "seal.fill" : "seal", tint: .peach,
-                          isOn: product.isOpened) { badgeInfo = .opened }
-                ForEach(activeCustomBadges) { badge in
-                    BadgeChip(title: badge.title, icon: badge.systemImage, tint: .lavender, isOn: true) {
-                        product.customBadgeIDs.removeAll { $0 == badge.id }
-                    }
-                    .accessibilityHint("Снять значок")
-                }
-            }
-            NavigationLink(destination: CustomBadgesView(product: product)) {
-                BloomRow(icon: "tag", tint: .violet, title: "Свои значки", subtitle: "до 3") {
-                    if !ProAccess.isPro { ProTag() }
-                }
-            }
-            .buttonStyle(.plain)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .bloomCard(radius: 24, padding: 16)
-        .sheet(item: $badgeInfo) { kind in
-            BadgeInfoSheet(kind: kind, product: product)
-        }
-    }
-
-    private var metricsCard: some View {
-        ProductMetricsView(product: product)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .bloomCardShadow()
-    }
-
     // MARK: - Нижняя кнопка
 
     private var usedTodayButton: some View {
         Button {
-            product.lastUsedAt = .now
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            product.markUsed()
+            try? modelContext.save()
+            ExpiryReminders.shared.scheduleSoon(context: modelContext)
+            Haptics.soft()
         } label: {
-            Label(product.usedToday ? "Отмечено сегодня" : "Использовала сегодня", systemImage: "checkmark")
+            HStack(spacing: 8) {
+                // Ревью r10: галочка «Использовала» — лаймовая.
+                Image(systemName: "checkmark").foregroundStyle(Color.bloomLime)
+                Text(product.usedToday ? "Отмечено сегодня" : "Использовала сегодня")
+            }
         }
         .buttonStyle(BloomPrimaryButtonStyle())
         .padding(.horizontal, 24)
@@ -1087,22 +1245,11 @@ struct ProductDetailView: View {
             products: [product]
         )
     }
-
-    /// Свайп от левого края назад (системная панель скрыта).
-    private var edgeSwipeBack: some Gesture {
-        DragGesture(minimumDistance: 20)
-            .onEnded { value in
-                if value.startLocation.x < 28, value.translation.width > 90,
-                   abs(value.translation.height) < 80 {
-                    dismiss()
-                }
-            }
-    }
 }
 
 // MARK: - Перенос чипов по строкам
 
-private struct FlowChips: Layout {
+struct FlowChips: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -1131,5 +1278,59 @@ private struct FlowChips: Layout {
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
+    }
+}
+
+// MARK: - Переключатель разделов карточки
+
+enum CardSection: Int, CaseIterable, Hashable {
+    case main, dates, rating, purchase
+
+    var title: String {
+        switch self {
+        case .main: "Главное"
+        case .dates: "Сроки"
+        case .rating: "Оценка"
+        case .purchase: "Покупка"
+        }
+    }
+}
+
+/// Капсула разделов: серо-белая дорожка, выбранный — белая «пилюля» с мягкой тенью, как «Куплено / Подарок».
+/// Пилюля перетекает между разделами.
+struct CardSectionBar: View {
+    @Binding var selection: CardSection
+    @Namespace private var pill
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(CardSection.allCases, id: \.self) { item in
+                let on = selection == item
+                Button {
+                    selection = item
+                } label: {
+                    Text(item.title)
+                        .font(.app(size: 15, weight: on ? .semibold : .medium))
+                        .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 38)
+                        .background {
+                            if on {
+                                Capsule().fill(Color.white)
+                                    .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 3, y: 1)
+                                    .matchedGeometryEffect(id: "pill", in: pill)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Color(hex: 0xE6E6EB), in: Capsule())
+        // QA M9 (AX5): четыре подписи в одной капсуле — потолок размера, чтобы не слипались и не упирались в край.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }

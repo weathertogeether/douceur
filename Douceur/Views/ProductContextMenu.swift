@@ -1,0 +1,108 @@
+import SwiftUI
+import SwiftData
+
+/// Долгое нажатие на средство (сетка, списки, главная): превью и быстрые действия без захода в карточку.
+struct ProductContextMenu: ViewModifier {
+    @Bindable var product: Product
+    @Environment(\.modelContext) private var modelContext
+    @State private var feedback = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                if product.isOnShelf {
+                    Menu {
+                        ForEach(ShelfPhase.allCases, id: \.self) { phase in
+                            Button {
+                                setPhase(phase)
+                            } label: {
+                                if ShelfPhase(product) == phase {
+                                    Label(phase.title, systemImage: "checkmark")
+                                } else {
+                                    Text(phase.title)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("Статус: \(ShelfPhase(product).title)", systemImage: ShelfPhase(product).icon)
+                    }
+                }
+                Button(product.isFavorite ? "Убрать из любимого" : "Любимое",
+                       systemImage: product.isFavorite ? "heart.slash" : "heart") {
+                    product.isFavorite.toggle()
+                    save()
+                }
+                Button(product.isTravel ? "Не беру в поездки" : "Беру в поездки",
+                       systemImage: "airplane.departure") {
+                    product.isTravel.toggle()
+                    save()
+                }
+                if product.isOnShelf {
+                    Button(product.usedToday ? "Сегодня уже отмечено" : "Использовала сегодня",
+                           systemImage: "checkmark.circle") {
+                        product.markUsed()
+                        save()
+                        ExpiryReminders.shared.scheduleSoon(context: modelContext)
+                    }
+                    .disabled(product.usedToday)
+                }
+                Divider()
+                Button("Удалить", systemImage: "trash", role: .destructive) {
+                    let context = modelContext
+                    let target = product
+                    // Меню закрывается с анимацией — удаляем после неё, с плашкой «Отменить».
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        Lifecycle.deleteWithUndo(target, context: context)
+                    }
+                }
+            } preview: {
+                ProductMenuPreview(product: product)
+            }
+            .sensoryFeedback(.selection, trigger: feedback)
+    }
+
+    private func setPhase(_ phase: ShelfPhase) {
+        guard ShelfPhase(product) != phase else { return }
+        switch phase {
+        case .new: product.changeState(to: .closed)
+        case .open: product.changeState(to: .open)
+        case .finished: product.finishWithUndo()
+        }
+        save()
+    }
+
+    private func save() {
+        try? modelContext.save()
+        feedback += 1
+    }
+}
+
+/// Превью в меню долгого нажатия: фото, название, бренд и срок.
+struct ProductMenuPreview: View {
+    let product: Product
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ProductThumb(product: product, tint: product.tint, size: CGSize(width: 248, height: 180), radius: 20)
+            Text(product.displayName).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                .lineLimit(2)
+            if !product.brand.isEmpty {
+                Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+            }
+            if product.state.isActive, product.daysUntilExpiry != nil {
+                ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
+            } else if !product.state.isActive {
+                ExpiryChip(tone: .neutral, text: product.state.title)
+            }
+        }
+        .padding(16)
+        .frame(width: 280, alignment: .leading)
+        .background(Color.white)
+    }
+}
+
+extension View {
+    func productContextMenu(_ product: Product) -> some View {
+        modifier(ProductContextMenu(product: product))
+    }
+}

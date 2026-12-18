@@ -67,7 +67,23 @@ final class ExpiryReminders {
            let date = at(leadDay), date > now {
             return date
         }
-        // Если «за N дней» уже прошло, но срок ещё не вышел — напомним в день окончания.
+        // «За N дней» уже прошло (средство добавили, когда до конца срока меньше N дней) — NEW-08.
+        // Не молчим до последнего дня: напоминаем в ближайший разумный момент после добавления
+        // (от даты добавления/новой упаковки, чтобы при каждой перепланировке не сдвигать и не повторять):
+        // до конца ≥ 2 дней — на следующий день в выбранный час, меньше — через час после добавления.
+        // QA M2: и от момента, когда меняли напоминание или срок, — иначе у давно добавленного средства
+        // «за 30 дней» при 12 оставшихся уезжало на день окончания.
+        let anchor = max(product.createdAt, product.renewedAt ?? .distantPast, product.reminderAnchorAt ?? .distantPast)
+        let anchorDay = calendar.startOfDay(for: anchor)
+        let daysAtAnchor = calendar.dateComponents([.day], from: anchorDay, to: expiryDay).day ?? 0
+        if daysAtAnchor >= 2 {
+            if let nextDay = calendar.date(byAdding: .day, value: 1, to: anchorDay),
+               let date = at(nextDay), date > now, date < expiryDay { return date }
+        } else if daysAtAnchor >= 0 {
+            let soon = anchor.addingTimeInterval(3600)
+            if soon > now, soon < (at(expiryDay) ?? soon) { return soon }
+        }
+        // Иначе — в день окончания.
         if let date = at(expiryDay), date > now { return date }
         return nil
     }

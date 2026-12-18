@@ -16,6 +16,7 @@ extension Font {
 struct BloomSheetHeader: View {
     var title: String
     var doneTitle = "Готово"
+    var doneDisabled = false
     var onDone: () -> Void
 
     var body: some View {
@@ -33,10 +34,11 @@ struct BloomSheetHeader: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 18)
                     .frame(height: 40)
-                    .background(Color.bloomInk, in: Capsule())
+                    .background(Color.bloomInk.opacity(doneDisabled ? 0.3 : 1), in: Capsule())
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .disabled(doneDisabled)
         }
         .padding(.top, 20)
     }
@@ -164,7 +166,8 @@ struct RatingInline: View {
         HStack(spacing: 6) {
             Text(BloomFormat.rating(rating)).font(.app(size: textSize, weight: .semibold))
                 .foregroundStyle(Color(hex: 0x111111))
-            RatingDots(value: Int(rating.rounded()), dot: dot, spacing: dot * 0.6)
+            // r9: тёплые звёзды вместо чёрных точек — как в карточке.
+            RatingStars(value: Int(rating.rounded()), size: dot * 1.6, spacing: -2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Оценка \(BloomFormat.rating(rating)) из 5")
@@ -282,18 +285,38 @@ struct PhotoHalo: View {
                     let dx = cos(angle) * w * 0.40
                     let dy = sin(angle * 0.8 + di) * h * 0.34
                     let tint = Self.color(at: phase * 0.5 + di / 4, opacity: 1, palette: colors)
+                    // Ревью r10: мягче — шире градиент и сильнее размытие, цвета перетекают без краёв.
                     Ellipse()
-                        .fill(RadialGradient(colors: [tint, tint.opacity(0)], center: .center,
-                                             startRadius: 0, endRadius: w * 0.5))
-                        .frame(width: w, height: h * 0.95)
-                        .offset(x: dx, y: dy)
+                        .fill(RadialGradient(colors: [tint.opacity(0.95), tint.opacity(0.45), tint.opacity(0)], center: .center,
+                                             startRadius: 0, endRadius: w * 0.62))
+                        .frame(width: w * 1.1, height: h * 1.05)
+                        .offset(x: dx * 0.85, y: dy * 0.85)
                 }
             }
-            .frame(width: w * 1.9, height: h * 1.9)
-            .blur(radius: 14)
+            .frame(width: w * 2.2, height: h * 2.2)
+            .blur(radius: 26)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Ревью r10: белая плитка рядом с цветной — с очень лёгкой пастельной аурой, а не плоский белый.
+struct PastelAuraFill: View {
+    var cornerRadius: CGFloat = 24
+    /// Сдвиг цветов, чтобы соседние плитки не были одинаковыми.
+    var variant = 0
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let a = variant % 2 == 0 ? Color(hex: 0xFFD9CC) : Color(hex: 0xE6DDFF)
+        let b = variant % 2 == 0 ? Color(hex: 0xEADFFF) : Color(hex: 0xFFDDE9)
+        ZStack {
+            Color.white
+            RadialGradient(colors: [a.opacity(0.55), a.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 160)
+            RadialGradient(colors: [b.opacity(0.5), b.opacity(0)], center: .bottomTrailing, startRadius: 0, endRadius: 170)
+        }
+        .clipShape(shape)
     }
 }
 
@@ -301,8 +324,9 @@ struct PhotoHalo: View {
 struct StatusBarScrim: View {
     var body: some View {
         GeometryReader { geo in
+            // Ревью r10 (10б): не стекло — оно размывало фото в серое пятно под статус-баром; просто фон экрана.
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(Color.bloomCanvas)
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7),
                                              .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                 .frame(height: geo.safeAreaInsets.top + 10)

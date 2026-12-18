@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 
 // Жизненный цикл средства: «Закончилось» → «Обновить» → «Купила снова» (или в архив),
 // история упаковок, «Сколько осталось», объём, цена и лимит бесплатной версии.
@@ -11,6 +12,10 @@ struct PackRecord: Codable, Hashable {
     var end: Date
     /// true — выбросила, а не допользовала.
     var discarded: Bool = false
+    /// Цена этой упаковки, её валюта и дата покупки (1.2 (15)). У старых записей — nil.
+    var price: Double? = nil
+    var currencyCode: String? = nil
+    var purchaseDate: Date? = nil
 
     var days: Int {
         let calendar = Calendar.current
@@ -41,8 +46,38 @@ extension Product {
     private func closeCurrentPack(discarded: Bool, at date: Date) {
         var history = packHistory
         guard !history.contains(where: { $0.number == packCount }) else { return }
-        history.append(PackRecord(number: packCount, start: currentPackStart, end: date, discarded: discarded))
+        // Цена, валюта и дата покупки уходят в историю вместе с упаковкой.
+        history.append(PackRecord(number: packCount, start: currentPackStart, end: date, discarded: discarded,
+                                  price: price, currencyCode: currencyCode.isEmpty ? nil : currencyCode,
+                                  purchaseDate: purchaseDate))
         packHistory = history
+    }
+
+    /// Одна покупка для статистики трат: упаковка, её цена, валюта и день покупки.
+    struct Purchase: Equatable {
+        var date: Date
+        var price: Double
+        var currencyCode: String
+        var isGift: Bool
+    }
+
+    /// Все покупки этой карточки: прошлые упаковки из истории (с ценой) и текущая упаковка.
+    /// Текущая упаковка считается по полям карточки, если её ещё нет в истории с ценой — без двойного счёта.
+    var purchases: [Purchase] {
+        let fallbackCode = Lifecycle.defaultCurrency
+        var result: [Purchase] = []
+        var currentCounted = false
+        for record in packHistory {
+            guard let p = record.price, p > 0 else { continue }
+            if record.number == packCount { currentCounted = true }
+            result.append(Purchase(date: record.purchaseDate ?? record.start, price: p,
+                                   currencyCode: record.currencyCode ?? fallbackCode, isGift: isBrandGift))
+        }
+        if !currentCounted, let p = price, p > 0 {
+            result.append(Purchase(date: purchaseDate ?? renewedAt ?? createdAt, price: p,
+                                   currencyCode: currencyCode.isEmpty ? fallbackCode : currencyCode, isGift: isBrandGift))
+        }
+        return result
     }
 
     /// «Закончилось»: в «Обновить», упаковка уходит в историю.
@@ -85,6 +120,7 @@ extension Product {
         copy.expiryDate = nil
         copy.purchaseDate = nil
         copy.lastUsedAt = nil
+        copy.usageLog = []
         copy.finishedAt = nil
         copy.renewedAt = nil
         copy.remainingPercent = 100
@@ -121,13 +157,14 @@ extension Product {
     /// «1 290 ₽» или nil.
     var priceText: String? {
         guard let price, price > 0 else { return nil }
-        // Валюта — из настройки профиля (одна на все цены), см. «Валюта».
-        let code = Lifecycle.defaultCurrency
+        // У каждого средства своя валюта; у старых без валюты — валюта по умолчанию.
+        let code = currencyCode.isEmpty ? Lifecycle.defaultCurrency : currencyCode
         return price.formatted(.currency(code: code).precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
     }
 
     /// Серая строка «1 290 ₽ · Золотое яблоко» (nil, если нечего показать).
     var priceShopLine: String? {
+        if isBrandGift { return nil }
         let shopName = shop.trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = [priceText, shopName.isEmpty ? nil : shopName].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -163,8 +200,13 @@ enum Lifecycle {
         return stored == 0 ? nil : stored
     }
 
-    /// Валюта цены: из настройки «Валюта» в профиле, пусто — как в телефоне.
+    /// Валюта по умолчанию для новой цены: последняя выбранная (в карточке или в профиле), иначе — как в телефоне.
     static let currencyKey = "currency-code"
+    static func rememberCurrency(_ code: String) { UserDefaults.standard.set(code, forKey: currencyKey) }
+    static func symbol(for code: String) -> String {
+        let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = code; f.locale = Locale(identifier: "ru_RU")
+        return f.currencySymbol ?? code
+    }
     static var defaultCurrency: String {
         let chosen = UserDefaults.standard.string(forKey: currencyKey) ?? ""
         return chosen.isEmpty ? (Locale.current.currency?.identifier ?? "RUB") : chosen
@@ -174,6 +216,12 @@ enum Lifecycle {
         ("BYN", "Br Белорусский рубль"), ("GBP", "£ Фунт"), ("JPY", "¥ Иена"), ("CNY", "¥ Юань"), ("KRW", "₩ Вона"),
         ("TRY", "₺ Лира"), ("PLN", "zł Злотый"), ("BRL", "R$ Реал"), ("GEL", "₾ Лари"), ("AED", "AED Дирхам"),
     ]
+
+    /// Список для выбора валюты: известные плюс текущая, если её нет в списке (например, валюта региона телефона).
+    static func currencyOptions(including code: String) -> [(code: String, title: String)] {
+        guard !code.isEmpty, !currencyOptions.contains(where: { $0.code == code }) else { return currencyOptions }
+        return [(code, "\(symbol(for: code)) \(code)")] + currencyOptions
+    }
 
     /// Через сколько дней любимое из «Нет на полке» уходит в архив (и из «Любимого»).
     static let goneFavoriteDays = 30
@@ -222,6 +270,29 @@ enum Lifecycle {
         }.count
     }
 
+    /// Своих подкатегорий бесплатно — одна; дальше Pro.
+    static let freeSubcategories = 1
+
+    @MainActor
+    static func canCreateSubcategory(context: ModelContext) -> Bool {
+        guard !ProAccess.isPro else { return true }
+        return ((try? context.fetchCount(FetchDescriptor<CustomCategory>())) ?? 0) < freeSubcategories
+    }
+
+    /// «Допользовала»: упаковки, которые закончились (не выброшенные). Старые архивные без истории — по одной.
+    @MainActor
+    static func usedUpTotal(context: ModelContext) -> Int {
+        usedUpTotal((try? context.fetch(FetchDescriptor<Product>())) ?? [])
+    }
+
+    static func usedUpTotal(_ products: [Product]) -> Int {
+        products.reduce(0) { sum, product in
+            let history = product.packHistory
+            if history.isEmpty { return sum + (product.state == .refill || product.state == .finished ? 1 : 0) }
+            return sum + history.filter { !$0.discarded }.count
+        }
+    }
+
     static func limitKey(category: ProductCategory?, customCategoryID: String) -> String {
         if !customCategoryID.isEmpty { return "custom:" + customCategoryID }
         guard let category else { return "type:none" }
@@ -243,20 +314,35 @@ final class UndoCenter: ObservableObject {
     @Published private(set) var item: Item?
     private var hideTask: Task<Void, Never>?
 
-    func offer(_ message: String, undo: @escaping () -> Void) {
+    /// Что сделать, когда тост ушёл сам (не отменили): например, показать праздник.
+    private var onExpire: (() -> Void)?
+
+    func offer(_ message: String, undo: @escaping () -> Void, onExpire: (() -> Void)? = nil) {
         ToastWindow.install()
+        // Новый тост поверх старого: прежнее действие уже не отменят — выполняем его «после» сейчас.
+        let previous = self.onExpire
+        self.onExpire = nil
+        previous?()
         item = Item(message: message, undo: undo)
+        self.onExpire = onExpire
         hideTask?.cancel()
         hideTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(5))
-            guard !Task.isCancelled else { return }
-            self?.item = nil
+            // `-toast-hold` — только для снимков: плашка не уходит сама.
+            let hold = ProcessInfo.processInfo.arguments.contains("-toast-hold")
+            try? await Task.sleep(for: .seconds(hold ? 600 : 5))
+            guard !Task.isCancelled, let self else { return }
+            withAnimation(.snappy) { self.item = nil }
+            let after = self.onExpire
+            self.onExpire = nil
+            try? await Task.sleep(for: .milliseconds(300))
+            after?()
         }
     }
 
     func performUndo() {
         item?.undo()
         item = nil
+        onExpire = nil
         hideTask?.cancel()
     }
 
@@ -270,10 +356,22 @@ extension Product {
 
     /// «Закончилось» с возможностью отменить.
     @MainActor
-    func finishWithUndo() {
+    func finishWithUndo(onKept: (() -> Void)? = nil) {
         let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
         markFinished()
-        UndoCenter.shared.offer("«\(displayName)» — в «Обновить»") { [weak self] in self?.restore(snap) }
+        Haptics.success()
+        UndoCenter.shared.offer("«\(displayName)» — в «Пора обновить»",
+                                undo: { [weak self] in self?.restore(snap) },
+                                onExpire: onKept)
+    }
+
+    /// «Статус → Архив»: в архив без записи упаковки (это не «выбросила» и не «допользовала»).
+    @MainActor
+    func archiveWithUndo() {
+        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        state = .archived
+        finishedAt = .now
+        UndoCenter.shared.offer("«\(displayName)» — в архиве") { [weak self] in self?.restore(snap) }
     }
 
     /// «Выбросила» с возможностью отменить.
@@ -281,6 +379,7 @@ extension Product {
     func discardWithUndo() {
         let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
         markDiscarded()
+        Haptics.success()
         UndoCenter.shared.offer("«\(displayName)» — в архиве") { [weak self] in self?.restore(snap) }
     }
 
@@ -290,5 +389,86 @@ extension Product {
         remainingPercent = snap.remaining
         packHistoryData = snap.history
         try? modelContext?.save()
+    }
+}
+
+// MARK: - Удаление с «Отменить»
+
+/// Удалённое средство, которое ещё можно вернуть: полная копия всех полей (тот же uid, даты, журнал,
+/// история упаковок, метрики, связь с получением). Вставляется обратно по «Отменить».
+@MainActor
+struct PendingDeletion {
+    fileprivate let context: ModelContext
+    fileprivate let copy: Product
+
+    func undo() {
+        context.insert(copy)
+        try? context.save()
+    }
+}
+
+extension Product {
+    /// Точная копия для отмены удаления: `duplicate()` плюс то, что у копии обычно новое.
+    func restorableCopy() -> Product {
+        let copy = duplicate()
+        copy.uid = uid
+        copy.brandKey = brandKey
+        copy.attitude = attitude
+        copy.createdAt = createdAt
+        copy.lastUsedAt = lastUsedAt
+        copy.usageLog = usageLog
+        copy.reminderAnchorAt = reminderAnchorAt
+        copy.migrationVersion = migrationVersion
+        copy.finishedAt = finishedAt
+        copy.renewedAt = renewedAt
+        copy.packCount = packCount
+        copy.packHistoryData = packHistoryData
+        copy.stateBeforeTesting = stateBeforeTesting
+        return copy
+    }
+}
+
+extension Lifecycle {
+    /// Удалить средство сразу; вернуть его можно через `PendingDeletion.undo()`.
+    @MainActor @discardableResult
+    static func delete(_ product: Product, context: ModelContext) -> PendingDeletion {
+        let copy = product.restorableCopy()
+        context.delete(product)
+        try? context.save()
+        return PendingDeletion(context: context, copy: copy)
+    }
+
+    /// Удаление с плашкой «Отменить» на 5 секунд вместо «Вы уверены?».
+    @MainActor
+    static func deleteWithUndo(_ product: Product, context: ModelContext) {
+        let name = product.displayName
+        let pending = delete(product, context: context)
+        ExpiryReminders.shared.scheduleSoon(context: context)
+        Haptics.warning()
+        UndoCenter.shared.offer("«\(name)» удалено") {
+            pending.undo()
+            ExpiryReminders.shared.scheduleSoon(context: context)
+        }
+    }
+}
+
+extension Product {
+    /// Снять отметку «Использовала» за день — с плашкой «Отменить» (вернёт отметку и время последнего использования).
+    @MainActor
+    func unmarkUsedWithUndo(on date: Date) {
+        let log = usageLog, last = lastUsedAt, savedState = state, opened = openingDate
+        unmarkUsed(on: date)
+        try? modelContext?.save()
+        if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        Haptics.selection()
+        UndoCenter.shared.offer("Отметка снята") { [weak self] in
+            guard let self else { return }
+            self.usageLog = log
+            self.lastUsedAt = last
+            self.state = savedState
+            self.openingDate = opened
+            try? self.modelContext?.save()
+            if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        }
     }
 }

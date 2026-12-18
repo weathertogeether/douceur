@@ -15,7 +15,8 @@ struct BrandsDirectoryView: View {
     @Query private var brands: [Brand]
     @Query private var products: [Product]
     @State private var searchText = ""
-    @State private var mode: BrandsMode = .mine
+    /// Решение основательницы: по умолчанию весь справочник, «Мои» — вторым сегментом.
+    @State private var mode: BrandsMode = ProcessInfo.processInfo.arguments.contains("-brands-mine") ? .mine : .directory
     @State private var showsAddBrand = false
     @State private var newBrandName = ""
 
@@ -67,12 +68,15 @@ struct BrandsDirectoryView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        BloomTitle(title: "Бренды")
-                            .padding(.top, 12)
+                        HStack(alignment: .center) {
+                            BloomTitle(title: "Бренды")
+                            ProfileHeaderButton()
+                        }
+                        .padding(.top, 8)
                         searchField
                         if searchText.isEmpty { favoritesSection }
-                        BloomSegmented(options: [(BrandsMode.mine, "Мои · \(ownedBrands.count)"),
-                                                 (.directory, "Все бренды · \(brands.count)")],
+                        BloomSegmented(options: [(BrandsMode.directory, "Все бренды · \(brands.count)"),
+                                                 (.mine, "Мои · \(ownedBrands.count)")],
                                        selection: $mode)
 
                         if mode == .mine {
@@ -107,6 +111,7 @@ struct BrandsDirectoryView: View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
             TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
+                .submitLabel(.search)
                 .font(.app(size: 16))
                 .foregroundStyle(Color.bloomInk)
                 .textInputAutocapitalization(.never)
@@ -196,7 +201,7 @@ struct BrandsDirectoryView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) {
                 BrandFavorites.toggle(brand, context: modelContext)
             }
-            Haptics.soft()
+            Haptics.selection()
         } label: {
             Image(systemName: brand.isFavorite ? "heart.fill" : "heart")
                 .font(.system(size: 17, weight: .medium))
@@ -393,10 +398,10 @@ struct BrandDetailView: View {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) {
                             BrandFavorites.toggle(brand, context: modelContext)
                         }
-                        Haptics.soft()
+                        Haptics.selection()
                     } label: {
                         RoundIconLabel(systemName: brand.isFavorite ? "heart.fill" : "heart",
-                                       color: brand.isFavorite ? Color.heartOn : .bloomInk)
+                                       color: brand.isFavorite ? Color.heartOn : .bloomMuted)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Любимый бренд")

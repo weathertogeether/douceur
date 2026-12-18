@@ -3,9 +3,24 @@ import UIKit
 
 /// Маленькие приятные моменты: мягкая тактильная отдача и редкие праздники.
 /// Без «серий», счётчиков дней и штрафов: радость только за то, что человек уже сделал.
+/// Тактильные отклики. Следуют системной настройке iOS («Звуки и тактильные сигналы»):
+/// если вибрация выключена в системе, генераторы молчат сами. Тихо и редко: не на прокрутку и не на каждое касание.
 enum Haptics {
+    /// «Использовала сегодня», мягкие подтверждения.
     static func soft() { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
+    /// Переключатели, значки, сегменты, вкладки, чипы, отметки ползунка.
+    static func selection() { UISelectionFeedbackGenerator().selectionChanged() }
+    /// «Закончилось», «Купила снова», «Выбросила».
     static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+    /// Перед удалением и другими необратимыми шагами.
+    static func warning() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
+    /// Двойной лёгкий отклик — для звёздочек в оценках (будущие ползунки показателей).
+    static func celebrate() {
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.prepare()
+        generator.impactOccurred(intensity: 0.7)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { generator.impactOccurred(intensity: 1) }
+    }
 }
 
 struct Celebration: Equatable {
@@ -36,11 +51,13 @@ final class CelebrationCenter: ObservableObject {
     /// Баночка ушла в архив — мягкая радость за использованное.
     func archived(total: Int) {
         let subtitle = total == 1 ? "Это первая баночка в архиве." : "Использовано: \(total). Можно подумать, что взять дальше."
-        show(Celebration(symbol: "checkmark.seal.fill", artName: "finished", title: "Дошло до конца", subtitle: subtitle))
+        // Отклик уже был в момент «Закончилось» — второй через 5 секунд не нужен.
+        show(Celebration(symbol: "checkmark.seal.fill", artName: "finished", title: "Дошло до конца", subtitle: subtitle),
+             haptic: false)
     }
 
-    func show(_ celebration: Celebration) {
-        Haptics.success()
+    func show(_ celebration: Celebration, haptic: Bool = true) {
+        if haptic { Haptics.success() }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) { current = celebration }
         let id = celebration.id
         Task { @MainActor in

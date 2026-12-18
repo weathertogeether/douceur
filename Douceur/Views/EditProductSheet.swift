@@ -15,6 +15,7 @@ struct EditProductSheet: View {
     @State private var category: ProductCategory?
     @State private var customCategoryID = ""
     @State private var quantity = 1
+    @State private var showsLimit = false
     @FocusState private var focus: Field?
     private enum Field { case name, brand }
 
@@ -65,8 +66,11 @@ struct EditProductSheet: View {
             }
             .background(BloomBackground())
             .toolbar(.hidden, for: .navigationBar)
+            .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneBar()
         }
         .presentationCornerRadius(32)
+        .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: typeTitle) }
         .onAppear {
             name = product.name
             brand = product.brand
@@ -90,6 +94,8 @@ struct EditProductSheet: View {
             .font(.app(size: 17))
             .foregroundStyle(Color.bloomInk)
             .focused($focus, equals: field)
+            .submitLabel(.done)
+            .onSubmit { focus = nil }
             .padding(.horizontal, 18)
             .frame(minHeight: 56)
             .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -100,6 +106,13 @@ struct EditProductSheet: View {
     }
 
     private func save() {
+        // Смена типа — это «добавить в другой тип»: лимит бесплатной версии действует и здесь (NEW-02).
+        let newKey = Lifecycle.limitKey(category: category, customCategoryID: customCategoryID)
+        if product.isOnShelf, newKey != product.limitKey,
+           !Lifecycle.canAdd(key: newKey, context: modelContext, excluding: product) {
+            showsLimit = true
+            return
+        }
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !cleanName.isEmpty { product.name = cleanName }
         let cleanBrand = brand.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -111,6 +124,7 @@ struct EditProductSheet: View {
         }
         product.customCategoryID = customCategoryID
         product.category = category ?? (customCategoryID.isEmpty ? .other : product.category)
+        if product.category != .other || !customCategoryID.isEmpty { product.otherSectionKey = "" }
         product.hasCategory = category != nil || !customCategoryID.isEmpty
         product.quantity = quantity
         try? modelContext.save()

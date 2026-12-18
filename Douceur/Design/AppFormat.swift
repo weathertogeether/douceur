@@ -24,8 +24,11 @@ func expiryCaption(_ days: Int) -> String {
 
 
 extension Date {
-    /// «11 мая 2027 г.» — всегда по-русски, независимо от языка системы.
-    var ruLong: String {
-        formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "ru_RU")))
-    }
+    /// «11 мая 2027» — всегда по-русски и везде одинаково (без «г.», QA M7).
+    var ruLong: String { Date.ruLongFormatter.string(from: self) }
+
+    private static let ruLongFormatter: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMMM yyyy"
+        return f
+    }()
 }

@@ -14,6 +14,12 @@ enum DemoData {
         // средства получают отметку «Беру в поездки», раздел исчезает.
         // `-demo-no-travel` — без отметок «Беру в поездки» (проверить пустое состояние на полке).
         let noTravel = ProcessInfo.processInfo.arguments.contains("-demo-no-travel")
+        // `-demo-subcategory` — одна своя категория «Кушоны» в макияже лица (проверить лимит бесплатной версии).
+        if ProcessInfo.processInfo.arguments.contains("-demo-subcategory") {
+            let cushions = CustomCategory(title: "Кушоны", sectionKey: ShelfSection(group: .makeup, area: .face).id)
+            cushions.symbol = "drop"
+            context.insert(cushions)
+        }
         let travel = CustomSection(title: "Путешествия", symbol: "suitcase")
         let kit = CustomCategory(title: "Дорожный набор", sectionKey: travel.id)
         let minis = CustomCategory(title: "Миниатюры", sectionKey: travel.id)
@@ -51,6 +57,20 @@ enum DemoData {
 
         add("Noni Energy Ampoule", "celimax", .serum, state: .testing, favorite: true, gift: true, review: true,
             metrics: ["hydration": 4, "nourishment": 3, "comfort": 5], place: "Ванная · верхняя полка", daysAgo: 2, rating: 5, expiresIn: 150)
+        // Дизайн r9: показатели в процентах — увлажнение и «стянутость» в зоне звёздочек.
+        if let noni = byName["Noni Energy Ampoule"] {
+            for metric in noni.metricRatings ?? [] {
+                metric.percent = ["hydration": 94, "nourishment": 70, "comfort": 85][metric.key]
+            }
+            let tight = ProductMetric(key: "tightness", value: 1, product: noni)
+            tight.percent = 5
+            context.insert(tight)
+        }
+        // `-demo-other` — средство в «Другом» макияжа лица (как после удаления своей категории): виден чип «Другое».
+        if ProcessInfo.processInfo.arguments.contains("-demo-other") {
+            add("Cushion Glow", "AXIS-Y", .other, daysAgo: 5)
+            if let p = byName["Cushion Glow"] { p.otherSectionKey = ShelfSection(group: .makeup, area: .face).id }
+        }
         add("Noni Toner", "celimax", .toner, state: .permanentCare, favorite: true, metrics: ["hydration": 4, "comfort": 4], daysAgo: 40)
         add("Advanced Snail 96", "COSRX", .serum, metrics: ["hydration": 5, "nourishment": 4, "comfort": 4], daysAgo: 60, rating: 5, expiresIn: 12)
         add("Hydrating Serum", "CeraVe", .serum, metrics: ["hydration": 4, "nourishment": 3, "comfort": 4], daysAgo: 50, rating: 4, expiresIn: 24)
@@ -61,7 +81,7 @@ enum DemoData {
         add("Sun Fluid SPF 50", "Beauty of Joseon", .spf, daysAgo: 15)
         add("Soft Pinch Blush", "rhode", .blush, favorite: true, daysAgo: 45, shade: "Lovely", shadeHex: "#E79AB0")
         add("Lip Peptide", "rhode", .lipGloss, daysAgo: 70, shade: "Raspberry Jelly", shadeHex: "#8E2B52")
-        add("Skin Tint", "rare beauty", .foundation, state: .testing,
+        add("Skin Tint", "Rare Beauty", .foundation, state: .testing,
             metrics: ["density": 2, "coverage": 3, "longevity": 4, "comfort": 5], daysAgo: 6, rating: 4, expiresIn: 200,
             shade: "02 Nude Beige", shadeHex: "#D6AE8B")
         add("Matte Lipstick", "Dior", .lipstick, metrics: ["pigmentation": 5, "longevity": 4, "comfort": 3],
@@ -95,6 +115,13 @@ enum DemoData {
             p.price = 3490; p.currencyCode = "RUB"; p.shop = "Летуаль"
         }
         if let p = byName["Lip Peptide"] { p.volumeValue = 10; p.volumeUnit = "г" }
+        // Статистика: покупки этого месяца, одна — в другой валюте (показывается отдельно, без пересчёта).
+        let monthStart = Calendar.current.dateInterval(of: .month, for: .now)?.start ?? .now
+        func inMonth(_ n: Int) -> Date { min(Calendar.current.date(byAdding: .day, value: n, to: monthStart) ?? .now, .now) }
+        if let p = byName["Skin Tint"] { p.purchaseDate = inMonth(3) }
+        if let p = byName["Shampoo Repair"] { p.price = 2190; p.currencyCode = "RUB"; p.purchaseDate = inMonth(5) }
+        if let p = byName["Brow Gel"] { p.price = 1800; p.currencyCode = "RUB"; p.purchaseDate = inMonth(8) }
+        if let p = byName["Pore Essence"] { p.price = 85; p.currencyCode = "SGD"; p.purchaseDate = inMonth(1) }
         // «Rose Toner» — любимое в архиве: в «Любимом» блок «Нет на полке · Купить снова?»
         if let p = byName["Rose Toner"] {
             p.isFavorite = true; p.finishedAt = day(-12)
@@ -128,6 +155,37 @@ enum DemoData {
                 brand.isFavorite = true
                 context.insert(brand)
             }
+        }
+        // Дизайн r9: `-demo-expired` — одно средство на полке уже просрочено (грустный Спун).
+        if ProcessInfo.processInfo.arguments.contains("-demo-expired"), let serum = byName["Hydrating Serum"] {
+            serum.expiryDate = day(-3)
+        }
+        // Календарь (макет): отметки «Использовала», заметки и дедлайн поставки в текущем месяце.
+        let today = Calendar.current.startOfDay(for: .now)
+        let usage: [(String, [Int])] = [
+            ("Noni Energy Ampoule", [0, -1, -2, -3, -5, -6, -7, -9, -10, -12, -13]),
+            ("Skin Tint", [0, -2, -4, -7, -11]),
+            ("Soft Pinch Blush", [-2, -7, -11]),
+            ("Sun Fluid SPF 50", [0, -1, -3, -6, -10]),
+        ]
+        for (name, offsets) in usage {
+            if let p = byName[name] {
+                p.usageLog = offsets.compactMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
+                p.lastUsedAt = p.usageLog.max()
+            }
+        }
+        context.insert(DayNote(day: today, text: "Новая сыворотка щиплет чуть-чуть, нанесла поверх тонера — норм"))
+        context.insert(DayNote(day: day(-3).dayKey, text: "Кожа после пилинга сухая, крем погуще на ночь"))
+        context.insert(DayNote(day: day(12).dayKey, text: "Купить новый SPF к отпуску"))
+        let shipment = BrandShipment(brandName: "celimax")
+        shipment.hasObligation = true
+        shipment.deadline = day(12)
+        context.insert(shipment)
+        // `-demo-marks` — разные значки и статусы у первых плиток (для снимков сетки и списка).
+        if ProcessInfo.processInfo.arguments.contains("-demo-marks") {
+            if let p = byName["Shampoo Repair"] { p.isFavorite = true; p.isTravel = true }
+            if let p = byName["Advanced Snail 96"] { p.isBrandGift = true; p.needsReview = true }
+            if let p = byName["Hydrating Serum"] { p.changeState(to: .closed); p.openingDate = nil; p.remainingPercent = 100; p.isFavorite = true }
         }
         try? context.save()
         AppBootstrap.migrateTravelSection(context: context)

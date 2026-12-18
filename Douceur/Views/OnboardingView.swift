@@ -13,7 +13,9 @@ struct OnboardingView: View {
 
     private let pages: [Page] = [
         Page(title: "Вся косметика\nна одной полке",
-             text: "Уход и косметичка, а то, что берёте в поездки, — под рукой. Для карточки хватит названия, остальное добавите потом."),
+             text: "Уход и косметичка — всё под рукой. Для карточки хватит названия, остальное добавите потом."),
+        Page(title: "Знакомьтесь, это Спун",
+             text: "Он присматривает за вашей полкой: тихо напомнит, когда что-то пора допользовать, и пожелает доброго утра."),
         Page(title: "Сроки под присмотром",
              text: "Укажите дату вскрытия и срок. Douceur посчитает, сколько осталось, и напомнит заранее."),
         Page(title: "Любимое всегда под рукой",
@@ -103,7 +105,8 @@ struct OnboardingView: View {
     @ViewBuilder private func illustration(_ index: Int) -> some View {
         switch index {
         case 0: OnboardingShelfMock()
-        case 1: OnboardingExpiryMock()
+        case 1: OnboardingSpoonMock()
+        case 2: OnboardingExpiryMock()
         default: OnboardingCardMock()
         }
     }
@@ -117,19 +120,16 @@ struct OnboardingView: View {
 
 // MARK: - Иллюстрации из компонентов интерфейса
 
-/// Полка: высокая аура «Уход», холодная «Косметичка» и белая «В поездку» с шариком.
+/// Полка: высокая аура «Уход», холодная «Косметичка» и голубая «Все средства».
 private struct OnboardingShelfMock: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             ShaderTile(shader: .tall, radius: 28, padding: 18) {
+                // Та же схема, что на полке: цифра, под ней название.
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Уход").font(.app(size: 22, weight: .semibold))
-                    Text("Лицо, тело, волосы").font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
-                        .padding(.top, 2)
                     Spacer()
                     DotNumber(text: "24", size: 44)
-                    Text("средства").font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomAuraText)
-                        .padding(.top, 6)
+                    Text("Уход").font(.app(size: 17, weight: .semibold)).padding(.top, 10)
                 }
                 .frame(maxHeight: .infinity, alignment: .topLeading)
             }
@@ -138,34 +138,59 @@ private struct OnboardingShelfMock: View {
             VStack(spacing: 12) {
                 ShaderTile(shader: .cool, radius: 28, padding: 16) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Косметичка").font(.app(size: 17, weight: .semibold))
-                            .lineLimit(1).minimumScaleFactor(0.8)
                         Spacer()
-                        HStack(alignment: .bottom, spacing: 6) {
-                            DotNumber(text: "9", size: 32)
-                            Text("средств").font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomAuraText)
-                                .padding(.bottom, -2)
-                        }
+                        DotNumber(text: "9", size: 32)
+                        Text("Косметичка").font(.app(size: 17, weight: .semibold))
+                            .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 8)
                     }
                     .frame(maxHeight: .infinity, alignment: .topLeading)
                 }
                 .frame(height: 150)
 
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("В поездку").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    Spacer(minLength: 0)
-                    HStack {
+                // r9: вместо белой «В поездку» — голубая аура «Все средства», как плитки Уход и Косметичка.
+                ShaderTile(shader: .sky, radius: 28, padding: 16) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Spacer()
-                        TravelOrb(size: 58)
+                        DotNumber(text: "33", size: 32)
+                        Text("Все средства").font(.app(size: 17, weight: .semibold))
+                            .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 8)
                     }
+                    .frame(maxHeight: .infinity, alignment: .topLeading)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .bloomCard(radius: 28, padding: 16)
                 .frame(height: 138)
             }
         }
         .frame(maxHeight: .infinity)
+    }
+}
+
+/// Спун (r9): тот же живой шар, что у приветствия на главной, — крупно, моргает и подпрыгивает;
+/// рядом — облачко с его первой фразой. С «Уменьшением движения» — неподвижен.
+private struct OnboardingSpoonMock: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Text("Привет! Я присмотрю за сроками")
+                .font(.app(size: 15, weight: .medium))
+                .foregroundStyle(Color.bloomInk)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .background(Color.white, in: Capsule())
+                .bloomCardShadow()
+                .overlay(alignment: .bottom) {
+                    // хвостик облачка
+                    Circle().fill(Color.white).frame(width: 12, height: 12).offset(x: 18, y: 12)
+                }
+                .padding(.bottom, 26)
+            MoodOrb(mood: .day, size: 150)
+            Ellipse()
+                .fill(Color(hex: 0x9B82FF).opacity(0.10))
+                .frame(width: 120, height: 14)
+                .blur(radius: 4)
+                .padding(.top, 2)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

@@ -58,7 +58,7 @@ struct NotificationsView: View {
                                         VStack(alignment: .leading, spacing: 0) {
                                             Text(item.0.displayName).font(.app(size: 17, weight: .semibold))
                                                 .foregroundStyle(Color.bloomInk).lineLimit(1)
-                                            Text("\(BloomFormat.dayMonth(item.1)), \(String(format: "%02d:00", item.0.reminderHour))")
+                                            Text("\(BloomFormat.dayMonthYear(item.1)), \(String(format: "%02d:00", item.0.reminderHour))")
                                                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                                         }
                                         Spacer(minLength: 8)
