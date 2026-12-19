@@ -520,4 +520,56 @@ final class ProductTests: XCTestCase {
             try? data.write(to: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("20-share-card.png"))
         }
     }
+
+    // MARK: 1.2 (19)
+
+    func testBrandSuggestionsMatchOnlyNameStart() {
+        func hit(_ name: String, _ q: String) -> Bool { Brand.suggestionMatches(Brand.key(for: name), query: Brand.key(for: q)) }
+        XCTAssertTrue(hit("Factology", "fac"))
+        XCTAssertTrue(hit("Factology", "FAC"))
+        XCTAssertFalse(hit("ART&FACT", "fac"), "Совпадение в середине названия не подсказываем")
+        XCTAssertTrue(hit("ART&FACT", "art"))
+        XCTAssertTrue(hit("Clé de Peau Beauté", "cle de"), "Без учёта диакритики")
+        XCTAssertFalse(hit("The Ordinary", "ordinary"))
+        XCTAssertFalse(hit("Factology", ""))
+    }
+
+    func testUsedOnClosedThenUnmarkRestoresClosed() {
+        let p = Product(name: "Крем")
+        p.state = .closed
+        XCTAssertTrue(p.usageWillOpen)
+        p.markUsed()
+        XCTAssertEqual(p.state, .open)
+        XCTAssertNotNil(p.openingDate)
+        XCTAssertTrue(p.usedToday)
+        p.unmarkUsed(on: .now)
+        XCTAssertEqual(p.state, .closed, "Вскрытие от случайной отметки откатывается")
+        XCTAssertNil(p.openingDate)
+        XCTAssertFalse(p.usedToday)
+
+        // Уже открытое: снятие отметки дату вскрытия не трогает.
+        let opened = Product(name: "Тонер")
+        opened.state = .open
+        let openedAt = Calendar.current.date(byAdding: .day, value: -10, to: .now)!
+        opened.openingDate = openedAt
+        XCTAssertFalse(opened.usageWillOpen)
+        opened.markUsed()
+        opened.unmarkUsed(on: .now)
+        XCTAssertEqual(opened.state, .open)
+        XCTAssertEqual(opened.openingDate, openedAt)
+    }
+
+    func testPermanentCareMarkAndBrowsTitle() {
+        let p = Product(name: "Тонер")
+        p.state = .open
+        p.openingDate = .now
+        XCTAssertFalse(ProductMark.permanent.isOn(p))
+        ProductMark.permanent.toggle(p)
+        XCTAssertEqual(p.state, .permanentCare)
+        XCTAssertTrue(p.activeMarks.contains(.permanent))
+        ProductMark.permanent.toggle(p)
+        XCTAssertEqual(p.state, .open)
+        XCTAssertEqual(ShelfSection(group: .care, area: .brows).shortTitle, "Брови и ресницы")
+        XCTAssertEqual(ShelfSection(group: .makeup, area: .brows).shortTitle, "Брови")
+    }
 }

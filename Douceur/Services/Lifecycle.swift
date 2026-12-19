@@ -491,10 +491,37 @@ extension Lifecycle {
 }
 
 extension Product {
+    /// «Использовала сегодня» с плашкой «Отменить»: отмена снимает отметку и откатывает вскрытие,
+    /// если его поставила эта отметка (1.2 (19): нажала случайно на закрытом — срок не портится).
+    @MainActor
+    func markUsedWithUndo() {
+        let log = usageLog, last = lastUsedAt, savedState = state, opened = openingDate
+        let anchor = reminderAnchorAt, openedDay = openedByUsageDay, before = stateBeforeUsageOpen
+        let wasOpen = state.impliesOpened
+        markUsed()
+        try? modelContext?.save()
+        if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        Haptics.soft()
+        let name = Lifecycle.short(displayName)
+        UndoCenter.shared.offer(wasOpen ? "«\(name)» — отмечено" : "«\(name)» открыто и отмечено") { [weak self] in
+            guard let self else { return }
+            self.usageLog = log
+            self.lastUsedAt = last
+            self.state = savedState
+            self.openingDate = opened
+            self.reminderAnchorAt = anchor
+            self.openedByUsageDay = openedDay
+            self.stateBeforeUsageOpen = before
+            try? self.modelContext?.save()
+            if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        }
+    }
+
     /// Снять отметку «Использовала» за день — с плашкой «Отменить» (вернёт отметку и время последнего использования).
     @MainActor
     func unmarkUsedWithUndo(on date: Date) {
         let log = usageLog, last = lastUsedAt, savedState = state, opened = openingDate
+        let openedDay = openedByUsageDay, before = stateBeforeUsageOpen
         unmarkUsed(on: date)
         try? modelContext?.save()
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
@@ -505,6 +532,8 @@ extension Product {
             self.lastUsedAt = last
             self.state = savedState
             self.openingDate = opened
+            self.openedByUsageDay = openedDay
+            self.stateBeforeUsageOpen = before
             try? self.modelContext?.save()
             if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
         }

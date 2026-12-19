@@ -3,6 +3,8 @@ import SwiftUI
 struct OptionalDatePicker: View {
     let title: String
     @Binding var date: Date?
+    /// Покупка и вскрытие — только в прошлом; срок годности — любая дата.
+    var upTo: Date? = nil
 
     private var enabled: Binding<Bool> {
         Binding(
@@ -22,7 +24,7 @@ struct OptionalDatePicker: View {
         }
         if date != nil {
             // Формат даты как везде в приложении: «19 дек. 2026».
-            BloomCompactDatePicker(title: title, selection: Binding(get: { date ?? .now }, set: { date = $0 }))
+            BloomCompactDatePicker(title: title, selection: Binding(get: { date ?? .now }, set: { date = $0 }), upTo: upTo)
         }
     }
 }
@@ -72,40 +74,82 @@ struct BloomDateRow: View {
     }
 }
 
-/// Компактный выбор даты с подписью в формате приложения («19 дек. 2026»), а не системным «19 дек. 2026 г.».
-/// Системный DatePicker лежит сверху почти прозрачным: нажатие открывает его обычный календарь.
+/// Компактный выбор даты с подписью в формате приложения («19 дек. 2026»).
+/// 1.2 (19): раньше поверх лежал почти прозрачный системный DatePicker — на устройстве нажатие
+/// до него не доходило, и дату нельзя было поменять. Теперь капсула — обычная кнопка,
+/// календарь открывается в отдельном листе.
 struct BloomCompactDatePicker: View {
     let title: String
     @Binding var selection: Date
     var range: ClosedRange<Date>? = nil
     var upTo: Date? = nil
+    @State private var showsCalendar = false
 
     var body: some View {
-        Text(BloomFormat.dayMonthShortYear(selection))
-            .font(.app(size: 15))
-            .foregroundStyle(Color.bloomInk)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 34)
-            .background(Color.bloomCanvas, in: Capsule())
-            .overlay {
-                picker
-                    .labelsHidden()
-                    .tint(Color.bloomInk)
-                    .environment(\.locale, Locale(identifier: "ru_RU"))
-                    .colorMultiply(.clear)
-                    .opacity(0.02)
-                    .accessibilityLabel(title)
+        Button { showsCalendar = true } label: {
+            Text(BloomFormat.dayMonthShortYear(selection))
+                .font(.app(size: 15))
+                .foregroundStyle(Color.bloomInk)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 34)
+                .background(Color.bloomCanvas, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(BloomFormat.dayMonthYear(selection))
+        .accessibilityHint("Открывает календарь")
+        .accessibilityIdentifier("date-capsule")
+        .sheet(isPresented: $showsCalendar) {
+            DateSheet(title: title, selection: $selection, range: range, upTo: upTo)
+        }
+    }
+}
+
+/// Лист с календарём: выбор любой допустимой даты и «Готово».
+private struct DateSheet: View {
+    let title: String
+    @Binding var selection: Date
+    var range: ClosedRange<Date>?
+    var upTo: Date?
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = Date()
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text(title).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Spacer()
+                Button("Готово") {
+                    selection = draft
+                    dismiss()
+                }
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .frame(minHeight: 44)
             }
-            .accessibilityElement(children: .contain)
+            .padding(.horizontal, 20)
+            .padding(.top, 14)
+            picker
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .tint(Color.bloomInk)
+                .environment(\.locale, Locale(identifier: "ru_RU"))
+                .padding(.horizontal, 12)
+            Spacer(minLength: 0)
+        }
+        .onAppear { draft = selection }
+        .presentationDetents([.height(470), .large])
+        .presentationDragIndicator(.visible)
     }
 
     @ViewBuilder private var picker: some View {
         if let upTo {
-            DatePicker(title, selection: $selection, in: ...upTo, displayedComponents: .date)
+            DatePicker(title, selection: $draft, in: ...max(upTo, draft), displayedComponents: .date)
         } else if let range {
-            DatePicker(title, selection: $selection, in: range, displayedComponents: .date)
+            DatePicker(title, selection: $draft, in: range, displayedComponents: .date)
         } else {
-            DatePicker(title, selection: $selection, displayedComponents: .date)
+            DatePicker(title, selection: $draft, displayedComponents: .date)
         }
     }
 }

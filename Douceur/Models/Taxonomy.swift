@@ -23,7 +23,8 @@ struct ShelfSection: Identifiable, Hashable {
     }
 
     /// Короткое название зоны внутри раздела: «Лицо», «Глаза», «Губы»…
-    var shortTitle: String { area.title }
+    /// 1.2 (19): в уходе зона бровей — «Брови и ресницы» (как внутри раздела).
+    var shortTitle: String { group == .care && area == .brows ? "Брови и ресницы" : area.title }
 
     var systemImage: String {
         switch (group, area) {

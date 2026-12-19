@@ -46,6 +46,7 @@ struct ProductDetailView: View {
     @State private var showsBadgesSheet = ProcessInfo.processInfo.arguments.contains("-card-open-badges")
 
     private enum Field { case location, note, volume, price, shop }
+    @State private var showsOpenConfirm = false
     private enum DateField: Hashable { case purchase, opening, expiry }
 
     /// Всё, от чего зависит напоминание: при изменении перепланируем.
@@ -358,7 +359,9 @@ struct ProductDetailView: View {
                 DragGesture(minimumDistance: 20)
                     .onChanged { g in
                         if sectionSwipe == nil {
-                            sectionSwipe = abs(g.translation.width) > abs(g.translation.height) * 1.4
+                            // Тянут ползунок оценки — разделы не листаем.
+                            sectionSwipe = !SliderGesture.isActive
+                                && abs(g.translation.width) > abs(g.translation.height) * 1.4
                                 && g.startLocation.x > 28
                         }
                         guard sectionSwipe == true else { return }
@@ -1270,8 +1273,9 @@ struct ProductDetailView: View {
             .buttonStyle(.plain)
             if editingDate == field {
                 HStack {
-                    BloomCompactDatePicker(title: "Дата",
-                                           selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }))
+                    BloomCompactDatePicker(title: title,
+                                           selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
+                                           upTo: field == .expiry ? nil : .now)
                     Spacer()
                     Button {
                         withAnimation(.snappy) {
@@ -1297,16 +1301,26 @@ struct ProductDetailView: View {
 
     private var usedTodayButton: some View {
         Button {
-            product.markUsed()
-            try? modelContext.save()
-            ExpiryReminders.shared.scheduleSoon(context: modelContext)
-            Haptics.soft()
+            // 1.2 (19): повторное нажатие снимает сегодняшнюю отметку; у «Нового» — сначала вопрос.
+            if product.usedToday {
+                product.unmarkUsedWithUndo(on: .now)
+            } else if product.usageWillOpen {
+                showsOpenConfirm = true
+            } else {
+                product.markUsedWithUndo()
+            }
         } label: {
             HStack(spacing: 8) {
                 // Ревью r10: галочка «Использовала» — лаймовая.
                 Image(systemName: "checkmark").foregroundStyle(Color.bloomLime)
                 Text(product.usedToday ? "Отмечено сегодня" : "Использовала сегодня")
             }
+        }
+        .confirmationDialog("Открыть сегодня и отметить?", isPresented: $showsOpenConfirm, titleVisibility: .visible) {
+            Button("Открыть и отметить") { product.markUsedWithUndo() }
+            Button("Не сейчас", role: .cancel) {}
+        } message: {
+            Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
         }
         .buttonStyle(BloomPrimaryButtonStyle())
         .padding(.horizontal, 24)
@@ -1315,7 +1329,7 @@ struct ProductDetailView: View {
         .background(
             LinearGradient(colors: [Color.bloomCanvas.opacity(0), Color.bloomCanvas], startPoint: .top, endPoint: .center)
         )
-        .accessibilityHint(product.usedToday ? "Уже отмечено сегодня" : "Отметить, что средство использовано сегодня")
+        .accessibilityHint(product.usedToday ? "Нажмите ещё раз, чтобы снять отметку" : "Отметить, что средство использовано сегодня")
     }
 
     // MARK: - Действия

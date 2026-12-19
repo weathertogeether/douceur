@@ -82,13 +82,15 @@ enum ShelfPhase: CaseIterable, Hashable {
 // MARK: Значки
 
 enum ProductMark: CaseIterable, Identifiable {
-    case favorite, gift, review, travel
+    /// 1.2 (19): «Постоянный уход» вернули значком (раньше был только в меню «…» → «Статус»).
+    case favorite, permanent, gift, review, travel
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .favorite: "Любимое"
+        case .permanent: "Постоянный уход"
         case .gift: "Подарок"
         case .review: "Обзор"
         case .travel: "В поездку"
@@ -98,6 +100,7 @@ enum ProductMark: CaseIterable, Identifiable {
     var longTitle: String {
         switch self {
         case .favorite: "Любимое"
+        case .permanent: "Постоянный уход"
         case .gift: "Подарок от бренда"
         case .review: "Сделать обзор"
         case .travel: "Беру в поездки"
@@ -107,6 +110,7 @@ enum ProductMark: CaseIterable, Identifiable {
     func icon(on: Bool) -> String {
         switch self {
         case .favorite: on ? "heart.fill" : "heart"
+        case .permanent: "repeat"
         case .gift: on ? "gift.fill" : "gift"
         case .review: on ? "video.fill" : "video"
         case .travel: "airplane"
@@ -116,6 +120,7 @@ enum ProductMark: CaseIterable, Identifiable {
     var palette: MarkPalette {
         switch self {
         case .favorite: .rose
+        case .permanent: .gold
         case .gift: .violet
         case .review: .blue
         case .travel: .sky
@@ -125,6 +130,7 @@ enum ProductMark: CaseIterable, Identifiable {
     func isOn(_ p: Product) -> Bool {
         switch self {
         case .favorite: p.isFavorite
+        case .permanent: p.state == .permanentCare
         case .gift: p.isBrandGift
         case .review: p.needsReview
         case .travel: p.isTravel
@@ -134,6 +140,12 @@ enum ProductMark: CaseIterable, Identifiable {
     func toggle(_ p: Product) {
         switch self {
         case .favorite: p.isFavorite.toggle()
+        case .permanent:
+            if p.state == .permanentCare {
+                p.changeState(to: p.openingDate != nil ? .open : .closed)
+            } else if p.isOnShelf {
+                p.changeState(to: .permanentCare)
+            }
         case .gift: p.isBrandGift.toggle()
         case .review: p.needsReview.toggle()
         case .travel: p.isTravel.toggle()

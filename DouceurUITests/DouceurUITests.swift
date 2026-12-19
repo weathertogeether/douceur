@@ -109,7 +109,8 @@ final class DouceurUITests: XCTestCase {
         card.press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Беру в поездки"].waitForExistence(timeout: 5)
                       || app.buttons["Не беру в поездки"].exists)
-        XCTAssertTrue(app.buttons["Использовала сегодня"].exists || app.buttons["Сегодня уже отмечено"].exists)
+        XCTAssertTrue(app.buttons["Использовала сегодня"].exists || app.buttons["Снять отметку за сегодня"].exists
+                      || app.buttons["Открыть и отметить сегодня"].exists)
         // Только для снимка меню: TEST_RUNNER_HOLD_MENU=1 — держим меню открытым.
         if ProcessInfo.processInfo.environment["HOLD_MENU"] != nil { sleep(40) }
         app.buttons["Удалить"].firstMatch.tap()
@@ -284,6 +285,94 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Профиль"].waitForExistence(timeout: 5))
         app.buttons["Полка"].firstMatch.tap()
         XCTAssertTrue(search.waitForExistence(timeout: 5))
+    }
+
+    // MARK: 1.2 (19)
+
+    /// «Использовала» на закрытом: спрашиваем; отмена плашкой и повторным нажатием откатывает вскрытие.
+    @MainActor
+    func testUsedOnClosedAsksAndCanBeUndone() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream"])
+        let used = app.buttons["Использовала сегодня"]
+        XCTAssertTrue(used.waitForExistence(timeout: 30))
+        used.tap()
+        let confirm = app.buttons["Открыть и отметить"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "У закрытого средства — вопрос")
+        confirm.tap()
+        let marked = app.buttons["Отмечено сегодня"]
+        XCTAssertTrue(marked.waitForExistence(timeout: 5))
+        // Плашка «Отменить» возвращает как было.
+        let undo = app.buttons["Отменить"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(used.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Не вскрыта"].waitForExistence(timeout: 3))
+        // Ещё раз отметить и снять повторным нажатием.
+        used.tap()
+        app.buttons["Открыть и отметить"].tap()
+        XCTAssertTrue(marked.waitForExistence(timeout: 5))
+        marked.tap()
+        XCTAssertTrue(used.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Не вскрыта"].waitForExistence(timeout: 3))
+    }
+
+    /// Дата покупки в карточке меняется на прошлую через календарь.
+    @MainActor
+    func testPurchaseDateCanBeSetInPast() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream"])
+        let datesTab = app.buttons["Сроки"].firstMatch
+        XCTAssertTrue(datesTab.waitForExistence(timeout: 30))
+        datesTab.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Дата покупки'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        row.tap()
+        let capsule = app.buttons["date-capsule"].firstMatch
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5))
+        let before = capsule.value as? String
+        capsule.tap()
+        let previous = app.buttons.matching(NSPredicate(format: "label IN {'Предыдущий месяц', 'Previous Month'}")).firstMatch
+        XCTAssertTrue(previous.waitForExistence(timeout: 5), "Открылся календарь")
+        previous.tap()
+        let day = app.datePickers.buttons.matching(NSPredicate(format: "label CONTAINS '15'")).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: 5))
+        day.tap()
+        app.buttons["Готово"].tap()
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5))
+        let after = capsule.value as? String
+        XCTAssertNotEqual(before, after, "Дата поменялась")
+        XCTAssertTrue(after?.contains("15") ?? false)
+    }
+
+    /// Вертикальный свайп по ползунку оценки прокручивает страницу и не меняет оценку.
+    @MainActor
+    func testVerticalSwipeOnMetricSliderScrolls() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Energy Ampoule"])
+        let tab = app.buttons["Оценка"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30))
+        tab.tap()
+        let slider = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Увлажн'")).firstMatch
+        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        // Поднимаем ползунок к середине экрана (свайп слева, не по ползунку; с остановкой, без инерции).
+        let lift = max(slider.frame.midY - 450, 0)
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.7))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -lift)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        sleep(1)
+        XCTAssertTrue((250...700).contains(slider.frame.midY), "Ползунок на экране: \(slider.frame)")
+        // Горизонтальное перетаскивание меняет оценку.
+        let before = slider.value as? String
+        let right = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85))
+        right.press(forDuration: 0.05, thenDragTo: right.withOffset(CGVector(dx: -180, dy: 0)))
+        sleep(1)
+        let value = slider.value as? String
+        XCTAssertNotEqual(value, before, "Горизонтальный жест меняет оценку")
+        // Вертикальный свайп по ползунку прокручивает страницу, оценка та же.
+        let y = slider.frame.minY
+        let start = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: -260)))
+        sleep(1)
+        XCTAssertLessThan(slider.frame.minY, y - 80, "Страница прокрутилась")
+        XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
     }
 
     @MainActor

@@ -38,13 +38,17 @@ struct ProductContextMenu: ViewModifier {
                     save()
                 }
                 if product.isOnShelf {
-                    Button(product.usedToday ? "Сегодня уже отмечено" : "Использовала сегодня",
-                           systemImage: "checkmark.circle") {
-                        product.markUsed()
-                        save()
-                        ExpiryReminders.shared.scheduleSoon(context: modelContext)
+                    // 1.2 (19): отметку можно снять; у «Нового» подпись прямо говорит, что оно откроется.
+                    if product.usedToday {
+                        Button("Снять отметку за сегодня", systemImage: "arrow.uturn.backward.circle") {
+                            product.unmarkUsedWithUndo(on: .now)
+                        }
+                    } else {
+                        Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Использовала сегодня",
+                               systemImage: "checkmark.circle") {
+                            product.markUsedWithUndo()
+                        }
                     }
-                    .disabled(product.usedToday)
                 }
                 Divider()
                 Button("Удалить", systemImage: "trash", role: .destructive) {

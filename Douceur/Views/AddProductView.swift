@@ -377,7 +377,7 @@ struct AddProductView: View {
                     Color.clear.frame(width: 44, height: 44)
                 }
 
-                BloomTitle(title: "Как оно называется?")
+                BloomTitle(title: "Как называется?")
                     .padding(.top, 4)
 
                 HStack(spacing: 12) {
@@ -546,11 +546,9 @@ struct AddProductView: View {
     private var matchingBrands: [Brand] {
         let query = Brand.key(for: trimmedBrand)
         guard !query.isEmpty else { return [] }
-        let hits = brands.filter { $0.key.contains(query) }
+        let hits = brands.filter { Brand.suggestionMatches($0.key, query: query) }
         return hits.sorted { a, b in
             if a.isFavorite != b.isFavorite { return a.isFavorite }
-            let ap = a.key.hasPrefix(query), bp = b.key.hasPrefix(query)
-            if ap != bp { return ap }
             let ac = productCount(for: a), bc = productCount(for: b)
             if ac != bc { return ac > bc }
             return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
@@ -739,8 +737,9 @@ struct AddProductView: View {
 
     private func dateEditorPicker(date: Binding<Date?>, clearTitle: String) -> some View {
         HStack {
-            BloomCompactDatePicker(title: "Дата",
-                                   selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }))
+            BloomCompactDatePicker(title: editingDate == .opened ? "Дата вскрытия" : "Годен до",
+                                   selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
+                                   upTo: editingDate == .opened ? .now : nil)
             Spacer()
             Button {
                 withAnimation(.snappy) {
@@ -843,7 +842,7 @@ struct AddProductView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
-                        OptionalDatePicker(title: "Дата покупки / получения", date: $purchaseDate)
+                        OptionalDatePicker(title: "Дата покупки / получения", date: $purchaseDate, upTo: .now)
                     }
                     .font(.app(size: 15))
 

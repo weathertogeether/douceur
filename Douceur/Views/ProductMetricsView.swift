@@ -138,7 +138,6 @@ struct MetricSliderRow: View {
     let onChange: (Int?) -> Void
 
     @State private var dragValue: Double?
-    @State private var horizontalDrag: Bool?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var shown: Int? { dragValue.map { Int($0.rounded()) } ?? percent }
@@ -254,28 +253,26 @@ struct MetricSliderRow: View {
                     .opacity(shown == nil ? 0.75 : 1)
             }
             .frame(height: 30)
-            .contentShape(Rectangle())
-            // Касание ставит значение; перетаскивание — только горизонтальное, вертикальный свайп остаётся прокрутке.
-            .onTapGesture(coordinateSpace: .local) { location in
-                onChange(value(at: location.x, width: width, thumb: thumb))
-                UISelectionFeedbackGenerator().selectionChanged()
-            }
-            .gesture(
-                DragGesture(minimumDistance: 8)
-                    .onChanged { g in
-                        if horizontalDrag == nil { horizontalDrag = abs(g.translation.width) > abs(g.translation.height) }
-                        guard horizontalDrag == true else { return }
-                        let stepped = Double(value(at: g.location.x, width: width, thumb: thumb))
+            // 1.2 (19): жесты — через UIKit. Перетаскивание начинается только если палец пошёл вбок;
+            // вертикальный свайп по ползунку отдаётся прокрутке страницы (раньше SwiftUI-жест её съедал).
+            .overlay {
+                HorizontalPanArea(
+                    onTap: { x in
+                        onChange(value(at: x, width: width, thumb: thumb))
+                        UISelectionFeedbackGenerator().selectionChanged()
+                    },
+                    onChanged: { x in
+                        let stepped = Double(value(at: x, width: width, thumb: thumb))
                         if dragValue != stepped { UISelectionFeedbackGenerator().selectionChanged() }
                         dragValue = stepped
-                    }
-                    .onEnded { _ in
-                        if horizontalDrag == true, let dragValue { onChange(Int(dragValue)) }
+                    },
+                    onEnded: {
+                        if let dragValue { onChange(Int(dragValue)) }
                         if isGreat { Haptics.soft() }
                         dragValue = nil
-                        horizontalDrag = nil
                     }
-            )
+                )
+            }
         }
         .frame(height: 30)
     }
@@ -375,6 +372,67 @@ struct RatingStars: View {
             case .increment: onChange(min(value + 1, 5))
             case .decrement: onChange(max(value - 1, 0))
             @unknown default: break
+            }
+        }
+    }
+}
+
+
+/// Идёт ли сейчас перетаскивание ползунка: свайп разделов карточки в это время не начинается.
+enum SliderGesture {
+    @MainActor static var isActive = false
+}
+
+/// Прозрачная зона для ползунка: касание и горизонтальное перетаскивание.
+/// Вертикальный жест не начинается (`gestureRecognizerShouldBegin` = false) — его забирает прокрутка.
+struct HorizontalPanArea: UIViewRepresentable {
+    var onTap: (CGFloat) -> Void
+    var onChanged: (CGFloat) -> Void
+    var onEnded: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.isAccessibilityElement = false
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pan(_:)))
+        pan.delegate = context.coordinator
+        view.addGestureRecognizer(pan)
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
+        view.addGestureRecognizer(tap)
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) { context.coordinator.parent = self }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var parent: HorizontalPanArea
+        init(_ parent: HorizontalPanArea) { self.parent = parent }
+
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            let t = pan.translation(in: pan.view)
+            let dx = max(abs(v.x), abs(t.x) * 10), dy = max(abs(v.y), abs(t.y) * 10)
+            return dx > dy
+        }
+
+        @MainActor @objc func tap(_ g: UITapGestureRecognizer) {
+            parent.onTap(g.location(in: g.view).x)
+        }
+
+        @MainActor @objc func pan(_ g: UIPanGestureRecognizer) {
+            switch g.state {
+            case .began:
+                SliderGesture.isActive = true
+                parent.onChanged(g.location(in: g.view).x)
+            case .changed:
+                parent.onChanged(g.location(in: g.view).x)
+            case .ended, .cancelled, .failed:
+                SliderGesture.isActive = false
+                parent.onEnded()
+            default: break
             }
         }
     }

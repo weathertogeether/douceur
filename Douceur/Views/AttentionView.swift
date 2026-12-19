@@ -464,6 +464,7 @@ private enum QuickPick: String, Identifiable {
 private struct ProductPickSheet: View {
     let kind: QuickPick
     let products: [Product]
+    @State private var confirmOpen: Product?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
@@ -510,6 +511,18 @@ private struct ProductPickSheet: View {
                 .padding(.vertical, 8)
             }
             .background { BloomBackground() }
+            .confirmationDialog("Открыть сегодня и отметить?",
+                                isPresented: Binding(get: { confirmOpen != nil }, set: { if !$0 { confirmOpen = nil } }),
+                                titleVisibility: .visible, presenting: confirmOpen) { p in
+                Button("Открыть и отметить") {
+                    p.markUsedWithUndo()
+                    confirmOpen = nil
+                    dismiss()
+                }
+                Button("Не сейчас", role: .cancel) { confirmOpen = nil }
+            } message: { _ in
+                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
+            }
             .navigationTitle(kind == .used ? "Использовала" : "Закончилось")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -526,11 +539,12 @@ private struct ProductPickSheet: View {
             // Вопрос QA 2: повторное нажатие на отмеченное — снять сегодняшнюю отметку (с плашкой «Отменить»).
             if p.usedToday {
                 p.unmarkUsedWithUndo(on: .now)
+            } else if p.usageWillOpen {
+                // 1.2 (19): «Новое» — сначала вопрос, иначе срок посчитается от случайного нажатия.
+                confirmOpen = p
+                return
             } else {
-                p.markUsed()
-                try? modelContext.save()
-                ExpiryReminders.shared.scheduleSoon(context: modelContext)
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                p.markUsedWithUndo()
             }
         case .finished:
             // «Закончилось» → «Обновить»: купить снова одним нажатием, иначе через срок — в архив.

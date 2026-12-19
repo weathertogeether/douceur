@@ -83,6 +83,10 @@ final class Product {
     var photoPaletteHex: [String] = []
     /// Статус до включения «Тестирую» (чтобы вернуть «Постоянный уход» после выключения).
     var stateBeforeTesting: String = ""
+    /// 1.2 (19): день, когда отметка «Использовала» вскрыла средство, и статус до этого.
+    /// Сняли отметку за этот день — вскрытие откатывается (средство снова «Новое»).
+    var openedByUsageDay: Date? = nil
+    var stateBeforeUsageOpen: String = ""
 
     @Relationship(deleteRule: .cascade, inverse: \ProductMetric.product)
     var metricRatings: [ProductMetric]? = []
@@ -248,6 +252,8 @@ extension Product {
     func markUsed(_ date: Date = .now) {
         // Решение основательницы: отметили «Новое» — значит, вскрыли: «Открыто», дата вскрытия — сегодня.
         if state.isActive, !state.impliesOpened {
+            openedByUsageDay = Calendar.current.startOfDay(for: date)
+            stateBeforeUsageOpen = state.rawValue
             setOpened(true, date: date)
             // QA V15: вскрыли — срок мог измениться; напоминание считаем от этого момента.
             reminderAnchorAt = date
@@ -264,6 +270,14 @@ extension Product {
         if let last = lastUsedAt, Calendar.current.isDate(last, inSameDayAs: day) {
             lastUsedAt = usageLog.max()
         }
+        // 1.2 (19): вскрытие поставила именно эта отметка — откатываем его (дата вскрытия и статус).
+        if let openedDay = openedByUsageDay, Calendar.current.isDate(openedDay, inSameDayAs: day) {
+            if let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) { openingDate = nil }
+            if state == .open { state = ProductState(rawValue: stateBeforeUsageOpen) ?? .closed }
+            openedByUsageDay = nil
+            stateBeforeUsageOpen = ""
+            return
+        }
         // Решение по вопросу QA 1: эта отметка перевела «Новое» в «Открыто», а других отметок нет —
         // возвращаем «Новое» и убираем дату вскрытия, которую она поставила.
         if usageLog.isEmpty, state == .open, let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) {
@@ -271,6 +285,9 @@ extension Product {
             state = .closed
         }
     }
+
+    /// Отметка «Использовала» вскроет средство (оно «Новое»): спрашиваем «Открыть сегодня и отметить?».
+    var usageWillOpen: Bool { state.isActive && !state.impliesOpened }
 
     func wasUsed(on date: Date) -> Bool {
         let day = Calendar.current.startOfDay(for: date)
