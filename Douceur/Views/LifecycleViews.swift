@@ -172,8 +172,7 @@ struct BuyAgainSheet: View {
                 HStack {
                     Text("Дата покупки").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer()
-                    DatePicker("Дата покупки", selection: $purchaseDate, in: ...Date.now, displayedComponents: .date)
-                        .labelsHidden().tint(Color.bloomInk)
+                    BloomCompactDatePicker(title: "Дата покупки", selection: $purchaseDate, upTo: .now)
                 }
                 .frame(minHeight: 54)
                 Rectangle().fill(Color.bloomLine).frame(height: 1)
@@ -181,8 +180,7 @@ struct BuyAgainSheet: View {
                     Text("Годен до").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer()
                     if let expiryBinding {
-                        DatePicker("Годен до", selection: expiryBinding, displayedComponents: .date)
-                            .labelsHidden().tint(Color.bloomInk)
+                        BloomCompactDatePicker(title: "Годен до", selection: expiryBinding)
                         Button { withAnimation(.snappy) { expiry = nil } } label: {
                             Image(systemName: "xmark").font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Color.bloomMuted)
@@ -221,7 +219,7 @@ struct BuyAgainSheet: View {
                         } label: {
                             HStack(spacing: 3) {
                                 Text(Lifecycle.symbol(for: currency)).font(.app(size: 15, weight: .semibold))
-                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
                             }
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 10)
@@ -608,7 +606,8 @@ struct UndoToast: View {
                         .foregroundStyle(Color.bloomLime, Color.bloomInk)
                         .accessibilityHidden(true)
                     Text(item.message).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(2).minimumScaleFactor(0.9)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
                         Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -683,6 +682,7 @@ struct BadgeChip: View {
             HStack(spacing: 6) {
                 Image(systemName: icon).font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(isOn ? Color(hex: 0x2A2530) : Color.bloomChevron)
+                    .accessibilityHidden(true)
                 Text(title).font(.app(size: 15, weight: isOn ? .semibold : .regular))
                     .foregroundStyle(isOn ? Color.bloomInk : Color.bloomMuted)
             }

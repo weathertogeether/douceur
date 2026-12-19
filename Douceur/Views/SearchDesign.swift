@@ -92,11 +92,39 @@ struct SearchScreen: View {
         .sorted { $0.name < $1.name }
     }
 
+    /// Бренды по запросу: сначала те, что на полке, потом любимые, потом начинающиеся с запроса.
+    /// Справочник большой (~2000), поэтому рисуем первые `brandPreview`, остальные — по «Показать все».
     private var brandResults: [(String, Int)] {
         guard !trimmed.isEmpty else { return [] }
-        let names = Set(brands.map(\.name) + products.map(\.brand)).filter { !$0.isEmpty && $0.lowercased().contains(trimmed) }
-        return names.sorted().map { name in (name, products.filter { $0.brand == name && $0.state.isActive }.count) }
+        var onShelf: [String: Int] = [:]
+        for p in products where p.state.isActive && !p.brand.isEmpty { onShelf[p.brand, default: 0] += 1 }
+        var favorites = Set<String>()
+        var seen = Set<String>()
+        var names: [String] = []
+        for b in brands where b.name.lowercased().contains(trimmed) {
+            if b.isFavorite { favorites.insert(b.name) }
+            if seen.insert(b.name.lowercased()).inserted { names.append(b.name) }
+        }
+        for p in products where !p.brand.isEmpty && p.brand.lowercased().contains(trimmed) {
+            if seen.insert(p.brand.lowercased()).inserted { names.append(p.brand) }
+        }
+        func rank(_ n: String) -> Int {
+            if onShelf[n] != nil { return 0 }
+            if favorites.contains(n) { return 1 }
+            return n.lowercased().hasPrefix(trimmed) ? 2 : 3
+        }
+        let ranked: [(name: String, rank: Int)] = names.map { (name: $0, rank: rank($0)) }
+        let sorted = ranked.sorted { (l: (name: String, rank: Int), r: (name: String, rank: Int)) -> Bool in
+            if l.rank != r.rank { return l.rank < r.rank }
+            return l.name.localizedCaseInsensitiveCompare(r.name) == .orderedAscending
+        }
+        return sorted.map { item -> (String, Int) in (item.name, onShelf[item.name] ?? 0) }
     }
+
+    private static let brandPreview = 8
+    @State private var showsAllBrands = false
+
+    private enum SearchRoute: Hashable { case brand(String) }
 
     var body: some View {
         ZStack {
@@ -115,6 +143,15 @@ struct SearchScreen: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .top, spacing: 0) { searchBar }
         }
+        // Экраны строятся только при переходе, а не для каждой строки результатов.
+        .navigationDestination(for: Product.self) { ProductDetailView(product: $0) }
+        .navigationDestination(for: SearchRoute.self) { route in
+            switch route {
+            case .brand(let name):
+                ProductListView(title: name, products: products.filter { $0.brand == name && $0.state.isActive }, brand: name)
+            }
+        }
+        .onChange(of: trimmed) { _, _ in showsAllBrands = false }
         .onAppear {
             if !ProcessInfo.processInfo.arguments.contains("-search-no-focus") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { focused = true }
@@ -320,10 +357,10 @@ struct SearchScreen: View {
         } else {
             if !found.isEmpty {
                 sectionTitle("Средства", count: found.count).padding(.top, 20)
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(Array(found.enumerated()), id: \.element.id) { i, p in
                         if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
-                        NavigationLink(destination: ProductDetailView(product: p)) {
+                        NavigationLink(value: p) {
                             BloomProductLine(product: p)
                         }
                         .buttonStyle(.plain)
@@ -338,13 +375,11 @@ struct SearchScreen: View {
             }
             if !foundBrands.isEmpty {
                 sectionTitle("Бренды", count: foundBrands.count).padding(.top, 22)
-                VStack(spacing: 0) {
-                    ForEach(Array(foundBrands.enumerated()), id: \.element.0) { i, b in
+                let shown = showsAllBrands ? foundBrands : Array(foundBrands.prefix(Self.brandPreview))
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(shown.enumerated()), id: \.element.0) { i, b in
                         if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1).padding(.leading, 52) }
-                        NavigationLink(destination: ProductListView(
-                            title: b.0,
-                            products: products.filter { $0.brand == b.0 && $0.state.isActive },
-                            brand: b.0)) {
+                        NavigationLink(value: SearchRoute.brand(b.0)) {
                         HStack(spacing: 12) {
                             Text(String(b.0.prefix(1)).uppercased())
                                 .font(.app(size: 17, weight: .semibold))
@@ -353,6 +388,7 @@ struct SearchScreen: View {
                                 .background(BloomTint.stable(for: b.0).soft, in: Circle())
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(b.0).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                    .lineLimit(2).minimumScaleFactor(0.8)
                                 Text(b.1 == 0 ? "Нет на полке" : "На полке: \(BloomFormat.products(b.1))")
                                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             }
@@ -365,6 +401,22 @@ struct SearchScreen: View {
                         }
                         .buttonStyle(.plain)
                         .simultaneousGesture(TapGesture().onEnded { remember(query) })
+                    }
+                    if !showsAllBrands && foundBrands.count > Self.brandPreview {
+                        Rectangle().fill(Color.bloomLine).frame(height: 1)
+                        Button { withAnimation(.snappy) { showsAllBrands = true } } label: {
+                            HStack {
+                                Text("Показать все (\(foundBrands.count))")
+                                    .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                Spacer()
+                                Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(Color.bloomChevron)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(minHeight: 52)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 16)

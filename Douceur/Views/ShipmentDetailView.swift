@@ -50,7 +50,7 @@ struct ShipmentDetailView: View {
                             } label: {
                                 HStack(spacing: 4) {
                                     Text(shipment.status.title).font(.app(size: 15))
-                                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
                                 }
                                 .foregroundStyle(Color.bloomInk)
                             }

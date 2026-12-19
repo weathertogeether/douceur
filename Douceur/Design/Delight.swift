@@ -94,6 +94,7 @@ struct CelebrationOverlay: View {
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(Color.appViolet)
                             .symbolEffect(.bounce, value: item.id)
+                            .accessibilityHidden(true)
                             .frame(width: 44, height: 44)
                             .background(Color.appLavender, in: Circle())
                     }

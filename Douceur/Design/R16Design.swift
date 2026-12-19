@@ -21,9 +21,9 @@ struct PhaseTrack: View {
                     withAnimation(.spring(response: 0.38, dampingFraction: 0.8)) { selection = phase }
                 } label: {
                     HStack(spacing: 4) {
-                        if on && !compact { Image(systemName: phase.icon).font(.system(size: 11, weight: .bold)) }
+                        if on && !compact { Image(systemName: phase.icon).font(.system(size: 11, weight: .bold)).accessibilityHidden(true) }
                         Text(phase.title).font(.app(size: compact ? 14 : 15, weight: on ? .semibold : .medium))
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .padding(.horizontal, 2)
                     .foregroundStyle(on ? phase.palette.ink : Color.bloomMuted)
@@ -53,7 +53,7 @@ struct BadgesButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 // Коротко: значок метки и число — чтобы «Закончилось» в статусе помещалось целиком.
-                Image(systemName: count > 0 ? "tag.fill" : "tag").font(.system(size: 14, weight: .semibold))
+                Image(systemName: count > 0 ? "tag.fill" : "tag").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
                     .foregroundStyle(Color(hex: 0x6A4FD6))
                 if count == 0 { Image(systemName: "plus").font(.system(size: 11, weight: .bold)) }
                 if count > 0 {
@@ -91,6 +91,7 @@ struct PhotoMarksRow: View {
                     .frame(width: 34, height: 34)
                     .background(Color(hex: 0xEFEAFF), in: Circle())
                     .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                    .accessibilityHidden(true)
             }
         }
         .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 6, y: 2)
@@ -271,6 +272,7 @@ struct BadgesSheet: View {
     private func customRow(_ badge: CustomBadge) -> some View {
         HStack(spacing: 12) {
             Image(systemName: badge.systemImage)
+                .accessibilityHidden(true)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Color(hex: 0x6A4FD6))
                 .frame(width: 36, height: 36)

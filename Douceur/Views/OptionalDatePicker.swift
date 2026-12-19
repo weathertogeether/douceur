@@ -21,18 +21,8 @@ struct OptionalDatePicker: View {
             Toggle(title, isOn: enabled).toggleStyle(InkToggleStyle()).labelsHidden()
         }
         if date != nil {
-            DatePicker(
-                "Дата",
-                selection: Binding(
-                    get: { date ?? .now },
-                    set: { date = $0 }
-                ),
-                displayedComponents: .date
-            )
-            .labelsHidden()
-            .tint(Color.bloomInk)
-            // Формат даты как везде в приложении, а не «18.12.2026».
-            .environment(\.locale, Locale(identifier: "ru_RU"))
+            // Формат даты как везде в приложении: «19 дек. 2026».
+            BloomCompactDatePicker(title: title, selection: Binding(get: { date ?? .now }, set: { date = $0 }))
         }
     }
 }
@@ -78,6 +68,44 @@ struct BloomDateRow: View {
                     .padding(.bottom, 12)
                 }
             }
+        }
+    }
+}
+
+/// Компактный выбор даты с подписью в формате приложения («19 дек. 2026»), а не системным «19 дек. 2026 г.».
+/// Системный DatePicker лежит сверху почти прозрачным: нажатие открывает его обычный календарь.
+struct BloomCompactDatePicker: View {
+    let title: String
+    @Binding var selection: Date
+    var range: ClosedRange<Date>? = nil
+    var upTo: Date? = nil
+
+    var body: some View {
+        Text(BloomFormat.dayMonthShortYear(selection))
+            .font(.app(size: 15))
+            .foregroundStyle(Color.bloomInk)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 34)
+            .background(Color.bloomCanvas, in: Capsule())
+            .overlay {
+                picker
+                    .labelsHidden()
+                    .tint(Color.bloomInk)
+                    .environment(\.locale, Locale(identifier: "ru_RU"))
+                    .colorMultiply(.clear)
+                    .opacity(0.02)
+                    .accessibilityLabel(title)
+            }
+            .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var picker: some View {
+        if let upTo {
+            DatePicker(title, selection: $selection, in: ...upTo, displayedComponents: .date)
+        } else if let range {
+            DatePicker(title, selection: $selection, in: range, displayedComponents: .date)
+        } else {
+            DatePicker(title, selection: $selection, displayedComponents: .date)
         }
     }
 }

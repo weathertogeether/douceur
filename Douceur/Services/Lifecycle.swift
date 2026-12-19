@@ -178,6 +178,11 @@ extension Product {
 }
 
 enum Lifecycle {
+    /// Название для плашки «Отменить»: длинное сокращаем, чтобы было видно, куда ушло средство (QA W3).
+    static func short(_ name: String, limit: Int = 22) -> String {
+        name.count <= limit ? name : String(name.prefix(limit - 1)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
     /// Ключ настройки «Сколько держать в „Обновить“» (дни; 0 — не убирать). Настройка — Pro.
     static let refillDaysKey = "refill-days"
     static let refillOptions: [Int] = [14, 30, 90, 0]
@@ -360,7 +365,7 @@ extension Product {
         let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
         markFinished()
         Haptics.success()
-        UndoCenter.shared.offer("«\(displayName)» — в «Пора обновить»",
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в «Пора обновить»",
                                 undo: { [weak self] in self?.restore(snap) },
                                 onExpire: onKept)
     }
@@ -371,7 +376,7 @@ extension Product {
         let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
         state = .archived
         finishedAt = .now
-        UndoCenter.shared.offer("«\(displayName)» — в архиве") { [weak self] in self?.restore(snap) }
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
     }
 
     /// «Выбросила» с возможностью отменить.
@@ -380,7 +385,7 @@ extension Product {
         let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
         markDiscarded()
         Haptics.success()
-        UndoCenter.shared.offer("«\(displayName)» — в архиве") { [weak self] in self?.restore(snap) }
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
     }
 
     private func restore(_ snap: LifecycleSnapshot) {
@@ -445,7 +450,7 @@ extension Lifecycle {
         let pending = delete(product, context: context)
         ExpiryReminders.shared.scheduleSoon(context: context)
         Haptics.warning()
-        UndoCenter.shared.offer("«\(name)» удалено") {
+        UndoCenter.shared.offer("«\(Lifecycle.short(name))» удалено") {
             pending.undo()
             ExpiryReminders.shared.scheduleSoon(context: context)
         }

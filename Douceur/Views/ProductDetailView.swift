@@ -34,6 +34,7 @@ struct ProductDetailView: View {
     @State private var volumeText = ""
     @AppStorage(CardColorMode.storageKey) private var colorMode = CardColorMode.standard.rawValue
     @FocusState private var focusedField: Field?
+    @Environment(\.dynamicTypeSize) private var typeSize
     // r15: закреплённая шапка и крупное фото.
     @State private var scrollY: CGFloat = 0
     @State private var scrollBaseline: CGFloat?
@@ -104,11 +105,17 @@ struct ProductDetailView: View {
                     // r14 (вариант B): белый блок «Статус и значки» сразу под названием.
                     // r16 (вариант а): значки — кружками на фото; под фото дорожка статуса и кнопка «Значки».
                     if product.isOnShelf {
-                        HStack(spacing: 8) {
+                        // Крупный шрифт: кнопка «Значки» уходит под дорожку, чтобы «Закончилось» не обрезалось (QA W4).
+                        let stack = typeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8))
+                            : AnyLayout(HStackLayout(spacing: 8))
+                        stack {
                             PhaseTrack(selection: shelfPhase, compact: true)
+                                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             BadgesButton(count: product.activeMarks.count + product.customBadgeIDs.count) {
                                 showsBadgesSheet = true
                             }
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         }
                     } else { lifecycleCard }
                     Section {
@@ -194,11 +201,17 @@ struct ProductDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .hidesBloomTabBar()
+        // Цену могли поменять не в поле (лист «Купила снова»): поле показывает то, что в средстве (QA W2).
+        // Модификатор на всём экране: страница «Покупка» в этот момент может быть не построена.
+        .onChange(of: product.price) { _, price in
+            guard Self.number(priceText) != price else { return }
+            priceText = Self.priceString(price)
+        }
         .onAppear {
             renderShareImage()
             // Старые фото без посчитанных цветов — считаем один раз.
             if product.photoData != nil, product.photoPaletteHex.isEmpty { product.refreshPhotoPalette() }
-            priceText = product.price.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) } ?? ""
+            priceText = Self.priceString(product.price)
             volumeText = product.volumeValue.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...1))) } ?? ""
             if ProcessInfo.processInfo.arguments.contains("-open-buy-again"), !product.isOnShelf { showsBuyAgain = true }
             if ProcessInfo.processInfo.arguments.contains("-card-open-packs") { showsPacks = true }
@@ -754,7 +767,7 @@ struct ProductDetailView: View {
                 } label: {
                     HStack(spacing: 3) {
                         Text(product.volumeUnit).font(.app(size: 15, weight: .semibold))
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
                     }
                     .foregroundStyle(Color.bloomInk)
                     .padding(.horizontal, 10)
@@ -778,6 +791,7 @@ struct ProductDetailView: View {
                         product.price = Self.number(text)
                         if product.currencyCode.isEmpty { product.currencyCode = Lifecycle.defaultCurrency }
                     }
+
                     .accessibilityLabel("Цена")
                 // Своя валюта у каждого средства; выбранная становится валютой по умолчанию для следующих.
                 Menu {
@@ -787,7 +801,7 @@ struct ProductDetailView: View {
                 } label: {
                     HStack(spacing: 3) {
                         Text(currencySymbol).font(.app(size: 15, weight: .semibold))
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
                     }
                     .foregroundStyle(Color.bloomInk)
                     .padding(.horizontal, 10)
@@ -823,6 +837,10 @@ struct ProductDetailView: View {
             product.currencyCode = code
             Lifecycle.rememberCurrency(code)
         })
+    }
+
+    static func priceString(_ price: Double?) -> String {
+        price.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) } ?? ""
     }
 
     static func number(_ text: String) -> Double? {
@@ -1201,8 +1219,7 @@ struct ProductDetailView: View {
         guard product.reminderEnabled else { return "Выкл" }
         guard product.effectiveExpiry != nil else { return "Нет срока" }
         guard let date = ExpiryReminders.fireDate(for: product) else { return "Срок прошёл" }
-        let time = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Locale(identifier: "ru_RU")))
-        return "\(BloomFormat.dayMonthShortYear(date)), \(time)"
+        return BloomFormat.dateTime(date)
     }
 
     // MARK: - Сроки и даты (функции старого экрана)
@@ -1256,10 +1273,8 @@ struct ProductDetailView: View {
             .buttonStyle(.plain)
             if editingDate == field {
                 HStack {
-                    DatePicker("Дата", selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
-                               displayedComponents: .date)
-                        .labelsHidden()
-                        .tint(Color.bloomInk)
+                    BloomCompactDatePicker(title: "Дата",
+                                           selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }))
                     Spacer()
                     Button {
                         withAnimation(.snappy) {

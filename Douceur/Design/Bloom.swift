@@ -375,15 +375,16 @@ enum BloomFormat {
     }
 
     /// QA V14: с годом, если год не текущий («15 сент 2027»).
+    /// Единый формат даты с годом: «19 дек. 2026» (без «г.»). Со временем — «18 апр. 2027, 10:00» (QA W8).
     static func dayMonthShortYear(_ date: Date) -> String {
-        guard !Calendar.current.isDate(date, equalTo: .now, toGranularity: .year) else { return dayMonthShort(date) }
         let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM yyyy"
-        return f.string(from: date).replacingOccurrences(of: ".", with: "")
+        return f.string(from: date)
     }
 
-    static func dayMonthYear(_ date: Date) -> String {
-        guard !Calendar.current.isDate(date, equalTo: .now, toGranularity: .year) else { return dayMonth(date) }
-        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMMM yyyy"
+    static func dayMonthYear(_ date: Date) -> String { dayMonthShortYear(date) }
+
+    static func dateTime(_ date: Date) -> String {
+        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM yyyy, HH:mm"
         return f.string(from: date)
     }
 
@@ -566,6 +567,8 @@ struct ProductThumb: View {
                 Image(systemName: product?.category.systemImage ?? "drop")
                     .font(.system(size: min(size.width, size.height) * 0.26, weight: .light))
                     .foregroundStyle(Color(hex: 0xA9A6B2))
+                    // VoiceOver: тип средства по-русски, а не имя системного значка (QA W6).
+                    .accessibilityLabel(product.map { $0.hasCategory ? $0.category.title : "Средство" } ?? "Средство")
             }
         }
         .frame(width: size.width, height: size.height)

@@ -74,6 +74,7 @@ struct HeroPlaceholder: View {
                 Image(systemName: icon)
                     .font(.system(size: 64, weight: .ultraLight))
                     .foregroundStyle(Color(hex: 0xA9A6B2))
+                    .accessibilityHidden(true)
                 HStack(spacing: 6) {
                     Image(systemName: "camera").font(.system(size: 13, weight: .semibold))
                     Text("Добавить фото").font(.app(size: 15, weight: .semibold))

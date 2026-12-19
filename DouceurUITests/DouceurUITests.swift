@@ -154,6 +154,8 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Сколько осталось"].waitForExistence(timeout: 3))
 
         finished.tap()
+        // Плашка «Отменить» может лечь поверх кнопок карточки: ждём, пока уйдёт.
+        _ = app.buttons["Отменить"].waitForNonExistence(timeout: 12)
         let buyAgain = app.buttons["Купила снова"]
         XCTAssertTrue(buyAgain.waitForExistence(timeout: 3))
         buyAgain.tap()
@@ -163,6 +165,54 @@ final class DouceurUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Купить снова?"].waitForExistence(timeout: 2))
         // Снова на полке закрытой: «Купить снова?» и ползунок «Сколько осталось» исчезли.
         XCTAssertFalse(app.staticTexts["Сколько осталось"].exists)
+    }
+
+    // MARK: QA run-6 W2: цена из «Купила снова» сразу видна в «Покупке»
+
+    @MainActor
+    func testBuyAgainPriceShowsInCard() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Lip Sleeping Mask", "-open-buy-again"])
+        let price = app.textFields["Цена новой упаковки"]
+        XCTAssertTrue(price.waitForExistence(timeout: 30))
+        // Текст прижат вправо: нажатие у правого края ставит курсор в конец, стираем прежнюю цену.
+        price.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        let old = (price.value as? String) ?? ""
+        price.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "2500")
+        app.buttons["На полку"].tap()
+        let purchase = app.buttons["Покупка"].firstMatch
+        XCTAssertTrue(purchase.waitForExistence(timeout: 5))
+        purchase.tap()
+        let field = app.textFields["Цена"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "2500")
+        if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil { app.swipeUp(); sleep(25) }
+    }
+
+    // MARK: QA run-6 W5: новая своя категория выбирается сразу
+
+    @MainActor
+    func testNewCustomCategoryIsSelected() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "section-makeup", "-open-new-subcategory", "-category-title", "Стики"])
+        let create = app.buttons["Создать"]
+        XCTAssertTrue(create.waitForExistence(timeout: 30))
+        create.tap()
+        XCTAssertTrue(app.buttons["Изменить свою категорию «Стики»"].waitForExistence(timeout: 5))
+    }
+
+    // MARK: QA run-6 W1: поиск по одной букве не подвисает
+
+    @MainActor
+    func testSearchOneLetterIsFast() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf", "-open-search"])
+        let field = app.textFields["Средство, бренд или тип"]
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
+        field.tap()
+        field.typeText("a\n")
+        // Список ленивый: строка «Показать все» появляется, когда до неё долистали.
+        let showAll = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Показать все")).firstMatch
+        for _ in 0..<8 where !showAll.exists { app.swipeUp() }
+        XCTAssertTrue(showAll.waitForExistence(timeout: 5))
+        if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil { sleep(25) }
     }
 
     // MARK: Любимое: «Нет на полке»

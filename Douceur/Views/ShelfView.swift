@@ -323,6 +323,7 @@ struct ShelfQuietRow: View {
             Image(systemName: systemImage)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.bloomChevron)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 4)
         .frame(minHeight: 52)
@@ -612,6 +613,13 @@ struct ShelfSectionView: View {
     @State private var showNewCategory = false
     @State private var categoryToDelete: CustomCategory?
     @State private var categoryToEdit: CustomCategory?
+    @State private var pendingSelectID: String?
+
+    private func applyPendingSelection() {
+        guard let id = pendingSelectID, sectionCustomCategories.contains(where: { $0.id == id }) else { return }
+        filter = .custom(id)
+        pendingSelectID = nil
+    }
 
     private var sectionCustomCategories: [CustomCategory] {
         customCategories.filter { $0.sectionKey == sectionKey }
@@ -690,7 +698,20 @@ struct ShelfSectionView: View {
             }
         }
         .newSubcategoryFlow(isPresented: $showNewCategory, sectionKey: sectionKey) { custom in
+            // Новая категория выбирается сразу (QA W5). Выбор ставим, когда она появилась в списке
+            // и лист закрылся: иначе пересборка ряда чипов после сохранения сбрасывала его на «Все».
+            pendingSelectID = custom.id
             filter = .custom(custom.id)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { applyPendingSelection() }
+        }
+        .onChange(of: sectionCustomCategories.map(\.id)) { old, new in
+            // Только что созданная категория (в этом разделе, не старше 10 с) выбирается сразу.
+            let added = Set(new).subtracting(old)
+            if pendingSelectID == nil, let id = added.first,
+               let c = sectionCustomCategories.first(where: { $0.id == id }), c.createdAt > Date.now.addingTimeInterval(-10) {
+                pendingSelectID = id
+            }
+            applyPendingSelection()
         }
         .onAppear {
             // Только для проверки в симуляторе: сразу «+ Своя подкатегория».

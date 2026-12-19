@@ -163,7 +163,7 @@ struct ProductReminderSheet: View {
 
     private var expiryText: String {
         guard let date = product.effectiveExpiry else { return "Не указан" }
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMMM yyyy"
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMM yyyy"
         return f.string(from: date)
     }
 

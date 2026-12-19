@@ -383,11 +383,23 @@ struct BloomProductLine: View {
                         .font(.app(size: 15)).lineLimit(1)
                 } else if !product.brand.isEmpty || !product.activeMarks.isEmpty {
                     // r14: значки — маленькими цветными кружками после бренда.
-                    HStack(spacing: 6) {
-                        if !product.brand.isEmpty {
-                            Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                    // Крупный шрифт: если бренд со значками не помещаются в строку, значки уходят ниже,
+                    // а бренд не обрезается (QA run-6, W4).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            if !product.brand.isEmpty {
+                                Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                                    .lineLimit(1).fixedSize()
+                            }
+                            LineMarks(product: product)
                         }
-                        LineMarks(product: product)
+                        VStack(alignment: .leading, spacing: 2) {
+                            if !product.brand.isEmpty {
+                                Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                                    .lineLimit(2).minimumScaleFactor(0.8)
+                            }
+                            LineMarks(product: product)
+                        }
                     }
                 }
             }

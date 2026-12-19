@@ -190,7 +190,7 @@ struct PhasePill: View {
     var compact = false
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: phase.icon).font(.system(size: compact ? 9 : 10, weight: .bold))
+            Image(systemName: phase.icon).font(.system(size: compact ? 9 : 10, weight: .bold)).accessibilityHidden(true)
             Text(phase.title).font(.app(size: compact ? 11 : 12, weight: .semibold))
         }
         .foregroundStyle(phase.palette.ink)
@@ -262,6 +262,7 @@ struct MarkChip: View {
                     TravelGlyph(size: 13, color: on ? mark.palette.ink : Color.bloomChevron)
                 } else {
                     Image(systemName: mark.icon(on: on))
+                        .accessibilityHidden(true)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(on ? mark.palette.ink : Color.bloomChevron)
                         .symbolEffect(.bounce, value: on)
@@ -294,7 +295,7 @@ struct PhaseChip: View {
             withAnimation(.snappy) { selection = phase }
         } label: {
             HStack(spacing: 5) {
-                if on { Image(systemName: phase.icon).font(.system(size: 11, weight: .bold)) }
+                if on { Image(systemName: phase.icon).font(.system(size: 11, weight: .bold)).accessibilityHidden(true) }
                 Text(phase.title).font(.app(size: 15, weight: on ? .semibold : .regular))
                     .lineLimit(1)
             }

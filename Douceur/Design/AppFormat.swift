@@ -28,7 +28,7 @@ extension Date {
     var ruLong: String { Date.ruLongFormatter.string(from: self) }
 
     private static let ruLongFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMMM yyyy"
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMM yyyy"  // единый формат дат: «19 дек. 2026» (QA W8)
         return f
     }()
 }

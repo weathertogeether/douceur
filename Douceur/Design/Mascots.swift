@@ -601,8 +601,11 @@ private struct SleepZ: View {
         ZStack(alignment: .bottomLeading) {
             ForEach(0..<2, id: \.self) { i in
                 let p = still ? (i == 0 ? 0.4 : 0.0) : ((t / 2.4 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1))
+                // Шрифт один и тот же на каждом кадре, растёт масштабом: создавать шрифт
+                // заново 30 раз в секунду дорого (QA run-6, W9).
                 Text("z")
-                    .font(.app(size: size * (0.2 + 0.08 * CGFloat(p)), weight: .semibold))
+                    .font(.app(size: size * 0.28, weight: .semibold))
+                    .scaleEffect((0.2 + 0.08 * CGFloat(p)) / 0.28, anchor: .bottomLeading)
                     .foregroundStyle(Color(hex: 0x6A5A8C))
                     .opacity(still ? (i == 0 ? 0.8 : 0) : sin(p * .pi))
                     .offset(x: CGFloat(p) * size * 0.16, y: -CGFloat(p) * size * 0.34)

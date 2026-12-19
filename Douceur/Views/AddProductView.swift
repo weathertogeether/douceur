@@ -682,7 +682,7 @@ struct AddProductView: View {
 
     private var expirySubtitle: String {
         guard let expiryDate else { return "Необязательно" }
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMMM yyyy"
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMM yyyy"
         return f.string(from: expiryDate)
     }
 
@@ -739,12 +739,8 @@ struct AddProductView: View {
 
     private func dateEditorPicker(date: Binding<Date?>, clearTitle: String) -> some View {
         HStack {
-            DatePicker("Дата",
-                       selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
-                       displayedComponents: .date)
-                .labelsHidden()
-                .tint(Color.bloomInk)
-                .environment(\.locale, Locale(identifier: "ru_RU"))
+            BloomCompactDatePicker(title: "Дата",
+                                   selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }))
             Spacer()
             Button {
                 withAnimation(.snappy) {

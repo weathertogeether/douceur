@@ -104,6 +104,7 @@ struct SubcategoryEditorSheet: View {
 
     let mode: Mode
     var onSaved: (CustomCategory) -> Void = { _ in }
+    @State private var hitLimit = false
     var onDelete: ((CustomCategory) -> Void)?
 
     @Environment(\.dismiss) private var dismiss
@@ -122,7 +123,8 @@ struct SubcategoryEditorSheet: View {
         self.onDelete = onDelete
         switch mode {
         case .create:
-            _title = State(initialValue: prefillTitle)
+            _title = State(initialValue: String(prefillTitle.prefix(CustomTaxonomy.maxTitleLength)))
+            _hitLimit = State(initialValue: prefillTitle.count > CustomTaxonomy.maxTitleLength)
             _symbol = State(initialValue: prefillSymbol ?? CategoryIcons.fallback)
         case .edit(let c):
             _title = State(initialValue: c.title)
@@ -144,7 +146,7 @@ struct SubcategoryEditorSheet: View {
     private var isDuplicate: Bool {
         CustomTaxonomy.isDuplicate(clean, sectionKey: sectionKey, categories: allCategories, excluding: editing)
     }
-    private var canSave: Bool { !clean.isEmpty && !isDuplicate }
+    private var canSave: Bool { !clean.isEmpty && !isDuplicate && clean.count <= CustomTaxonomy.maxTitleLength }
 
     var body: some View {
         ZStack {
@@ -165,8 +167,12 @@ struct SubcategoryEditorSheet: View {
                             .submitLabel(.done)
                             .focused($focused)
                             .onChange(of: title) { _, new in
+                                // Длиннее предела не пишем, но и не молчим: внизу подсказка и счётчик (QA W5).
                                 if new.count > CustomTaxonomy.maxTitleLength {
                                     title = String(new.prefix(CustomTaxonomy.maxTitleLength))
+                                    hitLimit = true
+                                } else if new.count < CustomTaxonomy.maxTitleLength {
+                                    hitLimit = false
                                 }
                             }
                             .onSubmit { if canSave { save() } }
@@ -176,11 +182,22 @@ struct SubcategoryEditorSheet: View {
                     .bloomCardShadow()
                     .padding(.top, 18)
 
-                    Text(isDuplicate ? "Такая категория уже есть" : "Появится рядом с типами этой зоны.")
-                        .font(.app(size: 13, weight: isDuplicate ? .semibold : .regular))
-                        .foregroundStyle(isDuplicate ? Color.bloomExpText : Color.bloomMuted)
-                        .padding(.top, 8)
-                        .padding(.leading, 4)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(isDuplicate ? "Такая категория уже есть"
+                             : hitLimit ? "Не больше \(CustomTaxonomy.maxTitleLength) знаков"
+                             : "Появится рядом с типами этой зоны.")
+                            .font(.app(size: 13, weight: isDuplicate || hitLimit ? .semibold : .regular))
+                            .foregroundStyle(isDuplicate || hitLimit ? Color.bloomExpText : Color.bloomMuted)
+                        Spacer(minLength: 8)
+                        if title.count >= CustomTaxonomy.maxTitleLength - 6 {
+                            Text("\(title.count)/\(CustomTaxonomy.maxTitleLength)")
+                                .font(.app(size: 13, weight: .medium).monospacedDigit())
+                                .foregroundStyle(hitLimit ? Color.bloomExpText : Color.bloomMuted)
+                                .accessibilityLabel("\(title.count) из \(CustomTaxonomy.maxTitleLength) знаков")
+                        }
+                    }
+                    .padding(.top, 8)
+                    .padding(.horizontal, 4)
 
                     Text("Значок").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .padding(.top, 22)

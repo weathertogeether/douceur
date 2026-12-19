@@ -40,7 +40,24 @@ enum AppFont {
         }
     }
 
+    /// Готовые шрифты: UIFontDescriptor с вариацией — дорогая операция, а Font.app вызывается в каждом body.
+    private static var cache: [String: UIFont] = [:]
+    private static let cacheLock = NSLock()
+
     static func uiFont(family: String, size: CGFloat, weight: Font.Weight) -> UIFont {
+        let key = "\(family)|\(size)|\(weightValue(weight))"
+        cacheLock.lock()
+        if let cached = cache[key] { cacheLock.unlock(); return cached }
+        cacheLock.unlock()
+        let font = makeUIFont(family: family, size: size, weight: weight)
+        cacheLock.lock()
+        if cache.count > 400 { cache.removeAll() }
+        cache[key] = font
+        cacheLock.unlock()
+        return font
+    }
+
+    private static func makeUIFont(family: String, size: CGFloat, weight: Font.Weight) -> UIFont {
         let wght: Int = 0x77676874
         let desc = UIFontDescriptor(fontAttributes: [.family: family])
             .addingAttributes([UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wght: weightValue(weight)]])
