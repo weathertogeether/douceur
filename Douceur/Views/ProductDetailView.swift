@@ -876,18 +876,19 @@ struct ProductDetailView: View {
             .buttonStyle(.plain)
             if showsPacks {
                 if ProAccess.isPro {
+                    // Текущая упаковка — первой строкой, с её ценой (1.2 (17)).
+                    if product.isOnShelf {
+                        divider
+                        packRow(number: product.packCount,
+                                dates: "с \(BloomFormat.dayMonthShort(product.currentPackStart))",
+                                note: "сейчас", price: product.isBrandGift ? nil : product.priceText)
+                    }
                     ForEach(product.packHistory.sorted { $0.number > $1.number }, id: \.number) { pack in
                         divider
-                        HStack {
-                            Text("\(pack.number)-я").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                .frame(width: 36, alignment: .leading)
-                            Text("\(BloomFormat.dayMonthShort(pack.start)) — \(BloomFormat.dayMonthShort(pack.end))")
-                                .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                            Spacer()
-                            Text(pack.discarded ? "выбросила" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))")
-                                .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                        }
-                        .frame(minHeight: 44)
+                        packRow(number: pack.number,
+                                dates: "\(BloomFormat.dayMonthShort(pack.start)) — \(BloomFormat.dayMonthShort(pack.end))",
+                                note: pack.discarded ? "выбросила" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))",
+                                price: pack.priceText)
                     }
                     if let average = product.averagePackDays {
                         divider
@@ -906,6 +907,26 @@ struct ProductDetailView: View {
         .padding(.horizontal, 18)
         .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
+    }
+
+    /// Строка упаковки: номер, даты, сколько хватило и цена (если указана).
+    private func packRow(number: Int, dates: String, note: String, price: String?) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("\(number)-я").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                .frame(width: 36, alignment: .leading)
+            Text(dates).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                .lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(note).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                if let price {
+                    Text(price).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
     }
 
     /// Дни текущей упаковки — от её покупки или вскрытия; средний срок прошлых — внизу списка (QA: «~106 дн»).
@@ -1127,11 +1148,14 @@ struct ProductDetailView: View {
     private var extraCard: some View {
         VStack(spacing: 0) {
             if let lastUsedText {
+                // Сведение, а не действие: не путать с кнопкой «Использовала сегодня» внизу (QA W7).
                 HStack {
-                    Text(lastUsedText).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text("Последний раз").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer()
+                    Text(lastUsedText).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 }
                 .frame(minHeight: 54)
+                .accessibilityElement(children: .combine)
                 divider
             }
 
@@ -1213,10 +1237,7 @@ struct ProductDetailView: View {
     }
 
     private var lastUsedText: String? {
-        guard let date = product.lastUsedAt else { return nil }
-        if Calendar.current.isDateInToday(date) { return "Использовала сегодня" }
-        if Calendar.current.isDateInYesterday(date) { return "Использовала вчера" }
-        return "Использовала \(BloomFormat.dayMonth(date))"
+        product.lastUsedAt.map { BloomFormat.daysAgo($0) }
     }
 
     private var reminderValue: String {

@@ -129,7 +129,7 @@ enum GlyphKind: String, CaseIterable {
         case .cleanser, .bodyCleanser, .spf, .bodySPF: self = .tube
         case .lipstick, .lipGloss: self = .lipstick
         case .eyeshadow, .browMakeup: self = .palette
-        case .eyeliner: self = .brush
+        case .eyeliner, .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: self = .brush
         case .some(let c) where c.group == .makeup: self = .palette
         default: self = .jar
         }

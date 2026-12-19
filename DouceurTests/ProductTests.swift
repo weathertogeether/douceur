@@ -230,6 +230,66 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(stats.spend.mainTotal, 2200)
     }
 
+    /// 1.2 (17): убранные типы переезжают в ближайшие, средства не теряются; порядок — по этапам.
+    @MainActor
+    func testRemovedCategoriesMigrateAndOrderFollowsSteps() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let cases: [(ProductCategory, ProductCategory)] = [
+            (.eyeshadowPalette, .eyeshadow), (.bodyCare, .bodyCream), (.bodySPF, .bodyCream),
+            (.hairTint, .hairColor), (.hairCare, .leaveInCare), (.hairOil, .leaveInCare),
+            (.faceOil, .cream), (.faceScrub, .faceActives)
+        ]
+        var products: [Product] = []
+        for (old, _) in cases {
+            let p = Product(name: old.rawValue)
+            p.category = old
+            context.insert(p); products.append(p)
+        }
+        let keep = Product(name: "Тушь")
+        keep.category = .mascara
+        context.insert(keep); products.append(keep)
+        try context.save()
+
+        XCTAssertEqual(AppBootstrap.migrateRemovedCategories(products), cases.count)
+        for (i, pair) in cases.enumerated() {
+            XCTAssertEqual(products[i].category, pair.1, "\(pair.0) → \(pair.1)")
+            XCTAssertEqual(products[i].category.group, pair.0.group, "Раздел не меняется")
+        }
+        XCTAssertEqual(keep.category, .mascara)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Product>()).count, cases.count + 1, "Ни одно средство не потерялось")
+        XCTAssertEqual(AppBootstrap.migrateRemovedCategories(products), 0, "Повторный запуск ничего не меняет")
+
+        // В выборе убранных нет, порядок — по этапам.
+        func titles(_ g: BeautyGroup, _ a: BeautyArea) -> [String] { ShelfSection(group: g, area: a).categories.map(\.title) }
+        XCTAssertEqual(titles(.care, .face), ["Очищение", "Тонер", "Сыворотка", "Активы", "Крем", "Крем для глаз", "SPF", "Маски"])
+        XCTAssertEqual(titles(.care, .body), ["Очищение", "Скраб", "Масло", "Крем и лосьон"])
+        XCTAssertEqual(titles(.care, .hair), ["Пилинг", "Шампунь", "Маска", "Кондиционер", "Несмываемый уход"])
+        XCTAssertEqual(titles(.care, .lips), ["Скраб", "Бальзам", "Масло"])
+        XCTAssertEqual(titles(.care, .brows), ["Сыворотка", "Масло"])
+        XCTAssertEqual(titles(.makeup, .face).suffix(4), ["Хайлайтер", "Пудра", "Фиксатор макияжа", "Кисти"])
+        XCTAssertEqual(titles(.makeup, .eyes), ["База под тени", "Кремовые тени", "Сухие тени", "Карандаш", "Подводка", "Тушь", "Кисти"])
+        XCTAssertEqual(titles(.makeup, .lips), ["Карандаш", "Тинт", "Помада", "Блеск", "Масло", "Кисти"])
+        XCTAssertEqual(titles(.makeup, .brows), ["Карандаш", "Тушь", "Тени", "Гель", "Кисти"])
+        XCTAssertFalse(titles(.makeup, .extra).contains("Оттеночное средство"))
+        XCTAssertEqual(BeautyGroup.care.areas, [.face, .body, .hair, .lips, .brows])
+    }
+
+    func testLastUsedDaysAgoAndPackPrice() {
+        let cal = Calendar.current
+        let now = Date()
+        XCTAssertEqual(BloomFormat.daysAgo(now, now: now), "сегодня")
+        XCTAssertEqual(BloomFormat.daysAgo(cal.date(byAdding: .day, value: -1, to: now)!, now: now), "вчера")
+        XCTAssertEqual(BloomFormat.daysAgo(cal.date(byAdding: .day, value: -5, to: now)!, now: now), "5 дней назад")
+        XCTAssertEqual(BloomFormat.daysAgo(cal.date(byAdding: .day, value: -2, to: now)!, now: now), "2 дня назад")
+        let pack = PackRecord(number: 1, start: now, end: now, price: 2390, currencyCode: "RUB")
+        XCTAssertEqual(pack.priceText?.replacingOccurrences(of: "\u{00A0}", with: " "), "2 390 ₽")
+        XCTAssertNil(PackRecord(number: 2, start: now, end: now).priceText)
+    }
+
     /// QA: после «Купила снова» новая упаковка считается с сегодняшнего дня, а не средним сроком прошлых.
     func testCurrentPackDaysCountFromNewPurchase() {
         let cal = Calendar.current

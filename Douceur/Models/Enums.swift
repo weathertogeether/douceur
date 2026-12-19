@@ -156,7 +156,8 @@ extension BeautyGroup {
     /// Зоны раздела по порядку: у ухода — лицо, тело, волосы; у косметички — лицо, глаза, губы, брови и тело/волосы.
     var areas: [BeautyArea] {
         switch self {
-        case .care: [.face, .body, .hair]
+        // 1.2 (17): в уходе появились «Губы» и «Брови и ресницы».
+        case .care: [.face, .body, .hair, .lips, .brows]
         case .makeup: [.face, .eyes, .lips, .brows, .extra]
         case .other: []
         }
@@ -215,6 +216,23 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
     case lipTint
     case colorCorrector
     case browGel
+    // 1.2 (17): порядок по этапам (решение основательницы 19.12). Новые — в конце.
+    case faceActives
+    case lipScrub
+    case lipBalm
+    case lipCareOil
+    case lashBrowSerum
+    case lashBrowOil
+    case faceBrushes
+    case eyeshadowBase
+    case creamEyeshadow
+    case eyePencil
+    case eyeBrushes
+    case lipOil
+    case lipBrushes
+    case browMascara
+    case browShadow
+    case browBrushes
 
     var id: String { rawValue }
 
@@ -223,7 +241,7 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         case .cream: "Крем"
         case .serum: "Сыворотка"
         case .toner: "Тонер"
-        case .mask: "Маска"
+        case .mask: "Маски"
         case .cleanser: "Очищение"
         case .eyeCream: "Крем для глаз"
         case .faceOil: "Масло для лица"
@@ -232,15 +250,15 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         case .shampoo: "Шампунь"
         case .hairCare: "Уход за волосами"
         case .conditioner: "Кондиционер"
-        case .hairMask: "Маска для волос"
+        case .hairMask: "Маска"
         case .leaveInCare: "Несмываемый уход"
         case .hairOil: "Масло для волос"
-        case .scalpCare: "Уход за кожей головы"
+        case .scalpCare: "Пилинг"
         case .bodyCare: "Уход за телом"
-        case .bodyCleanser: "Очищение тела"
+        case .bodyCleanser: "Очищение"
         case .bodyCream: "Крем и лосьон"
-        case .bodyScrub: "Скраб для тела"
-        case .bodyOil: "Масло для тела"
+        case .bodyScrub: "Скраб"
+        case .bodyOil: "Масло"
         case .bodySPF: "SPF для тела"
         case .decorative: "Макияж"
         case .primer: "База под макияж"
@@ -250,12 +268,12 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         case .blush: "Румяна"
         case .bronzer: "Бронзер"
         case .highlighter: "Хайлайтер"
-        case .browMakeup: "Карандаш для бровей"
-        case .eyeshadow: "Тени"
+        case .browMakeup: "Карандаш"
+        case .eyeshadow: "Сухие тени"
         case .mascara: "Тушь"
         case .eyeliner: "Подводка"
         case .lipstick: "Помада"
-        case .lipGloss: "Блеск для губ"
+        case .lipGloss: "Блеск"
         case .settingSpray: "Фиксатор макияжа"
         case .bodyMakeup: "Тон для тела"
         case .bodyHighlighter: "Хайлайтер для тела"
@@ -266,10 +284,23 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         case .fragrance: "Парфюм"
         case .other: "Другое"
         case .eyeshadowPalette: "Палетка теней"
-        case .lipLiner: "Карандаш для губ"
+        case .lipLiner: "Карандаш"
         case .lipTint: "Тинт"
         case .colorCorrector: "Корректор"
-        case .browGel: "Гель для бровей"
+        case .browGel: "Гель"
+        case .faceActives: "Активы"
+        case .lipScrub: "Скраб"
+        case .lipBalm: "Бальзам"
+        case .lipCareOil: "Масло"
+        case .lashBrowSerum: "Сыворотка"
+        case .lashBrowOil: "Масло"
+        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: "Кисти"
+        case .eyeshadowBase: "База под тени"
+        case .creamEyeshadow: "Кремовые тени"
+        case .eyePencil: "Карандаш"
+        case .lipOil: "Масло"
+        case .browMascara: "Тушь"
+        case .browShadow: "Тени"
         }
     }
 
@@ -281,7 +312,9 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
              .highlighter, .browMakeup, .eyeshadow, .mascara, .eyeliner, .lipstick,
              .lipGloss, .settingSpray, .bodyMakeup, .bodyHighlighter, .bodyGlitter,
              .hairColor, .hairTint, .hairGlitter,
-             .eyeshadowPalette, .lipLiner, .lipTint, .colorCorrector, .browGel:
+             .eyeshadowPalette, .lipLiner, .lipTint, .colorCorrector, .browGel,
+             .faceBrushes, .eyeshadowBase, .creamEyeshadow, .eyePencil, .eyeBrushes, .lipOil, .lipBrushes,
+             .browMascara, .browShadow, .browBrushes:
             .makeup
         default:
             .care
@@ -292,13 +325,16 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .cream, .serum, .toner, .mask, .cleanser, .eyeCream, .faceOil, .faceScrub, .spf,
              .decorative, .primer, .foundation, .concealer, .colorCorrector, .powder, .blush, .bronzer,
-             .highlighter, .settingSpray:
+             .highlighter, .settingSpray, .faceActives, .faceBrushes:
             .face
-        case .eyeshadow, .eyeshadowPalette, .mascara, .eyeliner:
+        case .eyeshadow, .eyeshadowPalette, .mascara, .eyeliner,
+             .eyeshadowBase, .creamEyeshadow, .eyePencil, .eyeBrushes:
             .eyes
-        case .lipstick, .lipGloss, .lipLiner, .lipTint:
+        case .lipstick, .lipGloss, .lipLiner, .lipTint, .lipOil, .lipBrushes,
+             .lipScrub, .lipBalm, .lipCareOil:
             .lips
-        case .browMakeup, .browGel:
+        case .browMakeup, .browGel, .browMascara, .browShadow, .browBrushes,
+             .lashBrowSerum, .lashBrowOil:
             .brows
         case .bodyMakeup, .bodyHighlighter, .bodyGlitter, .hairColor, .hairTint, .hairGlitter:
             .extra

@@ -92,7 +92,7 @@ enum DemoData {
         add("Мини-сыворотка", "COSRX", .serum, custom: minis, daysAgo: 5)
         add("Pore Essence", "COSRX", .serum, daysAgo: 12)
         add("Brow Gel", "rhode", .browGel, daysAgo: 9)
-        add("Soft Glam Palette", "Anastasia Beverly Hills", .eyeshadowPalette, daysAgo: 33, shade: "Soft Glam", shadeHex: "#B07A64")
+        add("Soft Glam Palette", "Anastasia Beverly Hills", .eyeshadow, daysAgo: 33, shade: "Soft Glam", shadeHex: "#B07A64")
         // Жизненный цикл, «Сколько осталось», объём, цена, фото — чтобы всё было видно на снимках.
         if let p = byName["Noni Energy Ampoule"] {
             p.remainingPercent = 65; p.volumeValue = 30; p.volumeUnit = "мл"
@@ -133,7 +133,7 @@ enum DemoData {
         }
         if let p = byName["Mini Cleanser"] { p.finishedAt = day(-120) }
         // «Обновить»: закончились недавно.
-        add("Lip Sleeping Mask", "Laneige", .lipGloss, favorite: true, daysAgo: 150, rating: 5,
+        add("Lip Sleeping Mask", "Laneige", .lipBalm, favorite: true, daysAgo: 150, rating: 5,
             shade: "Berry", shadeHex: "#B0405E")
         if let p = byName["Lip Sleeping Mask"] {
             p.volumeValue = 20; p.volumeUnit = "г"

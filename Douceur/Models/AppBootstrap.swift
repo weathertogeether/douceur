@@ -4,6 +4,19 @@ import SwiftData
 /// Не привязан к главному потоку: при запуске работает на фоновом ModelContext,
 /// чтобы заставка не замирала (BUG-24).
 enum AppBootstrap {
+    /// Убранные в 1.2 (17) типы → замены (`ProductCategory.replacement`). Повторный запуск ничего не меняет.
+    @discardableResult
+    static func migrateRemovedCategories(_ products: [Product]) -> Int {
+        var moved = 0
+        for product in products {
+            if let target = product.category.replacement {
+                product.category = target
+                moved += 1
+            }
+        }
+        return moved
+    }
+
     static func prepare(context: ModelContext) {
         do {
             let products = try context.fetch(FetchDescriptor<Product>())
@@ -22,6 +35,9 @@ enum AppBootstrap {
                 syncBrandNames(catalog: names, products: products, shipments: shipments)
                 pruneObsoleteBrands(catalog: names, products: products, shipments: shipments, context: context, brands: &brandsByKey)
             }
+
+            // 1.2 (17): убранные типы переезжают в ближайшие (Палетка теней → Сухие тени и т. д.).
+            migrateRemovedCategories(products)
 
             for product in products {
                 if product.migrationVersion < 1 {

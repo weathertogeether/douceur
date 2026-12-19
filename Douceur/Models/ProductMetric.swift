@@ -69,13 +69,17 @@ enum MetricCatalog {
         case .primer:
             return [longevity, comfort, oiliness]
         case .powder, .blush, .bronzer, .highlighter, .eyeshadow, .eyeshadowPalette, .browMakeup,
-             .bodyHighlighter, .bodyGlitter, .hairGlitter:
+             .bodyHighlighter, .bodyGlitter, .hairGlitter, .creamEyeshadow, .browShadow:
             return [pigmentation, blending, longevity]
         case .mascara:
             return [volume, length, longevity]
-        case .eyeliner, .settingSpray, .browGel, .lipLiner:
+        case .eyeliner, .settingSpray, .browGel, .lipLiner, .eyePencil, .browMascara:
             return [pigmentation, longevity]
-        case .lipstick, .lipGloss, .lipTint:
+        case .eyeshadowBase:
+            return [longevity, comfort]
+        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes:
+            return [softness, blending, comfort]
+        case .lipstick, .lipGloss, .lipTint, .lipOil:
             return [pigmentation, longevity, comfort]
         case .fragrance:
             return [longevity, sillage]

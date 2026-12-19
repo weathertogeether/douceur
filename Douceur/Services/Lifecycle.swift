@@ -17,6 +17,13 @@ struct PackRecord: Codable, Hashable {
     var currencyCode: String? = nil
     var purchaseDate: Date? = nil
 
+    /// «2 390 ₽» или nil, если цену этой упаковки не указали.
+    var priceText: String? {
+        guard let price, price > 0 else { return nil }
+        let code = (currencyCode?.isEmpty == false ? currencyCode! : Lifecycle.defaultCurrency)
+        return price.formatted(.currency(code: code).precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
+    }
+
     var days: Int {
         let calendar = Calendar.current
         return max(calendar.dateComponents([.day], from: calendar.startOfDay(for: start),

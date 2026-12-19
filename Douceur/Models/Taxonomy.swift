@@ -11,6 +11,8 @@ struct ShelfSection: Identifiable, Hashable {
         case (.care, .face): "Уход для лица"
         case (.care, .body): "Уход для тела"
         case (.care, .hair): "Уход для волос"
+        case (.care, .lips): "Уход за губами"
+        case (.care, .brows): "Брови и ресницы"
         case (.makeup, .face): "Макияж лица"
         case (.makeup, .eyes): "Макияж глаз"
         case (.makeup, .lips): "Макияж губ"
@@ -28,6 +30,8 @@ struct ShelfSection: Identifiable, Hashable {
         case (.care, .face): "face.smiling"
         case (.care, .body): "hands.and.sparkles"
         case (.care, .hair): "comb"
+        case (.care, .lips): "mouth"
+        case (.care, .brows): "eye"
         case (.makeup, .face): "paintbrush.pointed"
         case (.makeup, .eyes): "eye"
         case (.makeup, .lips): "mouth"
@@ -78,20 +82,51 @@ enum ZoneTint {
 }
 
 extension ProductCategory {
-    /// Можно ли выбрать тип в списках. `.decorative` остаётся только ради старых данных.
-    var isPickable: Bool { self != .decorative }
+    /// Можно ли выбрать тип в списках. Убранные типы остаются только ради старых данных
+    /// и при запуске переезжают в замену (`replacement`).
+    var isPickable: Bool { self != .decorative && replacement == nil }
 
-    /// Порядок в сетке выбора: сначала самые частые.
+    /// Куда переезжают убранные в 1.2 (17) типы (решение основательницы 19.12). Средства не теряются.
+    var replacement: ProductCategory? {
+        switch self {
+        case .eyeshadowPalette: .eyeshadow           // «Палетка теней» = тени → «Сухие тени»
+        case .bodyCare: .bodyCream                   // «Уход для тела» → «Крем и лосьон»
+        case .bodySPF: .bodyCream                    // SPF для тела — тоже крем и лосьон
+        case .hairTint: .hairColor                   // «Оттеночное средство» → «Краска для волос»
+        case .hairCare, .hairOil: .leaveInCare       // общий уход и масло для волос — несмываемый уход
+        case .faceOil: .cream                        // масло для лица — последний шаг, как крем
+        case .faceScrub: .faceActives                // скраб и пилинг — активы (кислоты, энзимы)
+        default: nil
+        }
+    }
+
+    /// Макияж глаз: тушь в конце перед кистями. Основательница уточняет последний пункт — меняется здесь.
+    static let eyeMakeupOrder: [ProductCategory] = [
+        .eyeshadowBase, .creamEyeshadow, .eyeshadow, .eyePencil, .eyeliner, .mascara, .eyeBrushes
+    ]
+
+    /// Порядок в сетке выбора — по этапам ухода и нанесения.
     var sortIndex: Int {
         let order: [ProductCategory] = [
-            .serum, .cream, .spf, .toner, .mask, .cleanser, .faceScrub, .eyeCream, .faceOil,
-            .shampoo, .conditioner, .hairMask, .leaveInCare, .hairOil, .scalpCare, .hairCare,
-            .bodyCream, .bodyCleanser, .bodyScrub, .bodyOil, .bodySPF, .bodyCare,
-            .primer, .foundation, .concealer, .colorCorrector, .powder, .blush, .bronzer, .highlighter, .settingSpray,
-            .eyeshadowPalette, .eyeshadow, .mascara, .eyeliner,
-            .lipstick, .lipGloss, .lipTint, .lipLiner,
-            .browMakeup, .browGel,
-            .bodyMakeup, .bodyHighlighter, .bodyGlitter, .hairColor, .hairTint, .hairGlitter
+            // Уход: лицо
+            .cleanser, .toner, .serum, .faceActives, .cream, .eyeCream, .spf, .mask,
+            // Уход: тело
+            .bodyCleanser, .bodyScrub, .bodyOil, .bodyCream,
+            // Уход: волосы
+            .scalpCare, .shampoo, .hairMask, .conditioner, .leaveInCare,
+            // Уход: губы; брови и ресницы
+            .lipScrub, .lipBalm, .lipCareOil,
+            .lashBrowSerum, .lashBrowOil,
+            // Макияж: лицо
+            .primer, .foundation, .concealer, .colorCorrector, .blush, .bronzer, .highlighter, .powder,
+            .settingSpray, .faceBrushes,
+        ] + Self.eyeMakeupOrder + [
+            // Губы
+            .lipLiner, .lipTint, .lipstick, .lipGloss, .lipOil, .lipBrushes,
+            // Брови
+            .browMakeup, .browMascara, .browShadow, .browGel, .browBrushes,
+            // Тело и волосы
+            .bodyMakeup, .bodyHighlighter, .bodyGlitter, .hairColor, .hairGlitter
         ]
         return order.firstIndex(of: self) ?? Int.max
     }
@@ -131,6 +166,19 @@ extension ProductCategory {
         // Брови
         case .browMakeup: "pencil"
         case .browGel: "scribble"
+        case .browMascara: "scribble.variable"
+        case .browShadow: "smallcircle.filled.circle"
+        // 1.2 (17)
+        case .faceActives: "testtube.2"
+        case .lipScrub: "circle.dotted"
+        case .lipBalm: "heart"
+        case .lipCareOil, .lashBrowOil: "drop.fill"
+        case .lashBrowSerum: "eye"
+        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: "paintbrush.pointed.fill"
+        case .eyeshadowBase: "circle.bottomhalf.filled"
+        case .creamEyeshadow: "drop.circle"
+        case .eyePencil: "pencil.tip"
+        case .lipOil: "drop.triangle"
         // Тело и волосы
         case .bodyMakeup: "figure.arms.open"
         case .bodyHighlighter: "star.leadinghalf.filled"

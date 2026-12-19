@@ -383,6 +383,17 @@ enum BloomFormat {
 
     static func dayMonthYear(_ date: Date) -> String { dayMonthShortYear(date) }
 
+    /// «сегодня», «вчера», «5 дней назад» — для строки «Последний раз».
+    static func daysAgo(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
+                                           to: calendar.startOfDay(for: now)).day ?? 0
+        switch days {
+        case ...0: return "сегодня"
+        case 1: return "вчера"
+        default: return "\(days) \(Self.days(days)) назад"
+        }
+    }
+
     static func dateTime(_ date: Date) -> String {
         let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM yyyy, HH:mm"
         return f.string(from: date)
