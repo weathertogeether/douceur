@@ -32,7 +32,6 @@ struct ProductDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var priceText = ""
     @State private var volumeText = ""
-    @AppStorage(CardColorMode.storageKey) private var colorMode = CardColorMode.standard.rawValue
     @FocusState private var focusedField: Field?
     @Environment(\.dynamicTypeSize) private var typeSize
     // r15: закреплённая шапка и крупное фото.
@@ -212,8 +211,6 @@ struct ProductDetailView: View {
         }
         .onAppear {
             renderShareImage()
-            // Старые фото без посчитанных цветов — считаем один раз.
-            if product.photoData != nil, product.photoPaletteHex.isEmpty { product.refreshPhotoPalette() }
             priceText = Self.priceString(product.price)
             volumeText = product.volumeValue.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...1))) } ?? ""
             if ProcessInfo.processInfo.arguments.contains("-open-buy-again"), !product.isOnShelf { showsBuyAgain = true }
@@ -242,7 +239,6 @@ struct ProductDetailView: View {
                 if let data = try? await item.loadTransferable(type: Data.self),
                    let prepared = ProductPhoto.prepared(data) {
                     product.photoData = prepared
-                    product.refreshPhotoPalette()
                     renderShareImage()
                 }
                 photoItem = nil
@@ -252,7 +248,6 @@ struct ProductDetailView: View {
             CameraPicker { image in
                 if let prepared = ProductPhoto.prepared(image) {
                     product.photoData = prepared
-                    product.refreshPhotoPalette()
                     renderShareImage()
                 }
             }
@@ -531,8 +526,7 @@ struct ProductDetailView: View {
 
     /// r16: фото со значками поверх; смена фото — через диалог (камера, галерея, удалить).
     private func photoMenu(width: CGFloat, height: CGFloat) -> some View {
-        CardHeroPhoto(product: product, width: width, height: height, haloPhase: Self.debugHaloPhase,
-                      haloPalette: usesProductColor ? product.haloPalette : nil,
+        CardHeroPhoto(product: product, width: width, height: height,
                       customIcons: customBadges.filter { product.customBadgeIDs.contains($0.id) }.map(\.systemImage),
                       heartBurst: $heartBurst,
                       onChangePhoto: { showsPhotoOptions = true })
@@ -542,18 +536,10 @@ struct ProductDetailView: View {
                 if product.photoData != nil {
                     Button("Удалить фото", role: .destructive) {
                         product.photoData = nil
-                        product.refreshPhotoPalette()
-                        renderShareImage()
+                            renderShareImage()
                     }
                 }
             }
-    }
-
-    /// Только для снимков: `-halo-phase 0.3` замораживает ауру на моменте цикла.
-    private static var debugHaloPhase: Double? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let i = args.firstIndex(of: "-halo-phase"), i + 1 < args.count else { return nil }
-        return Double(args[i + 1])
     }
 
     private var titleBlock: some View {
@@ -932,23 +918,9 @@ struct ProductDetailView: View {
     /// Дни текущей упаковки — от её покупки или вскрытия; средний срок прошлых — внизу списка (QA: «~106 дн»).
     private var packSummary: String { product.packSummary() }
 
-    // MARK: - Цвет карточки
-
-    private var usesProductColor: Bool { colorMode == CardColorMode.product.rawValue }
-
-    /// Фон #F2F2F4; в режиме «По средству» сверху — лёгкий оттенок средства, тающий к ~40 % высоты.
+    /// Фон карточки — ровный #F2F2F4, без цвета средства (1.2 (18)).
     private var cardBackground: some View {
-        ZStack {
-            Color.bloomCanvas
-            if usesProductColor, let accent = product.accentColor {
-                // Очень лёгкий оттенок только у самого верха: серый фон #F2F2F4 остаётся серым.
-                LinearGradient(stops: [.init(color: accent.opacity(0.09), location: 0),
-                                       .init(color: accent.opacity(0.03), location: 0.18),
-                                       .init(color: Color.bloomCanvas.opacity(0), location: 0.32)],
-                               startPoint: .top, endPoint: .bottom)
-            }
-        }
-        .ignoresSafeArea()
+        Color.bloomCanvas.ignoresSafeArea()
     }
 
     // MARK: - Плитки: аура срока + две белые

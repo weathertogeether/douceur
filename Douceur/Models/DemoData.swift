@@ -146,7 +146,6 @@ enum DemoData {
             p.openingDate = day(-95)
             p.markFinished(at: day(-22))
         }
-        for p in byName.values where p.photoData != nil { p.refreshPhotoPalette() }
 
         // Любимые бренды для скриншотов (бренды из справочника создаёт AppBootstrap; если нет — создаём).
         let favoriteNames = ["celimax", "rhode", "Aesop"]

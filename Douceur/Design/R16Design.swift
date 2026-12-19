@@ -105,8 +105,6 @@ struct CardHeroPhoto: View {
     @Bindable var product: Product
     var width: CGFloat
     var height: CGFloat
-    var haloPhase: Double?
-    var haloPalette: [RGB]?
     var customIcons: [String]
     @Binding var heartBurst: Bool
     var onChangePhoto: () -> Void
@@ -117,9 +115,8 @@ struct CardHeroPhoto: View {
         photo
             .frame(width: width, height: height)
             .clipShape(shape)
-            .background {
-                EvenHalo(size: CGSize(width: width, height: height), radius: 34, frozenPhase: haloPhase, palette: haloPalette)
-            }
+            // 1.2 (18): цветной ореол убран (решение основательницы) — только мягкая нейтральная тень.
+            .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 18, y: 6)
             .overlay(shape.strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
             .overlay(alignment: .topLeading) { marksLayer.padding(14) }
             .overlay(alignment: .bottomTrailing) {

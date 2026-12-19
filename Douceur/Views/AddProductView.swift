@@ -1057,7 +1057,6 @@ struct AddProductView: View {
         product.isTravel = isTravel
         product.source = isBrandGift ? .brandPR : .bought
         product.photoData = photoData
-        product.refreshPhotoPalette()
         product.volumeValue = ProductDetailView.number(volumeText)
         product.volumeUnit = volumeUnit
         if isMakeupSelection {

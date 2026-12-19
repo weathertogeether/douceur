@@ -19,7 +19,6 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
     @AppStorage("profile-name") private var name = ""
-    @AppStorage(CardColorMode.storageKey) private var colorMode = CardColorMode.standard.rawValue
     @AppStorage(Lifecycle.refillDaysKey) private var refillDays = Lifecycle.defaultRefillDays
     @AppStorage(Lifecycle.currencyKey) private var currency = ""
     @Query private var products: [Product]
@@ -76,20 +75,6 @@ struct ProfileView: View {
 
                 sectionTitle("Карточка и полка")
                 VStack(spacing: 0) {
-                    HStack(spacing: 12) {
-                        SoftIcon(systemName: "paintpalette", tint: .peach, size: 36)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Цвет карточки").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                            Text(colorMode == CardColorMode.product.rawValue ? "Из оттенка или фото" : "Аура Douceur")
-                                .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                        }
-                        Spacer(minLength: 8)
-                    }
-                    .padding(.top, 10)
-                    ColorModeSegmented(selection: $colorMode)
-                        .padding(.top, 10)
-                        .padding(.bottom, 12)
-                    divider
                     Menu {
                         Picker("Держать в «Пора обновить»", selection: $refillDays) {
                             ForEach(Lifecycle.refillOptions, id: \.self) { Text(Lifecycle.refillTitle($0)).tag($0) }
@@ -440,34 +425,6 @@ struct ProfileAvatar: View {
     }
 
     @Environment(\.headerGlass) private var glass
-}
-
-/// «Стандартный / По средству» — тот же вид, что у «Откуда» в карточке.
-private struct ColorModeSegmented: View {
-    @Binding var selection: String
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(CardColorMode.allCases) { mode in
-                let on = selection == mode.rawValue
-                Button {
-                    withAnimation(.snappy) { selection = mode.rawValue }
-                    UISelectionFeedbackGenerator().selectionChanged()
-                } label: {
-                    Text(mode.title)
-                        .font(.app(size: 15, weight: on ? .semibold : .medium))
-                        .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
-                        .frame(maxWidth: .infinity, minHeight: 38)
-                        .background(on ? Color.white : .clear, in: Capsule())
-                        .shadow(color: on ? Color(hex: 0x1E1932).opacity(0.08) : .clear, radius: 3, y: 1)
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .padding(3)
-        .background(Color.bloomCanvas, in: Capsule())
-    }
 }
 
 struct AvatarCropSource: Identifiable {

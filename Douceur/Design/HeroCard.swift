@@ -1,63 +1,10 @@
 import SwiftUI
 
-// MARK: - Карточка (r15/r16): крупное фото, ровный ореол, закреплённая шапка
+// MARK: - Карточка (r15/r16): крупное фото, закреплённая шапка (ореол убран в 1.2 (18))
 
 struct CardScrollOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
-}
-
-/// Ровное свечение по всему контуру фото: цвета идут по кругу (конический градиент) и медленно
-/// перетекают, без отдельных пятен. При «Уменьшении движения» — статично.
-/// r16 (основательница: «прикольно, но перетягивает внимание»): прозрачность и насыщенность
-/// примерно вдвое ниже, радиус чуть меньше.
-struct EvenHalo: View {
-    var size: CGSize
-    var radius: CGFloat
-    var frozenPhase: Double? = nil
-    var palette: [RGB]? = nil
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let standard: [RGB] = [
-        (1.00, 0.55, 0.45),  // мягкий коралл
-        (1.00, 0.56, 0.72),  // розовый
-        (0.72, 0.58, 1.00),  // сирень
-        (0.55, 0.66, 1.00),  // голубой
-    ]
-
-    private var colors: [Color] {
-        let p = (palette?.isEmpty == false ? palette! : Self.standard)
-        let list = p.map { Color(red: $0.0, green: $0.1, blue: $0.2) }
-        return list + [list[0]]
-    }
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || frozenPhase != nil)) { ctx in
-            // Полный оборот цветов — 24 с: переливание медленное, почти незаметное.
-            let phase = frozenPhase ?? (reduceMotion ? 0.1 : ctx.date.timeIntervalSinceReferenceDate / 24)
-            let angle = Angle.degrees(phase * 360)
-            let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-            ZStack {
-                // Широкое мягкое поле за фото.
-                shape
-                    .fill(AngularGradient(colors: colors, center: .center, angle: angle))
-                    .frame(width: size.width + 16, height: size.height + 16)
-                    .blur(radius: 28)
-                    .opacity(0.28)
-                // Ровный ободок свечения по контуру.
-                shape
-                    .stroke(AngularGradient(colors: colors, center: .center, angle: angle), lineWidth: 20)
-                    .frame(width: size.width + 4, height: size.height + 4)
-                    .blur(radius: 18)
-                    .opacity(0.38)
-            }
-            .saturation(0.55)
-            .frame(width: size.width + 120, height: size.height + 120)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
 }
 
 /// Заглушка без фото: та же высота, очень лёгкая пастель, крупный значок типа и подсказка.

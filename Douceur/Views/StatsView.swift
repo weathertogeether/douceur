@@ -490,3 +490,44 @@ struct CareRing: View {
         .accessibilityHidden(true)
     }
 }
+
+
+/// Вход в статистику с главной: белая плашка с цветной иконкой и итогом месяца.
+struct StatsEntryRow: View {
+    @Query private var products: [Product]
+
+    var body: some View {
+        let s = StatsSummary(products: products, period: .month)
+        NavigationLink { StatsView() } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "chart.bar.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(BloomTint.lavender.ink)
+                    .frame(width: 36, height: 36)
+                    .background(BloomTint.lavender.soft, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Статистика").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(subtitle(s)).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.bloomChevron).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 60)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomCardShadow()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Статистика")
+        .accessibilityValue(subtitle(s))
+    }
+
+    private func subtitle(_ s: StatsSummary) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "LLLL"
+        let month = f.string(from: s.interval.start)
+        return "\(month.prefix(1).uppercased() + month.dropFirst()) · до дна \(s.finished) · уход \(s.daysWithCareLastWeek) из 7"
+    }
+}

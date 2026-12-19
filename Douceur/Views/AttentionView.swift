@@ -85,6 +85,8 @@ struct AttentionView: View {
                         .padding(.top, 24)
 
                         quickActions.padding(.top, 24)
+                        // 1.2 (18): вход в статистику — белая плашка под тремя кнопками (решение основательницы).
+                        StatsEntryRow().padding(.top, 12)
 
                         if !needAttention.isEmpty {
                             AttentionCard(products: needAttention)
