@@ -657,7 +657,6 @@ enum ToastWindow {
         host.view.backgroundColor = .clear
         w.rootViewController = host
         w.windowLevel = .alert + 1
-        w.overrideUserInterfaceStyle = .light
         w.isHidden = false
         window = w
     }

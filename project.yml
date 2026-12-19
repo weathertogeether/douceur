@@ -22,8 +22,6 @@ targets:
         UIAppFonts:
           - Manrope.ttf
           - PlayfairDisplay.ttf
-        # Пока нет своей ночной темы — всегда светлая (NEW-06).
-        UIUserInterfaceStyle: Light
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchOrb

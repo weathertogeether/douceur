@@ -681,4 +681,11 @@ final class ProductTests: XCTestCase {
         XCTAssertNil(Lifecycle.openingBeforePurchaseWarning(opening: now, purchase: now))
         XCTAssertNil(Lifecycle.openingBeforePurchaseWarning(opening: nil, purchase: now))
     }
+
+    /// Тема идёт за системной: в Info.plist приложения нет UIUserInterfaceStyle (сборка 20).
+    func testAppDoesNotForceLightAppearance() {
+        let bundle = Bundle(for: Product.self)
+        XCTAssertEqual(bundle.bundleIdentifier, "com.douceur.app")
+        XCTAssertNil(bundle.object(forInfoDictionaryKey: "UIUserInterfaceStyle"))
+    }
 }
