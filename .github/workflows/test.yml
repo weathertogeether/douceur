@@ -41,7 +41,8 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build -resultBundlePath build/Tests.xcresult \
             -skip-testing:DouceurUITests/ScreenshotTests \
-            CODE_SIGNING_ALLOWED=NO | tail -n 60
+            CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 || { grep -E "error:|failed \\(" xcodebuild.log | sort -u | head -40; tail -n 40 xcodebuild.log; exit 1; }
+          grep -E "Executed|TEST SUCCEEDED" xcodebuild.log | tail -n 5
 
       - name: Screenshots
         if: always()
