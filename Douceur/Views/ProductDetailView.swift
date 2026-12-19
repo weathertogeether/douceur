@@ -494,17 +494,20 @@ struct ProductDetailView: View {
             let minY = -scrollY + debugPull
             let pull = max(minY, 0)
             let up = max(-minY, 0)
-            let k = min(up / height, 1)
+            let k: CGFloat = min(up / height, 1)
+            let shrink: CGFloat = 1 - k * 0.2
+            let fade: Double = Double(1 - k * 0.7)
+            let lift: CGFloat = -pull / 2
             // Пока растёт, фото ровно заполняет открывшийся сверху зазор; предел — ширина экрана.
             let maxZoom = max(screenWidth / width, 1)
             let zoom = 1 + min(pull / height, maxZoom - 1)
             photoMenu(width: width, height: height)
                 // Центр фото — посередине между верхом и названием: растёт из центра в обе стороны.
                 .scaleEffect(zoom, anchor: .center)
-                .offset(y: -pull / 2)
+                .offset(y: lift)
                 // Без сдвига вниз: фото не наезжает на название, а сжимается к нижнему краю и гаснет.
-                .scaleEffect(1 - k * 0.2, anchor: .bottom)
-                .opacity(1 - k * 0.7)
+                .scaleEffect(shrink, anchor: .bottom)
+                .opacity(fade)
         }
         .frame(width: width, height: height)
         .zIndex(-1)
