@@ -141,7 +141,9 @@ final class DouceurUITests: XCTestCase {
 
     @MainActor
     func testFinishUndoAndBuyAgain() throws {
-        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Toner"])
+        var args = ["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Toner"]
+        if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil { args.append("-toast-hold") }
+        let app = launch(args)
         let finished = app.buttons["Закончилось"].firstMatch
         XCTAssertTrue(finished.waitForExistence(timeout: 30))
         finished.tap()
@@ -154,8 +156,8 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Сколько осталось"].waitForExistence(timeout: 3))
 
         finished.tap()
-        // Плашка «Отменить» может лечь поверх кнопок карточки: ждём, пока уйдёт.
-        _ = app.buttons["Отменить"].waitForNonExistence(timeout: 12)
+        // Плашка «Отменить» в карточке сверху и не закрывает «Купила снова»: нажимаем сразу.
+        if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil { sleep(15) }
         let buyAgain = app.buttons["Купила снова"]
         XCTAssertTrue(buyAgain.waitForExistence(timeout: 3))
         buyAgain.tap()
@@ -185,7 +187,11 @@ final class DouceurUITests: XCTestCase {
         let field = app.textFields["Цена"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, "2500")
-        if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil { app.swipeUp(); sleep(25) }
+        if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil {
+            app.swipeUp()
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Упаковки")).firstMatch.tap()
+            sleep(25)
+        }
     }
 
     // MARK: QA run-6 W5: новая своя категория выбирается сразу

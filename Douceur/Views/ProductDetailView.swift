@@ -201,6 +201,9 @@ struct ProductDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .hidesBloomTabBar()
+        // Плашка «Отменить» на карточке — сверху: внизу кнопки «Купила снова / Выбросила» и «Использовала сегодня».
+        .onAppear { UndoCenter.shared.topPlacementScreens += 1 }
+        .onDisappear { UndoCenter.shared.topPlacementScreens = max(UndoCenter.shared.topPlacementScreens - 1, 0) }
         // Цену могли поменять не в поле (лист «Купила снова»): поле показывает то, что в средстве (QA W2).
         // Модификатор на всём экране: страница «Покупка» в этот момент может быть не построена.
         .onChange(of: product.price) { _, price in
@@ -886,6 +889,12 @@ struct ProductDetailView: View {
                         }
                         .frame(minHeight: 44)
                     }
+                    if let average = product.averagePackDays {
+                        divider
+                        Text("В среднем упаковки хватает на ~\(average) \(BloomFormat.days(average))")
+                            .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                            .padding(.vertical, 12)
+                    }
                 } else {
                     divider
                     Text("История упаковок и сколько хватило каждой — в Pro")
@@ -899,13 +908,8 @@ struct ProductDetailView: View {
         .bloomCardShadow()
     }
 
-    private var packSummary: String {
-        let current = product.isOnShelf ? "сейчас \(product.packCount)-я" : "было \(product.packCount)"
-        let finished = product.packHistory.filter { !$0.discarded }
-        guard ProAccess.isPro, !finished.isEmpty else { return current }
-        let average = finished.map(\.days).reduce(0, +) / finished.count
-        return "\(current) · ~\(average) дн"
-    }
+    /// Дни текущей упаковки — от её покупки или вскрытия; средний срок прошлых — внизу списка (QA: «~106 дн»).
+    private var packSummary: String { product.packSummary() }
 
     // MARK: - Цвет карточки
 

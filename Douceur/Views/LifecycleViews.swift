@@ -598,7 +598,7 @@ struct UndoToast: View {
     @ObservedObject var center = UndoCenter.shared
     var body: some View {
         VStack {
-            Spacer()
+            if !center.prefersTop { Spacer() }
             if let item = center.item {
                 HStack(spacing: 12) {
                     Image(systemName: "arrow.uturn.backward.circle.fill")
@@ -608,6 +608,7 @@ struct UndoToast: View {
                     Text(item.message).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                         .lineLimit(2).minimumScaleFactor(0.9)
                         .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
                     Spacer(minLength: 8)
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
                         Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -625,11 +626,14 @@ struct UndoToast: View {
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .shadow(color: Color(hex: 0x1E1932).opacity(0.14), radius: 18, y: 8)
                 .padding(.horizontal, 20)
-                .padding(.bottom, 92)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                // В карточке — сверху, под шапкой, чтобы не закрывать кнопки внизу (QA run-6).
+                .padding(.top, center.prefersTop ? 62 : 0)
+                .padding(.bottom, center.prefersTop ? 0 : 92)
+                .transition(.move(edge: center.prefersTop ? .top : .bottom).combined(with: .opacity))
                 .id(item.id)
                 .accessibilityElement(children: .contain)
             }
+            if center.prefersTop { Spacer() }
         }
         .animation(.snappy, value: center.item?.id)
         .sensoryFeedback(.warning, trigger: center.item?.id) { _, new in new != nil }
@@ -659,10 +663,14 @@ enum ToastWindow {
 private final class PassThroughWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         // SwiftUI рисует кнопки без отдельных UIView, поэтому пропускаем нажатия по геометрии:
-        // окно забирает только полосу тоста внизу и только пока тост на экране.
-        let toastBand = bounds.height - safeAreaInsets.bottom - 92 - 60
-        guard MainActor.assumeIsolated({ UndoCenter.shared.item != nil }), point.y >= toastBand,
-              point.y <= bounds.height - safeAreaInsets.bottom - 80 else { return nil }
+        // окно забирает только полосу тоста и только пока тост на экране.
+        // Тост бывает в 2 строки (до ~84 pt). В карточке он сверху, под шапкой (UndoToast, отступ 62).
+        let (shown, top) = MainActor.assumeIsolated { (UndoCenter.shared.item != nil, UndoCenter.shared.prefersTop) }
+        guard shown else { return nil }
+        let band: ClosedRange<CGFloat> = top
+            ? (safeAreaInsets.top + 62 - 4)...(safeAreaInsets.top + 62 + 88)
+            : (bounds.height - safeAreaInsets.bottom - 92 - 88)...(bounds.height - safeAreaInsets.bottom - 80)
+        guard band.contains(point.y) else { return nil }
         return super.hitTest(point, with: event)
     }
 }

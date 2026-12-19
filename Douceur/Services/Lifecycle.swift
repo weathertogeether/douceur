@@ -43,6 +43,28 @@ extension Product {
     /// Начало текущей упаковки: вскрытие, покупка или создание карточки.
     var currentPackStart: Date { openingDate ?? purchaseDate ?? renewedAt ?? createdAt }
 
+    /// Сколько дней идёт текущая упаковка: от её вскрытия или покупки до сегодня (0 — с сегодняшнего дня).
+    func currentPackDays(now: Date = .now) -> Int {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: currentPackStart),
+                                           to: calendar.startOfDay(for: now)).day ?? 0
+        return max(days, 0)
+    }
+
+    /// Подпись в строке «Упаковки»: «сейчас 2-я · сегодня» / «сейчас 2-я · 5 дн»; не на полке — «было 3».
+    func packSummary(now: Date = .now) -> String {
+        guard isOnShelf else { return "было \(packCount)" }
+        let days = currentPackDays(now: now)
+        return "сейчас \(packCount)-я · " + (days == 0 ? "сегодня" : "\(days) дн")
+    }
+
+    /// Сколько в среднем хватает упаковки (только допользованные), nil — ещё не было.
+    var averagePackDays: Int? {
+        let finished = packHistory.filter { !$0.discarded }
+        guard !finished.isEmpty else { return nil }
+        return finished.map(\.days).reduce(0, +) / finished.count
+    }
+
     private func closeCurrentPack(discarded: Bool, at date: Date) {
         var history = packHistory
         guard !history.contains(where: { $0.number == packCount }) else { return }
@@ -317,6 +339,10 @@ final class UndoCenter: ObservableObject {
         let undo: () -> Void
     }
     @Published private(set) var item: Item?
+    /// Сколько открыто экранов, где плашку надо показывать сверху (карточка: внизу её кнопки
+    /// «Купила снова / Выбросила» и закреплённая «Использовала сегодня»). На остальных — внизу, как было.
+    @Published var topPlacementScreens = 0
+    var prefersTop: Bool { topPlacementScreens > 0 }
     private var hideTask: Task<Void, Never>?
 
     /// Что сделать, когда тост ушёл сам (не отменили): например, показать праздник.

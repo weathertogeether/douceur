@@ -230,6 +230,33 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(stats.spend.mainTotal, 2200)
     }
 
+    /// QA: после «Купила снова» новая упаковка считается с сегодняшнего дня, а не средним сроком прошлых.
+    func testCurrentPackDaysCountFromNewPurchase() {
+        let cal = Calendar.current
+        let now = Date()
+        func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: now)! }
+        let product = Product(name: "Маска")
+        product.purchaseDate = day(-120)
+        product.openingDate = day(-110)
+        product.markFinished(at: day(-4))
+        XCTAssertEqual(product.packHistory.first?.days, 106, "Прошлая упаковка: от вскрытия до окончания")
+        XCTAssertEqual(product.packSummary(now: now), "было 1")
+
+        product.buyAgain(purchaseDate: cal.startOfDay(for: now), expiry: nil)
+        XCTAssertEqual(product.currentPackDays(now: now), 0)
+        XCTAssertEqual(product.packSummary(now: now), "сейчас 2-я · сегодня")
+        XCTAssertEqual(product.averagePackDays, 106)
+
+        // Через 5 дней — 5 дн; после вскрытия на 3-й день — от вскрытия.
+        XCTAssertEqual(product.packSummary(now: day(5)), "сейчас 2-я · 5 дн")
+        product.openingDate = day(3)
+        XCTAssertEqual(product.currentPackDays(now: day(5)), 2)
+        // Купила вчера задним числом — 1 день.
+        product.openingDate = nil
+        product.purchaseDate = day(-1)
+        XCTAssertEqual(product.currentPackDays(now: now), 1)
+    }
+
     @MainActor
     func testPackPriceMigrationMovesCardPriceIntoClosedPack() throws {
         let container = try ModelContainer(
