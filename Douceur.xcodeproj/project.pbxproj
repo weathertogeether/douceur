@@ -73,6 +73,7 @@
 		93EFF4800A76AEA5BAC3522F /* DouceurUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35379688C97ED60B9394EBA0 /* DouceurUITests.swift */; };
 		9427A8063EF99C49484EBE84 /* AttentionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01731228FDF0C9760870E5C3 /* AttentionView.swift */; };
 		9634138F8C6BD7F316CBEE4D /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */; };
+		996C6E1627699210038F7A39 /* HeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F95F6A5F5B8BF0230EC33A2 /* HeroCard.swift */; };
 		9CCC52F2BD05082DC4B26153 /* glyph-comb.png in Resources */ = {isa = PBXBuildFile; fileRef = 767752F15993C58086719EDC /* glyph-comb.png */; };
 		9CF4591F831E698BC1D6D118 /* empty-shelf.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B17771DC8449657EF2A7913 /* empty-shelf.png */; };
 		9D3D1C177B5EDC5DA22A162F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */; };
@@ -87,6 +88,7 @@
 		BA712CF07AD2225426A479C7 /* AppFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC48B1F34D9026169ED95CE /* AppFormat.swift */; };
 		C037C2FE42E32B333FDCCCC3 /* CustomBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35D42D0E3D772CFFD671A2F8 /* CustomBadge.swift */; };
 		C182CF1A22AD652603460760 /* onboarding-3.png in Resources */ = {isa = PBXBuildFile; fileRef = FC6135229872A9B72D73B51E /* onboarding-3.png */; };
+		CE049A7E62F984229BC8986B /* R16Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ACA12C05F5C638D5A8AEBB0 /* R16Design.swift */; };
 		D0D1C2483DD40E48D2DA0BA7 /* BrandPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95484B72395E189E12B64D62 /* BrandPickerView.swift */; };
 		D11A6CAB257718849FB6EB83 /* ProductListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5B92E43B59BAE7E7ED7097 /* ProductListView.swift */; };
 		D909EC99A955D1AE2ECB9F5C /* ExpiryReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD68EF8CE4D71F989183B100 /* ExpiryReminders.swift */; };
@@ -101,6 +103,7 @@
 		E71034D638E15B6C44308C85 /* glyph-jar.png in Resources */ = {isa = PBXBuildFile; fileRef = 3FAD048F397519D9516B477A /* glyph-jar.png */; };
 		E8256A411EDB017008748A78 /* onboarding-2.png in Resources */ = {isa = PBXBuildFile; fileRef = D9CC4C5191BB267BC1A77B32 /* onboarding-2.png */; };
 		E973BA453B9FE40C7C6C66E3 /* ProductTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB4F87424028627F5B7D967 /* ProductTests.swift */; };
+		ED196E36707354CA59CFCCA7 /* SearchDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */; };
 		EE00DBDE94FCB0E7DFFCCDFC /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317CA0B4C8F0C97919ED6037 /* FavoritesView.swift */; };
 		EFDDA93040AD2C4E41043893 /* CategoryPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC265622D21135A09319D95 /* CategoryPickerView.swift */; };
 		F14CB8326385DCA05CFC7B5C /* ShadePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */; };
@@ -163,6 +166,7 @@
 		48C72FD8BFEE52EBF6C180B7 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingsView.swift; sourceTree = "<group>"; };
 		4CABDE8DA7D01A5B0EDEA88F /* glyph-cotton.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-cotton.png"; sourceTree = "<group>"; };
+		4F95F6A5F5B8BF0230EC33A2 /* HeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCard.swift; sourceTree = "<group>"; };
 		4FC48B1F34D9026169ED95CE /* AppFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormat.swift; sourceTree = "<group>"; };
 		583CAF6003C3E0DC69A1DA02 /* DouceurApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouceurApp.swift; sourceTree = "<group>"; };
 		5AF770DEB4BAD440325E54F0 /* glyph-shampoo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-shampoo.png"; sourceTree = "<group>"; };
@@ -178,6 +182,7 @@
 		767752F15993C58086719EDC /* glyph-comb.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-comb.png"; sourceTree = "<group>"; };
 		795EC32FF9616B457C9C5C9C /* Lifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lifecycle.swift; sourceTree = "<group>"; };
 		7A39778420C38B79809955DB /* glyph-lipstick.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-lipstick.png"; sourceTree = "<group>"; };
+		7ACA12C05F5C638D5A8AEBB0 /* R16Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R16Design.swift; sourceTree = "<group>"; };
 		7D61089D9B611396D726A6C8 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		7D9F8043974BB149079536EE /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		7F6DF1F000FA82E484558B2E /* BrandsDirectoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandsDirectoryView.swift; sourceTree = "<group>"; };
@@ -220,6 +225,7 @@
 		D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayNote.swift; sourceTree = "<group>"; };
 		D7F1A4B4D196682FDA6873C0 /* celebration.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = celebration.png; sourceTree = "<group>"; };
 		D9CC4C5191BB267BC1A77B32 /* onboarding-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "onboarding-2.png"; sourceTree = "<group>"; };
+		E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchDesign.swift; sourceTree = "<group>"; };
 		E51B2EF6D6A88C17279E8878 /* ProPaywall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProPaywall.swift; sourceTree = "<group>"; };
 		E6161A189C148AF8C4CDDAEC /* empty-archive.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-archive.png"; sourceTree = "<group>"; };
 		E6BC59EE030505DFF04AB39F /* Stats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
@@ -304,6 +310,7 @@
 				BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */,
 				E51B2EF6D6A88C17279E8878 /* ProPaywall.swift */,
 				49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */,
+				E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */,
 				866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */,
 				CF536F81F49C4C2181E7086D /* ShareCardView.swift */,
 				6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */,
@@ -326,9 +333,11 @@
 				A2886A327EF91AA0C73BE222 /* BloomKit.swift */,
 				C8BB1F6A2C8532D1F92911BD /* CategoryIcons.swift */,
 				960AF5531A0988D3980BC382 /* Delight.swift */,
+				4F95F6A5F5B8BF0230EC33A2 /* HeroCard.swift */,
 				CE652527A9C5AF06C733E668 /* Mascots.swift */,
 				31B34B82AE3482505937FE67 /* ProductColor.swift */,
 				3ACD881F4825D6EA7932CF14 /* ProfileHeaderButton.swift */,
+				7ACA12C05F5C638D5A8AEBB0 /* R16Design.swift */,
 				EE40047802C27302BA7FDDFF /* StatusBadges.swift */,
 			);
 			path = Design;
@@ -629,6 +638,7 @@
 				55CD2E19B078132387A111DD /* Enums.swift in Sources */,
 				D909EC99A955D1AE2ECB9F5C /* ExpiryReminders.swift in Sources */,
 				EE00DBDE94FCB0E7DFFCCDFC /* FavoritesView.swift in Sources */,
+				996C6E1627699210038F7A39 /* HeroCard.swift in Sources */,
 				DCA567FCE1CD74B5871BEC6E /* Lifecycle.swift in Sources */,
 				FF07C671134D81F3CE49F8E6 /* LifecycleViews.swift in Sources */,
 				3CE46EAD442F3EF73CDB710C /* LoadingView.swift in Sources */,
@@ -650,7 +660,9 @@
 				457A23FD6792A31011A81A42 /* ProductReminderSheet.swift in Sources */,
 				7DA248AD13CCAE74219F6CD6 /* ProfileHeaderButton.swift in Sources */,
 				3F948F195F9227F2469CA826 /* ProfileView.swift in Sources */,
+				CE049A7E62F984229BC8986B /* R16Design.swift in Sources */,
 				5FD85C605EB3DFC36254F623 /* RatingsView.swift in Sources */,
+				ED196E36707354CA59CFCCA7 /* SearchDesign.swift in Sources */,
 				F14CB8326385DCA05CFC7B5C /* ShadePickerView.swift in Sources */,
 				8A5E23DBB11959E399E720AD /* ShareCardView.swift in Sources */,
 				9634138F8C6BD7F316CBEE4D /* ShelfView.swift in Sources */,
@@ -860,7 +872,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -880,7 +892,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

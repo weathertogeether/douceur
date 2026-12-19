@@ -34,6 +34,16 @@ struct ProductDetailView: View {
     @State private var volumeText = ""
     @AppStorage(CardColorMode.storageKey) private var colorMode = CardColorMode.standard.rawValue
     @FocusState private var focusedField: Field?
+    // r15: закреплённая шапка и крупное фото.
+    @State private var scrollY: CGFloat = 0
+    @State private var scrollBaseline: CGFloat?
+    @State private var heroHeight: CGFloat = 420
+    private let debugPull = CGFloat(Double(DebugArgs.value("-card-pull") ?? "") ?? 0)
+    /// Двойной тап по фото — «Любимое» и короткая вспышка сердца.
+    @State private var heartBurst = ProcessInfo.processInfo.arguments.contains("-card-heart-burst")
+    @State private var showsPhotoOptions = false
+    /// `-card-open-badges` — только для снимков: сразу лист «Значки».
+    @State private var showsBadgesSheet = ProcessInfo.processInfo.arguments.contains("-card-open-badges")
 
     private enum Field { case location, note, volume, price, shop }
     private enum DateField: Hashable { case purchase, opening, expiry }
@@ -71,6 +81,7 @@ struct ProductDetailView: View {
             }
             .sheet(isPresented: $showsBuyAgain) { BuyAgainSheet(product: product) }
             .sheet(isPresented: $showsEdit) { EditProductSheet(product: product) }
+            .sheet(isPresented: $showsBadgesSheet) { BadgesSheet(product: product) }
             .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: categoryTitle) }
     }
 
@@ -78,15 +89,28 @@ struct ProductDetailView: View {
     /// «Главное · Сроки · Оценка · Покупка». Переключатель прилипает к верху при прокрутке,
     /// разделы листаются свайпом вбок.
     private var mainBody: some View {
+        GeometryReader { geo in
+        let photoW = geo.size.width - 48
+        let photoH = min(geo.size.height * 0.54, photoW * 1.25)
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 16, pinnedViews: [.sectionHeaders]) {
-                    header
-                    photo.padding(.top, -14)
-                    titleBlock.padding(.top, 8)
+                    heroPhoto(width: photoW, height: photoH, screenWidth: geo.size.width)
+                        .id("top")
+                        // `-card-pull N` — только для снимков: симулятор не умеет оттягивать.
+                        .padding(.top, 4 + debugPull)
+                    titleBlock.padding(.top, 10).id("titleMark")
                     // Закончившееся средство возвращается на полку только через «Купила снова» (NEW-01).
                     // r14 (вариант B): белый блок «Статус и значки» сразу под названием.
-                    if product.isOnShelf { CardMarksB(product: product, phase: shelfPhase) } else { lifecycleCard }
+                    // r16 (вариант а): значки — кружками на фото; под фото дорожка статуса и кнопка «Значки».
+                    if product.isOnShelf {
+                        HStack(spacing: 8) {
+                            PhaseTrack(selection: shelfPhase, compact: true)
+                            BadgesButton(count: product.activeMarks.count + product.customBadgeIDs.count) {
+                                showsBadgesSheet = true
+                            }
+                        }
+                    } else { lifecycleCard }
                     Section {
                         sectionPages
                     } header: {
@@ -96,10 +120,22 @@ struct ProductDetailView: View {
                             .background(Color.bloomCanvas.padding(.horizontal, -24))
                             .id("sections")
                     }
+                    Color.clear.frame(height: 1).id("bottom")
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
+                .background {
+                    GeometryReader { g in
+                        Color.clear.preference(key: CardScrollOffsetKey.self, value: g.frame(in: .named("cardScroll")).minY)
+                    }
+                }
             }
+            .coordinateSpace(name: "cardScroll")
+            .modifier(CardScrollTracker(scrollY: $scrollY, baseline: $scrollBaseline))
+            // r15: шапка закреплена; контент и фото скроллятся под ней.
+            .safeAreaInset(edge: .top, spacing: 0) { header }
+            .onAppear { heroHeight = photoH }
+            .onChange(of: photoH) { _, h in heroHeight = h }
             .onChange(of: scrollToMetrics) { _, _ in
                 go(to: .rating)
                 withAnimation(.snappy) { proxy.scrollTo("sections", anchor: .top) }
@@ -119,11 +155,22 @@ struct ProductDetailView: View {
                 if args.contains("-card-section-scroll") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("sections", anchor: .top) }
                 }
+                // Только для снимков: `-card-scroll-pos mid|title|sections|bottom`.
+                if let pos = DebugArgs.value("-card-scroll-pos") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        switch pos {
+                        case "mid": proxy.scrollTo("titleMark", anchor: UnitPoint(x: 0.5, y: 0.42))
+                        case "title": proxy.scrollTo("titleMark", anchor: .top)
+                        case "bottom": proxy.scrollTo("bottom", anchor: .bottom)
+                        default: proxy.scrollTo("sections", anchor: .top)
+                        }
+                    }
+                }
             }
+        }
         }
         .scrollDismissesKeyboard(.interactively)
         .background(cardBackground)
-        .overlay(alignment: .top) { StatusBarScrim() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Пока печатают, большая кнопка не нужна: она закрывала поле и «Готово» над клавиатурой.
             if focusedField != nil {
@@ -328,13 +375,50 @@ struct ProductDetailView: View {
     private var header: some View {
         HStack(spacing: 12) {
             RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+            // r15: когда название уходит под шапку, оно плавно появляется здесь — с мини-фото, как в App Store.
+            ProductThumb(product: product, size: CGSize(width: 32, height: 32), radius: 10, showsBackdrop: true)
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white, lineWidth: 1))
+                .opacity(headerTitleProgress)
+                .scaleEffect(0.8 + 0.2 * headerTitleProgress)
+                .padding(.trailing, -4)
+            Text(product.displayName)
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .opacity(headerTitleProgress)
+                .offset(y: (1 - headerTitleProgress) * 8)
+                .accessibilityHidden(headerTitleProgress < 0.5)
             Spacer(minLength: 0)
             // Сердечко живёт в блоке «Статус и значки», в шапке его нет.
             moreMenu
             ProfileHeaderButton()
         }
+        .padding(.horizontal, 24)
         .padding(.top, 4)
+        .padding(.bottom, 8)
+        .background {
+            // Стеклянный фон появляется, когда фото уходит под шапку. Решение основательницы r16:
+            // плотнее макета (надписи путались) — плотный материал с белой подложкой, цвета фото лишь угадываются.
+            Rectangle().fill(.regularMaterial)
+                .overlay(Color.bloomCanvas.opacity(0.55))
+                .overlay(alignment: .bottom) { Rectangle().fill(Color.black.opacity(0.06)).frame(height: 0.5) }
+                .opacity(headerMaterialProgress)
+                .ignoresSafeArea(edges: .top)
+        }
+        // r15: кнопки шапки карточки — на стекле.
+        .environment(\.headerGlass, true)
     }
+
+    private var headerMaterialProgress: Double {
+        Double(min(max((scrollY - (heroHeight - 40)) / 40, 0), 1))
+    }
+
+    private var headerTitleProgress: Double {
+        Double(min(max((scrollY - (heroHeight + 20)) / 30, 0), 1))
+    }
+
+
 
     private var moreMenu: some View {
         Menu {
@@ -400,52 +484,50 @@ struct ProductDetailView: View {
 
     // MARK: - Фото и название
 
-    /// Фото на белой плитке; за ней — медленно переливающаяся аура (только здесь, не в списках).
-    /// Нажатие на фото: выбрать из галереи, снять камерой, удалить.
-    private var photo: some View {
-        Menu {
-            Button {
-                showsPhotoLibrary = true
-            } label: {
-                Label(product.photoData == nil ? "Выбрать из галереи" : "Заменить из галереи", systemImage: "photo.on.rectangle")
-            }
-            if ProductPhoto.isCameraAvailable {
-                Button {
-                    showsCamera = true
-                } label: {
-                    Label("Сфотографировать", systemImage: "camera")
-                }
-            }
-            if product.photoData != nil {
-                Divider()
-                Button(role: .destructive) {
-                    product.photoData = nil
-                    product.refreshPhotoPalette()
-                    renderShareImage()
-                } label: {
-                    Label("Удалить фото", systemImage: "trash")
-                }
-            }
-        } label: {
-            ProductThumb(product: product, size: CGSize(width: 130, height: 140), radius: 32, showsBackdrop: false)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-                .background {
-                    PhotoHalo(size: CGSize(width: 130, height: 140), frozenPhase: Self.debugHaloPhase,
-                              palette: usesProductColor ? product.haloPalette : nil)
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: product.photoData == nil ? "camera.fill" : "pencil")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 32)
-                        .background(Color.bloomInk, in: Circle())
-                        .overlay(Circle().stroke(Color.white, lineWidth: 2))
-                        .offset(x: 6, y: 6)
-                }
-                .contentShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+    /// Крупное фото почти во всю ширину с ровным ореолом (r15, вариант б).
+    /// Прокрутка вверх: фото сжимается к нижнему краю и гаснет.
+    /// Оттягивание вниз (r16, решение основательницы): фото пропорционально увеличивается из центра,
+    /// как зум, стремясь к ширине экрана; без искажений и обрезки. Отпустили — пружина скролла
+    /// возвращает его на место.
+    private func heroPhoto(width: CGFloat, height: CGFloat, screenWidth: CGFloat) -> some View {
+        GeometryReader { _ in
+            let minY = -scrollY + debugPull
+            let pull = max(minY, 0)
+            let up = max(-minY, 0)
+            let k = min(up / height, 1)
+            // Пока растёт, фото ровно заполняет открывшийся сверху зазор; предел — ширина экрана.
+            let maxZoom = max(screenWidth / width, 1)
+            let zoom = 1 + min(pull / height, maxZoom - 1)
+            photoMenu(width: width, height: height)
+                // Центр фото — посередине между верхом и названием: растёт из центра в обе стороны.
+                .scaleEffect(zoom, anchor: .center)
+                .offset(y: -pull / 2)
+                // Без сдвига вниз: фото не наезжает на название, а сжимается к нижнему краю и гаснет.
+                .scaleEffect(1 - k * 0.2, anchor: .bottom)
+                .opacity(1 - k * 0.7)
         }
-        .accessibilityLabel(product.photoData == nil ? "Добавить фото" : "Изменить фото")
-        .frame(maxWidth: .infinity)
+        .frame(width: width, height: height)
+        .zIndex(-1)
+    }
+
+    /// r16: фото со значками поверх; смена фото — через диалог (камера, галерея, удалить).
+    private func photoMenu(width: CGFloat, height: CGFloat) -> some View {
+        CardHeroPhoto(product: product, width: width, height: height, haloPhase: Self.debugHaloPhase,
+                      haloPalette: usesProductColor ? product.haloPalette : nil,
+                      customIcons: customBadges.filter { product.customBadgeIDs.contains($0.id) }.map(\.systemImage),
+                      heartBurst: $heartBurst,
+                      onChangePhoto: { showsPhotoOptions = true })
+            .confirmationDialog("Фото средства", isPresented: $showsPhotoOptions) {
+                Button(product.photoData == nil ? "Выбрать из галереи" : "Заменить из галереи") { showsPhotoLibrary = true }
+                if ProductPhoto.isCameraAvailable { Button("Сфотографировать") { showsCamera = true } }
+                if product.photoData != nil {
+                    Button("Удалить фото", role: .destructive) {
+                        product.photoData = nil
+                        product.refreshPhotoPalette()
+                        renderShareImage()
+                    }
+                }
+            }
     }
 
     /// Только для снимков: `-halo-phase 0.3` замораживает ауру на моменте цикла.

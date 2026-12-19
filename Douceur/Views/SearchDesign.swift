@@ -1,0 +1,384 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Поиск (r15, вариант б: строка вверху полки → полноэкранный поиск)
+
+/// Стеклянный круг для кнопок шапки карточки. Решение основательницы r16: стекло плотнее макета,
+/// чтобы значок читался на любом фото — на iOS 26 обычное «жидкое стекло» с белой подложкой,
+/// на iOS 17–18 — плотный материал.
+struct GlassCircleBackground: ViewModifier {
+    var enabled: Bool
+    var fill: Color = .white
+
+    func body(content: Content) -> some View {
+        if !enabled {
+            content.background(fill, in: Circle()).bloomCardShadow()
+        } else if #available(iOS 26.0, *) {
+            content
+                .background(Color.white.opacity(0.55), in: Circle())
+                .glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            content
+                .background(Color.white.opacity(0.5), in: Circle())
+                .background(.regularMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 0.6))
+                .shadow(color: Color(hex: 0x1E1932).opacity(0.06), radius: 6, y: 2)
+        }
+    }
+}
+
+private struct HeaderGlassKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var headerGlass: Bool {
+        get { self[HeaderGlassKey.self] }
+        set { self[HeaderGlassKey.self] = newValue }
+    }
+}
+
+// MARK: Фильтры
+
+private enum SearchArea: String, CaseIterable { case care = "Уход", makeup = "Косметичка", custom = "Свои категории" }
+
+/// Экран поиска: поле, недавние запросы, чипы фильтров; ниже — результаты (средства и бренды).
+struct SearchScreen: View {
+    @Environment(\.dismiss) private var dismiss
+    @Query private var products: [Product]
+    @Query(sort: \Brand.name) private var brands: [Brand]
+
+    @State private var query: String = DebugArgs.value("-search-text") ?? ""
+    @State private var area: SearchArea? = nil
+    @State private var phases: Set<ShelfPhase> = ProcessInfo.processInfo.arguments.contains("-search-filter") ? [.open] : []
+    @State private var marks: Set<ProductMark> = ProcessInfo.processInfo.arguments.contains("-search-filter") ? [.favorite] : []
+    /// Недавние запросы — до 6, новые сверху, хранятся на устройстве.
+    @AppStorage("search-recent") private var recentRaw = ""
+    @State private var showsFilterPanel = false
+    @FocusState private var focused: Bool
+
+    private var recent: [String] { recentRaw.split(separator: "\n").map(String.init).filter { !$0.isEmpty } }
+
+    private func remember(_ text: String) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        var list = recent.filter { $0.lowercased() != t.lowercased() }
+        list.insert(t, at: 0)
+        recentRaw = list.prefix(6).joined(separator: "\n")
+    }
+
+    private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+    private var hasFilters: Bool { area != nil || !phases.isEmpty || !marks.isEmpty }
+    private var showsResults: Bool { !trimmed.isEmpty || hasFilters }
+
+    private var productResults: [Product] {
+        products.filter { p in
+            guard p.state.isActive || phases.contains(.finished) else { return false }
+            if !trimmed.isEmpty {
+                let hay = [p.name, p.brand, p.hasCategory ? p.category.title : "", p.shade].joined(separator: " ").lowercased()
+                guard hay.contains(trimmed) else { return false }
+            }
+            if let area {
+                switch area {
+                case .care: guard p.customCategoryID.isEmpty, p.category.group == .care else { return false }
+                case .makeup: guard p.customCategoryID.isEmpty, p.category.group == .makeup else { return false }
+                case .custom: guard !p.customCategoryID.isEmpty else { return false }
+                }
+            }
+            if !phases.isEmpty, !phases.contains(ShelfPhase(p)) { return false }
+            if !marks.isEmpty, !marks.allSatisfy({ $0.isOn(p) }) { return false }
+            return true
+        }
+        .sorted { $0.name < $1.name }
+    }
+
+    private var brandResults: [(String, Int)] {
+        guard !trimmed.isEmpty else { return [] }
+        let names = Set(brands.map(\.name) + products.map(\.brand)).filter { !$0.isEmpty && $0.lowercased().contains(trimmed) }
+        return names.sorted().map { name in (name, products.filter { $0.brand == name && $0.state.isActive }.count) }
+    }
+
+    var body: some View {
+        ZStack {
+            BloomBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if showsResults {
+                        activeFilters.padding(.top, 14)
+                        if showsFilterPanel { filters.padding(.top, 16) }
+                        results
+                    } else { start }
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 40)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .top, spacing: 0) { searchBar }
+        }
+        .onAppear {
+            if !ProcessInfo.processInfo.arguments.contains("-search-no-focus") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { focused = true }
+            }
+        }
+    }
+
+    // MARK: Поле
+
+    private var searchBar: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Color.bloomMuted)
+                TextField("Средство, бренд или тип", text: $query)
+                    .font(.app(size: 17))
+                    .foregroundStyle(Color.bloomInk)
+                    .submitLabel(.search)
+                    .focused($focused)
+                    .autocorrectionDisabled()
+                    .onSubmit { remember(query) }
+                if !query.isEmpty {
+                    Button { query = "" } label: {
+                        Image(systemName: "xmark.circle.fill").font(.system(size: 17)).foregroundStyle(Color.bloomChevron)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Очистить")
+                }
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 48)
+            .background(Color.white, in: Capsule())
+            .bloomCardShadow()
+            Button("Отмена") { dismiss() }
+                .font(.app(size: 17, weight: .medium))
+                .foregroundStyle(Color.bloomInk)
+                .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+        .background(Color.bloomCanvas.opacity(0.94).ignoresSafeArea(edges: .top))
+    }
+
+    // MARK: Пустой запрос: недавние и фильтры
+
+    private var start: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !recent.isEmpty { recentBlock }
+            filters.padding(.top, recent.isEmpty ? 14 : 24)
+        }
+    }
+
+    private var recentBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Недавние").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Spacer()
+                Button("Очистить") { withAnimation(.snappy) { recentRaw = "" } }
+                    .font(.app(size: 15, weight: .medium))
+                    .foregroundStyle(Color.bloomMuted)
+                    .buttonStyle(.plain)
+            }
+            .padding(.top, 14)
+            VStack(spacing: 0) {
+                ForEach(Array(recent.enumerated()), id: \.element) { i, item in
+                    if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1).padding(.leading, 34) }
+                    Button { query = item } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(Color.bloomChevron)
+                                .frame(width: 22)
+                            Text(item).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+                            Spacer()
+                            Image(systemName: "arrow.up.left").font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.bloomChevron)
+                        }
+                        .frame(minHeight: 50)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomCardShadow()
+            .padding(.top, 10)
+        }
+    }
+
+    private var filters: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Фильтры").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            label("Раздел")
+            FlowChips(spacing: 8) {
+                ForEach(SearchArea.allCases, id: \.self) { a in
+                    filterChip(a.rawValue, icon: nil, palette: a == .care ? .peach : a == .makeup ? .mint : .lavender,
+                               isOn: area == a) { area = area == a ? nil : a }
+                }
+            }
+            label("Статус").padding(.top, 4)
+            FlowChips(spacing: 8) {
+                ForEach(ShelfPhase.allCases, id: \.self) { p in
+                    filterChip(p.title, icon: p.icon, palette: p.palette, isOn: phases.contains(p)) { toggle(&phases, p) }
+                }
+            }
+            label("Значки").padding(.top, 4)
+            FlowChips(spacing: 8) {
+                ForEach(ProductMark.allCases) { m in
+                    filterChip(m.longTitle, icon: m.icon(on: true), palette: m.palette, isOn: marks.contains(m),
+                               tilted: m == .travel) { toggle(&marks, m) }
+                }
+            }
+        }
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
+    }
+
+    private func toggle<T: Hashable>(_ set: inout Set<T>, _ v: T) {
+        if set.contains(v) { set.remove(v) } else { set.insert(v) }
+    }
+
+    /// Чип фильтра: выключен — белый с цветной иконкой, включён — пастельный своего цвета.
+    private func filterChip(_ title: String, icon: String?, palette: MarkPalette, isOn: Bool, tilted: Bool = false,
+                            action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.selection()
+            withAnimation(.snappy) { action() }
+        } label: {
+            HStack(spacing: 6) {
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(palette.ink)
+                        .rotationEffect(.degrees(tilted ? -38 : 0))
+                }
+                Text(title).font(.app(size: 15, weight: isOn ? .semibold : .regular))
+                    .foregroundStyle(isOn ? palette.ink : Color.bloomInk)
+                if isOn {
+                    Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(palette.ink)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 38)
+            .background(isOn ? palette.soft : Color.white, in: Capsule())
+            .overlay { if isOn { Capsule().strokeBorder(palette.ink.opacity(0.3), lineWidth: 1) } }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    // MARK: Результаты
+
+    @ViewBuilder private var activeFilters: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                Button { withAnimation(.snappy) { showsFilterPanel.toggle() } } label: {
+                    Image(systemName: showsFilterPanel ? "xmark" : "line.3.horizontal.decrease")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(showsFilterPanel ? Color.white : Color.bloomInk)
+                        .frame(width: 38, height: 38)
+                        .background(showsFilterPanel ? Color.bloomInk : Color.white, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Фильтры")
+                // Включённые фильтры — первыми, чтобы их было видно сразу.
+                ForEach(ShelfPhase.allCases.filter { phases.contains($0) }, id: \.self) { p in
+                    filterChip(p.title, icon: p.icon, palette: p.palette, isOn: true) { phases.remove(p) }
+                }
+                ForEach(ProductMark.allCases.filter { marks.contains($0) }) { m in
+                    filterChip(m.longTitle, icon: m.icon(on: true), palette: m.palette, isOn: true,
+                               tilted: m == .travel) { marks.remove(m) }
+                }
+                ForEach(SearchArea.allCases, id: \.self) { a in
+                    if area == a || area == nil {
+                        filterChip(a.rawValue, icon: nil, palette: a == .care ? .peach : a == .makeup ? .mint : .lavender,
+                                   isOn: area == a) { area = area == a ? nil : a }
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -24)
+    }
+
+    @ViewBuilder private var results: some View {
+        let found = productResults
+        let foundBrands = brandResults
+        if found.isEmpty && foundBrands.isEmpty {
+            VStack(spacing: 12) {
+                // Спун — для пустого результата.
+                MoodOrb(mood: .day, size: 72)
+                Text("Ничего не нашлось").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text("Попробуйте другое слово или снимите фильтр").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 60)
+        } else {
+            if !found.isEmpty {
+                sectionTitle("Средства", count: found.count).padding(.top, 20)
+                VStack(spacing: 0) {
+                    ForEach(Array(found.enumerated()), id: \.element.id) { i, p in
+                        if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                        NavigationLink(destination: ProductDetailView(product: p)) {
+                            BloomProductLine(product: p)
+                        }
+                        .buttonStyle(.plain)
+                        .simultaneousGesture(TapGesture().onEnded { remember(query) })
+                        .productContextMenu(p)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomCardShadow()
+                .padding(.top, 10)
+            }
+            if !foundBrands.isEmpty {
+                sectionTitle("Бренды", count: foundBrands.count).padding(.top, 22)
+                VStack(spacing: 0) {
+                    ForEach(Array(foundBrands.enumerated()), id: \.element.0) { i, b in
+                        if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1).padding(.leading, 52) }
+                        NavigationLink(destination: ProductListView(
+                            title: b.0,
+                            products: products.filter { $0.brand == b.0 && $0.state.isActive },
+                            brand: b.0)) {
+                        HStack(spacing: 12) {
+                            Text(String(b.0.prefix(1)).uppercased())
+                                .font(.app(size: 17, weight: .semibold))
+                                .foregroundStyle(BloomTint.stable(for: b.0).ink)
+                                .frame(width: 40, height: 40)
+                                .background(BloomTint.stable(for: b.0).soft, in: Circle())
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(b.0).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                Text(b.1 == 0 ? "Нет на полке" : "На полке: \(BloomFormat.products(b.1))")
+                                    .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Color.bloomChevron)
+                        }
+                        .frame(minHeight: 62)
+                        .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .simultaneousGesture(TapGesture().onEnded { remember(query) })
+                    }
+                }
+                .padding(.horizontal, 16)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomCardShadow()
+                .padding(.top, 10)
+            }
+        }
+    }
+
+    private func sectionTitle(_ text: String, count: Int) -> some View {
+        HStack(spacing: 6) {
+            Text(text).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text("\(count)").font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomMuted)
+        }
+    }
+}

@@ -142,6 +142,10 @@ struct BuyAgainSheet: View {
     @State private var expiry: Date?
     @State private var editsExpiry = false
     @State private var showsLimit = false
+    /// Цена новой упаковки: по умолчанию — прежняя цена и валюта (r16).
+    @State private var priceText = ""
+    @State private var currency = ""
+    @FocusState private var priceFocused: Bool
     @Query private var customCategories: [CustomCategory]
 
     /// Для листа лимита — своя подкатегория, если она есть (NEW-17).
@@ -199,6 +203,35 @@ struct BuyAgainSheet: View {
                     }
                 }
                 .frame(minHeight: 54)
+                // У подарка от бренда цены нет — как и в карточке.
+                if !product.isBrandGift {
+                    Rectangle().fill(Color.bloomLine).frame(height: 1)
+                    HStack(spacing: 10) {
+                        Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        TextField("", text: $priceText, prompt: priceFocused ? nil : Text("не обязательно").foregroundStyle(Color.bloomMuted))
+                            .keyboardType(.decimalPad)
+                            .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
+                            .multilineTextAlignment(.trailing)
+                            .focused($priceFocused)
+                            .accessibilityLabel("Цена новой упаковки")
+                        Menu {
+                            Picker("Валюта", selection: $currency) {
+                                ForEach(Lifecycle.currencyOptions(including: currency), id: \.code) { Text($0.title).tag($0.code) }
+                            }
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text(Lifecycle.symbol(for: currency)).font(.app(size: 15, weight: .semibold))
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                            }
+                            .foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 10)
+                            .frame(height: 32)
+                            .background(Color.bloomCanvas, in: Capsule())
+                        }
+                        .accessibilityLabel("Валюта: \(Lifecycle.symbol(for: currency))")
+                    }
+                    .frame(minHeight: 54)
+                }
             }
             .padding(.horizontal, 16)
             .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -210,8 +243,12 @@ struct BuyAgainSheet: View {
         }
         .padding(.horizontal, 24)
         .background(BloomBackground())
-        .presentationDetents([.medium])
+        .presentationDetents([product.isBrandGift ? .medium : .height(500)])
         .presentationCornerRadius(32)
+        .onAppear {
+            priceText = product.price.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) } ?? ""
+            currency = product.currencyCode.isEmpty ? Lifecycle.defaultCurrency : product.currencyCode
+        }
         .sheet(isPresented: $showsLimit) {
             ProLimitSheet(typeTitle: limitTitle)
         }
@@ -229,6 +266,14 @@ struct BuyAgainSheet: View {
             return
         }
         withAnimation(.snappy) { product.buyAgain(purchaseDate: purchaseDate, expiry: expiry) }
+        // Прежняя упаковка уже записана в историю со своей ценой; новая — с ценой из листа.
+        if !product.isBrandGift {
+            product.price = ProductDetailView.number(priceText)
+            if product.price != nil {
+                product.currencyCode = currency
+                Lifecycle.rememberCurrency(currency)
+            }
+        }
         try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
         Haptics.success()

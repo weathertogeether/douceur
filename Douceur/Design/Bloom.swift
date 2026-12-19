@@ -464,6 +464,8 @@ struct BloomChip: View {
 struct BloomSegmented<T: Hashable>: View {
     var options: [(T, String)]
     @Binding var selection: T
+    /// Сегменты с маленьким замком (Pro): выбрать можно — экран сам покажет заглушку.
+    var locked: Set<T> = []
     var body: some View {
         HStack(spacing: 4) {
             ForEach(options, id: \.0) { value, title in
@@ -471,9 +473,15 @@ struct BloomSegmented<T: Hashable>: View {
                     if selection != value { Haptics.selection() }
                     withAnimation(.snappy) { selection = value }
                 } label: {
-                    Text(title)
-                        .font(.app(size: 15, weight: selection == value ? .semibold : .regular))
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                    HStack(spacing: 4) {
+                        Text(title)
+                            .font(.app(size: 15, weight: selection == value ? .semibold : .regular))
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        if locked.contains(value) {
+                            Image(systemName: "lock.fill").font(.system(size: 10, weight: .semibold))
+                                .accessibilityLabel("Pro")
+                        }
+                    }
                         .foregroundStyle(selection == value ? .white : Color.bloomMuted)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(selection == value ? Color.bloomInk : .clear, in: Capsule())
@@ -521,13 +529,14 @@ struct RoundIconLabel: View {
     var systemName: String
     var showsDot = false
     var color: Color = .bloomInk
+    /// В шапке карточки — стеклянный круг (кнопки читаются на любом фото).
+    @Environment(\.headerGlass) private var glass
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 17, weight: .medium))
             .foregroundStyle(color)
             .frame(width: 44, height: 44)
-            .background(Color.white, in: Circle())
-            .bloomCardShadow()
+            .modifier(GlassCircleBackground(enabled: glass))
             .overlay(alignment: .topTrailing) {
                 if showsDot {
                     Circle().fill(Color.bloomCoral)

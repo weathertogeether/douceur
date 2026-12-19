@@ -99,6 +99,8 @@ enum DemoData {
             p.price = 1290; p.currencyCode = "RUB"; p.shop = "Золотое яблоко"
             p.photoData = demoBottle(body: (0.93, 0.55, 0.16), cap: (0.20, 0.16, 0.12))
             p.purchaseDate = day(-20)
+            // r16: значки кружками на фото карточки.
+            p.isFavorite = true; p.isTravel = true
         }
         if let p = byName["Noni Toner"] {
             p.volumeValue = 150; p.remainingPercent = 30
@@ -113,6 +115,8 @@ enum DemoData {
         if let p = byName["Skin Tint"] {
             p.remainingPercent = 70; p.volumeValue = 30
             p.price = 3490; p.currencyCode = "RUB"; p.shop = "Летуаль"
+            // r16: третье фото — для снимков ореола с разными фото.
+            p.photoData = demoBottle(body: (0.88, 0.66, 0.70), cap: (0.62, 0.40, 0.46))
         }
         if let p = byName["Lip Peptide"] { p.volumeValue = 10; p.volumeUnit = "г" }
         // Статистика: покупки этого месяца, одна — в другой валюте (показывается отдельно, без пересчёта).
@@ -133,6 +137,7 @@ enum DemoData {
             shade: "Berry", shadeHex: "#B0405E")
         if let p = byName["Lip Sleeping Mask"] {
             p.volumeValue = 20; p.volumeUnit = "г"
+            p.price = 2390; p.currencyCode = "RUB"
             p.openingDate = day(-110)
             p.markFinished(at: day(-4))
         }

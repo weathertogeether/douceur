@@ -66,6 +66,7 @@ struct ShelfView: View {
                         }
                         .padding(.top, 8)
 
+                        // Поиск: строка вверху полки, уезжает с прокруткой, открывает полноэкранный поиск.
                         searchRow.padding(.top, 20)
 
                         bento.padding(.top, 24)
@@ -124,8 +125,14 @@ struct ShelfView: View {
                     RefillListView()
                 }
             }
-            .sheet(isPresented: $showSearch) {
-                NavigationStack { ProductSearchView() }
+            .fullScreenCover(isPresented: $showSearch) {
+                NavigationStack { SearchScreen() }
+            }
+            .onAppear {
+                // Только для снимков: `-open-search` — сразу открыть поиск.
+                if ProcessInfo.processInfo.arguments.contains("-open-search") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSearch = true }
+                }
             }
             .sheet(isPresented: $showNotifications) {
                 NotificationsView()

@@ -27,7 +27,8 @@ struct StatsView: View {
                 HStack(spacing: 12) {
                     RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
                     Spacer(minLength: 0)
-                    BloomSegmented(options: StatsSummary.Period.allCases.map { ($0, $0.title) }, selection: $period)
+                    BloomSegmented(options: StatsSummary.Period.allCases.map { ($0, $0.title) }, selection: $period,
+                                   locked: ProAccess.isPro ? [] : [.year])
                         .frame(width: 200)
                 }
                 .padding(.top, 4)

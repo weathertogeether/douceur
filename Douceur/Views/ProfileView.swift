@@ -436,9 +436,10 @@ struct ProfileAvatar: View {
         }
         .foregroundStyle(Color.bloomInk)
         .frame(width: size, height: size)
-        .background(fill, in: Circle())
-        .bloomCardShadow()
+        .modifier(GlassCircleBackground(enabled: glass && photo.image == nil, fill: fill))
     }
+
+    @Environment(\.headerGlass) private var glass
 }
 
 /// «Стандартный / По средству» — тот же вид, что у «Откуда» в карточке.
