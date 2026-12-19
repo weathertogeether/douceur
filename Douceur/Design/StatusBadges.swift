@@ -50,7 +50,7 @@ enum ShelfPhase: CaseIterable, Hashable {
     init(_ product: Product) {
         switch product.state {
         case .archived, .finished, .gone, .refill: self = .finished
-        default: self = product.state.impliesOpened ? .open : .new
+        default: self = product.isUnopened ? .new : .open
         }
     }
 
@@ -141,11 +141,8 @@ enum ProductMark: CaseIterable, Identifiable {
         switch self {
         case .favorite: p.isFavorite.toggle()
         case .permanent:
-            if p.state == .permanentCare {
-                p.changeState(to: p.openingDate != nil ? .open : .closed)
-            } else if p.isOnShelf {
-                p.changeState(to: .permanentCare)
-            }
+            // Без вопроса — не вскрываем; вопрос «Открыть сегодня?» задают экраны (`PermanentCareToggle`).
+            p.setPermanent(!(p.state == .permanentCare), openToday: false)
         case .gift: p.isBrandGift.toggle()
         case .review: p.needsReview.toggle()
         case .travel: p.isTravel.toggle()
@@ -262,11 +259,12 @@ struct LineMarks: View {
 struct MarkChip: View {
     let mark: ProductMark
     @Bindable var product: Product
+    @State private var askPermanent: Product?
 
     var body: some View {
         let on = mark.isOn(product)
         Button {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { mark.toggle(product) }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { mark.tap(product) { askPermanent = $0 } }
             Haptics.selection()
         } label: {
             HStack(spacing: 6) {
@@ -289,6 +287,7 @@ struct MarkChip: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .modifier(PermanentCareQuestion(product: $askPermanent))
         .accessibilityLabel(mark.longTitle)
         .accessibilityValue(on ? "да" : "нет")
     }
@@ -369,5 +368,85 @@ struct CardMarksB: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .bloomCard(radius: 24, padding: 16)
+    }
+}
+
+
+// MARK: «Постоянный уход» (QA X1)
+
+extension Product {
+    /// Включить/выключить «Постоянный уход». `openToday` — вскрыть сегодня (только если ещё не вскрыто).
+    /// Снятие значка откатывает вскрытие, которое поставили вместе с ним.
+    func setPermanent(_ on: Bool, openToday: Bool) {
+        if on {
+            guard isOnShelf else { return }
+            state = .permanentCare
+            if openToday, openingDate == nil {
+                openingDate = .now
+                permanentOpenedDay = Calendar.current.startOfDay(for: .now)
+                reminderAnchorAt = .now
+            }
+        } else {
+            guard state == .permanentCare else { return }
+            if let day = permanentOpenedDay, let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) {
+                openingDate = nil
+            }
+            permanentOpenedDay = nil
+            state = openingDate != nil ? .open : .closed
+        }
+    }
+
+    /// То же с плашкой «Отменить».
+    @MainActor
+    func setPermanentWithUndo(_ on: Bool, openToday: Bool) {
+        let savedState = state, opened = openingDate, day = permanentOpenedDay, anchor = reminderAnchorAt
+        setPermanent(on, openToday: openToday)
+        try? modelContext?.save()
+        if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        let message = on ? (openToday ? "Постоянный уход · открыто сегодня" : "Постоянный уход") : "Постоянный уход снят"
+        UndoCenter.shared.offer(message) { [weak self] in
+            guard let self else { return }
+            self.state = savedState
+            self.openingDate = opened
+            self.permanentOpenedDay = day
+            self.reminderAnchorAt = anchor
+            try? self.modelContext?.save()
+            if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        }
+    }
+}
+
+/// Вопрос при включении «Постоянного ухода» на невскрытом средстве: явные «Открыть сегодня» / «Не вскрывать».
+struct PermanentCareQuestion: ViewModifier {
+    @Binding var product: Product?
+
+    func body(content: Content) -> some View {
+        content.alert("Открыть сегодня?",
+                      isPresented: Binding(get: { product != nil }, set: { if !$0 { product = nil } }),
+                      presenting: product) { p in
+            Button("Открыть сегодня") { withAnimation(.snappy) { p.setPermanentWithUndo(true, openToday: true) }; product = nil }
+            Button("Не вскрывать") { withAnimation(.snappy) { p.setPermanentWithUndo(true, openToday: false) }; product = nil }
+            Button("Не сейчас", role: .cancel) { product = nil }
+        } message: { _ in
+            Text("Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня.")
+        }
+    }
+}
+
+extension ProductMark {
+    /// Нажатие на значок: у «Постоянного ухода» на невскрытом — сначала вопрос (`ask`), остальные — сразу, с «Отменить» у снятия.
+    @MainActor
+    func tap(_ p: Product, ask: (Product) -> Void) {
+        if self == .permanent {
+            if isOn(p) {
+                p.setPermanentWithUndo(false, openToday: false)
+            } else if p.openingDate == nil {
+                ask(p)
+            } else {
+                p.setPermanentWithUndo(true, openToday: false)
+            }
+            return
+        }
+        toggle(p)
     }
 }

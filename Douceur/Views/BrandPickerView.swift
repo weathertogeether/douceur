@@ -13,8 +13,8 @@ struct BrandPickerView: View {
 
     private var filteredBrands: [Brand] {
         let query = Brand.key(for: searchText)
-        let hits = query.isEmpty ? brands : brands.filter { Brand.suggestionMatches(Brand.key(for: $0.name), query: query) }
-        return hits.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        if query.isEmpty { return brands.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending } }
+        return BrandSearch.ranked(brands, query: searchText).map(\.brand)
     }
 
     private var favoriteBrands: [Brand] {

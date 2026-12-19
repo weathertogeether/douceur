@@ -40,10 +40,8 @@ struct BloomDateRow: View {
     var body: some View {
         VStack(spacing: 0) {
             Button {
-                withAnimation(.snappy) {
-                    if date == nil { date = Calendar.current.startOfDay(for: .now) }
-                    expanded.toggle()
-                }
+                // QA X2: раскрыть — только посмотреть; дату ставит выбор дня в календаре.
+                withAnimation(.snappy) { expanded.toggle() }
             } label: {
                 BloomValueRow(title: title, value: date.map { $0.ruLong } ?? empty, chevronRotated: expanded)
             }
@@ -83,12 +81,14 @@ struct BloomCompactDatePicker: View {
     @Binding var selection: Date
     var range: ClosedRange<Date>? = nil
     var upTo: Date? = nil
+    /// Дата ещё не выбрана: вместо неё — эта подпись («Выбрать дату»), дату ставит только «Готово» в календаре.
+    var emptyTitle: String? = nil
     @State private var showsCalendar = false
 
     var body: some View {
         Button { showsCalendar = true } label: {
-            Text(BloomFormat.dayMonthShortYear(selection))
-                .font(.app(size: 15))
+            Text(emptyTitle ?? BloomFormat.dayMonthShortYear(selection))
+                .font(.app(size: 15, weight: emptyTitle == nil ? .regular : .semibold))
                 .foregroundStyle(Color.bloomInk)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 34)
@@ -97,7 +97,7 @@ struct BloomCompactDatePicker: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
-        .accessibilityValue(BloomFormat.dayMonthYear(selection))
+        .accessibilityValue(emptyTitle ?? BloomFormat.dayMonthYear(selection))
         .accessibilityHint("Открывает календарь")
         .accessibilityIdentifier("date-capsule")
         .sheet(isPresented: $showsCalendar) {

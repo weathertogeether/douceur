@@ -4,7 +4,7 @@ import PhotosUI
 
 /// Добавление средства в два шага (макеты 05-Shelf2 и 06-AddDetails2):
 /// 1) куда положить и какой это тип, 2) название, бренд и сроки.
-/// Остальные поля старой формы лежат в «Ещё детали» на втором шаге.
+/// Шаг 2 разбит на разделы: «Как называется?», «Когда открыли?», «Где купили?».
 struct AddProductView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -49,7 +49,6 @@ struct AddProductView: View {
     @State private var kind: AddKind
     @State private var area: BeautyArea
     @State private var editingDate: DateRow?
-    @State private var showsMoreDetails = false
     // r19: разделы второго шага, цена и магазин сразу при создании.
     @State private var addSection: AddSection = .main
     @State private var priceText = ""
@@ -124,7 +123,6 @@ struct AddProductView: View {
             syncSectionFromCustomCategory()
             // Для проверки в симуляторе: открыть первый шаг даже с подставленным типом.
             if ProcessInfo.processInfo.arguments.contains("-add-step1") { step = 1 }
-            if ProcessInfo.processInfo.arguments.contains("-add-more") { showsMoreDetails = true }
             if ProcessInfo.processInfo.arguments.contains("-add-limit") { showsLimit = true }
             // Только для снимков r19: раздел второго шага, заполненная форма, открытый календарь покупки.
             let args = ProcessInfo.processInfo.arguments
@@ -205,7 +203,9 @@ struct AddProductView: View {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         ForEach((kind == .makeup ? BeautyGroup.makeup : .care).areas) { item in
-                            BloomChip(title: item.title, isOn: area == item) {
+                            // QA X3: в уходе зона бровей — «Брови и ресницы», как на полке.
+                            BloomChip(title: ShelfSection(group: kind == .makeup ? .makeup : .care, area: item).shortTitle,
+                                      isOn: area == item) {
                                 withAnimation(.snappy) { area = item }
                             }
                         }
@@ -426,10 +426,13 @@ struct AddProductView: View {
                         Color.clear.frame(width: 44, height: 44)
                     }
                 }
-                // Заголовок — вопрос раздела (решение основательницы по r19).
-                BloomTitle(title: sectionTitle)
-                    .animation(.snappy, value: addSection)
-                PillSectionBar(options: AddSection.allCases.map { ($0, $0.title) }, selection: $addSection)
+                // QA X4: пока вводят бренд, заголовок и разделы уходят — подсказкам нужно место над клавиатурой.
+                if focus != .brand {
+                    // Заголовок — вопрос раздела (решение основательницы по r19).
+                    BloomTitle(title: sectionTitle)
+                        .animation(.snappy, value: addSection)
+                    PillSectionBar(options: AddSection.allCases.map { ($0, $0.title) }, selection: $addSection)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
@@ -463,14 +466,26 @@ struct AddProductView: View {
     }
 
     private func addPage<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) { content() }
-                .padding(.horizontal, 24)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+        let page = content()
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) { page }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 4)
+                    .padding(.bottom, 24)
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            // QA X4: поле бренда — к верху, подсказки под ним над клавиатурой.
+            .onChange(of: focus) { _, field in
+                guard field == .brand else { return }
+                withAnimation(.snappy) { proxy.scrollTo("brand-field", anchor: .top) }
+            }
+            .onChange(of: brand) { _, _ in
+                guard focus == .brand else { return }
+                proxy.scrollTo("brand-field", anchor: .top)
+            }
         }
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.interactively)
     }
 
     // Главное: фото и тип, название, бренд, оттенок.
@@ -488,6 +503,7 @@ struct AddProductView: View {
             .submitLabel(.next)
             .onSubmit { focus = .brand }
         fieldLabel("Бренд").padding(.top, 4)
+            .id("brand-field")
         VStack(spacing: 8) {
             bloomTextField("Начните вводить", text: $brand, field: .brand)
                 .submitLabel(.done)
@@ -523,13 +539,25 @@ struct AddProductView: View {
         fieldLabel("Срок после вскрытия").padding(.top, 4)
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                ForEach([6, 12, 24], id: \.self) { months in
+                // QA неудобство 3: «3 мес» — для туши; остальное — «Другое…» (дубль-степпер убран).
+                ForEach([3, 6, 12, 24], id: \.self) { months in
                     BloomChip(title: "\(months) мес", isOn: paoMonths == months) { paoMonths = months }
                 }
                 BloomChip(title: "Не знаю", isOn: paoMonths == 0) { paoMonths = 0 }
-                if ![0, 6, 12, 24].contains(paoMonths) {
-                    BloomChip(title: "\(paoMonths) мес", isOn: true)
+                Menu {
+                    Picker("Срок после вскрытия", selection: $paoMonths) {
+                        ForEach([1, 2, 4, 9, 18, 30, 36], id: \.self) { Text("\($0) мес").tag($0) }
+                    }
+                } label: {
+                    let custom = ![0, 3, 6, 12, 24].contains(paoMonths)
+                    Text(custom ? "\(paoMonths) мес" : "Другое…")
+                        .font(.app(size: 15, weight: custom ? .semibold : .regular))
+                        .foregroundStyle(custom ? Color.bloomOnInk : Color.bloomInk)
+                        .padding(.horizontal, 16)
+                        .frame(height: 38)
+                        .background(custom ? Color.bloomInk : Color.bloomCard, in: Capsule())
                 }
+                .accessibilityLabel("Другой срок после вскрытия")
             }
             .padding(.horizontal, 24)
         }
@@ -541,6 +569,9 @@ struct AddProductView: View {
             .padding(.leading, 4)
             .padding(.top, -4)
         datesCard
+        if let warning = Lifecycle.openingBeforePurchaseWarning(opening: openingDate, purchase: purchaseDate) {
+            SoftDateWarning(text: warning).padding(.horizontal, 4)
+        }
     }
 
     // Покупка: откуда, дата покупки (лист с календарём), цена с валютой, магазин, объём.
@@ -580,6 +611,9 @@ struct AddProductView: View {
                 }
             }
             .frame(minHeight: 54)
+            if let warning = Lifecycle.openingBeforePurchaseWarning(opening: openingDate, purchase: purchaseDate) {
+                SoftDateWarning(text: warning).padding(.bottom, 10)
+            }
             if isBrandGift {
                 Divider().overlay(Color.bloomLine)
                 HStack {
@@ -711,11 +745,13 @@ struct AddProductView: View {
                     .foregroundStyle(ZoneTint.ink)
                     .frame(width: 40, height: 40)
                     .background(selectedZoneColor, in: Circle())
+                // QA X15: длинный тип («Тональное средство · лицо») — в две строки, не обрезаем.
                 Text(selectedTypeTitle)
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
                 Text(hasSelection ? "Изменить" : "Выбрать")
                     .font(.app(size: 13, weight: .medium))
@@ -760,7 +796,10 @@ struct AddProductView: View {
             parts.append(custom.title)
         } else if let category {
             parts.append(category.title)
-            if let area = category.area { parts.append(area.inlineTitle) }
+            if let area = category.area {
+                // QA X3/X16: «Сыворотка · брови и ресницы», «Масло · уход за губами» — уход не путается с макияжем.
+                parts.append(ShelfSection(group: category.group, area: area).inlineTitle)
+            }
         } else {
             parts.append("Тип не выбран")
         }
@@ -771,21 +810,17 @@ struct AddProductView: View {
 
     private var trimmedBrand: String { brand.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// QA X4: подсказки не пропадают, если клавиатуру убрали, — пока бренд не выбран.
     private var showsBrandSuggestions: Bool {
-        focus == .brand && !trimmedBrand.isEmpty && brand != confirmedBrand
+        !trimmedBrand.isEmpty && brand != confirmedBrand
     }
 
     private var matchingBrands: [Brand] {
         let query = Brand.key(for: trimmedBrand)
         guard !query.isEmpty else { return [] }
-        let hits = brands.filter { Brand.suggestionMatches($0.key, query: query) }
-        return hits.sorted { a, b in
-            if a.isFavorite != b.isFavorite { return a.isFavorite }
-            let ac = productCount(for: a), bc = productCount(for: b)
-            if ac != bc { return ac > bc }
-            return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-        }
-        .prefix(4).map { $0 }
+        // 20.12: по вхождению, но с начала выше; русские названия и транслит (BrandSearch).
+        return BrandSearch.ranked(brands, query: trimmedBrand,
+                                  isMine: { $0.isFavorite || productCount(for: $0) > 0 }, limit: 8).map(\.brand)
     }
 
     private func productCount(for brand: Brand) -> Int {
@@ -992,124 +1027,6 @@ struct AddProductView: View {
     }
 
     // MARK: Ещё детали (поля старой формы)
-
-    private var moreDetails: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(.snappy) { showsMoreDetails.toggle() }
-            } label: {
-                HStack {
-                    Text("Ещё детали").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.bloomChevron)
-                        .rotationEffect(.degrees(showsMoreDetails ? 180 : 0))
-                }
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isButton)
-
-            if showsMoreDetails {
-                VStack(alignment: .leading, spacing: 14) {
-                    Divider().overlay(Color.bloomLine)
-
-                    HStack(spacing: 10) {
-                        Text("Объём").font(.app(size: 15))
-                        TextField("", text: $volumeText, prompt: Text("необязательно").foregroundStyle(Color.bloomMuted))
-                            .keyboardType(.decimalPad)
-                            .focused($focus, equals: .volume)
-                            .font(.app(size: 15))
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(Color.bloomCanvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .accessibilityLabel("Объём")
-                        Picker("Единица", selection: $volumeUnit) {
-                            ForEach(VolumeUnit.allCases) { Text($0.rawValue).tag($0.rawValue) }
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(width: 120)
-                    }
-
-                    HStack {
-                        Text("Откуда").font(.app(size: 15))
-                        Spacer()
-                        SourceSegmented(isGift: $isBrandGift).frame(width: 190)
-                    }
-
-                    HStack {
-                        Text("Статус").font(.app(size: 15))
-                        Spacer()
-                        Picker("Статус", selection: $state) {
-                            ForEach(ProductState.selectableCases) { status in
-                                Text(status.title).tag(status)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(Color.bloomInk)
-                    }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        smallLabel("Где лежит")
-                        plainField("Например, ванная · верхняя полка", text: $storageLocation)
-                    }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        smallLabel("Комментарий")
-                        TextField("", text: $comment,
-                                  prompt: Text("Можно добавить в любой момент").foregroundStyle(Color.bloomMuted),
-                                  axis: .vertical)
-                            .lineLimit(3...6)
-                            .focused($focus, equals: .comment)
-                            .font(.app(size: 15))
-                            .padding(14)
-                            .background(Color.bloomCanvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-
-                    Stepper(value: $paoMonths, in: 0...60) {
-                        Text("После вскрытия: \(paoMonths > 0 ? "\(paoMonths) мес" : "не указано")")
-                            .font(.app(size: 15))
-                    }
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        OptionalDatePicker(title: "Дата покупки / получения", date: $purchaseDate, upTo: .now)
-                    }
-                    .font(.app(size: 15))
-
-                    Group {
-                        Toggle("Любимое", isOn: $isFavorite)
-                        if isBrandGift {
-                            HStack {
-                                Text("Получение")
-                                Spacer()
-                                Picker("Получение", selection: $selectedShipmentID) {
-                                    Text("Не выбрано").tag(PersistentIdentifier?.none)
-                                    ForEach(shipments) { shipment in
-                                        Text(shipment.brandName.isEmpty ? "Без названия" : shipment.brandName)
-                                            .tag(PersistentIdentifier?.some(shipment.persistentModelID))
-                                    }
-                                }
-                                .pickerStyle(.menu)
-                                .tint(Color.bloomInk)
-                            }
-                        }
-                        Toggle("Сделать обзор", isOn: $needsReview)
-                        Toggle("Не понравилось", isOn: $isDisliked)
-                    }
-                    .font(.app(size: 15))
-                    .tint(Color.bloomInk)
-                }
-                .foregroundStyle(Color.bloomInk)
-                .padding(.bottom, 16)
-            }
-        }
-        .padding(.horizontal, 16)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-    }
-
-    // MARK: - Общие куски
 
     private func topBar<Trailing: View>(leading: String, leadingLabel: String, leadingAction: @escaping () -> Void,
                                         @ViewBuilder trailing: () -> Trailing) -> some View {

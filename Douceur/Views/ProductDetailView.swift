@@ -29,6 +29,8 @@ struct ProductDetailView: View {
     @State private var sectionDirection = 1
     @State private var swipeOffset: CGFloat = 0
     @State private var sectionSwipe: Bool?
+    /// Начало текущего жеста: отменённый прокруткой DragGesture не зовёт onEnded — новый жест решаем заново.
+    @State private var sectionSwipeStart: CGPoint?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var priceText = ""
     @State private var volumeText = ""
@@ -355,14 +357,18 @@ struct ProductDetailView: View {
             }
             .frame(maxWidth: .infinity, alignment: .top)
             .contentShape(Rectangle())
-            .gesture(
+            // Одновременно с прокруткой: свайп разделов не должен перехватывать вертикальный скролл
+            // (QA run 7: изредка страница не прокручивалась свайпом по ползунку).
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 20)
                     .onChanged { g in
-                        if sectionSwipe == nil {
+                        if sectionSwipe == nil || sectionSwipeStart != g.startLocation {
+                            sectionSwipeStart = g.startLocation
                             // Тянут ползунок оценки — разделы не листаем.
-                            sectionSwipe = !SliderGesture.isActive
+                            sectionSwipe = !SliderGesture.blocksSectionSwipe
                                 && abs(g.translation.width) > abs(g.translation.height) * 1.4
                                 && g.startLocation.x > 28
+                            if sectionSwipe != true, swipeOffset != 0 { withAnimation(.snappy) { swipeOffset = 0 } }
                         }
                         guard sectionSwipe == true else { return }
                         let dx = g.translation.width
@@ -538,8 +544,15 @@ struct ProductDetailView: View {
                 if ProductPhoto.isCameraAvailable { Button("Сфотографировать") { showsCamera = true } }
                 if product.photoData != nil {
                     Button("Удалить фото", role: .destructive) {
+                        // QA X12: удаление фото — с плашкой «Отменить».
+                        let saved = product.photoData
                         product.photoData = nil
+                        renderShareImage()
+                        UndoCenter.shared.offer("Фото удалено") {
+                            product.photoData = saved
+                            try? modelContext.save()
                             renderShareImage()
+                        }
                     }
                 }
             }
@@ -972,13 +985,27 @@ struct ProductDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var expiryTile: some View {
+    @ViewBuilder private var expiryTile: some View {
+        // QA неудобство 7: срок не указан — нейтральная белая плитка, без тревожной ауры.
+        if product.effectiveExpiry == nil {
+            whiteTile { expiryTileContent }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(expiryAccessibility)
+        } else {
+            ShaderTile(shader: .compact, radius: 30, padding: 0, neon: true) { expiryTileContent }
+                .frame(maxHeight: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(expiryAccessibility)
+        }
+    }
+
+    private var expiryTileContent: some View {
         let days = product.daysUntilExpiry
-        return ShaderTile(shader: .compact, radius: 30, padding: 0, neon: true) {
-            VStack(alignment: .leading, spacing: 0) {
+        let neutral = product.effectiveExpiry == nil
+        return VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
                     Text(days.map { $0 < 0 } == true ? "Срок вышел" : "До конца срока")
-                        .font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomAuraText)
+                        .font(.app(size: 13, weight: .medium)).foregroundStyle(neutral ? Color.bloomMuted : Color.bloomAuraText)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     if let days, days >= 0, days <= 7 { ExpiryChip(tone: .soon, text: "Срочно") }
@@ -996,21 +1023,19 @@ struct ProductDetailView: View {
                         }
                     }
                 } else if let date = product.effectiveExpiry {
-                    ExpiryChip(tone: .expired, text: BloomFormat.dayMonth(date))
+                    ExpiryChip(tone: .expired, text: BloomFormat.dayMonthShortYear(date))
                 } else {
-                    Text("Не указан").font(.app(size: 17, weight: .semibold))
+                    Text("Не указан").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 }
                 Spacer(minLength: 4)
-                TickRuler(mark: days.map { 1 - min(max(Double($0), 0) / 30, 1) } ?? 0, gap: 3.5)
+                if !neutral {
+                    TickRuler(mark: days.map { 1 - min(max(Double($0), 0) / 30, 1) } ?? 0, gap: 3.5)
+                }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, neutral ? 0 : 16)
             .padding(.top, 12)
             .padding(.bottom, 14)
             .frame(maxHeight: .infinity, alignment: .topLeading)
-        }
-        .frame(maxHeight: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(expiryAccessibility)
     }
 
     private var expiryAccessibility: String {
@@ -1065,9 +1090,10 @@ struct ProductDetailView: View {
                 Text("Где лежит").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .fixedSize()
                 TextField("", text: $product.storageLocation,
-                          prompt: focusedField == .location ? nil : Text("ванная · полка").foregroundStyle(Color.bloomMuted))
+                          prompt: focusedField == .location ? nil : Text("Не указано").foregroundStyle(Color.bloomChevron))
                     .font(.app(size: 15))
-                    .foregroundStyle(Color.bloomMuted)
+                    // QA неудобство 8: значение — тёмное, подсказка «Не указано» — светло-серая, не путаются.
+                    .foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .location)
                     .submitLabel(.done)
@@ -1233,6 +1259,9 @@ struct ProductDetailView: View {
             dateRow(.purchase, title: "Дата покупки", date: $product.purchaseDate, empty: "Не указана")
             divider
             dateRow(.opening, title: "Дата вскрытия", date: $product.openingDate, empty: "Не вскрыто")
+            if let warning = Lifecycle.openingBeforePurchaseWarning(opening: product.openingDate, purchase: product.purchaseDate) {
+                SoftDateWarning(text: warning).padding(.bottom, 10)
+            }
             divider
             dateRow(.expiry, title: "Годен до", date: $product.expiryDate, empty: "Не указан")
             divider
@@ -1244,7 +1273,7 @@ struct ProductDetailView: View {
             } label: {
                 BloomValueRow(title: "После вскрытия",
                               value: product.paoMonths > 0 ? "\(product.paoMonths) мес" : "Не указано",
-                              subtitle: product.paoExpiryDate.map { "годно до \(BloomFormat.dayMonth($0))" })
+                              subtitle: product.paoExpiryDate.map { "годно до \(BloomFormat.dayMonthShortYear($0))" })
             }
             .buttonStyle(.plain)
         }
@@ -1262,7 +1291,7 @@ struct ProductDetailView: View {
                     if editingDate == field {
                         editingDate = nil
                     } else {
-                        if date.wrappedValue == nil { date.wrappedValue = Calendar.current.startOfDay(for: .now) }
+                        // QA X2: раскрыть строку — только посмотреть; дату ставит явный выбор в календаре.
                         editingDate = field
                     }
                 }
@@ -1275,8 +1304,10 @@ struct ProductDetailView: View {
                 HStack {
                     BloomCompactDatePicker(title: title,
                                            selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
-                                           upTo: field == .expiry ? nil : .now)
+                                           upTo: field == .expiry ? nil : .now,
+                                           emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil)
                     Spacer()
+                    if date.wrappedValue != nil {
                     Button {
                         withAnimation(.snappy) {
                             date.wrappedValue = nil
@@ -1291,6 +1322,7 @@ struct ProductDetailView: View {
                             .background(Color.bloomCanvas, in: Capsule())
                     }
                     .buttonStyle(.plain)
+                    }
                 }
                 .padding(.bottom, 12)
             }
@@ -1316,7 +1348,8 @@ struct ProductDetailView: View {
                 Text(product.usedToday ? "Отмечено сегодня" : "Использовала сегодня")
             }
         }
-        .confirmationDialog("Открыть сегодня и отметить?", isPresented: $showsOpenConfirm, titleVisibility: .visible) {
+        // QA неудобство 5: на iOS 26 confirmationDialog стал поповером без «Не сейчас» — alert с явными кнопками.
+        .alert("Открыть сегодня и отметить?", isPresented: $showsOpenConfirm) {
             Button("Открыть и отметить") { product.markUsedWithUndo() }
             Button("Не сейчас", role: .cancel) {}
         } message: {

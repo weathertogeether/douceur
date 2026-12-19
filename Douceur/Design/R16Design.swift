@@ -185,6 +185,7 @@ struct CardHeroPhoto: View {
 
 struct BadgesSheet: View {
     @Bindable var product: Product
+    @State private var askPermanent: Product?
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \CustomBadge.createdAt) private var customBadges: [CustomBadge]
 
@@ -247,6 +248,7 @@ struct BadgesSheet: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        .modifier(PermanentCareQuestion(product: $askPermanent))
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
@@ -257,7 +259,7 @@ struct BadgesSheet: View {
             Text(mark.longTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
             Spacer()
             Toggle(mark.longTitle, isOn: Binding(get: { mark.isOn(product) }, set: { _ in
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { mark.toggle(product) }
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { mark.tap(product) { askPermanent = $0 } }
                 Haptics.selection()
             }))
             .labelsHidden()

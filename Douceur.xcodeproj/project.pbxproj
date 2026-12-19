@@ -63,6 +63,7 @@
 		815F7F29B9EC80A7E82E3C06 /* onboarding-1.png in Resources */ = {isa = PBXBuildFile; fileRef = 33A9FFF3A37A778C1C4C55D3 /* onboarding-1.png */; };
 		81BB6DDEB341BBE4BE7D88F0 /* ProductMetric.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F229A668F1426842A92C353 /* ProductMetric.swift */; };
 		85604D1C30A84347E3773C15 /* empty-favorites.png in Resources */ = {isa = PBXBuildFile; fileRef = F2766FAF89A5D975BA53CD92 /* empty-favorites.png */; };
+		85841D9E22598D569A4F5C28 /* BrandSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E877FAF23EE3E7552B2893 /* BrandSearch.swift */; };
 		85FEB656D0243C818CE14CA6 /* AddProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8CFB21DDE0E21177452ACA /* AddProductView.swift */; };
 		880EA1325A801EC9E55374E9 /* PlayfairDisplay.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB8CBCA351C1DA8ACF09DDF3 /* PlayfairDisplay.ttf */; };
 		8A5732AC54F894489FCABA55 /* Bloom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5D7A3B2559D1748A84A70A /* Bloom.swift */; };
@@ -180,6 +181,7 @@
 		6F809A1C52A4F851B42D6E5B /* AppBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBootstrap.swift; sourceTree = "<group>"; };
 		7034B8AAECF6BC594E75BFB3 /* empty-calendar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-calendar.png"; sourceTree = "<group>"; };
 		71D4C97FCAC40B0C974F6342 /* ReminderFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderFlowTests.swift; sourceTree = "<group>"; };
+		74E877FAF23EE3E7552B2893 /* BrandSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandSearch.swift; sourceTree = "<group>"; };
 		767752F15993C58086719EDC /* glyph-comb.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-comb.png"; sourceTree = "<group>"; };
 		795EC32FF9616B457C9C5C9C /* Lifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lifecycle.swift; sourceTree = "<group>"; };
 		7A39778420C38B79809955DB /* glyph-lipstick.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-lipstick.png"; sourceTree = "<group>"; };
@@ -367,6 +369,7 @@
 			children = (
 				6F809A1C52A4F851B42D6E5B /* AppBootstrap.swift */,
 				A553805CC301C9B6028CA7FB /* Brand.swift */,
+				74E877FAF23EE3E7552B2893 /* BrandSearch.swift */,
 				EB743B956E03EE12FCBCAD86 /* BrandShipment.swift */,
 				35D42D0E3D772CFFD671A2F8 /* CustomBadge.swift */,
 				8FE507DF0C2A7293C9F35E2F /* CustomTaxonomy.swift */,
@@ -625,6 +628,7 @@
 				4594CE3CE3EF87C9D318919D /* BloomKit.swift in Sources */,
 				FB324888842BC9174FD47EAC /* Brand.swift in Sources */,
 				D0D1C2483DD40E48D2DA0BA7 /* BrandPickerView.swift in Sources */,
+				85841D9E22598D569A4F5C28 /* BrandSearch.swift in Sources */,
 				348A92A7996488AA3C2E1A93 /* BrandShipment.swift in Sources */,
 				167BC413EB9CF065EC50A244 /* BrandsDirectoryView.swift in Sources */,
 				6AC959F2138810F4F3B0F59D /* CalendarView.swift in Sources */,

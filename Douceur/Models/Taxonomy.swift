@@ -22,6 +22,16 @@ struct ShelfSection: Identifiable, Hashable {
         }
     }
 
+    /// Подпись зоны в строке типа: «Сыворотка · брови и ресницы», «Масло · уход за губами», «Помада · губы».
+    var inlineTitle: String {
+        guard group == .care else { return area.inlineTitle }
+        switch area {
+        case .lips: return "уход за губами"
+        case .brows: return "брови и ресницы"
+        default: return area.inlineTitle
+        }
+    }
+
     /// Короткое название зоны внутри раздела: «Лицо», «Глаза», «Губы»…
     /// 1.2 (19): в уходе зона бровей — «Брови и ресницы» (как внутри раздела).
     var shortTitle: String { group == .care && area == .brows ? "Брови и ресницы" : area.title }

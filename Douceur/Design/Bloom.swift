@@ -440,6 +440,11 @@ enum BloomFormat {
     /// «1 средство», «2 средства», «5 средств».
     static func products(_ n: Int) -> String { "\(n) \(plural(n, "средство", "средства", "средств"))" }
     static func days(_ n: Int) -> String { plural(n, "день", "дня", "дней") }
+    /// QA X17: «У 1 средства вышел срок», «У 2 средств…» — родительный падеж.
+    static func expiredCount(_ n: Int) -> String {
+        let word = (abs(n) % 10 == 1 && abs(n) % 100 != 11) ? "средства" : "средств"
+        return "У \(n) \(word) вышел срок"
+    }
 
     static func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
         let n10 = abs(n) % 10, n100 = abs(n) % 100

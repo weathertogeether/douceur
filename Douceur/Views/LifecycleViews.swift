@@ -611,7 +611,10 @@ struct UndoToast: View {
                         .layoutPriority(1)
                     Spacer(minLength: 8)
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
+                        // QA X10: «Отменить» не сжимается — сокращается сообщение.
                         Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomLimeText)
+                            .lineLimit(1)
+                            .fixedSize()
                             .padding(.horizontal, 14)
                             .frame(height: 34)
                             .background(Color.bloomLime, in: Capsule())

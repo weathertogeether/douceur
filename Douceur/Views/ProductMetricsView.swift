@@ -381,6 +381,10 @@ struct RatingStars: View {
 /// Идёт ли сейчас перетаскивание ползунка: свайп разделов карточки в это время не начинается.
 enum SliderGesture {
     @MainActor static var isActive = false
+    /// Палец сейчас на ползунке — ставится в touchesBegan, раньше любого жеста (QA run 7:
+    /// свайп разделов иногда решал раньше UIKit-жеста ползунка и перелистывал раздел).
+    @MainActor static var isTouching = false
+    @MainActor static var blocksSectionSwipe: Bool { isActive || isTouching }
 }
 
 /// Прозрачная зона для ползунка: касание и горизонтальное перетаскивание.
@@ -393,14 +397,18 @@ struct HorizontalPanArea: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UIView {
-        let view = UIView()
+        let view = PanAreaView()
         view.backgroundColor = .clear
         view.isAccessibilityElement = false
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pan(_:)))
         pan.delegate = context.coordinator
+        pan.cancelsTouchesInView = false
         view.addGestureRecognizer(pan)
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
+        tap.delegate = context.coordinator
+        tap.cancelsTouchesInView = false
         view.addGestureRecognizer(tap)
+        view.tap = tap
         return view
     }
 
@@ -409,6 +417,12 @@ struct HorizontalPanArea: UIViewRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var parent: HorizontalPanArea
         init(_ parent: HorizontalPanArea) { self.parent = parent }
+
+        /// Касание, которое останавливает прокрутку по инерции, — не оценка (QA run 7, неудобство 9).
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            guard let scroll = (g.view as? PanAreaView)?.enclosingScrollView else { return true }
+            return !scroll.isDecelerating && !scroll.isDragging
+        }
 
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard let pan = g as? UIPanGestureRecognizer else { return true }
@@ -435,5 +449,34 @@ struct HorizontalPanArea: UIViewRepresentable {
             default: break
             }
         }
+    }
+}
+
+/// Зона ползунка: касание ставит оценку, только если страница при этом не поехала —
+/// тап ждёт, пока не откажется жест прокрутки (`require(toFail:)`).
+final class PanAreaView: UIView {
+    weak var tap: UITapGestureRecognizer?
+    weak var enclosingScrollView: UIScrollView?
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        SliderGesture.isTouching = true
+        super.touchesBegan(touches, with: event)
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        SliderGesture.isTouching = false
+        super.touchesEnded(touches, with: event)
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        SliderGesture.isTouching = false
+        super.touchesCancelled(touches, with: event)
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        var v = superview
+        while let current = v, !(current is UIScrollView) { v = current.superview }
+        guard let scroll = v as? UIScrollView, scroll !== enclosingScrollView else { return }
+        enclosingScrollView = scroll
+        if let tap { tap.require(toFail: scroll.panGestureRecognizer) }
     }
 }

@@ -16,12 +16,6 @@ final class Brand {
         self.isCustom = isCustom
     }
 
-    /// Подсказки при вводе бренда — только по началу названия (1.2 (19)): «fac» → Factology, не ART&FACT.
-    /// Без учёта регистра и диакритики.
-    static func suggestionMatches(_ brandKey: String, query: String) -> Bool {
-        !query.isEmpty && brandKey.hasPrefix(query)
-    }
-
     static func key(for name: String) -> String {
         name
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "ru_RU"))

@@ -86,6 +86,9 @@ final class Product {
     /// 1.2 (19): день, когда отметка «Использовала» вскрыла средство, и статус до этого.
     /// Сняли отметку за этот день — вскрытие откатывается (средство снова «Новое»).
     var openedByUsageDay: Date? = nil
+    /// QA X1: день, когда средство вскрыли вместе со значком «Постоянный уход» («Открыть сегодня»).
+    /// Сняли значок — это вскрытие откатывается.
+    var permanentOpenedDay: Date? = nil
     var stateBeforeUsageOpen: String = ""
 
     @Relationship(deleteRule: .cascade, inverse: \ProductMetric.product)
@@ -188,7 +191,8 @@ final class Product {
 
     func changeState(to newState: ProductState) {
         state = newState
-        if newState.impliesOpened {
+        // QA X1: «Постоянный уход» сам по себе средство не вскрывает — дату ставит только явный выбор.
+        if newState.impliesOpened, newState != .permanentCare {
             if openingDate == nil { openingDate = .now }
         } else if newState == .closed || newState == .awaitingTesting {
             openingDate = nil
@@ -251,10 +255,10 @@ extension Product {
     /// «Использовала сегодня»: время последнего использования + день в журнал для календаря.
     func markUsed(_ date: Date = .now) {
         // Решение основательницы: отметили «Новое» — значит, вскрыли: «Открыто», дата вскрытия — сегодня.
-        if state.isActive, !state.impliesOpened {
+        if isUnopened {
             openedByUsageDay = Calendar.current.startOfDay(for: date)
             stateBeforeUsageOpen = state.rawValue
-            setOpened(true, date: date)
+            if state == .permanentCare { openingDate = date } else { setOpened(true, date: date) }
             // QA V15: вскрыли — срок мог измениться; напоминание считаем от этого момента.
             reminderAnchorAt = date
         }
@@ -287,7 +291,12 @@ extension Product {
     }
 
     /// Отметка «Использовала» вскроет средство (оно «Новое»): спрашиваем «Открыть сегодня и отметить?».
-    var usageWillOpen: Bool { state.isActive && !state.impliesOpened }
+    var usageWillOpen: Bool { isUnopened }
+
+    /// На полке и ещё не вскрыто. «Постоянный уход» без даты вскрытия — тоже не вскрыто (QA X1).
+    var isUnopened: Bool {
+        state.isActive && (!state.impliesOpened || (state == .permanentCare && openingDate == nil))
+    }
 
     func wasUsed(on date: Date) -> Bool {
         let day = Calendar.current.startOfDay(for: date)

@@ -523,15 +523,30 @@ final class ProductTests: XCTestCase {
 
     // MARK: 1.2 (19)
 
-    func testBrandSuggestionsMatchOnlyNameStart() {
-        func hit(_ name: String, _ q: String) -> Bool { Brand.suggestionMatches(Brand.key(for: name), query: Brand.key(for: q)) }
-        XCTAssertTrue(hit("Factology", "fac"))
-        XCTAssertTrue(hit("Factology", "FAC"))
-        XCTAssertFalse(hit("ART&FACT", "fac"), "Совпадение в середине названия не подсказываем")
-        XCTAssertTrue(hit("ART&FACT", "art"))
-        XCTAssertTrue(hit("Clé de Peau Beauté", "cle de"), "Без учёта диакритики")
-        XCTAssertFalse(hit("The Ordinary", "ordinary"))
-        XCTAssertFalse(hit("Factology", ""))
+    /// 20.12: поиск по вхождению, но с начала выше; русские названия и транслит.
+    func testBrandSearchContainsRankedAndCyrillic() {
+        func r(_ name: String, _ q: String) -> Int? { BrandSearch.rank(name: name, query: q) }
+        XCTAssertEqual(r("Factology", "fac"), 1)
+        XCTAssertEqual(r("ART&FACT", "fac"), 2, "Начало слова")
+        XCTAssertEqual(r("AMOREFACE", "fac"), 3, "Вхождение тоже находится")
+        XCTAssertNotNil(r("shikstudio", "shik"))
+        XCTAssertEqual(r("Factology", "FACTOLOGY"), 0)
+        XCTAssertNotNil(r("Clé de Peau Beauté", "cle de"), "Без диакритики")
+        XCTAssertNotNil(r("Natura Siberica", "натура"))
+        XCTAssertNotNil(r("Belita", "белита"))
+        XCTAssertNotNil(r("The Ordinary", "ордин"))
+        XCTAssertNotNil(r("Angiopharm", "ангиофарм"))
+        XCTAssertNotNil(r("Dear, Klairs", "клэрс"))
+        XCTAssertNil(r("Factology", "zzz"))
+        let catalog = ["AMOREFACE", "ART&FACT", "Factology", "Natura Siberica", "Natura Bissé", "Angiopharm"].map { Brand(name: $0) }
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "fac").first?.brand.name, "Factology")
+        XCTAssertTrue(BrandSearch.ranked(catalog, query: "натура").map(\.brand.name).contains("Natura Siberica"))
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "angio").first?.brand.name, "Angiopharm")
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "ангиофарм").first?.brand.name, "Angiopharm")
+
+        let brands = ["AMOREFACE", "ART&FACT", "Factology", "Fac Lab"].map { Brand(name: $0) }
+        let ranked = BrandSearch.ranked(brands, query: "fac").map(\.brand.name)
+        XCTAssertEqual(ranked, ["Fac Lab", "Factology", "ART&FACT", "AMOREFACE"])
     }
 
     func testUsedOnClosedThenUnmarkRestoresClosed() {
@@ -571,5 +586,99 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(p.state, .open)
         XCTAssertEqual(ShelfSection(group: .care, area: .brows).shortTitle, "Брови и ресницы")
         XCTAssertEqual(ShelfSection(group: .makeup, area: .brows).shortTitle, "Брови")
+    }
+
+    // MARK: QA run 7
+
+    func testPermanentCareOnUnopenedAsksAndRollsBack() {
+        let p = Product(name: "Лосьон")
+        p.state = .closed
+        // «Не вскрывать»: значок есть, вскрытия нет, средство по-прежнему «Новое».
+        p.setPermanent(true, openToday: false)
+        XCTAssertEqual(p.state, .permanentCare)
+        XCTAssertNil(p.openingDate)
+        XCTAssertTrue(p.isUnopened)
+        XCTAssertEqual(ShelfPhase(p), .new)
+        p.setPermanent(false, openToday: false)
+        XCTAssertEqual(p.state, .closed)
+
+        // «Открыть сегодня»: вскрыто; снятие значка откатывает это вскрытие.
+        p.setPermanent(true, openToday: true)
+        XCTAssertNotNil(p.openingDate)
+        XCTAssertEqual(ShelfPhase(p), .open)
+        p.setPermanent(false, openToday: false)
+        XCTAssertNil(p.openingDate)
+        XCTAssertEqual(p.state, .closed)
+
+        // Без вопроса (toggle) — не вскрывает; статус через меню тоже.
+        ProductMark.permanent.toggle(p)
+        XCTAssertNil(p.openingDate)
+        p.changeState(to: .closed)
+        p.changeState(to: .permanentCare)
+        XCTAssertNil(p.openingDate)
+
+        // Уже вскрытое: снятие значка дату вскрытия не трогает.
+        let opened = Product(name: "Тонер")
+        let date = Calendar.current.date(byAdding: .day, value: -30, to: .now)!
+        opened.state = .open; opened.openingDate = date
+        opened.setPermanent(true, openToday: true)
+        XCTAssertEqual(opened.openingDate, date)
+        opened.setPermanent(false, openToday: false)
+        XCTAssertEqual(opened.openingDate, date)
+        XCTAssertEqual(opened.state, .open)
+
+        // «Использовала» на постоянном без вскрытия — вскрывает и откатывается при снятии.
+        let q = Product(name: "Крем")
+        q.setPermanent(true, openToday: false)
+        XCTAssertTrue(q.usageWillOpen)
+        q.markUsed()
+        XCTAssertNotNil(q.openingDate)
+        XCTAssertEqual(q.state, .permanentCare)
+        q.unmarkUsed(on: .now)
+        XCTAssertNil(q.openingDate)
+        XCTAssertEqual(q.state, .permanentCare)
+    }
+
+    func testBrandSuggestionRankingPutsMineFirst() {
+        let names = ["COS", "Cos de Baha", "COS:BCOS", "COS.W", "COSRX", "Cosmed", "Cosnori", "CosRx Clone", "Cosmetea", "Cotton"]
+        let brands = names.map { Brand(name: $0) }
+        let ranked = BrandSearch.ranked(brands, query: "cos", isMine: { $0.name == "COSRX" }, limit: 8).map(\.brand.name)
+        XCTAssertEqual(ranked.count, 8, "До 8 подсказок")
+        XCTAssertEqual(ranked.first, "COS", "Точное совпадение первым")
+        XCTAssertEqual(ranked[1], "COSRX", "Свой/с полки — сразу за точным")
+    }
+
+    func testCurrencySymbolsAndPluralsAndZoneTitles() {
+        XCTAssertEqual(Lifecycle.symbol(for: "KZT"), "₸")
+        XCTAssertEqual(Lifecycle.money(990, code: "KZT").replacingOccurrences(of: "\u{00A0}", with: " "), "990 ₸")
+        XCTAssertEqual(Lifecycle.symbol(for: "RUB"), "₽")
+        XCTAssertEqual(BloomFormat.expiredCount(1), "У 1 средства вышел срок")
+        XCTAssertEqual(BloomFormat.expiredCount(2), "У 2 средств вышел срок")
+        XCTAssertEqual(BloomFormat.expiredCount(21), "У 21 средства вышел срок")
+        XCTAssertEqual(ShelfSection(group: .care, area: .brows).inlineTitle, "брови и ресницы")
+        XCTAssertEqual(ShelfSection(group: .care, area: .lips).inlineTitle, "уход за губами")
+        XCTAssertEqual(ShelfSection(group: .makeup, area: .lips).inlineTitle, "губы")
+    }
+
+    func testAttentionSummaryOrderAndTitle() {
+        func make(_ name: String, days: Int) -> Product {
+            let p = Product(name: name); p.state = .open
+            p.expiryDate = Calendar.current.date(byAdding: .day, value: days, to: .now)
+            return p
+        }
+        let list = AttentionSummary.sorted([make("b", days: 20), make("a", days: -40), make("c", days: 3), make("d", days: -2), make("far", days: 90)])
+        XCTAssertEqual(list.map(\.name), ["a", "d", "c", "b"], "Давно вышедшие первыми, затем ближайшие")
+        XCTAssertEqual(AttentionSummary.title(3).replacingOccurrences(of: "\u{00A0}", with: " "), "Истекает срок у 3 средств")
+        XCTAssertEqual(AttentionSummary.title(21).replacingOccurrences(of: "\u{00A0}", with: " "), "Истекает срок у 21 средства")
+        XCTAssertEqual(AttentionSummary.title(11).replacingOccurrences(of: "\u{00A0}", with: " "), "Истекает срок у 11 средств")
+    }
+
+    func testOpeningBeforePurchaseWarnsSoftly() {
+        let now = Date.now
+        let earlier = Calendar.current.date(byAdding: .day, value: -5, to: now)!
+        XCTAssertNotNil(Lifecycle.openingBeforePurchaseWarning(opening: earlier, purchase: now))
+        XCTAssertNil(Lifecycle.openingBeforePurchaseWarning(opening: now, purchase: earlier))
+        XCTAssertNil(Lifecycle.openingBeforePurchaseWarning(opening: now, purchase: now))
+        XCTAssertNil(Lifecycle.openingBeforePurchaseWarning(opening: nil, purchase: now))
     }
 }

@@ -37,10 +37,13 @@ struct BrandsDirectoryView: View {
 
     private func matches(_ brand: Brand) -> Bool {
         let query = Brand.key(for: searchText)
-        return query.isEmpty || Brand.key(for: brand.name).contains(query)
+        return query.isEmpty || BrandSearch.rank(name: brand.name, query: searchText) != nil
     }
 
-    private var visibleMine: [Brand] { ownedBrands.filter(matches) }
+    private var visibleMine: [Brand] {
+        guard !Brand.key(for: searchText).isEmpty else { return ownedBrands }
+        return BrandSearch.ranked(ownedBrands, query: searchText).map(\.brand)
+    }
 
     private var visibleDirectory: [Brand] {
         brands.filter(matches)
@@ -48,7 +51,18 @@ struct BrandsDirectoryView: View {
     }
 
     private var directoryGroups: [BrandGroup] {
-        Dictionary(grouping: visibleDirectory, by: groupKey)
+        let query = Brand.key(for: searchText)
+        if !query.isEmpty {
+            // QA X7: при поиске — сначала начинающиеся с запроса, потом остальные совпадения.
+            let ranked = BrandSearch.ranked(brands, query: searchText, isMine: \.isFavorite)
+            let starts = ranked.filter { $0.rank <= 2 }.map(\.brand)
+            let rest = ranked.filter { $0.rank > 2 }.map(\.brand)
+            var groups: [BrandGroup] = []
+            if !starts.isEmpty { groups.append(BrandGroup(id: "Начинаются с «\(searchText.trimmingCharacters(in: .whitespaces))»", brands: starts)) }
+            if !rest.isEmpty { groups.append(BrandGroup(id: starts.isEmpty ? "Совпадения" : "Ещё совпадения", brands: rest)) }
+            return groups
+        }
+        return Dictionary(grouping: visibleDirectory, by: groupKey)
             .map { BrandGroup(id: $0.key, brands: $0.value) }
             .sorted { $0.id.localizedCompare($1.id) == .orderedAscending }
     }

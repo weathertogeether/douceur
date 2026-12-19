@@ -369,9 +369,14 @@ final class DouceurUITests: XCTestCase {
         // Вертикальный свайп по ползунку прокручивает страницу, оценка та же.
         let y = slider.frame.minY
         let start = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: -260)))
+        // Тянем вниз: страница прокручивается назад к началу — запас прокрутки есть всегда
+        // (вверх у конца раздела запаса могло не хватить — отсюда редкие падения в CI).
+        // Пауза после оценки: сразу (<1 с) после синтетического перетаскивания прокрутка
+        // в симуляторе изредка не начиналась.
+        sleep(2)
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: 260)))
         sleep(1)
-        XCTAssertLessThan(slider.frame.minY, y - 80, "Страница прокрутилась")
+        XCTAssertGreaterThan(slider.frame.minY, y + 80, "Страница прокрутилась")
         XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
     }
 
@@ -416,6 +421,75 @@ final class DouceurUITests: XCTestCase {
         card.tap()
         let line = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Летуаль' AND label CONTAINS '1'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 5), "Цена и магазин сохранились в средство")
+    }
+
+    /// 20.12: больше двух истекающих — одна плашка, по нажатию лист по срочности.
+    @MainActor
+    func testAttentionSummaryOpensSheet() throws {
+        let app = launch(["-ui-testing", "-demo-data"])
+        let card = app.buttons["attention-summary"].firstMatch
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 30))
+        for _ in 0..<6 where !card.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(card.exists, "Плашка «Истекает срок у N средств»")
+        XCTAssertTrue(card.label.contains("Истекает срок у"))
+        card.tap()
+        XCTAssertTrue(app.staticTexts["Сначала то, что истекло или истекает раньше"].waitForExistence(timeout: 5))
+        app.buttons["Закрыть"].firstMatch.tap()
+    }
+
+    // MARK: QA run 7
+
+    /// X2: раскрыть и свернуть «Дата вскрытия» / «Годен до» — дата не ставится.
+    @MainActor
+    func testExpandingDateRowDoesNotSetDate() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream"])
+        let tab = app.buttons["Сроки"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30))
+        tab.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Дата вскрытия'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.buttons["date-capsule"].firstMatch.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["date-capsule"].firstMatch.value as? String, "Выбрать дату")
+        row.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Не вскрыто'")).firstMatch.waitForExistence(timeout: 3),
+                      "Дата вскрытия не поставилась")
+    }
+
+    /// X1: «Постоянный уход» на новом — вопрос; «Не вскрывать» оставляет средство невскрытым.
+    @MainActor
+    func testPermanentCareOnNewAsks() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream", "-card-open-badges"])
+        let toggle = app.switches["Постоянный уход"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 30))
+        toggle.tap()
+        let keep = app.buttons["Не вскрывать"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Спросили «Открыть сегодня?»")
+        XCTAssertTrue(app.buttons["Не сейчас"].exists)
+        keep.tap()
+        app.buttons["Готово"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Не вскрыта"].waitForExistence(timeout: 5))
+    }
+
+    /// X4/X6: подсказки бренда видны над клавиатурой — минимум 5.
+    @MainActor
+    func testBrandSuggestionsVisibleAboveKeyboard() throws {
+        let app = launch(["-ui-testing"])
+        let plus = app.buttons["Добавить средство"].firstMatch
+        XCTAssertTrue(plus.waitForExistence(timeout: 30))
+        plus.tap()
+        app.buttons["Сыворотка"].tap()
+        app.buttons["Дальше"].tap()
+        let brand = app.textFields["Бренд"]
+        XCTAssertTrue(brand.waitForExistence(timeout: 5))
+        brand.tap()
+        brand.typeText("cos")
+        sleep(1)
+        let keyboardTop = app.keyboards.firstMatch.frame.minY
+        let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'cos'")).allElementsBoundByIndex
+            .filter { $0.isHittable && $0.frame.maxY <= keyboardTop + 1 }
+        XCTAssertGreaterThanOrEqual(rows.count, 5, "Видно \(rows.count) подсказок над клавиатурой")
     }
 
     @MainActor

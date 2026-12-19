@@ -343,7 +343,7 @@ struct ShelfUrgencyBadge: View {
             EmptyView()
         } else if expired > 0 {
             ExpiryChip(tone: .expired, text: "срок вышел · \(expired)")
-                .accessibilityLabel("У \(BloomFormat.products(expired)) вышел срок")
+                .accessibilityLabel(BloomFormat.expiredCount(expired))
         } else if let nearest, nearest <= 30 {
             ExpiryChip(tone: ExpiryTone(days: nearest),
                        text: nearest == 0 ? "срок сегодня" : (compact ? "срок · \(nearest) дн" : "ближайший срок · \(nearest) дн"))

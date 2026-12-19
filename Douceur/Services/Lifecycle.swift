@@ -21,7 +21,7 @@ struct PackRecord: Codable, Hashable {
     var priceText: String? {
         guard let price, price > 0 else { return nil }
         let code = (currencyCode?.isEmpty == false ? currencyCode! : Lifecycle.defaultCurrency)
-        return price.formatted(.currency(code: code).precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
+        return Lifecycle.money(price, code: code)
     }
 
     var days: Int {
@@ -188,7 +188,7 @@ extension Product {
         guard let price, price > 0 else { return nil }
         // У каждого средства своя валюта; у старых без валюты — валюта по умолчанию.
         let code = currencyCode.isEmpty ? Lifecycle.defaultCurrency : currencyCode
-        return price.formatted(.currency(code: code).precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
+        return Lifecycle.money(price, code: code)
     }
 
     /// Серая строка «1 290 ₽ · Золотое яблоко» (nil, если нечего показать).
@@ -237,9 +237,26 @@ enum Lifecycle {
     /// Валюта по умолчанию для новой цены: последняя выбранная (в карточке или в профиле), иначе — как в телефоне.
     static let currencyKey = "currency-code"
     static func rememberCurrency(_ code: String) { UserDefaults.standard.set(code, forKey: currencyKey) }
+    /// 20.12: вскрытие раньше покупки — мягкое предупреждение (сохранение не блокируем).
+    static func openingBeforePurchaseWarning(opening: Date?, purchase: Date?) -> String? {
+        guard let opening, let purchase else { return nil }
+        let cal = Calendar.current
+        guard cal.startOfDay(for: opening) < cal.startOfDay(for: purchase) else { return nil }
+        return "Дата вскрытия раньше даты покупки — проверьте даты"
+    }
+
+    /// Символ валюты как в меню выбора (QA X11: ru_RU не знает ₸, ₴, ₾ и др. — брали «KZT»).
     static func symbol(for code: String) -> String {
+        if let option = currencyOptions.first(where: { $0.code == code }),
+           let first = option.title.split(separator: " ").first { return String(first) }
         let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = code; f.locale = Locale(identifier: "ru_RU")
         return f.currencySymbol ?? code
+    }
+
+    /// «1 290 ₽», «990 ₸» — число по-русски и символ из `symbol(for:)`.
+    static func money(_ value: Double, code: String) -> String {
+        let number = value.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
+        return number + "\u{00A0}" + symbol(for: code)
     }
     static var defaultCurrency: String {
         let chosen = UserDefaults.standard.string(forKey: currencyKey) ?? ""
@@ -537,5 +554,24 @@ extension Product {
             try? self.modelContext?.save()
             if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
         }
+    }
+}
+
+import SwiftUI
+
+/// Серо-оранжевая строка-предупреждение под полем: не ошибка, просто «проверьте».
+struct SoftDateWarning: View {
+    let text: String
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "exclamationmark.circle")
+                .font(.system(size: 13, weight: .medium))
+            Text(text)
+                .font(.app(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Color.bloomMuted)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("opening-before-purchase")
     }
 }

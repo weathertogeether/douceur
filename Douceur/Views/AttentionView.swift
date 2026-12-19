@@ -30,9 +30,9 @@ struct AttentionView: View {
     }
 
     /// Истёкшие и до 30 дней, ближайшие сверху.
+    /// Все с вышедшим или истекающим (≤30 дн) сроком — по срочности: давно вышедшие первыми.
     private var needAttention: [Product] {
-        let picked = active.filter { ($0.daysUntilExpiry ?? 99) <= 30 }
-        return Array(picked.sorted { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }.prefix(3))
+        AttentionSummary.sorted(active)
     }
 
     private var expiredCount: Int { active.filter { ($0.daysUntilExpiry ?? 0) < 0 }.count }
@@ -88,7 +88,11 @@ struct AttentionView: View {
                         // 1.2 (18): вход в статистику — белая плашка под тремя кнопками (решение основательницы).
                         StatsEntryRow().padding(.top, 12)
 
-                        if !needAttention.isEmpty {
+                        // 20.12: до двух — списком, больше — одна плашка «Истекает срок у N средств» → лист.
+                        if needAttention.count > AttentionSummary.inlineLimit {
+                            AttentionSummaryCard(products: needAttention)
+                                .padding(.top, 28)
+                        } else if !needAttention.isEmpty {
                             AttentionCard(products: needAttention)
                                 .padding(.top, 28)
                         }
@@ -417,6 +421,123 @@ struct BloomProductLine: View {
     }
 }
 
+enum AttentionSummary {
+    /// Сколько средств «Требуют внимания» показываем строками; больше — одна плашка (20.12).
+    static let inlineLimit = 2
+
+    static func sorted(_ products: [Product]) -> [Product] {
+        products.filter { $0.state.isActive && ($0.daysUntilExpiry ?? 99) <= 30 }
+            .sorted { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }
+    }
+
+    /// «Истекает срок у 3 средств», «у 21 средства».
+    static func title(_ n: Int) -> String {
+        let word = (abs(n) % 10 == 1 && abs(n) % 100 != 11) ? "средства" : "средств"
+        return "Истекает срок у\u{00A0}\(n)\u{00A0}\(word)"
+    }
+}
+
+/// Одна плашка вместо длинного списка: «Истекает срок у N средств» → лист по срочности.
+private struct AttentionSummaryCard: View {
+    let products: [Product]
+    @State private var showsList = ProcessInfo.processInfo.arguments.contains("-attention-sheet")
+
+    private var urgent: Int { products.filter { ($0.daysUntilExpiry ?? 99) <= 7 }.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Требуют внимания")
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .accessibilityAddTraits(.isHeader)
+            Button { showsList = true } label: {
+                HStack(spacing: 14) {
+                    ZStack {
+                        // Лайм — только когда есть срочное (≤7 дн или вышло), иначе нейтрально.
+                        Circle().fill(urgent > 0 ? Color.bloomLime : Color.bloomLine).frame(width: 44, height: 44)
+                        Text("\(products.count)")
+                            .font(.app(size: 17, weight: .semibold))
+                            .foregroundStyle(urgent > 0 ? Color.bloomLimeText : Color.bloomInk)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(AttentionSummary.title(products.count))
+                            .font(.app(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.bloomInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Нажмите, чтобы посмотреть")
+                            .font(.app(size: 15))
+                            .foregroundStyle(Color.bloomMuted)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.bloomChevron)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .frame(minHeight: 72)
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomCardShadow()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Откроет список по срочности")
+            .accessibilityIdentifier("attention-summary")
+        }
+        .sheet(isPresented: $showsList) { AttentionListSheet(products: products) }
+    }
+}
+
+/// Лист «Истекает срок»: сначала давно вышедшие, потом ближайшие; строка ведёт в карточку.
+private struct AttentionListSheet: View {
+    let products: [Product]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text(AttentionSummary.title(products.count))
+                            .font(.app(size: 24, weight: .semibold))
+                            .foregroundStyle(Color.bloomInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 8)
+                        RoundIconButton(systemName: "xmark", label: "Закрыть") { dismiss() }
+                    }
+                    Text("Сначала то, что истекло или истекает раньше")
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color.bloomMuted)
+                        .padding(.top, 6)
+                    VStack(spacing: 0) {
+                        ForEach(Array(products.enumerated()), id: \.element.id) { i, p in
+                            if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                            NavigationLink(destination: ProductDetailView(product: p)) {
+                                BloomProductLine(product: p)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomCardShadow()
+                    .padding(.top, 18)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 32)
+            }
+            .scrollIndicators(.hidden)
+            .background { BloomBackground() }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+}
+
 private struct AttentionCard: View {
     let products: [Product]
 
@@ -511,9 +632,9 @@ private struct ProductPickSheet: View {
                 .padding(.vertical, 8)
             }
             .background { BloomBackground() }
-            .confirmationDialog("Открыть сегодня и отметить?",
-                                isPresented: Binding(get: { confirmOpen != nil }, set: { if !$0 { confirmOpen = nil } }),
-                                titleVisibility: .visible, presenting: confirmOpen) { p in
+            .alert("Открыть сегодня и отметить?",
+                   isPresented: Binding(get: { confirmOpen != nil }, set: { if !$0 { confirmOpen = nil } }),
+                   presenting: confirmOpen) { p in
                 Button("Открыть и отметить") {
                     p.markUsedWithUndo()
                     confirmOpen = nil
