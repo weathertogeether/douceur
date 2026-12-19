@@ -190,7 +190,7 @@ struct ProductDetailView: View {
                             .frame(height: 40)
                             .background(.regularMaterial, in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.7), lineWidth: 0.6))
-                            .shadow(color: Color(hex: 0x1E1932).opacity(0.12), radius: 8, y: 3)
+                            .shadow(color: Color.bloomShadow.opacity(0.12), radius: 8, y: 3)
                     }
                     .buttonStyle(.plain)
                 }
@@ -391,7 +391,7 @@ struct ProductDetailView: View {
             RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
             // r15: когда название уходит под шапку, оно плавно появляется здесь — с мини-фото, как в App Store.
             ProductThumb(product: product, size: CGSize(width: 32, height: 32), radius: 10, showsBackdrop: true)
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.bloomCard, lineWidth: 1))
                 .opacity(headerTitleProgress)
                 .scaleEffect(0.8 + 0.2 * headerTitleProgress)
                 .padding(.trailing, -4)
@@ -666,9 +666,9 @@ struct ProductDetailView: View {
             }
             HStack(spacing: 10) {
                 Button { showsBuyAgain = true } label: {
-                    Text("Купила снова").font(.app(size: 15, weight: .semibold)).foregroundStyle(.white)
+                    Text("Купила снова").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Color.bloomInk, in: Capsule())
+                        .background(Color.bloomAction, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 if refill {
@@ -1312,7 +1312,7 @@ struct ProductDetailView: View {
         } label: {
             HStack(spacing: 8) {
                 // Ревью r10: галочка «Использовала» — лаймовая.
-                Image(systemName: "checkmark").foregroundStyle(Color.bloomLime)
+                Image(systemName: "checkmark").foregroundStyle(Color.bloomActionAccent)
                 Text(product.usedToday ? "Отмечено сегодня" : "Использовала сегодня")
             }
         }
@@ -1428,8 +1428,8 @@ struct CardSectionBar: View {
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .background {
                             if on {
-                                Capsule().fill(Color.white)
-                                    .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 3, y: 1)
+                                Capsule().fill(Color.bloomPill)
+                                    .shadow(color: Color.bloomShadow.opacity(0.08), radius: 3, y: 1)
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
@@ -1440,7 +1440,7 @@ struct CardSectionBar: View {
             }
         }
         .padding(3)
-        .background(Color(hex: 0xE6E6EB), in: Capsule())
+        .background(Color(light: 0xE6E6EB, dark: DarkTheme.pick(0x2A292E, 0x2A2635)), in: Capsule())
         // QA M9 (AX5): четыре подписи в одной капсуле — потолок размера, чтобы не слипались и не упирались в край.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

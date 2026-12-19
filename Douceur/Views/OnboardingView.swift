@@ -175,11 +175,11 @@ private struct OnboardingSpoonMock: View {
                 .foregroundStyle(Color.bloomInk)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
-                .background(Color.white, in: Capsule())
+                .background(Color.bloomCard, in: Capsule())
                 .bloomCardShadow()
                 .overlay(alignment: .bottom) {
                     // хвостик облачка
-                    Circle().fill(Color.white).frame(width: 12, height: 12).offset(x: 18, y: 12)
+                    Circle().fill(Color.bloomCard).frame(width: 12, height: 12).offset(x: 18, y: 12)
                 }
                 .padding(.bottom, 26)
             MoodOrb(mood: .day, size: 150)
@@ -251,7 +251,7 @@ private struct OnboardingCardMock: View {
                         Color.bloomPlate
                         Image(systemName: "paintpalette")
                             .font(.system(size: 26, weight: .light))
-                            .foregroundStyle(Color(hex: 0xA9A6B2))
+                            .foregroundStyle(Color.bloomPlateIcon)
                     }
                     .frame(width: 84, height: 84)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -261,8 +261,8 @@ private struct OnboardingCardMock: View {
                             .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 6) {
                             Circle().fill(Color(hex: 0xE79AB0)).frame(width: 14, height: 14)
-                                .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
-                                .shadow(color: .black.opacity(0.08), radius: 2)
+                                .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
+                                .shadow(color: Color.bloomShadow.opacity(0.08), radius: 2)
                             Text("Оттенок Lovely").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         }
                         .padding(.top, 4)
@@ -276,9 +276,9 @@ private struct OnboardingCardMock: View {
                 }
                 Label("Использовала сегодня", systemImage: "checkmark")
                     .font(.app(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.bloomOnAction)
                     .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(Color.bloomInk, in: Capsule())
+                    .background(Color.bloomAction, in: Capsule())
                     .padding(.top, 18)
             }
             .bloomCard(radius: 26, padding: 18)
@@ -299,7 +299,7 @@ private struct OnboardingCardMock: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 36)
-        .background(Color.white, in: Capsule())
+        .background(Color.bloomCard, in: Capsule())
         .bloomCardShadow()
     }
 }

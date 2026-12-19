@@ -6,29 +6,47 @@ import SwiftUI
 // Эталон — макеты TH (THHome / THShelf / THCard).
 
 extension Color {
-    static let bloomCanvas = Color(hex: 0xF2F2F4)
-    static let bloomCard = Color.white
-    static let bloomInk = Color(hex: 0x16151C)
-    static let bloomMuted = Color(hex: 0x57545F)
-    static let bloomLine = Color(hex: 0xEFEEF2)
-    /// Подпись на ауре (чуть теплее чёрного).
+    // Тёмная тема: A «графит» / B «ночная лаванда» — см. DarkTheme.swift.
+    static let bloomCanvas = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x141315, 0x161321))
+    static let bloomCard = Color(light: 0xFFFFFF, dark: DarkTheme.pick(0x201F22, 0x231E33))
+    static let bloomInk = Color(light: 0x16151C, dark: DarkTheme.pick(0xF3F2F1, 0xF4F0FA))
+    static let bloomMuted = Color(light: 0x57545F, dark: DarkTheme.pick(0xA9A6AC, 0xB0A8C6))
+    static let bloomLine = Color(light: 0xEFEEF2, dark: DarkTheme.pick(0x2E2D30, 0x342D47))
+    /// Подпись на ауре (чуть теплее чёрного). Аура и в тёмной теме светлая — цвет тот же.
     static let bloomAuraText = Color(hex: 0x3A2A33)
     /// ≤7 дней — лайм с тёмным текстом.
-    static let bloomLime = Color(hex: 0xD8F25A)
-    static let bloomLimeText = Color(hex: 0x1E2600)
+    static let bloomLime = Color(hex: DarkTheme.limeHex)
+    static let bloomLimeText = Color(hex: DarkTheme.limeTextHex)
+    /// Значок на главной кнопке (галочка «Использовала сегодня»): лайм на чёрной днём,
+    /// ночью на молочной кнопке лайм не виден — тёмная оливка (контраст ~4:1).
+    static let bloomActionAccent = Color(light: DarkTheme.limeHex, dark: 0x4F6A00)
     /// Срок вышел.
-    static let bloomExpBG = Color(hex: 0xFFE6E1)
-    static let bloomExpText = Color(hex: 0xB3261E)
+    static let bloomExpBG = Color(light: 0xFFE6E1, dark: 0x3B2022)
+    static let bloomExpText = Color(light: 0xB3261E, dark: 0xFF8E84)
     /// Заглушка под фото.
-    static let bloomPlate = Color(hex: 0xF2F2F4)
-    static let bloomChevron = Color(hex: 0x9A97A3)
-    /// Сердечко: включено — почти чёрное, выключено — светло-серый контур.
+    static let bloomPlate = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
+    static let bloomChevron = Color(light: 0x9A97A3, dark: DarkTheme.pick(0x6F6C72, 0x786F92))
+    /// Сердечко: включено — красное, выключено — серый контур.
     static let heartOn = Color(hex: 0xFF3B5C)
-    static let heartOff = Color(hex: 0xC7C7CC)
+    static let heartOff = Color(light: 0xC7C7CC, dark: DarkTheme.pick(0x56545A, 0x5C5374))
     /// Пустая точка оценки.
-    static let dotEmpty = Color(hex: 0xE5E5EA)
+    static let dotEmpty = Color(light: 0xE5E5EA, dark: DarkTheme.pick(0x39373C, 0x3D3554))
     /// Коралл — только «срочно».
     static let bloomCoral = Color(hex: 0xFF6A4D)
+    /// Текст и значки на bloomInk (выбранный чип, сегмент): белый / почти чёрный.
+    static let bloomOnInk = Color(light: 0xFFFFFF, dark: DarkTheme.pick(0x141315, 0x161321))
+    /// Главная кнопка и «+»: чёрные в светлой теме; в тёмной — светлая инверсия или лайм.
+    static let bloomAction = Color(light: 0x16151C, dark: DarkTheme.actionHex)
+    static let bloomOnAction = Color(light: 0xFFFFFF,
+                                     dark: DarkTheme.actionInkHex)
+    /// Выбранная капсула в светлом переключателе (белая днём, на ступень светлее карточки ночью).
+    static let bloomPill = Color(light: 0xFFFFFF, dark: DarkTheme.pick(0x3A393D, 0x3D3554))
+    /// Тень карточек: в тёмной теме не нужна.
+    static let bloomShadow = Color(light: Color(hex: 0x1E1932), dark: .clear)
+    /// Тонкий светлый контур плиток и стекла: в тёмной теме еле заметный.
+    static let bloomHairline = Color(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.08))
+    /// Значок на пастельном кружке и иконка заглушки.
+    static let bloomPlateIcon = Color(light: 0xA9A6B2, dark: DarkTheme.pick(0x69666C, 0x70678A))
 
     init(hex: UInt32, opacity: Double = 1) {
         self.init(.sRGB,
@@ -99,7 +117,7 @@ extension View {
 
     /// Мягкая нейтральная тень белой карточки (без цвета).
     func bloomCardShadow() -> some View {
-        shadow(color: Color(hex: 0x1E1932).opacity(0.06), radius: 10, y: 5)
+        shadow(color: Color.bloomShadow.opacity(0.06), radius: 10, y: 5)
     }
 }
 
@@ -129,6 +147,7 @@ private struct AuraSpot {
 /// Размытое многоцветное свечение (как radial-gradient + blur в макете).
 struct AuraBackground: View {
     var style: BloomShader
+    @Environment(\.colorScheme) private var scheme
 
     private var base: Color {
         switch style {
@@ -192,6 +211,9 @@ struct AuraBackground: View {
             .blur(radius: style == .cool ? 20 : 22)
             .offset(x: -30, y: -30)
         }
+        // r19: края размытия прозрачные — на тёмном фоне они давали тёмную виньетку.
+        // Ночью под свечением лежит ровная пастельная основа, края плитки остаются светлыми.
+        .background { if scheme == .dark { base } }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -204,19 +226,29 @@ struct ShaderTile<Content: View>: View {
     var padding: CGFloat = 18
     var neon = false
     @ViewBuilder var content: () -> Content
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let dark = scheme == .dark
         content()
             .foregroundStyle(Color.bloomInk)
+            // Тёмная тема: плитка — пастельный островок, текст внутри тёмный, как днём.
+            .environment(\.colorScheme, .light)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { AuraBackground(style: shader).allowsHitTesting(false) }
+            .background {
+                AuraBackground(style: shader)
+                    // Тёмная тема (r19, вариант а): без виньетки, цвета прежние, лёгкое приглушение.
+                    .overlay { if dark { Color.bloomCanvas.opacity(0.22) } }
+                    .allowsHitTesting(false)
+            }
             .clipShape(shape)
             // Аура шире плитки: без этого невидимые края перехватывали нажатия соседних кнопок (BUG-01/02).
             .contentShape(shape)
-            .overlay(shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1))
-            .shadow(color: neon ? glow.opacity(0.14) : Color(hex: 0x1E1932).opacity(0.06),
+            .overlay(shape.strokeBorder(Color.white.opacity(dark ? 0.06 : 0.7), lineWidth: 1))
+            // В тёмной теме без цветного свечения и тени — только плоская пастель.
+            .shadow(color: dark ? .clear : (neon ? glow.opacity(0.14) : Color.bloomShadow.opacity(0.06)),
                     radius: neon ? 18 : 10, y: neon ? 0 : 5)
     }
 
@@ -462,10 +494,10 @@ struct BloomChip: View {
         } label: {
             Text(title)
                 .font(.app(size: 15, weight: isOn ? .semibold : .regular))
-                .foregroundStyle(isOn ? .white : Color.bloomInk)
+                .foregroundStyle(isOn ? Color.bloomOnInk : Color.bloomInk)
                 .padding(.horizontal, 16)
                 .frame(height: 38)
-                .background(isOn ? Color.bloomInk : Color.white, in: Capsule())
+                .background(isOn ? Color.bloomInk : Color.bloomCard, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -494,7 +526,7 @@ struct BloomSegmented<T: Hashable>: View {
                                 .accessibilityLabel("Pro")
                         }
                     }
-                        .foregroundStyle(selection == value ? .white : Color.bloomMuted)
+                        .foregroundStyle(selection == value ? Color.bloomOnInk : Color.bloomMuted)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(selection == value ? Color.bloomInk : .clear, in: Capsule())
                         .contentShape(Capsule())
@@ -504,7 +536,7 @@ struct BloomSegmented<T: Hashable>: View {
             }
         }
         .padding(4)
-        .background(Color.white, in: Capsule())
+        .background(Color.bloomCard, in: Capsule())
         .bloomCardShadow()
     }
 }
@@ -513,10 +545,10 @@ struct BloomPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(size: 17, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.bloomOnAction)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Color.bloomInk, in: Capsule())
-            .shadow(color: Color.bloomInk.opacity(0.22), radius: 12, y: 8)
+            .background(Color.bloomAction, in: Capsule())
+            .shadow(color: Color.bloomShadow.opacity(0.22), radius: 12, y: 8)
             .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
     }
@@ -552,7 +584,7 @@ struct RoundIconLabel: View {
             .overlay(alignment: .topTrailing) {
                 if showsDot {
                     Circle().fill(Color.bloomCoral)
-                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
                         .frame(width: 9, height: 9).offset(x: -9, y: 9)
                 }
             }
@@ -571,13 +603,13 @@ struct ProductThumb: View {
 
     var body: some View {
         ZStack {
-            showsBackdrop ? Color.bloomPlate : Color.white
+            showsBackdrop ? Color.bloomPlate : Color.bloomCard
             if let data = product?.photoData, let ui = UIImage(data: data) {
                 Image(uiImage: ui).resizable().scaledToFill()
             } else {
                 Image(systemName: product?.category.systemImage ?? "drop")
                     .font(.system(size: min(size.width, size.height) * 0.26, weight: .light))
-                    .foregroundStyle(Color(hex: 0xA9A6B2))
+                    .foregroundStyle(Color.bloomPlateIcon)
                     // VoiceOver: тип средства по-русски, а не имя системного значка (QA W6).
                     .accessibilityLabel(product.map { $0.hasCategory ? $0.category.title : "Средство" } ?? "Средство")
             }
@@ -723,7 +755,7 @@ struct BloomTabBar: View {
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.75), lineWidth: 0.6))
             }
         }
-        .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 14, y: 6)
+        .shadow(color: Color.bloomShadow.opacity(0.08), radius: 14, y: 6)
         .padding(.horizontal, 16)
         .task {
             // Только для видео: `-tab-demo` — сама нажимает вкладки и ведёт линзу «пальцем».
@@ -866,7 +898,7 @@ struct BloomTabBar: View {
                 }
             }
             // Под стеклом бывает пёстрый контент — неактивные подписи темнее прежнего, чтобы читались.
-            .foregroundStyle(on ? Color(hex: 0x111111) : Color(hex: 0x55525F))
+            .foregroundStyle(on ? Color(light: 0x111111, dark: 0xF6F4F9) : Color(light: 0x55525F, dark: 0xB3AEBD))
             .frame(maxWidth: .infinity, minHeight: 56)
             .contentShape(Rectangle())
         }
@@ -882,21 +914,21 @@ struct GlassLens: View {
     var body: some View {
         if #available(iOS 26.0, *) {
             Capsule()
-                .fill(Color.white.opacity(0.18))
+                .fill(Color(light: Color.white.opacity(0.18), dark: Color.white.opacity(0.06)))
                 .glassEffect(.regular.interactive(), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.7), lineWidth: 0.6))
-                .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 6, y: 2)
+                .overlay(Capsule().strokeBorder(Color(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.14)), lineWidth: 0.6))
+                .shadow(color: Color.bloomShadow.opacity(0.10), radius: 6, y: 2)
         } else {
             Capsule()
                 .fill(.ultraThinMaterial)
-                .background(Capsule().fill(Color(hex: 0x1E1932).opacity(0.04)))
+                .background(Capsule().fill(Color.bloomShadow.opacity(0.04)))
                 .overlay(alignment: .top) {
                     // тонкий белый блик сверху
                     Capsule()
-                        .strokeBorder(LinearGradient(colors: [Color.white, Color.white.opacity(0)],
+                        .strokeBorder(LinearGradient(colors: [Color.bloomCard, Color.white.opacity(0)],
                                                      startPoint: .top, endPoint: .center), lineWidth: 1)
                 }
-                .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 6, y: 2)
+                .shadow(color: Color.bloomShadow.opacity(0.10), radius: 6, y: 2)
         }
     }
 }
@@ -906,10 +938,10 @@ struct NeonPlusButton: View {
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Image(systemName: "plus").font(.system(size: 21, weight: .medium)).foregroundStyle(.white)
+            Image(systemName: "plus").font(.system(size: 21, weight: .medium)).foregroundStyle(Color.bloomOnAction)
                 .frame(width: 52, height: 52)
-                .background(Color.bloomInk, in: Circle())
-                .shadow(color: Color.bloomInk.opacity(0.3), radius: 10, y: 6)
+                .background(Color.bloomAction, in: Circle())
+                .shadow(color: Color.bloomShadow.opacity(0.3), radius: 10, y: 6)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Добавить средство")

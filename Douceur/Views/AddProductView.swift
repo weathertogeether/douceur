@@ -50,12 +50,28 @@ struct AddProductView: View {
     @State private var area: BeautyArea
     @State private var editingDate: DateRow?
     @State private var showsMoreDetails = false
+    // r19: разделы второго шага, цена и магазин сразу при создании.
+    @State private var addSection: AddSection = .main
+    @State private var priceText = ""
+    @State private var currencyCode = Lifecycle.defaultCurrency
+    @State private var shop = ""
+    @State private var showsPurchaseDate = false
     /// Бренд, выбранный из подсказок или подтверждённый как свой: подсказки для него не показываем.
     @State private var confirmedBrand: String
     @FocusState private var focus: Field?
 
     private enum AddKind: Hashable { case care, makeup }
-    private enum Field: Hashable { case name, brand, volume, comment }
+    enum AddSection: Int, CaseIterable, Hashable {
+        case main, dates, purchase
+        var title: String {
+            switch self {
+            case .main: "Главное"
+            case .dates: "Сроки"
+            case .purchase: "Покупка"
+            }
+        }
+    }
+    private enum Field: Hashable { case name, brand, volume, comment, price, shop, storage }
     private enum DateRow: Hashable { case opened, expiry }
 
     /// `prefilledSection` — открыть первый шаг сразу в нужной зоне, не выбирая тип за человека (BUG-07);
@@ -77,7 +93,7 @@ struct AddProductView: View {
     /// Что-то уже введено — крестик спросит «Не сохранять?».
     private var isDirty: Bool {
         !trimmedName.isEmpty || !trimmedBrand.isEmpty || photoData != nil || openingDate != nil || expiryDate != nil
-            || !storageLocation.isEmpty || !comment.isEmpty || !volumeText.isEmpty
+            || !storageLocation.isEmpty || !comment.isEmpty || !volumeText.isEmpty || !priceText.isEmpty || !shop.isEmpty
     }
 
     var body: some View {
@@ -110,8 +126,26 @@ struct AddProductView: View {
             if ProcessInfo.processInfo.arguments.contains("-add-step1") { step = 1 }
             if ProcessInfo.processInfo.arguments.contains("-add-more") { showsMoreDetails = true }
             if ProcessInfo.processInfo.arguments.contains("-add-limit") { showsLimit = true }
+            // Только для снимков r19: раздел второго шага, заполненная форма, открытый календарь покупки.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-add-section"), i + 1 < args.count, let n = Int(args[i + 1]),
+               let section = AddSection(rawValue: n) { addSection = section }
+            if args.contains("-add-demo") {
+                name = "Noni Energy Ampoule"; brand = "celimax"; confirmedBrand = brand
+                paoMonths = 12; state = .open; openingDate = Calendar.current.date(byAdding: .day, value: -3, to: .now)
+                purchaseDate = Calendar.current.date(byAdding: .day, value: -10, to: .now)
+                priceText = "2 490"; currencyCode = "RUB"; shop = "Летуаль"; volumeText = "30"
+                isFavorite = true; storageLocation = "Ванная · верхняя полка"
+            }
+            if args.contains("-add-open-date") { showsPurchaseDate = true }
         }
         .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: limitTypeTitle) }
+        .sheet(isPresented: $showsPurchaseDate) {
+            DateSheet(title: isBrandGift ? "Дата получения" : "Дата покупки",
+                      selection: Binding(get: { purchaseDate ?? Calendar.current.startOfDay(for: .now) },
+                                         set: { purchaseDate = $0 }),
+                      range: nil, upTo: .now)
+        }
         .sheet(isPresented: $showsDiscard) {
             DiscardConfirmSheet { dismiss() }
         }
@@ -152,7 +186,7 @@ struct AddProductView: View {
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .frame(width: 44, height: 44)
-                            .background(Color.white, in: Circle())
+                            .background(Color.bloomCard, in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Все категории и свои разделы")
@@ -299,7 +333,7 @@ struct AddProductView: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .frame(height: 104, alignment: .top)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .strokeBorder(isOn ? Color.bloomInk : .clear, lineWidth: 1.5)
@@ -308,7 +342,7 @@ struct AddProductView: View {
                 if isOn {
                     Image(systemName: "checkmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.bloomOnInk)
                         .frame(width: 20, height: 20)
                         .background(Color.bloomInk, in: Circle())
                         .padding(8)
@@ -351,7 +385,7 @@ struct AddProductView: View {
             .accessibilityLabel("Выбрать из галереи")
         }
         .padding(14)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.top, 4)
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
@@ -370,105 +404,303 @@ struct AddProductView: View {
 
     // MARK: - Шаг 2
 
+    // r19: второй шаг — разделы, как в карточке (Главное · Сроки · Покупка), переключатель-пилюли
+    // и свайп вместо одного длинного скролла. «Сохранить» видна всегда: внизу, а пока открыта клавиатура — в шапке.
     private var stepTwo: some View {
-        ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 topBar(leading: "chevron.left", leadingLabel: "Назад к типу") { goTo(step: 1) } trailing: {
-                    Color.clear.frame(width: 44, height: 44)
-                }
-
-                BloomTitle(title: "Как называется?")
-                    .padding(.top, 4)
-
-                HStack(spacing: 12) {
-                    PhotosPicker(selection: $photoItem, matching: .images) {
-                        photoSquare(size: 52, radius: 20)
-                            .frame(width: 52, height: 52)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
-                    typeChip
-                }
-
-                fieldLabel("Название")
-                bloomTextField("Например, Noni Energy Ampoule", text: $name, field: .name)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .brand }
-
-                fieldLabel("Бренд").padding(.top, 4)
-                VStack(spacing: 8) {
-                    bloomTextField("Начните вводить", text: $brand, field: .brand)
-                        .submitLabel(.done)
-                        .onSubmit { confirmedBrand = brand; focus = nil }
-                    if showsBrandSuggestions {
-                        brandSuggestions
-                    } else if !favoriteBrands.isEmpty {
-                        favoriteBrandChips
-                    }
-                }
-
-                if isMakeupSelection {
-                    ShadeRow(shade: shade, shadeHex: shadeHex, placeholder: "Необязательно", titleSize: 17) {
-                        focus = nil
-                        showsShadePicker = true
-                    }
-                    .padding(.horizontal, 16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .padding(.top, 4)
-                }
-
-                fieldLabel("Срок после вскрытия").padding(.top, 4)
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach([6, 12, 24], id: \.self) { months in
-                            BloomChip(title: "\(months) мес", isOn: paoMonths == months) { paoMonths = months }
+                    if focus != nil {
+                        Button(action: save) {
+                            Text("Сохранить")
+                                .font(.app(size: 15, weight: .semibold))
+                                .foregroundStyle(Color.bloomOnAction)
+                                .padding(.horizontal, 16)
+                                .frame(height: 40)
+                                .background(Color.bloomAction, in: Capsule())
                         }
-                        BloomChip(title: "Не знаю", isOn: paoMonths == 0) { paoMonths = 0 }
-                        if ![0, 6, 12, 24].contains(paoMonths) {
-                            BloomChip(title: "\(paoMonths) мес", isOn: true)
-                        }
+                        .buttonStyle(.plain)
+                        .disabled(trimmedName.isEmpty)
+                        .opacity(trimmedName.isEmpty ? 0.3 : 1)
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
                     }
                 }
-                .scrollIndicators(.hidden)
-                Text("Значок открытой баночки на упаковке, например 12M")
-                    .font(.app(size: 13))
-                    .foregroundStyle(Color.bloomMuted)
-                    .padding(.leading, 4)
-                    .padding(.top, -4)
-
-                datesCard
-
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Беру в поездки").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        Text("Фильтр «В поездку» во «Все средства»").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                    }
-                    Spacer(minLength: 8)
-                    Toggle("Беру в поездки", isOn: $isTravel).toggleStyle(InkToggleStyle())
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-
-                moreDetails
+                // Заголовок — вопрос раздела (решение основательницы по r19).
+                BloomTitle(title: sectionTitle)
+                    .animation(.snappy, value: addSection)
+                PillSectionBar(options: AddSection.allCases.map { ($0, $0.title) }, selection: $addSection)
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, 12)
+
+            TabView(selection: $addSection) {
+                addPage { mainPage }.tag(AddSection.main)
+                addPage { datesPage }.tag(AddSection.dates)
+                addPage { purchasePage }.tag(AddSection.purchase)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .animation(.snappy, value: addSection)
         }
-        // Только для снимков: `-add-more-bottom` — сразу низ «Ещё деталей».
-        .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-add-more-bottom") ? .bottom : .top)
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.interactively)
         .sheet(isPresented: $showsShadePicker) {
             ShadePickerSheet(shade: $shade, shadeHex: $shadeHex)
         }
         .safeAreaInset(edge: .bottom) {
-            // Пока открыта клавиатура, кнопка не поднимается поверх подсказок брендов (BUG-03).
+            // Пока открыта клавиатура, «Сохранить» — в шапке, чтобы не закрывать подсказки брендов (BUG-03).
             if focus == nil {
                 bottomAction(title: "Сохранить на полку", showsArrow: false,
                              isEnabled: !trimmedName.isEmpty, hint: "Введите название", action: save)
             }
         }
+    }
+
+    private var sectionTitle: String {
+        switch addSection {
+        case .main: "Как называется?"
+        case .dates: "Когда открыли?"
+        case .purchase: isBrandGift ? "Откуда подарок?" : "Где купили?"
+        }
+    }
+
+    private func addPage<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) { content() }
+                .padding(.horizontal, 24)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    // Главное: фото и тип, название, бренд, оттенок.
+    @ViewBuilder private var mainPage: some View {
+        HStack(spacing: 12) {
+            PhotosPicker(selection: $photoItem, matching: .images) {
+                photoSquare(size: 52, radius: 20).frame(width: 52, height: 52)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
+            typeChip
+        }
+        fieldLabel("Название").padding(.top, 2)
+        bloomTextField("Например, Noni Energy Ampoule", text: $name, field: .name)
+            .submitLabel(.next)
+            .onSubmit { focus = .brand }
+        fieldLabel("Бренд").padding(.top, 4)
+        VStack(spacing: 8) {
+            bloomTextField("Начните вводить", text: $brand, field: .brand)
+                .submitLabel(.done)
+                .onSubmit { confirmedBrand = brand; focus = nil }
+            if showsBrandSuggestions {
+                brandSuggestions
+            } else if !favoriteBrands.isEmpty {
+                favoriteBrandChips
+            }
+        }
+        if isMakeupSelection {
+            ShadeRow(shade: shade, shadeHex: shadeHex, placeholder: "Необязательно", titleSize: 17) {
+                focus = nil
+                showsShadePicker = true
+            }
+            .padding(.horizontal, 16)
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(.top, 4)
+        }
+        // Значки, «Где лежит» и комментарий — в конце «Главного» (3 раздела вместо 4).
+        notesPage.padding(.top, 6)
+    }
+
+    // Сроки: статус, срок после вскрытия, вскрыто, годен до.
+    @ViewBuilder private var datesPage: some View {
+        fieldLabel("Статус")
+        FlowChips(spacing: 8) {
+            ForEach([ProductState.closed, .open, .testing, .permanentCare, .awaitingTesting]) { item in
+                BloomChip(title: item.title, isOn: state == item) { withAnimation(.snappy) { state = item } }
+            }
+        }
+
+        fieldLabel("Срок после вскрытия").padding(.top, 4)
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach([6, 12, 24], id: \.self) { months in
+                    BloomChip(title: "\(months) мес", isOn: paoMonths == months) { paoMonths = months }
+                }
+                BloomChip(title: "Не знаю", isOn: paoMonths == 0) { paoMonths = 0 }
+                if ![0, 6, 12, 24].contains(paoMonths) {
+                    BloomChip(title: "\(paoMonths) мес", isOn: true)
+                }
+            }
+            .padding(.horizontal, 24)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -24)
+        Text("Значок открытой баночки на упаковке, например 12M")
+            .font(.app(size: 13))
+            .foregroundStyle(Color.bloomMuted)
+            .padding(.leading, 4)
+            .padding(.top, -4)
+        datesCard
+    }
+
+    // Покупка: откуда, дата покупки (лист с календарём), цена с валютой, магазин, объём.
+    @ViewBuilder private var purchasePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Text("Откуда").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Spacer(minLength: 8)
+                SourceSegmented(isGift: $isBrandGift).frame(width: 190)
+            }
+            .frame(minHeight: 58)
+            Divider().overlay(Color.bloomLine)
+            HStack(spacing: 10) {
+                Text(isBrandGift ? "Дата получения" : "Дата покупки")
+                    .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Spacer(minLength: 8)
+                Button { showsPurchaseDate = true } label: {
+                    Text(purchaseDate.map { BloomFormat.dayMonthShortYear($0) } ?? "Выбрать")
+                        .font(.app(size: 15, weight: purchaseDate == nil ? .semibold : .regular))
+                        .foregroundStyle(Color.bloomInk)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(Color.bloomCanvas, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isBrandGift ? "Дата получения" : "Дата покупки")
+                if purchaseDate != nil {
+                    Button { withAnimation(.snappy) { purchaseDate = nil } } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(Color.bloomMuted)
+                            .frame(width: 28, height: 28)
+                            .background(Color.bloomCanvas, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Убрать дату")
+                }
+            }
+            .frame(minHeight: 54)
+            if isBrandGift {
+                Divider().overlay(Color.bloomLine)
+                HStack {
+                    Text("Получение").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Spacer()
+                    Picker("Получение", selection: $selectedShipmentID) {
+                        Text("Не выбрано").tag(PersistentIdentifier?.none)
+                        ForEach(shipments) { shipment in
+                            Text(shipment.brandName.isEmpty ? "Без названия" : shipment.brandName)
+                                .tag(PersistentIdentifier?.some(shipment.persistentModelID))
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Color.bloomInk)
+                }
+                .frame(minHeight: 54)
+            } else {
+                Divider().overlay(Color.bloomLine)
+                HStack(spacing: 10) {
+                    Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    TextField("", text: $priceText, prompt: focus == .price ? nil : Text("только для вас").foregroundStyle(Color.bloomMuted))
+                        .keyboardType(.decimalPad)
+                        .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
+                        .multilineTextAlignment(.trailing)
+                        .focused($focus, equals: .price)
+                        .accessibilityLabel("Цена")
+                    Menu {
+                        Picker("Валюта", selection: $currencyCode) {
+                            ForEach(Lifecycle.currencyOptions(including: currencyCode), id: \.code) { Text($0.title).tag($0.code) }
+                        }
+                    } label: {
+                        unitCapsule(Lifecycle.symbol(for: currencyCode))
+                    }
+                    .accessibilityLabel("Валюта: \(Lifecycle.symbol(for: currencyCode))")
+                }
+                .frame(minHeight: 54)
+                Divider().overlay(Color.bloomLine)
+                HStack(spacing: 12) {
+                    Text("Магазин").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    TextField("", text: $shop, prompt: focus == .shop ? nil : Text("где купили").foregroundStyle(Color.bloomMuted))
+                        .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
+                        .multilineTextAlignment(.trailing)
+                        .focused($focus, equals: .shop)
+                        .submitLabel(.done)
+                        .onSubmit { focus = nil }
+                        .accessibilityLabel("Магазин")
+                }
+                .frame(minHeight: 54)
+            }
+            Divider().overlay(Color.bloomLine)
+            HStack(spacing: 10) {
+                Text("Объём").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                TextField("", text: $volumeText, prompt: focus == .volume ? nil : Text("не указан").foregroundStyle(Color.bloomMuted))
+                    .keyboardType(.decimalPad)
+                    .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
+                    .multilineTextAlignment(.trailing)
+                    .focused($focus, equals: .volume)
+                    .accessibilityLabel("Объём")
+                Menu {
+                    Picker("Единица", selection: $volumeUnit) {
+                        ForEach(VolumeUnit.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                    }
+                } label: {
+                    unitCapsule(volumeUnit)
+                }
+                .accessibilityLabel("Единица объёма: \(volumeUnit)")
+            }
+            .frame(minHeight: 54)
+        }
+        .padding(.horizontal, 18)
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        Text(isBrandGift ? "У подарка цены и магазина нет — их можно добавить позже, если купите сами."
+                         : "Цена видна только вам и попадает в статистику трат.")
+            .font(.app(size: 13))
+            .foregroundStyle(Color.bloomMuted)
+            .padding(.horizontal, 4)
+    }
+
+    private func unitCapsule(_ title: String) -> some View {
+        HStack(spacing: 3) {
+            Text(title).font(.app(size: 15, weight: .semibold))
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
+        }
+        .foregroundStyle(Color.bloomInk)
+        .padding(.horizontal, 10)
+        .frame(height: 32)
+        .background(Color.bloomCanvas, in: Capsule())
+    }
+
+    // Конец «Главного»: значки, где лежит, комментарий.
+    @ViewBuilder private var notesPage: some View {
+        fieldLabel("Значки")
+        FlowChips(spacing: 8) {
+            BadgeToggleChip(title: "Любимое", icon: "heart.fill", ink: Color.heartOn, isOn: $isFavorite)
+            BadgeToggleChip(title: "Беру в поездки", icon: "airplane.departure", ink: Color(hex: 0x2C8BC9), isOn: $isTravel)
+            BadgeToggleChip(title: "Сделать обзор", icon: "video.fill", ink: Color(hex: 0x4A6FD8), isOn: $needsReview)
+            BadgeToggleChip(title: "Не понравилось", icon: "hand.thumbsdown.fill", ink: Color(hex: 0x6E6A78), isOn: $isDisliked)
+        }
+        fieldLabel("Где лежит").padding(.top, 6)
+        bloomPlainCardField("Например, ванная · верхняя полка", text: $storageLocation, field: .storage)
+        fieldLabel("Комментарий").padding(.top, 4)
+        TextField("", text: $comment,
+                  prompt: Text("Можно добавить в любой момент").foregroundStyle(Color.bloomMuted),
+                  axis: .vertical)
+            .lineLimit(4...8)
+            .focused($focus, equals: .comment)
+            .font(.app(size: 15))
+            .foregroundStyle(Color.bloomInk)
+            .padding(16)
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func bloomPlainCardField(_ prompt: String, text: Binding<String>, field: Field) -> some View {
+        TextField("", text: text, prompt: Text(prompt).foregroundStyle(Color.bloomMuted))
+            .font(.app(size: 15))
+            .foregroundStyle(Color.bloomInk)
+            .focused($focus, equals: field)
+            .submitLabel(.done)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var typeChip: some View {
@@ -492,7 +724,7 @@ struct AddProductView: View {
             .padding(.leading, 6)
             .padding(.trailing, 14)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -640,7 +872,7 @@ struct AddProductView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Совпадение с запросом — жирным, как в макете.
@@ -669,7 +901,7 @@ struct AddProductView: View {
             }
         }
         .padding(.horizontal, 16)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var openedSubtitle: String {
@@ -721,10 +953,10 @@ struct AddProductView: View {
                 } label: {
                     Text(editingDate == .opened ? "Вскрыто сегодня" : "Указать дату")
                         .font(.app(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.bloomOnAction)
                         .padding(.horizontal, 14)
                         .frame(minHeight: 40)
-                        .background(Color.bloomInk, in: Capsule())
+                        .background(Color.bloomAction, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 Spacer()
@@ -874,7 +1106,7 @@ struct AddProductView: View {
             }
         }
         .padding(.horizontal, 16)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     // MARK: - Общие куски
@@ -936,7 +1168,7 @@ struct AddProductView: View {
                 .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         } else {
             ZStack {
-                Color.white
+                Color.bloomCard
                 Image(systemName: "camera")
                     .font(.system(size: size * 0.32, weight: .regular))
                     .foregroundStyle(Color.bloomMuted)
@@ -983,7 +1215,7 @@ struct AddProductView: View {
                 }
             }
             .frame(minHeight: 56)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(focus == field ? Color.bloomInk : .clear, lineWidth: 1.5)
@@ -1058,6 +1290,11 @@ struct AddProductView: View {
         product.photoData = photoData
         product.volumeValue = ProductDetailView.number(volumeText)
         product.volumeUnit = volumeUnit
+        if !isBrandGift {
+            product.price = ProductDetailView.number(priceText)
+            if product.price != nil { product.currencyCode = currencyCode; Lifecycle.rememberCurrency(currencyCode) }
+            product.shop = shop.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         if isMakeupSelection {
             product.shade = shade.trimmingCharacters(in: .whitespacesAndNewlines)
             product.shadeHex = shadeHex

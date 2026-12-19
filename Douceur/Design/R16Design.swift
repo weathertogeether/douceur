@@ -40,7 +40,7 @@ struct PhaseTrack: View {
             }
         }
         .padding(4)
-        .background(Color.white, in: Capsule())
+        .background(Color.bloomCard, in: Capsule())
         .bloomCardShadow()
     }
 }
@@ -66,7 +66,7 @@ struct BadgesButton: View {
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 13)
             .frame(height: 48)
-            .background(Color.white, in: Capsule())
+            .background(Color.bloomCard, in: Capsule())
             .bloomCardShadow()
         }
         .buttonStyle(.plain)
@@ -90,11 +90,11 @@ struct PhotoMarksRow: View {
                     .foregroundStyle(Color(hex: 0x6A4FD6))
                     .frame(width: 34, height: 34)
                     .background(Color(hex: 0xEFEAFF), in: Circle())
-                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                    .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
                     .accessibilityHidden(true)
             }
         }
-        .shadow(color: Color(hex: 0x1E1932).opacity(0.10), radius: 6, y: 2)
+        .shadow(color: Color.bloomShadow.opacity(0.10), radius: 6, y: 2)
     }
 }
 
@@ -116,7 +116,7 @@ struct CardHeroPhoto: View {
             .frame(width: width, height: height)
             .clipShape(shape)
             // 1.2 (18): цветной ореол убран (решение основательницы) — только мягкая нейтральная тень.
-            .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 18, y: 6)
+            .shadow(color: Color.bloomShadow.opacity(0.08), radius: 18, y: 6)
             .overlay(shape.strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
             .overlay(alignment: .topLeading) { marksLayer.padding(14) }
             .overlay(alignment: .bottomTrailing) {
@@ -128,7 +128,7 @@ struct CardHeroPhoto: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .frame(width: 40, height: 40)
-                            .background(Color.white, in: Circle())
+                            .background(Color.bloomCard, in: Circle())
                             .bloomCardShadow()
                     }
                     .buttonStyle(.plain)
@@ -152,7 +152,7 @@ struct CardHeroPhoto: View {
     @ViewBuilder private var photo: some View {
         if let data = product.photoData, let ui = UIImage(data: data) {
             ZStack {
-                Color.white
+                Color.bloomCard
                 Image(uiImage: ui).resizable().scaledToFill()
             }
         } else {
@@ -207,7 +207,7 @@ struct BadgesSheet: View {
                             }
                         }
                         .padding(.horizontal, 16)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .bloomCardShadow()
                         .padding(.top, 14)
 
@@ -237,7 +237,7 @@ struct BadgesSheet: View {
                             .buttonStyle(.plain)
                         }
                         .padding(.horizontal, 16)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .bloomCardShadow()
                         .padding(.top, 10)
                     }

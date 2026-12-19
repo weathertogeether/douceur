@@ -18,6 +18,7 @@ struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.colorScheme) private var scheme
     @AppStorage("profile-name") private var name = ""
     @AppStorage(Lifecycle.refillDaysKey) private var refillDays = Lifecycle.defaultRefillDays
     @AppStorage(Lifecycle.currencyKey) private var currency = ""
@@ -194,13 +195,14 @@ struct ProfileView: View {
                 }
             } label: {
                 ProfileAvatar(name: name, size: 64, fill: BloomTint.lavender.soft)
+                    .environment(\.colorScheme, .light) // тёмная буква на пастели и в тёмной теме
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "camera.fill")
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.bloomOnInk)
                             .frame(width: 22, height: 22)
                             .background(Color.bloomInk, in: Circle())
-                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                            .overlay(Circle().stroke(Color.bloomCard, lineWidth: 2))
                             .offset(x: 2, y: 2)
                     }
             }
@@ -236,7 +238,62 @@ struct ProfileView: View {
 
     // MARK: Pro
 
-    private var proTile: some View {
+    @ViewBuilder private var proTile: some View {
+        if scheme == .dark { darkProTile } else { lightProTile }
+    }
+
+    /// Плашка Pro ночью (r19, вариант а «ночная дымка»): тёмная карточка с лёгкой сиреневой аурой.
+    private var darkProTile: some View {
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        let lilac = Color(hex: 0x9C8CFF)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Text("Douceur Pro").font(.app(size: 22, weight: .bold)).foregroundStyle(Color.bloomInk)
+                Spacer(minLength: 8)
+                Text("Сейчас бесплатно")
+                    .font(.app(size: 13, weight: .medium))
+                    .foregroundStyle(Color(hex: 0xE4DCFF))
+                    .padding(.horizontal, 11)
+                    .frame(height: 28)
+                    .background(lilac.opacity(0.28), in: Capsule())
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                darkProPoint("Напоминания о сроках годности")
+                darkProPoint("Свои разделы и категории")
+                darkProPoint("Свои значки, например «Для отпуска»")
+            }
+            .padding(.top, 14)
+            Button { showPro = true } label: { Text("Подробнее о Pro") }
+                .buttonStyle(DarkProButtonStyle(filled: true))
+                .padding(.top, 18)
+        }
+        .padding(20)
+        .background {
+            ZStack {
+                Color.bloomCard
+                // Ночная дымка: глубокая сирень сверху справа и капля синего снизу — без светлой пастели.
+                RadialGradient(colors: [Color(hex: 0x7B63D9).opacity(0.42), .clear], center: .topTrailing,
+                               startRadius: 0, endRadius: 300)
+                RadialGradient(colors: [Color(hex: 0x4F6FD8).opacity(0.22), .clear], center: .bottomLeading,
+                               startRadius: 0, endRadius: 260)
+            }
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(lilac.opacity(0.16), lineWidth: 1))
+    }
+
+    private func darkProPoint(_ text: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Color(hex: 0xD6CCFF))
+                .frame(width: 22, height: 22)
+                .background(Color(hex: 0x9C8CFF).opacity(0.22), in: Circle())
+            Text(text).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
+        }
+    }
+
+    private var lightProTile: some View {
         ShaderTile(shader: .lilac, radius: 28, padding: 20, neon: true) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -280,7 +337,7 @@ struct ProfileView: View {
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.app(size: 17, weight: .semibold))
-            .foregroundStyle(Color(hex: 0x111111))
+            .foregroundStyle(Color.bloomInk)
             .padding(.top, 24)
             .padding(.bottom, 12)
             .padding(.leading, 4)
@@ -394,7 +451,7 @@ final class ProfilePhotoStore: ObservableObject {
 struct ProfileAvatar: View {
     var name: String
     var size: CGFloat = 44
-    var fill: Color = .white
+    var fill: Color = .bloomCard
     @ObservedObject private var photo = ProfilePhotoStore.shared
 
     private var initial: String? {
@@ -430,4 +487,18 @@ struct ProfileAvatar: View {
 struct AvatarCropSource: Identifiable {
     let id = UUID()
     let image: UIImage
+}
+
+
+/// Кнопка Pro ночью: (а) молочная, как главная; (б) тихая — капсула на ступень светлее карточки.
+struct DarkProButtonStyle: ButtonStyle {
+    var filled: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.app(size: 17, weight: .semibold))
+            .foregroundStyle(filled ? Color.bloomOnAction : Color.bloomInk)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(filled ? Color.bloomAction : Color.bloomPill, in: Capsule())
+            .opacity(configuration.isPressed ? 0.85 : 1)
+    }
 }

@@ -8,21 +8,21 @@ import SwiftData
 /// на iOS 17–18 — плотный материал.
 struct GlassCircleBackground: ViewModifier {
     var enabled: Bool
-    var fill: Color = .white
+    var fill: Color = .bloomCard
 
     func body(content: Content) -> some View {
         if !enabled {
             content.background(fill, in: Circle()).bloomCardShadow()
         } else if #available(iOS 26.0, *) {
             content
-                .background(Color.white.opacity(0.55), in: Circle())
+                .background(Color(light: Color.white.opacity(0.55), dark: Color.bloomCanvas.opacity(0.5)), in: Circle())
                 .glassEffect(.regular.interactive(), in: Circle())
         } else {
             content
-                .background(Color.white.opacity(0.5), in: Circle())
+                .background(Color(light: Color.white.opacity(0.5), dark: Color.bloomCanvas.opacity(0.45)), in: Circle())
                 .background(.regularMaterial, in: Circle())
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 0.6))
-                .shadow(color: Color(hex: 0x1E1932).opacity(0.06), radius: 6, y: 2)
+                .shadow(color: Color.bloomShadow.opacity(0.06), radius: 6, y: 2)
         }
     }
 }
@@ -184,7 +184,7 @@ struct SearchScreen: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 48)
-            .background(Color.white, in: Capsule())
+            .background(Color.bloomCard, in: Capsule())
             .bloomCardShadow()
             Button("Отмена") { dismiss() }
                 .font(.app(size: 17, weight: .medium))
@@ -238,7 +238,7 @@ struct SearchScreen: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
             .padding(.top, 10)
         }
@@ -300,7 +300,7 @@ struct SearchScreen: View {
             }
             .padding(.horizontal, 14)
             .frame(height: 38)
-            .background(isOn ? palette.soft : Color.white, in: Capsule())
+            .background(isOn ? palette.soft : Color.bloomCard, in: Capsule())
             .overlay { if isOn { Capsule().strokeBorder(palette.ink.opacity(0.3), lineWidth: 1) } }
         }
         .buttonStyle(.plain)
@@ -315,9 +315,9 @@ struct SearchScreen: View {
                 Button { withAnimation(.snappy) { showsFilterPanel.toggle() } } label: {
                     Image(systemName: showsFilterPanel ? "xmark" : "line.3.horizontal.decrease")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(showsFilterPanel ? Color.white : Color.bloomInk)
+                        .foregroundStyle(showsFilterPanel ? Color.bloomOnInk : Color.bloomInk)
                         .frame(width: 38, height: 38)
-                        .background(showsFilterPanel ? Color.bloomInk : Color.white, in: Circle())
+                        .background(showsFilterPanel ? Color.bloomInk : Color.bloomCard, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Фильтры")
@@ -369,7 +369,7 @@ struct SearchScreen: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
                 .padding(.top, 10)
             }
@@ -420,7 +420,7 @@ struct SearchScreen: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
                 .padding(.top, 10)
             }

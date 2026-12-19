@@ -28,10 +28,10 @@ struct RemainingSlider: View {
                 Capsule().fill(Self.gradient)
                     .frame(width: max(x + knob / 2, 12), height: 12)
                     .shadow(color: Color(hex: 0xFF6FA0).opacity(0.35), radius: 6, y: 2)
-                Circle().fill(Color.white)
+                Circle().fill(Color.bloomCard)
                     .frame(width: knob, height: knob)
-                    .shadow(color: Color(hex: 0x1E1932).opacity(0.18), radius: 5, y: 2)
-                    .overlay(Circle().stroke(Color.white, lineWidth: 1))
+                    .shadow(color: Color.bloomShadow.opacity(0.18), radius: 5, y: 2)
+                    .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1))
                     // S1: тянуть можно только за бегунок (зона касания 48 pt вокруг него).
                     // Свайп по остальной полосе и по заголовку достаётся перелистыванию разделов.
                     .frame(width: 48, height: 44)
@@ -232,7 +232,7 @@ struct BuyAgainSheet: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
             Text("Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится.")
                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
@@ -309,10 +309,10 @@ struct RefillRow: View {
             Button(action: onBuyAgain) {
                 Text("Купила снова")
                     .font(.app(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.bloomOnAction)
                     .padding(.horizontal, 14)
                     .frame(height: 34)
-                    .background(Color.bloomInk, in: Capsule())
+                    .background(Color.bloomAction, in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -422,7 +422,7 @@ struct RefillHomeBlock: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
         .sheet(item: $buyAgain) { BuyAgainSheet(product: $0) }
@@ -529,8 +529,8 @@ struct SourceSegmented: View {
                 .font(.app(size: 13, weight: selected ? .semibold : .medium))
                 .foregroundStyle(selected ? Color.bloomInk : Color.bloomMuted)
                 .frame(maxWidth: .infinity, minHeight: 34)
-                .background(selected ? Color.white : .clear, in: Capsule())
-                .shadow(color: selected ? Color(hex: 0x1E1932).opacity(0.08) : .clear, radius: 3, y: 1)
+                .background(selected ? Color.bloomPill : .clear, in: Capsule())
+                .shadow(color: selected ? Color.bloomShadow.opacity(0.08) : .clear, radius: 3, y: 1)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -582,7 +582,7 @@ struct TravelPickSheet: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
@@ -611,7 +611,7 @@ struct UndoToast: View {
                         .layoutPriority(1)
                     Spacer(minLength: 8)
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
-                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomLimeText)
                             .padding(.horizontal, 14)
                             .frame(height: 34)
                             .background(Color.bloomLime, in: Capsule())
@@ -623,8 +623,8 @@ struct UndoToast: View {
                 .padding(.leading, 16)
                 .padding(.trailing, 8)
                 .frame(minHeight: 56)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: Color(hex: 0x1E1932).opacity(0.14), radius: 18, y: 8)
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: Color.bloomShadow.opacity(0.14), radius: 18, y: 8)
                 .padding(.horizontal, 20)
                 // В карточке — сверху, под шапкой, чтобы не закрывать кнопки внизу (QA run-6).
                 .padding(.top, center.prefersTop ? 62 : 0)

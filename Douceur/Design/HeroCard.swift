@@ -12,15 +12,15 @@ struct HeroPlaceholder: View {
     var icon: String
     var body: some View {
         ZStack {
-            Color.white
-            RadialGradient(colors: [Color(hex: 0xFFE3EC).opacity(0.7), .clear], center: .topLeading,
+            Color.bloomCard
+            RadialGradient(colors: [Color(light: Color(hex: 0xFFE3EC).opacity(0.7), dark: Color(hex: 0xC27A98).opacity(0.20)), .clear], center: .topLeading,
                            startRadius: 0, endRadius: 320)
-            RadialGradient(colors: [Color(hex: 0xE6DEFF).opacity(0.75), .clear], center: .bottomTrailing,
+            RadialGradient(colors: [Color(light: Color(hex: 0xE6DEFF).opacity(0.75), dark: Color(hex: 0x8D7AD6).opacity(0.24)), .clear], center: .bottomTrailing,
                            startRadius: 0, endRadius: 340)
             VStack(spacing: 16) {
                 Image(systemName: icon)
                     .font(.system(size: 64, weight: .ultraLight))
-                    .foregroundStyle(Color(hex: 0xA9A6B2))
+                    .foregroundStyle(Color.bloomPlateIcon)
                     .accessibilityHidden(true)
                 HStack(spacing: 6) {
                     Image(systemName: "camera").font(.system(size: 13, weight: .semibold))
@@ -29,7 +29,7 @@ struct HeroPlaceholder: View {
                 .foregroundStyle(Color.bloomInk)
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(Color.white, in: Capsule())
+                .background(Color.bloomCard, in: Capsule())
                 .bloomCardShadow()
             }
         }

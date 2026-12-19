@@ -129,7 +129,7 @@ struct BrandsDirectoryView: View {
         .padding(.leading, 18)
         .padding(.trailing, searchText.isEmpty ? 18 : 4)
         .frame(height: 50)
-        .background(Color.white, in: Capsule())
+        .background(Color.bloomCard, in: Capsule())
         .overlay(Capsule().stroke(Color.bloomLine))
     }
 
@@ -182,7 +182,7 @@ struct BrandsDirectoryView: View {
                                 .padding(.leading, 6)
                                 .padding(.trailing, 16)
                                 .frame(height: 44)
-                                .background(Color.white, in: Capsule())
+                                .background(Color.bloomCard, in: Capsule())
                                 .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
@@ -240,7 +240,7 @@ struct BrandsDirectoryView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // MARK: Справочник
@@ -254,7 +254,7 @@ struct BrandsDirectoryView: View {
                 ForEach(directoryGroups) { group in
                     Text(group.id)
                         .font(.app(size: 15, weight: .semibold))
-                        .foregroundStyle(Color(hex: 0x111111))
+                        .foregroundStyle(Color.bloomInk)
                         .padding(.top, 14).padding(.bottom, 4)
                         .accessibilityAddTraits(.isHeader)
                         .id("letter-\(group.id)")
@@ -268,7 +268,7 @@ struct BrandsDirectoryView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // MARK: Строки
@@ -443,14 +443,14 @@ struct BrandDetailView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 4)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
 
                 Button { showsShipments = true } label: {
                     BloomRow(icon: "shippingbox", tint: .peach, title: "Получения и сотрудничества") { EmptyView() }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 4)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

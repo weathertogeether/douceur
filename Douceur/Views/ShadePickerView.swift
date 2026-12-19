@@ -129,7 +129,7 @@ struct ShadePickerSheet: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(minHeight: 64)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                 Text("Цвет")
                     .font(.app(size: 13, weight: .medium))
@@ -155,7 +155,7 @@ struct ShadePickerSheet: View {
                                 .frame(width: 28, height: 28)
                             Image(systemName: custom ? "checkmark" : "plus")
                                 .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(custom ? Color.white : Color.bloomInk)
+                                .foregroundStyle(custom ? Color.bloomOnInk : Color.bloomInk)
                                 .shadow(color: custom ? .black.opacity(0.25) : .clear, radius: 1)
                             ColorPicker("Свой цвет", selection: customColor, supportsOpacity: false)
                                 .labelsHidden()
@@ -169,7 +169,7 @@ struct ShadePickerSheet: View {
                     .frame(minHeight: 44)
                 }
                 .padding(16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if !shade.isEmpty || !shadeHex.isEmpty {
                     Button {
@@ -182,7 +182,7 @@ struct ShadePickerSheet: View {
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 18)
                             .frame(minHeight: 44)
-                            .background(Color.white, in: Capsule())
+                            .background(Color.bloomCard, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .frame(maxWidth: .infinity)

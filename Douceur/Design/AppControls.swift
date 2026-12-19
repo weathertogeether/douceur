@@ -17,7 +17,7 @@ struct AppToggleStyle: ToggleStyle {
                         .frame(width: 48, height: 28)
                     Circle()
                         .fill(.white)
-                        .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+                        .shadow(color: Color.bloomShadow.opacity(0.15), radius: 2, y: 1)
                         .frame(width: 22, height: 22)
                         .padding(3)
                 }

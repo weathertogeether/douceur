@@ -233,7 +233,7 @@ struct MetricSliderRow: View {
             let fraction = CGFloat(shown ?? 0) / 100
             let x = thumb / 2 + (width - thumb) * fraction
             ZStack(alignment: .leading) {
-                Capsule().fill(Color(hex: 0xEFEEF2)).frame(height: 10)
+                Capsule().fill(Color.bloomLine).frame(height: 10)
                 if shown != nil {
                     Capsule()
                         .fill(LinearGradient(colors: definition.gradient, startPoint: .leading, endPoint: .trailing))
@@ -241,10 +241,10 @@ struct MetricSliderRow: View {
                 }
                 // Бегунок: белый круг с цветной точкой. Не оценено — пустой контур посередине.
                 Circle()
-                    .fill(Color.white)
+                    .fill(Color.bloomCard)
                     .frame(width: thumb, height: thumb)
                     .overlay(Circle().fill(shown == nil ? Color.dotEmpty : definition.gradient[1]).frame(width: 10, height: 10))
-                    .shadow(color: Color(hex: 0x1E1932).opacity(0.16), radius: 4, y: 2)
+                    .shadow(color: Color.bloomShadow.opacity(0.16), radius: 4, y: 2)
                     .overlay(alignment: .top) {
                         StarBurst(isOn: isGreat).offset(y: -19)
                     }

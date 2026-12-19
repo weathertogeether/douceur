@@ -79,7 +79,7 @@ struct CustomCategoryChip: View {
                 CategoryIconPlate(symbol: symbol, size: 24)
                 Text(title)
                     .font(.app(size: 15, weight: isOn ? .semibold : .regular))
-                    .foregroundStyle(isOn ? .white : Color.bloomInk)
+                    .foregroundStyle(isOn ? Color.bloomOnInk : Color.bloomInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 190, alignment: .leading)
@@ -88,7 +88,7 @@ struct CustomCategoryChip: View {
             .padding(.leading, 7)
             .padding(.trailing, 16)
             .frame(height: 38)
-            .background(isOn ? Color.bloomInk : Color.white, in: Capsule())
+            .background(isOn ? Color.bloomInk : Color.bloomCard, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -178,7 +178,7 @@ struct SubcategoryEditorSheet: View {
                             .onSubmit { if canSave { save() } }
                     }
                     .padding(14)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 18)
 
@@ -222,7 +222,7 @@ struct SubcategoryEditorSheet: View {
                         }
                     }
                     .padding(16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 10)
 
@@ -235,7 +235,7 @@ struct SubcategoryEditorSheet: View {
                                 .font(.app(size: 15, weight: .semibold))
                                 .foregroundStyle(Color.bloomExpText)
                                 .frame(maxWidth: .infinity, minHeight: 50)
-                                .background(Color.white, in: Capsule())
+                                .background(Color.bloomCard, in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .padding(.top, 18)

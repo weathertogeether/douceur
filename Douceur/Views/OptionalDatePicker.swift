@@ -107,7 +107,7 @@ struct BloomCompactDatePicker: View {
 }
 
 /// Лист с календарём: выбор любой допустимой даты и «Готово».
-private struct DateSheet: View {
+struct DateSheet: View {
     let title: String
     @Binding var selection: Date
     var range: ClosedRange<Date>?

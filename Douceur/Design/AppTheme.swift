@@ -111,7 +111,7 @@ private struct AppCardModifier: ViewModifier {
                         RoundedRectangle(cornerRadius: radius, style: .continuous)
                             .stroke(.white.opacity(0.95), lineWidth: 1)
                     }
-                    .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
+                    .shadow(color: Color.bloomShadow.opacity(0.045), radius: 14, y: 6)
             }
     }
 }
@@ -210,7 +210,7 @@ struct AppHeader: View {
                             .foregroundStyle(.white)
                             .frame(width: 40, height: 40)
                             .background(Color.appInk, in: Circle())
-                            .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
+                            .shadow(color: Color.bloomShadow.opacity(0.12), radius: 8, y: 4)
                     }
                     .accessibilityLabel(addLabel)
                 }

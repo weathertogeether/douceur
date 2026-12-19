@@ -219,7 +219,7 @@ struct ProPaywallA: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 4)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 10)
 
@@ -256,7 +256,7 @@ struct ProPaywallA: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: p == .year ? 136 : 118)
             .background {
-                if p == .year { AuraBackground(style: .lilac).clipShape(shape) } else { shape.fill(Color.white) }
+                if p == .year { AuraBackground(style: .lilac).clipShape(shape) } else { shape.fill(Color.bloomCard) }
             }
             .clipShape(shape)
             .overlay(shape.strokeBorder(on ? Color.bloomInk : Color.white.opacity(0.8), lineWidth: on ? 1.5 : 1))

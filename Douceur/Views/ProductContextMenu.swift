@@ -101,7 +101,7 @@ struct ProductMenuPreview: View {
         }
         .padding(16)
         .frame(width: 280, alignment: .leading)
-        .background(Color.white)
+        .background(Color.bloomCard)
     }
 }
 

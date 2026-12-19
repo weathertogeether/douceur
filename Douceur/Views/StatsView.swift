@@ -111,10 +111,10 @@ struct StatsView: View {
                         Text("Подробнее о Pro").font(.app(size: 15, weight: .semibold))
                         Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.bloomOnAction)
                     .padding(.horizontal, 16)
                     .frame(height: 40)
-                    .background(Color.bloomInk, in: Capsule())
+                    .background(Color.bloomAction, in: Capsule())
                     .padding(.top, 6)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -210,7 +210,7 @@ struct StatsView: View {
 
     private func legend(_ color: Color, _ text: String) -> some View {
         HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 10, height: 10).overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+            Circle().fill(color).frame(width: 10, height: 10).overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
             Text(text).font(.app(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
@@ -301,7 +301,7 @@ struct StatsView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -349,7 +349,7 @@ struct StatsView: View {
                         .lineLimit(1).frame(width: 110, alignment: .leading)
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color(hex: 0xEFEEF2))
+                            Capsule().fill(Color.bloomLine)
                             Capsule().fill(LinearGradient(colors: i < 2 ? [Color(hex: 0xFF8FB0), Color(hex: 0xFF6A4D)]
                                                           : [Color(hex: 0x6EE0BE), Color(hex: 0xB8F06A)],
                                                           startPoint: .leading, endPoint: .trailing))
@@ -363,7 +363,7 @@ struct StatsView: View {
             }
         }
         .padding(18)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -398,7 +398,7 @@ struct StatsView: View {
             }
         }
         .padding(18)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -417,7 +417,7 @@ struct StatsView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 }
@@ -454,7 +454,7 @@ struct StatsProductList: View {
                         }
                     }
                     .padding(.horizontal, 18)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 20)
                 }
@@ -478,7 +478,7 @@ struct CareRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color(hex: 0xEFEEF2), lineWidth: 9)
+            Circle().stroke(Color.bloomLine, lineWidth: 9)
             Circle()
                 .trim(from: 0, to: CGFloat(min(value, total)) / CGFloat(max(total, 1)))
                 .stroke(Color.bloomLime, style: StrokeStyle(lineWidth: 9, lineCap: .round))
@@ -516,7 +516,7 @@ struct StatsEntryRow: View {
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 60)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
             .contentShape(Rectangle())
         }

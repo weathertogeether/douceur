@@ -176,8 +176,8 @@ struct MarkIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .background(on ? mark.palette.soft : Color.white, in: Circle())
-        .overlay { if ring { Circle().stroke(Color.white, lineWidth: 1.5) } }
+        .background(on ? mark.palette.soft : Color.bloomCard, in: Circle())
+        .overlay { if ring { Circle().stroke(Color.bloomCard, lineWidth: 1.5) } }
         .accessibilityLabel(mark.longTitle)
     }
 }
@@ -190,8 +190,8 @@ struct HeartBadge: View {
             .font(.system(size: size * 0.46, weight: .semibold))
             .foregroundStyle(Color.heartOn)
             .frame(width: size, height: size)
-            .background(Color.white, in: Circle())
-            .shadow(color: Color(hex: 0x1E1932).opacity(0.08), radius: 4, y: 2)
+            .background(Color.bloomCard, in: Circle())
+            .shadow(color: Color.bloomShadow.opacity(0.08), radius: 4, y: 2)
             .accessibilityLabel("Любимое")
     }
 }

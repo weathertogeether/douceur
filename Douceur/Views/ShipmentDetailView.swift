@@ -123,7 +123,7 @@ struct BloomFormSection<Content: View>: View {
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) { content() }
                 .padding(.horizontal, 18)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
         }
         .padding(.top, 24)

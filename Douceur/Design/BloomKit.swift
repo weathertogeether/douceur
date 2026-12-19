@@ -31,7 +31,7 @@ struct BloomSheetHeader: View {
             Button(action: onDone) {
                 Text(doneTitle)
                     .font(.app(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.bloomOnInk)
                     .padding(.horizontal, 18)
                     .frame(height: 40)
                     .background(Color.bloomInk.opacity(doneDisabled ? 0.3 : 1), in: Capsule())
@@ -53,10 +53,10 @@ struct InkToggleStyle: ToggleStyle {
         } label: {
             ZStack(alignment: configuration.isOn ? .trailing : .leading) {
                 Capsule()
-                    .fill(configuration.isOn ? Color.bloomInk : Color(hex: 0xE3E2E8))
+                    .fill(configuration.isOn ? Color.bloomInk : Color(light: 0xE3E2E8, dark: DarkTheme.pick(0x3A393F, 0x3B3648)))
                     .frame(width: 50, height: 30)
                 Circle()
-                    .fill(Color.white)
+                    .fill(Color.bloomCard)
                     .frame(width: 24, height: 24)
                     .padding(3)
             }
@@ -120,7 +120,7 @@ struct RatingDots: View {
         let dots = HStack(spacing: spacing) {
             ForEach(1...5, id: \.self) { score in
                 Circle()
-                    .fill(score <= value ? Color(hex: 0x111111) : Color.dotEmpty)
+                    .fill(score <= value ? Color.bloomInk : Color.dotEmpty)
                     .frame(width: dot, height: dot)
             }
         }
@@ -165,7 +165,7 @@ struct RatingInline: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(BloomFormat.rating(rating)).font(.app(size: textSize, weight: .semibold))
-                .foregroundStyle(Color(hex: 0x111111))
+                .foregroundStyle(Color.bloomInk)
             // r9: тёплые звёзды вместо чёрных точек — как в карточке.
             RatingStars(value: Int(rating.rounded()), size: dot * 1.6, spacing: -2)
         }
@@ -245,7 +245,7 @@ struct PastelAuraFill: View {
         let a = variant % 2 == 0 ? Color(hex: 0xFFD9CC) : Color(hex: 0xE6DDFF)
         let b = variant % 2 == 0 ? Color(hex: 0xEADFFF) : Color(hex: 0xFFDDE9)
         ZStack {
-            Color.white
+            Color.bloomCard
             RadialGradient(colors: [a.opacity(0.55), a.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 160)
             RadialGradient(colors: [b.opacity(0.5), b.opacity(0)], center: .bottomTrailing, startRadius: 0, endRadius: 170)
         }

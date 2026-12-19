@@ -36,7 +36,7 @@ struct ProductReminderSheet: View {
                     .frame(minHeight: 54)
                 }
                 .padding(.horizontal, 16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if product.effectiveExpiry == nil {
                     Text("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки» — тогда будет о чём напомнить.")
@@ -76,7 +76,7 @@ struct ProductReminderSheet: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                     VStack(spacing: 0) {
                         Menu {
@@ -89,7 +89,7 @@ struct ProductReminderSheet: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 16)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                     summary
                 }
@@ -105,16 +105,16 @@ struct ProductReminderSheet: View {
                         } label: {
                             Text("Открыть Настройки")
                                 .font(.app(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.bloomOnAction)
                                 .padding(.horizontal, 18)
                                 .frame(height: 44)
-                                .background(Color.bloomInk, in: Capsule())
+                                .background(Color.bloomAction, in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
 
                 Text("Напоминания о сроках — часть Douceur Pro. Сейчас бесплатно.")

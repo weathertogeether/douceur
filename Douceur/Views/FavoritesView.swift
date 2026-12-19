@@ -192,7 +192,7 @@ struct FavoritesView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 28)
             .padding(.horizontal, 20)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     /// «Нет на полке»: любимое закончилось. Не утверждаем — спрашиваем: «Купить снова?»
@@ -239,7 +239,7 @@ struct FavoritesView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
     }

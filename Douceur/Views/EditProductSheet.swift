@@ -43,7 +43,7 @@ struct EditProductSheet: View {
                         }
                         .padding(.horizontal, 18)
                         .frame(minHeight: 56)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     HStack {
@@ -55,7 +55,7 @@ struct EditProductSheet: View {
                     }
                     .padding(.horizontal, 18)
                     .frame(minHeight: 56)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .padding(.top, 4)
                     Text("Оценки, заметка, фото и даты останутся как были.")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
@@ -98,7 +98,7 @@ struct EditProductSheet: View {
             .onSubmit { focus = nil }
             .padding(.horizontal, 18)
             .frame(minHeight: 56)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(focus == field ? Color.bloomInk : .clear, lineWidth: 1.5)

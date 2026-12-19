@@ -75,7 +75,7 @@ struct ShelfView: View {
                             NavigationLink(value: ShelfRoute.refill) {
                                 ShelfQuietRow(title: "Пора обновить", trailing: BloomFormat.products(refill.count))
                                     .padding(.horizontal, 16)
-                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                                     .bloomCardShadow()
                             }
                             .buttonStyle(.plain)
@@ -87,7 +87,7 @@ struct ShelfView: View {
                             NavigationLink(value: ShelfRoute.mine) {
                                 ShelfQuietRow(title: "Свои разделы и другое", trailing: BloomFormat.products(restCount))
                                     .padding(.horizontal, 16)
-                                    .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                                     .bloomCardShadow()
                             }
                             .buttonStyle(.plain)
@@ -213,7 +213,7 @@ struct ShelfView: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 48)
-            .background(Color.white, in: Capsule())
+            .background(Color.bloomCard, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -590,7 +590,7 @@ struct ShelfCard<Content: View>: View {
 
 struct ShelfDivider: View {
     var body: some View {
-        Rectangle().fill(Color(hex: 0xEFEDF3)).frame(height: 1)
+        Rectangle().fill(Color.bloomLine).frame(height: 1)
     }
 }
 
@@ -804,7 +804,7 @@ struct ShelfSectionView: View {
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(Color.bloomInk)
                                 .frame(width: 36, height: 36)
-                                .background(Color.white, in: Circle())
+                                .background(Color.bloomCard, in: Circle())
                                 .frame(minWidth: 44, minHeight: 44)
                                 .contentShape(Rectangle())
                         }
@@ -872,7 +872,7 @@ struct ShelfSortMenu: View {
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 14)
             .frame(height: 44)
-            .background(Color.white, in: Capsule())
+            .background(Color.bloomCard, in: Capsule())
         }
         .accessibilityLabel("Сортировка: \(sort.title)")
     }
@@ -884,10 +884,10 @@ struct ProTag: View {
     var body: some View {
         Text("Pro")
             .font(.app(size: 10, weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.bloomOnAction)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(Color.bloomInk, in: Capsule())
+            .background(Color.bloomAction, in: Capsule())
             .accessibilityLabel("Функция Pro")
     }
 }

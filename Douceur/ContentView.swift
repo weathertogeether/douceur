@@ -212,9 +212,9 @@ extension ContentView {
         case "mascots":
             MascotGallery()
         case "m1":
-            ZStack { Color.white; FlowerShape().fill(Color.pink).frame(width: 80, height: 80) }
+            ZStack { Color.bloomCard; FlowerShape().fill(Color.pink).frame(width: 80, height: 80) }
         case "m2":
-            ZStack { Color.white; TravelOrb(size: 140) }
+            ZStack { Color.bloomCard; TravelOrb(size: 140) }
         default:
             EmptyView()
         }

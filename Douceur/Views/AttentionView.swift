@@ -148,7 +148,7 @@ struct AttentionView: View {
                         .overlay(alignment: .topTrailing) {
                             if hasUrgent {
                                 Circle().fill(Color.bloomCoral)
-                                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                                    .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
                                     .frame(width: 10, height: 10).offset(x: -1, y: 1)
                                     .accessibilityLabel("Требует внимания")
                             }
@@ -330,7 +330,7 @@ private struct QuickActionButton: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, minHeight: 84)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .bloomCardShadow()
                 .contentShape(RoundedRectangle(cornerRadius: 22))
             } else {
@@ -346,7 +346,7 @@ private struct QuickActionButton: View {
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .bloomCardShadow()
             .contentShape(RoundedRectangle(cornerRadius: 22))
             }
@@ -449,7 +449,7 @@ private struct AttentionCard: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
     }
@@ -506,7 +506,7 @@ private struct ProductPickSheet: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
             }
@@ -695,7 +695,7 @@ struct ExpiringProductsView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
         .padding(.top, 28)
@@ -730,10 +730,10 @@ struct ExpiringProductsView: View {
             } label: {
                 Text("Убрать")
                     .font(.app(size: 13, weight: .medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.bloomOnAction)
                     .padding(.horizontal, 16)
                     .frame(height: 34)
-                    .background(Color.bloomInk, in: Capsule())
+                    .background(Color.bloomAction, in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }

@@ -375,6 +375,49 @@ final class DouceurUITests: XCTestCase {
         XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
     }
 
+    /// 1.2 (20): создание по разделам — цена и магазин сразу при создании, заголовок под раздел.
+    @MainActor
+    func testAddWithPriceAndShopInSections() throws {
+        let app = launch(["-ui-testing"])
+        let plus = app.buttons["Добавить средство"].firstMatch
+        XCTAssertTrue(plus.waitForExistence(timeout: 30))
+        plus.tap()
+        app.buttons["Сыворотка"].tap()
+        app.buttons["Дальше"].tap()
+
+        XCTAssertTrue(app.staticTexts["Как называется?"].waitForExistence(timeout: 5))
+        let name = app.textFields["Название"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Price Serum")
+        // «Сохранить» видна и при открытой клавиатуре — в шапке.
+        XCTAssertTrue(app.buttons["Сохранить"].exists)
+
+        app.buttons["Сроки"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Когда открыли?"].waitForExistence(timeout: 5))
+        app.buttons["Покупка"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Где купили?"].waitForExistence(timeout: 5))
+
+        let price = app.textFields["Цена"]
+        XCTAssertTrue(price.waitForExistence(timeout: 5))
+        price.tap()
+        price.typeText("1290")
+        let shop = app.textFields["Магазин"]
+        shop.tap()
+        shop.typeText("Летуаль")
+        app.buttons["Сохранить"].tap()
+
+        app.buttons["Полка"].firstMatch.tap()
+        let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Все средства'")).firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 5))
+        all.tap()
+        let card = app.staticTexts["Price Serum"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        let line = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Летуаль' AND label CONTAINS '1'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "Цена и магазин сохранились в средство")
+    }
+
     @MainActor
     private func launch(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()

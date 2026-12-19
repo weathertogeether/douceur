@@ -19,7 +19,7 @@ struct LoadingView: View {
 
     var body: some View {
         ZStack {
-            Color.white.ignoresSafeArea()
+            Color.bloomCard.ignoresSafeArea()
             Color.bloomCanvas.ignoresSafeArea().opacity(morph)
 
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
