@@ -776,4 +776,59 @@ final class ProductTests: XCTestCase {
             XCTAssertLessThan(brightness(palette.soft, dark), 0.45)
         }
     }
+
+    /// 20.12: «Вернуть на полку» — отмена окончания: прежний статус, даты и остаток, «до дна» откатывается.
+    func testReturnToShelfUndoesFinish() {
+        let p = Product(name: "Lip Mask")
+        let opened = Calendar.current.date(byAdding: .day, value: -60, to: .now)!
+        p.state = .permanentCare; p.openingDate = opened; p.remainingPercent = 30
+        XCTAssertFalse(p.canReturnToShelf)
+        p.markFinished()
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 1)
+        XCTAssertTrue(p.canReturnToShelf)
+        let packs = p.packCount
+        p.returnToShelf()
+        XCTAssertEqual(p.state, .permanentCare)
+        XCTAssertEqual(p.openingDate, opened)
+        XCTAssertEqual(p.remainingPercent, 30)
+        XCTAssertNil(p.finishedAt)
+        XCTAssertEqual(p.packCount, packs, "Не новая упаковка")
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 0, "«До дна» откатилось")
+        XCTAssertEqual(p.name, "Lip Mask")
+
+        // «Выбросила» — тоже можно вернуть.
+        p.markDiscarded()
+        XCTAssertTrue(p.canReturnToShelf)
+        p.returnToShelf()
+        XCTAssertTrue(p.isOnShelf)
+        XCTAssertTrue(p.packHistory.isEmpty)
+
+        // Старые данные без сохранённого статуса: «Открыто» с прежней датой вскрытия.
+        let old = Product(name: "Old")
+        old.openingDate = opened
+        old.state = .refill
+        old.finishedAt = .now
+        old.returnToShelf()
+        XCTAssertEqual(old.state, .open)
+        XCTAssertEqual(old.openingDate, opened)
+    }
+
+    /// 20.12: валюта новой цены — из настроек или телефона, а не последняя выбранная; оформление.
+    func testDefaultCurrencyAndAppearanceSettings() {
+        let defaults = UserDefaults.standard
+        let saved = defaults.string(forKey: Lifecycle.currencyKey)
+        defer { defaults.set(saved, forKey: Lifecycle.currencyKey); defaults.removeObject(forKey: AppAppearance.key) }
+        defaults.set("EUR", forKey: Lifecycle.legacyCurrencyKey)
+        defaults.removeObject(forKey: Lifecycle.currencyKey)
+        XCTAssertEqual(Lifecycle.defaultCurrency, Locale.current.currency?.identifier ?? "RUB", "Последняя выбранная не подставляется")
+        defaults.set("KZT", forKey: Lifecycle.currencyKey)
+        XCTAssertEqual(Lifecycle.defaultCurrency, "KZT")
+        defaults.removeObject(forKey: Lifecycle.legacyCurrencyKey)
+
+        XCTAssertEqual(AppAppearance.current, .system)
+        defaults.set("dark", forKey: AppAppearance.key)
+        XCTAssertEqual(AppAppearance.current.interfaceStyle, .dark)
+        defaults.set("light", forKey: AppAppearance.key)
+        XCTAssertEqual(AppAppearance.current.interfaceStyle, .light)
+    }
 }

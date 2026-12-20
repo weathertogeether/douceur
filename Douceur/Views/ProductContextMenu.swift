@@ -29,6 +29,12 @@ struct ProductContextMenu: ViewModifier {
                         Label("Статус: \(ShelfPhase(product).title)", systemImage: ShelfPhase(product).icon)
                     }
                 }
+                if product.canReturnToShelf {
+                    Button("Вернуть на полку", systemImage: "arrow.uturn.backward") {
+                        let target = product
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { target.returnToShelfWithUndo() }
+                    }
+                }
                 Button(product.isFavorite ? "Убрать из любимого" : "Любимое",
                        systemImage: product.isFavorite ? "heart.slash" : "heart") {
                     product.isFavorite.toggle()

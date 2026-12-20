@@ -101,7 +101,7 @@ struct ProductDetailView: View {
                         // `-card-pull N` — только для снимков: симулятор не умеет оттягивать.
                         .padding(.top, 4 + debugPull)
                     titleBlock.padding(.top, 10).id("titleMark")
-                    // Закончившееся средство возвращается на полку только через «Купила снова» (NEW-01).
+                    // Закончившееся средство возвращается на полку через «Купила снова» или «Вернуть на полку» (20.12).
                     // r14 (вариант B): белый блок «Статус и значки» сразу под названием.
                     // r16 (вариант а): значки — кружками на фото; под фото дорожка статуса и кнопка «Значки».
                     if product.isOnShelf {
@@ -436,6 +436,13 @@ struct ProductDetailView: View {
                 Button { showsBuyAgain = true } label: {
                     Label("Купила снова", systemImage: "arrow.triangle.2.circlepath")
                 }
+                if product.canReturnToShelf {
+                    Button {
+                        withAnimation(.snappy) { product.returnToShelfWithUndo() }
+                    } label: {
+                        Label("Вернуть на полку", systemImage: "arrow.uturn.backward")
+                    }
+                }
                 if product.state == .refill {
                     Button {
                         withAnimation(.snappy) { product.discardWithUndo() }
@@ -688,6 +695,18 @@ struct ProductDetailView: View {
                     .buttonStyle(.plain)
                 }
             }
+            // 20.12: нажала «Закончилось» случайно — вернуть как было, без новой упаковки.
+            if product.canReturnToShelf {
+                Button {
+                    withAnimation(.snappy) { product.returnToShelfWithUndo() }
+                } label: {
+                    Label("Вернуть на полку", systemImage: "arrow.uturn.backward")
+                        .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Отменит окончание: прежний статус и даты, без новой упаковки")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .bloomCard(radius: 24, padding: 16)
@@ -832,7 +851,6 @@ struct ProductDetailView: View {
     private var currencyBinding: Binding<String> {
         Binding(get: { currencyCode }, set: { code in
             product.currencyCode = code
-            Lifecycle.rememberCurrency(code)
         })
     }
 

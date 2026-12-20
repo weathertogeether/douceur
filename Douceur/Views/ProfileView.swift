@@ -22,6 +22,7 @@ struct ProfileView: View {
     @AppStorage("profile-name") private var name = ""
     @AppStorage(Lifecycle.refillDaysKey) private var refillDays = Lifecycle.defaultRefillDays
     @AppStorage(Lifecycle.currencyKey) private var currency = ""
+    @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
     @Query private var products: [Product]
 
     @State private var showPro = false
@@ -56,10 +57,8 @@ struct ProfileView: View {
                 header.padding(.top, 20)
                 proTile.padding(.top, 16)
 
-                sectionTitle("Настройки")
+                sectionTitle("Разделы")
                 VStack(spacing: 0) {
-                    rowButton("bell", .lavender, "Напоминания", "Когда и о каких сроках напомним") { showNotifications = true }
-                    divider
                     NavigationLink { StatsView() } label: {
                         BloomRow(icon: "chart.bar", tint: .peach, title: "Статистика", subtitle: "Траты, пустые баночки, серия дней") { EmptyView() }
                     }
@@ -69,13 +68,36 @@ struct ProfileView: View {
                         BloomRow(icon: "calendar", tint: .blue, title: "Календарь", subtitle: "Заметки и использование") { EmptyView() }
                     }
                     .buttonStyle(.plain)
-                    divider
-                    rowButton("sparkles", .pink, "Экраны знакомства", "Показать снова") { showOnboarding = true }
                 }
                 .bloomCard(radius: 24, padding: 16)
 
-                sectionTitle("Карточка и полка")
+                // 20.12: все настройки в одном месте — напоминания, оформление, валюта, «Пора обновить».
+                sectionTitle("Настройки")
                 VStack(spacing: 0) {
+                    rowButton("bell", .lavender, "Напоминания", "Когда и о каких сроках напомним") { showNotifications = true }
+                    divider
+                    Menu {
+                        Picker("Оформление", selection: $appearance) {
+                            ForEach(AppAppearance.allCases) { Text($0.title).tag($0.rawValue) }
+                        }
+                    } label: {
+                        BloomRow(icon: "circle.lefthalf.filled", tint: .violet, title: "Оформление",
+                                 subtitle: (AppAppearance(rawValue: appearance) ?? .system).title) { EmptyView() }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-appearance")
+                    divider
+                    Menu {
+                        Picker("Валюта по умолчанию", selection: $currency) {
+                            Text("Как в телефоне").tag("")
+                            ForEach(Lifecycle.currencyOptions, id: \.code) { Text($0.title).tag($0.code) }
+                        }
+                    } label: {
+                        BloomRow(icon: "banknote", tint: .lime, title: "Валюта по умолчанию", subtitle: currencySubtitle) { EmptyView() }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-currency")
+                    divider
                     Menu {
                         Picker("Держать в «Пора обновить»", selection: $refillDays) {
                             ForEach(Lifecycle.refillOptions, id: \.self) { Text(Lifecycle.refillTitle($0)).tag($0) }
@@ -89,17 +111,12 @@ struct ProfileView: View {
                     .buttonStyle(.plain)
                     .disabled(!ProAccess.isPro)
                     divider
-                    Menu {
-                        Picker("Валюта по умолчанию", selection: $currency) {
-                            Text("Как в телефоне").tag("")
-                            ForEach(Lifecycle.currencyOptions, id: \.code) { Text($0.title).tag($0.code) }
-                        }
-                    } label: {
-                        BloomRow(icon: "banknote", tint: .lime, title: "Валюта по умолчанию", subtitle: currencySubtitle) { EmptyView() }
-                    }
-                    .buttonStyle(.plain)
+                    rowButton("sparkles", .pink, "Экраны знакомства", "Показать снова") { showOnboarding = true }
                 }
                 .bloomCard(radius: 24, padding: 16)
+                .onChange(of: appearance) { _, value in
+                    AppAppearance.apply(AppAppearance(rawValue: value) ?? .system)
+                }
 
                 sectionTitle("Поддержка")
                 VStack(spacing: 0) {

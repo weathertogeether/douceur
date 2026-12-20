@@ -1203,7 +1203,7 @@ struct AddProductView: View {
         product.volumeUnit = volumeUnit
         if !isBrandGift {
             product.price = ProductDetailView.number(priceText)
-            if product.price != nil { product.currencyCode = currencyCode; Lifecycle.rememberCurrency(currencyCode) }
+            if product.price != nil { product.currencyCode = currencyCode }
             product.shop = shop.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         if isMakeupSelection {

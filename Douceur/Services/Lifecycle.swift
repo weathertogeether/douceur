@@ -109,8 +109,41 @@ extension Product {
         return result
     }
 
+    /// Запомнить, каким средство было на полке, — для «Вернуть на полку».
+    private func rememberShelfState() {
+        guard isOnShelf else { return }
+        stateBeforeFinish = state.rawValue
+        remainingBeforeFinish = remainingPercent
+    }
+
+    /// «Вернуть на полку» доступно у закончившегося, выброшенного и архивного.
+    var canReturnToShelf: Bool { !isOnShelf && !state.isActive }
+
+    /// «Вернуть на полку» (20.12): отмена окончания — прежний статус, даты и та же упаковка.
+    /// Запись упаковки, закрытой окончанием, убирается (откатывает «до дна» и статистику).
+    /// Название, тип и бренд не меняются — это не «Купила снова» и не новая карточка.
+    func returnToShelf() {
+        guard canReturnToShelf else { return }
+        var history = packHistory
+        if let i = history.lastIndex(where: { $0.number == packCount }) {
+            history.remove(at: i)
+            packHistory = history
+        }
+        if let saved = ProductState(rawValue: stateBeforeFinish), saved.isActive {
+            state = saved
+        } else {
+            // Старые данные без сохранённого статуса: «Открыто» с прежней датой вскрытия.
+            state = openingDate != nil ? .open : .closed
+        }
+        remainingPercent = remainingBeforeFinish ?? 100
+        finishedAt = nil
+        stateBeforeFinish = ""
+        remainingBeforeFinish = nil
+    }
+
     /// «Закончилось»: в «Обновить», упаковка уходит в историю.
     func markFinished(at date: Date = .now) {
+        rememberShelfState()
         closeCurrentPack(discarded: false, at: date)
         state = .refill
         finishedAt = date
@@ -119,6 +152,7 @@ extension Product {
 
     /// «Выбросила»: сразу в архив, без вопросов.
     func markDiscarded(at date: Date = .now) {
+        rememberShelfState()
         closeCurrentPack(discarded: true, at: date)
         state = .archived
         finishedAt = date
@@ -235,8 +269,10 @@ enum Lifecycle {
     }
 
     /// Валюта по умолчанию для новой цены: последняя выбранная (в карточке или в профиле), иначе — как в телефоне.
-    static let currencyKey = "currency-code"
-    static func rememberCurrency(_ code: String) { UserDefaults.standard.set(code, forKey: currencyKey) }
+    /// Старый ключ: туда записывалась последняя выбранная валюта. Больше не читаем (20.12).
+    static let legacyCurrencyKey = "currency-code"
+    /// «Валюта по умолчанию» из «Настроек» профиля; пусто — валюта телефона.
+    static let currencyKey = "default-currency"
     /// 20.12: вскрытие раньше покупки — мягкое предупреждение (сохранение не блокируем).
     static func openingBeforePurchaseWarning(opening: Date?, purchase: Date?) -> String? {
         guard let opening, let purchase else { return nil }
@@ -258,6 +294,8 @@ enum Lifecycle {
         let number = value.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
         return number + "\u{00A0}" + symbol(for: code)
     }
+    /// Валюта новой цены (20.12): выбранная в настройках, иначе валюта телефона.
+    /// Последняя выбранная в карточке больше не подставляется.
     static var defaultCurrency: String {
         let chosen = UserDefaults.standard.string(forKey: currencyKey) ?? ""
         return chosen.isEmpty ? (Locale.current.currency?.identifier ?? "RUB") : chosen
@@ -428,6 +466,7 @@ extension Product {
     @MainActor
     func archiveWithUndo() {
         let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        if isOnShelf { stateBeforeFinish = state.rawValue; remainingBeforeFinish = remainingPercent }
         state = .archived
         finishedAt = .now
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
@@ -440,6 +479,23 @@ extension Product {
         markDiscarded()
         Haptics.success()
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
+    }
+
+    /// «Вернуть на полку» с плашкой «Отменить».
+    @MainActor
+    func returnToShelfWithUndo() {
+        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        let before = stateBeforeFinish, remaining = remainingBeforeFinish
+        returnToShelf()
+        try? modelContext?.save()
+        Haptics.success()
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова на полке") { [weak self] in
+            guard let self else { return }
+            self.restore(snap)
+            self.stateBeforeFinish = before
+            self.remainingBeforeFinish = remaining
+            try? self.modelContext?.save()
+        }
     }
 
     private func restore(_ snap: LifecycleSnapshot) {

@@ -92,6 +92,9 @@ final class Product {
     /// QA run 9, B2: дата вскрытия, убранная сменой «Открыто → Новое», и когда это было.
     /// Если в тот же день вернуть «Открыто», прежняя дата возвращается.
     var openingDateBeforeReset: Date? = nil
+    /// «Вернуть на полку» (20.12): статус и остаток до «Закончилось»/«Выбросила»/«Архив».
+    var stateBeforeFinish: String = ""
+    var remainingBeforeFinish: Int? = nil
     var openingResetAt: Date? = nil
     var stateBeforeUsageOpen: String = ""
 

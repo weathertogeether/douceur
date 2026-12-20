@@ -280,7 +280,6 @@ struct BuyAgainSheet: View {
             product.price = ProductDetailView.number(priceText)
             if product.price != nil {
                 product.currencyCode = currency
-                Lifecycle.rememberCurrency(currency)
             }
         }
         try? modelContext.save()
@@ -673,6 +672,7 @@ enum ToastWindow {
         host.view.backgroundColor = .clear
         w.rootViewController = host
         w.windowLevel = .alert + 1
+        w.overrideUserInterfaceStyle = AppAppearance.current.interfaceStyle
         w.isHidden = false
         window = w
     }

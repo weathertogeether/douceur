@@ -44,7 +44,7 @@ struct DouceurApp: App {
                 .environment(\.locale, Locale(identifier: "ru_RU"))
                 .toggleStyle(AppToggleStyle())
                 .tint(Color.bloomInk)
-                .onAppear { TapToDismissKeyboard.install() }
+                .onAppear { TapToDismissKeyboard.install(); AppAppearance.apply() }
                 // 1.2 (20): тёмная тема «ночная лаванда» — по системной настройке телефона.
         }
         .modelContainer(container)

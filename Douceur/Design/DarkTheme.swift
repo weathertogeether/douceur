@@ -43,3 +43,38 @@ extension Color {
         })
     }
 }
+
+/// «Оформление» в настройках профиля (20.12): как в системе, светлая или тёмная.
+/// Ставится на все окна приложения — корень, листы и окно плашки «Отменить».
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    static let key = "appearance"
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "Как в системе"
+        case .light: "Светлая"
+        case .dark: "Тёмная"
+        }
+    }
+
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    static var current: AppAppearance {
+        AppAppearance(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .system
+    }
+
+    @MainActor
+    static func apply(_ appearance: AppAppearance = .current) {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows { window.overrideUserInterfaceStyle = appearance.interfaceStyle }
+        }
+    }
+}

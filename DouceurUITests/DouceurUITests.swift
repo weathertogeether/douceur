@@ -89,7 +89,7 @@ final class DouceurUITests: XCTestCase {
         let avatar = app.buttons["Профиль"]
         XCTAssertTrue(avatar.waitForExistence(timeout: 30))
         avatar.tap()
-        XCTAssertTrue(app.staticTexts["Карточка и полка"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Оформление"].waitForExistence(timeout: 5))
         app.terminate()
 
         let card = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Sun Fluid SPF 50"])
@@ -436,6 +436,40 @@ final class DouceurUITests: XCTestCase {
         card.tap()
         XCTAssertTrue(app.staticTexts["Сначала то, что истекло или истекает раньше"].waitForExistence(timeout: 5))
         app.buttons["Закрыть"].firstMatch.tap()
+    }
+
+    // MARK: 20.12 — «Вернуть на полку» и настройки
+
+    /// «Закончилось» по ошибке: «Вернуть на полку» в карточке возвращает средство без новой упаковки.
+    @MainActor
+    func testReturnToShelfFromFinishedCard() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Lip Sleeping Mask"])
+        let back = app.buttons["Вернуть на полку"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 30))
+        back.tap()
+        XCTAssertTrue(app.buttons["Отменить"].waitForExistence(timeout: 5), "Плашка «Отменить»")
+        XCTAssertTrue(app.buttons["Использовала сегодня"].waitForExistence(timeout: 5)
+                      || app.buttons["Отмечено сегодня"].exists, "Средство снова на полке")
+        XCTAssertFalse(app.buttons["Вернуть на полку"].exists)
+    }
+
+    /// Профиль → «Настройки»: «Оформление» и «Валюта по умолчанию».
+    @MainActor
+    func testProfileSettingsAppearanceAndCurrency() throws {
+        let app = launch(["-ui-testing", "-demo-data"])
+        let avatar = app.buttons["Профиль"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: 30))
+        avatar.tap()
+        let appearance = app.buttons["settings-appearance"].firstMatch
+        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings-currency"].exists)
+        appearance.tap()
+        let dark = app.buttons["Тёмная"].firstMatch
+        XCTAssertTrue(dark.waitForExistence(timeout: 5))
+        dark.tap()
+        XCTAssertTrue(app.staticTexts["Тёмная"].waitForExistence(timeout: 3), "Выбор сохранён")
+        appearance.tap()
+        app.buttons["Как в системе"].firstMatch.tap()
     }
 
     // MARK: QA run 9
