@@ -71,6 +71,7 @@
 		8A5E23DBB11959E399E720AD /* ShareCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF536F81F49C4C2181E7086D /* ShareCardView.swift */; };
 		8B41F4941E0D40474C6B5DE4 /* empty-brands.png in Resources */ = {isa = PBXBuildFile; fileRef = 3B9B02217AD7B31CA422A044 /* empty-brands.png */; };
 		8C6466C9268EF2759D727782 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9F8043974BB149079536EE /* AppTheme.swift */; };
+		90664076835B0FA285C2B6F5 /* SpoonWish.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */; };
 		927B4C7CD4A1FBCFF4DA6EC6 /* section-care-hair.png in Resources */ = {isa = PBXBuildFile; fileRef = 6B8DD3FE2495A8A9D9B62666 /* section-care-hair.png */; };
 		93EFF4800A76AEA5BAC3522F /* DouceurUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35379688C97ED60B9394EBA0 /* DouceurUITests.swift */; };
 		9427A8063EF99C49484EBE84 /* AttentionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01731228FDF0C9760870E5C3 /* AttentionView.swift */; };
@@ -223,6 +224,7 @@
 		BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R20Tiles.swift; sourceTree = "<group>"; };
 		C0AEA6CB76D6845BD735CD66 /* AvatarCropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCropView.swift; sourceTree = "<group>"; };
 		C8BB1F6A2C8532D1F92911BD /* CategoryIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIcons.swift; sourceTree = "<group>"; };
+		CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoonWish.swift; sourceTree = "<group>"; };
 		CBE99C63ECF9A529578EC51F /* section-care-body.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-care-body.png"; sourceTree = "<group>"; };
 		CE652527A9C5AF06C733E668 /* Mascots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mascots.swift; sourceTree = "<group>"; };
 		CEDA0483237738169FDD2C1D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -346,6 +348,7 @@
 				7ACA12C05F5C638D5A8AEBB0 /* R16Design.swift */,
 				4972C0A6674219859B4D6F77 /* R19Design.swift */,
 				BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */,
+				CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */,
 				EE40047802C27302BA7FDDFF /* StatusBadges.swift */,
 			);
 			path = Design;
@@ -680,6 +683,7 @@
 				9634138F8C6BD7F316CBEE4D /* ShelfView.swift in Sources */,
 				AD83E4770B7840A7CD33A922 /* ShipmentDetailView.swift in Sources */,
 				4D82F1785961E4DED66AFE40 /* ShipmentsView.swift in Sources */,
+				90664076835B0FA285C2B6F5 /* SpoonWish.swift in Sources */,
 				788C1A71693B7749BF96B83B /* Stats.swift in Sources */,
 				3350D4B06FABDC0F8F525045 /* StatsView.swift in Sources */,
 				48F0FCC6DF8638338B7E5ECC /* StatusBadges.swift in Sources */,
@@ -884,7 +888,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -904,7 +908,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -66,7 +66,7 @@ struct ShipmentDetailView: View {
 
                 section("Продукты · \(shipment.products.count)") {
                     if shipment.products.isEmpty {
-                        Text("При добавлении средства отметьте «Подарок» — оно появится здесь.")
+                        Text("При добавлении средства отметьте «Подарок», и оно появится здесь.")
                             .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             .padding(.vertical, 14)
                     } else {

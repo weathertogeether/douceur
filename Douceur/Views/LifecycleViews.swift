@@ -408,7 +408,7 @@ struct RefillListView: View {
 
     private var subtitle: String {
         guard let days = Lifecycle.refillDays else { return "Купить снова?" }
-        return "Купить снова? Через \(Lifecycle.refillTitle(days).lowercased()) — в архив"
+        return "Купить снова? Через \(Lifecycle.refillTitle(days).lowercased()) уйдёт в архив"
     }
 }
 
@@ -472,10 +472,10 @@ struct ProLimitSheet: View {
                         Spacer()
                         TravelOrb(size: 64)
                     }
-                    Text(headline ?? "«\(typeTitle)» — уже \(Lifecycle.freeLimit) средств")
+                    Text(headline ?? "В «\(typeTitle)» уже \(Lifecycle.freeLimit) средств")
                         .font(.display(size: 24))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(message ?? "Бесплатно в одном типе — до \(Lifecycle.freeLimit). С Pro полка без ограничений. Всё, что уже есть, остаётся с вами.")
+                    Text(message ?? "Бесплатно в одном типе до \(Lifecycle.freeLimit) средств. С Pro полка без ограничений. Всё, что уже есть, остаётся с вами.")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -769,7 +769,7 @@ struct NewSubcategoryFlow: ViewModifier {
             .sheet(isPresented: $showsLimit) {
                 ProLimitSheet(typeTitle: "", limit: Lifecycle.freeSubcategories,
                               headline: "Своя категория уже есть",
-                              message: "Бесплатно — одна своя категория. С Pro — сколько угодно. Всё, что уже есть, остаётся с вами.")
+                              message: "Бесплатно можно завести одну свою категорию, с Pro сколько угодно. Всё, что уже есть, остаётся с вами.")
             }
     }
 }

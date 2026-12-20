@@ -44,7 +44,7 @@ struct ProductListView: View {
 
     private var gridEmptyTitle: String { filter == .travel ? "В поездку пока ничего" : emptyTitle }
     private var gridEmptyMessage: String {
-        filter == .travel ? "Включите «Беру в поездки» в карточке средства — оно появится в этом фильтре" : emptyMessage
+        filter == .travel ? "Включите «Беру в поездки» в карточке средства, и оно появится в этом фильтре" : emptyMessage
     }
 
     var body: some View {

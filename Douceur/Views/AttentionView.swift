@@ -179,17 +179,19 @@ struct AttentionView: View {
                 .accessibilityLabel("Кое-что на полке уже просрочено. Открыть сроки")
             } else if !active.isEmpty {
                 // Пожелание Спуна — только когда на полке что-то есть: иначе «любимая маска» звучит странно.
-                Text(mood.wish())
-                    .font(.app(size: 15))
-                    .foregroundStyle(Color.bloomMuted)
-                    .lineLimit(2)
-                    .accessibilityLabel("Спун желает: \(mood.wish())")
+                // Сборка 23 (r23, вариант «в» + хвостик «а»): облачко-реплика вырастает из Спуна,
+                // чтобы было видно, что это его слова. Ночью — такое же облачко, без кружочков «мыслей».
+                SpoonWishBubble(text: mood.wish(), tailX: spoonX)
+                    .padding(.top, 2)
             }
         }
+        .coordinateSpace(name: "homeHeader")
+        .onPreferenceChange(SpoonCenterKey.self) { spoonX = $0 }
     }
 
     /// «Добрый вечер» — без имени (решение основательницы).
     private var greetingText: String { mood.greeting }
+    @State private var spoonX: CGFloat = 0
 
     private static func greetingFont(_ size: CGFloat) -> UIFont {
         let base = AppFont.uiFont(family: AppFont.titleFamily, size: size, weight: .medium)
@@ -203,6 +205,7 @@ struct AttentionView: View {
                 .accessibilityAddTraits(.isHeader)
             if showsOrb {
                 MoodOrb(mood: mood, size: orb, isSad: expiredCount > 0)
+                    .reportsSpoonCenter(in: "homeHeader")
             }
         }
         .frame(minHeight: 44)
@@ -647,7 +650,7 @@ private struct ProductPickSheet: View {
                 }
                 Button("Не сейчас", role: .cancel) { confirmOpen = nil }
             } message: { _ in
-                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
+                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.")
             }
             .navigationTitle(kind == .used ? "Использовано" : "Закончилось")
             .navigationBarTitleDisplayMode(.inline)
@@ -785,7 +788,7 @@ struct ExpiringProductsView: View {
                     }
                     .padding(.top, 12)
                     if let date = soon.first?.effectiveExpiry {
-                        Text("ближайшее — \(BloomFormat.dayMonth(date))")
+                        Text("ближайшее \(BloomFormat.dayMonth(date))")
                             .font(.app(size: 15))
                             .foregroundStyle(Color.bloomAuraText)
                             .lineLimit(1)

@@ -37,7 +37,7 @@ struct StatsView: View {
                     .padding(.top, 14)
 
                 if yearLocked {
-                    proTeaser(title: "Итоги года — в Pro",
+                    proTeaser(title: "Итоги года в Pro",
                               text: "Сколько потрачено за год, сколько баночек до дна и что вы используете чаще всего.")
                         .padding(.top, 20)
                 } else if s.isSparse {
@@ -61,7 +61,7 @@ struct StatsView: View {
                         if ProAccess.isPro {
                             mostUsedCard(s).padding(.top, 12)
                         } else {
-                            proTeaser(title: "Чаще всего — в Pro",
+                            proTeaser(title: "Чаще всего: в Pro",
                                       text: "Три средства, которые вы отмечаете чаще остальных.")
                                 .padding(.top, 12)
                         }
@@ -158,7 +158,7 @@ struct StatsView: View {
                 if spend.isEmpty {
                     Text("Цен пока нет")
                         .font(.app(size: 17, weight: .semibold)).padding(.top, 18)
-                    Text("Добавьте цену в разделе «Покупка» карточки — траты появятся здесь.")
+                    Text("Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь.")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
@@ -182,7 +182,7 @@ struct StatsView: View {
                     }
                     if !spend.otherCurrencies.isEmpty {
                         // Курсов в приложении нет — другие валюты отдельно, без пересчёта.
-                        Text("Ещё " + spend.otherCurrencies.map { money($0.total, $0.code) }.joined(separator: ", ") + " — без пересчёта")
+                        Text("Ещё " + spend.otherCurrencies.map { money($0.total, $0.code) }.joined(separator: ", ") + ", без пересчёта")
                             .font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
@@ -309,10 +309,10 @@ struct StatsView: View {
 
     private func careLine(_ n: Int) -> String {
         switch n {
-        case 7: "Каждый день — так держать"
+        case 7: "Каждый день, так держать"
         case 4...6: "Почти каждый день"
         case 1...3: "Хорошее начало"
-        default: "Отмечайте «Использовано» — кольцо заполнится"
+        default: "Отмечайте «Использовано», и кольцо заполнится"
         }
     }
 
@@ -411,7 +411,7 @@ struct StatsView: View {
             MoodOrb(mood: .current(), size: 72)
             Text("Пока считать почти нечего")
                 .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            Text("Отмечай «Использовано», добавляй цены — и я соберу тут твою статистику.")
+            Text("Отмечай «Использовано», добавляй цены, и я соберу тут твою статистику.")
                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

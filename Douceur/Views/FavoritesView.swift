@@ -78,7 +78,7 @@ struct FavoritesView: View {
                     .padding(.top, 8)
 
                     if allFavorites.isEmpty {
-                        emptyState("Нажмите на сердечко в карточке средства — оно появится здесь")
+                        emptyState("Нажмите на сердечко в карточке средства, и оно появится здесь")
                     } else {
                         chips
                         if let best {

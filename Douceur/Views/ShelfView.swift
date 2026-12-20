@@ -111,7 +111,7 @@ struct ShelfView: View {
                 case .travel:
                     ProductListView(title: "В поездку", products: travel,
                                     emptyTitle: "В поездку пока ничего",
-                                    emptyMessage: "Включите «Беру в поездки» в карточке средства — оно появится здесь",
+                                    emptyMessage: "Включите «Беру в поездки» в карточке средства, и оно появится здесь",
                                     showsOrbWhenEmpty: true, prefillTravel: true)
                 case .all:
                     ProductListView(title: "Все средства", products: shelf,
@@ -387,8 +387,8 @@ private struct NewSectionFlow: ViewModifier {
             }
             .sheet(isPresented: $showsPro) {
                 ProLimitSheet(typeTitle: "", limit: 0,
-                              headline: "Свои разделы — в Pro",
-                              message: "Парфюмерия, «Для дома» или что угодно своё — отдельным разделом на полке. Всё, что уже есть, остаётся с вами.")
+                              headline: "Свои разделы в Pro",
+                              message: "Парфюмерия, «Для дома» или что угодно своё отдельным разделом на полке. Всё, что уже есть, остаётся с вами.")
             }
     }
 }
@@ -561,7 +561,7 @@ struct ShelfCustomSectionsView: View {
                 sectionToDelete = nil
             }
         } message: {
-            Text("Средства останутся на полке: в разделе по своему типу, а без типа — в «Другом».")
+            Text("Средства останутся на полке: в разделе по своему типу, а без типа в «Другом».")
         }
     }
 }

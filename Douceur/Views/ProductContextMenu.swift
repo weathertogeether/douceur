@@ -53,7 +53,7 @@ struct ProductContextMenu: ViewModifier {
                             product.unmarkUsedWithUndo(on: .now)
                         }
                     } else {
-                        Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Использовано сегодня",
+                        Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Отметить сегодня",
                                systemImage: "checkmark.circle") {
                             // QA run 9, B10: у «Нового» — тот же вопрос, что на главной и в карточке.
                             if product.usageWillOpen {
@@ -95,7 +95,7 @@ struct ProductContextMenu: ViewModifier {
                 Button("Открыть и отметить") { product.markUsedWithUndo(); feedback += 1 }
                 Button("Не сейчас", role: .cancel) {}
             } message: {
-                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
+                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.")
             }
     }
 

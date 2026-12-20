@@ -63,7 +63,7 @@ struct ProFeature: Identifiable {
 
     static let all: [ProFeature] = [
         ProFeature(icon: "bell.badge", palette: .peach, title: "Напоминания о сроках",
-                   text: "Пуш за 3, 7, 14 или 30 дней — в удобное время"),
+                   text: "Пуш за 3, 7, 14 или 30 дней, в удобное время"),
         ProFeature(icon: "infinity", palette: .violet, title: "Без ограничений",
                    text: "Сколько угодно средств, разделов и своих категорий"),
         ProFeature(icon: "chart.pie", palette: .mint, title: "Статистика",
@@ -145,7 +145,7 @@ private struct LimeTag: View {
 }
 
 private var autoRenewNote: some View {
-    Text("Подписка продлевается автоматически, отменить можно в настройках Apple ID. Если Pro закончится, ничего не удалится — перестанут приходить только напоминания.")
+    Text("Подписка продлевается автоматически, отменить можно в настройках Apple ID. Если Pro закончится, ничего не удалится, перестанут приходить только напоминания.")
         .font(.app(size: 12))
         .foregroundStyle(Color.bloomMuted)
         .fixedSize(horizontal: false, vertical: true)
@@ -169,7 +169,7 @@ struct ProPaywallA: View {
                     .padding(.top, 4)
 
                     BloomTitle(title: "Douceur Pro",
-                               subtitle: "Всё главное — бесплатно. Pro — для тех, кто ведёт коллекцию всерьёз.")
+                               subtitle: "Всё главное бесплатно. Pro для тех, кто ведёт коллекцию всерьёз.")
                         .padding(.top, 6)
 
                     ShaderTile(shader: .lilac, radius: 28, padding: 16) {

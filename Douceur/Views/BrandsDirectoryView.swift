@@ -178,7 +178,7 @@ struct BrandsDirectoryView: View {
                 .foregroundStyle(Color.bloomInk)
                 .accessibilityAddTraits(.isHeader)
             if favoriteBrands.isEmpty {
-                Text("Нажмите на сердечко у бренда — он появится здесь и первым в подсказках.")
+                Text("Нажмите на сердечко у бренда, и он появится здесь и первым в подсказках.")
                     .font(.app(size: 15))
                     .foregroundStyle(Color.bloomMuted)
                     .fixedSize(horizontal: false, vertical: true)

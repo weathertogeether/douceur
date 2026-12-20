@@ -31,7 +31,7 @@ struct ProductMetricsView: View {
                 .padding(.bottom, 6)
 
                 if definitions.isEmpty {
-                    Text("Выберите тип средства — появятся показатели")
+                    Text("Выберите тип средства, и появятся показатели")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                         .padding(.vertical, 12)
                 }
@@ -182,7 +182,7 @@ struct MetricSliderRow: View {
                         .foregroundStyle(Color.bloomInk)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     if definition.isNegative {
-                        Text("меньше — лучше").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+                        Text("чем меньше, тем лучше").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
                     }
                 }
                 Spacer(minLength: 8)
@@ -233,7 +233,7 @@ struct MetricSliderRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(definition.title + (definition.isNegative ? ", меньше — лучше" : ""))
+        .accessibilityLabel(definition.title + (definition.isNegative ? ", чем меньше, тем лучше" : ""))
         .accessibilityValue(shown.map { "\($0) процентов" } ?? "не оценено")
         .accessibilityAction(named: "Сбросить оценку") { if percent != nil { onChange(nil) } }
         .accessibilityAdjustableAction { direction in

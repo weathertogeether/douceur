@@ -302,7 +302,7 @@ enum Lifecycle {
         guard let opening, let purchase else { return nil }
         let cal = Calendar.current
         guard cal.startOfDay(for: opening) < cal.startOfDay(for: purchase) else { return nil }
-        return "Дата вскрытия раньше даты покупки — проверьте даты"
+        return "Дата вскрытия раньше даты покупки. Проверьте даты"
     }
 
     /// Символ валюты как в меню выбора (QA X11: ru_RU не знает ₸, ₴, ₾ и др. — брали «KZT»).
@@ -489,7 +489,7 @@ extension Product {
         let snap = lifecycleSnapshot
         markFinished()
         Haptics.success()
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в «Пора обновить»",
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в «Пора обновить»",
                                 undo: { [weak self] in self?.restore(snap) },
                                 onExpire: onKept)
     }
@@ -501,7 +501,7 @@ extension Product {
         if isOnShelf { stateBeforeFinish = state.rawValue; remainingBeforeFinish = remainingPercent }
         state = .archived
         finishedAt = .now
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в архиве") { [weak self] in self?.restore(snap) }
     }
 
     /// «Выбросила» с возможностью отменить.
@@ -510,7 +510,7 @@ extension Product {
         let snap = lifecycleSnapshot
         markDiscarded()
         Haptics.success()
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в архиве") { [weak self] in self?.restore(snap) }
     }
 
     /// «Вернуть на полку» с плашкой «Отменить».
@@ -623,7 +623,7 @@ extension Product {
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
         Haptics.soft()
         let name = Lifecycle.short(displayName)
-        UndoCenter.shared.offer(wasOpen ? "«\(name)» — отмечено" : "«\(name)» открыто и отмечено") { [weak self] in
+        UndoCenter.shared.offer(wasOpen ? "«\(name)» отмечено" : "«\(name)» открыто и отмечено") { [weak self] in
             guard let self else { return }
             self.usageLog = log
             self.lastUsedAt = last

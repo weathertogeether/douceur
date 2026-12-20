@@ -57,7 +57,7 @@ final class DouceurUITests: XCTestCase {
         card.tap()
 
         // Карточка из вкладки: нижняя панель спрятана, кнопка «Использовала сегодня» видна (BUG-04).
-        let used = app.buttons["Использовано сегодня"]
+        let used = app.buttons["Отметить сегодня"]
         XCTAssertTrue(used.waitForExistence(timeout: 5))
         XCTAssertTrue(used.isHittable)
 
@@ -112,7 +112,7 @@ final class DouceurUITests: XCTestCase {
         card.press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Беру в поездки"].waitForExistence(timeout: 5)
                       || app.buttons["Не беру в поездки"].exists)
-        XCTAssertTrue(app.buttons["Использовано сегодня"].exists || app.buttons["Снять отметку за сегодня"].exists
+        XCTAssertTrue(app.buttons["Отметить сегодня"].exists || app.buttons["Снять отметку за сегодня"].exists
                       || app.buttons["Открыть и отметить сегодня"].exists)
         // Только для снимка меню: TEST_RUNNER_HOLD_MENU=1 — держим меню открытым.
         if ProcessInfo.processInfo.environment["HOLD_MENU"] != nil { sleep(40) }
@@ -296,7 +296,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testUsedOnClosedAsksAndCanBeUndone() throws {
         let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream"])
-        let used = app.buttons["Использовано сегодня"]
+        let used = app.buttons["Отметить сегодня"]
         XCTAssertTrue(used.waitForExistence(timeout: 30))
         used.tap()
         let confirm = app.buttons["Открыть и отметить"]
@@ -448,7 +448,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(back.waitForExistence(timeout: 30))
         back.tap()
         XCTAssertTrue(app.buttons["Отменить"].waitForExistence(timeout: 5), "Плашка «Отменить»")
-        XCTAssertTrue(app.buttons["Использовано сегодня"].waitForExistence(timeout: 5)
+        XCTAssertTrue(app.buttons["Отметить сегодня"].waitForExistence(timeout: 5)
                       || app.buttons["Отмечено сегодня"].exists, "Средство снова на полке")
         XCTAssertFalse(app.buttons["Вернуть на полку"].exists)
     }
@@ -651,6 +651,37 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(today.waitForExistence(timeout: 5))
         today.tap()
         XCTAssertTrue(app.buttons[originalLabel].waitForExistence(timeout: 5), "«Сегодня» вернул текущий месяц")
+    }
+
+    // MARK: Сборка 23
+
+    /// Реплика Спуна на главной — облачко со словами Спуна, и утром, и ночью.
+    @MainActor
+    func testSpoonWishBubbleOnHome() throws {
+        for mood in ["morning", "night"] {
+            let app = launch(["-ui-testing", "-demo-data", "-mood", mood])
+            let bubble = app.descendants(matching: .any)["spoon-wish"].firstMatch
+            XCTAssertTrue(bubble.waitForExistence(timeout: 30), "Облачко Спуна (\(mood))")
+            XCTAssertTrue(bubble.label.hasPrefix("Спун говорит: "))
+            XCTAssertFalse(bubble.label.contains("—"))
+            app.terminate()
+        }
+    }
+
+    /// Кнопка в карточке: «Отметить сегодня» → «Отмечено сегодня».
+    @MainActor
+    func testMarkTodayButtonTitles() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Energy Ampoule"])
+        let mark = app.buttons["Отметить сегодня"].firstMatch
+        let marked = app.buttons["Отмечено сегодня"].firstMatch
+        XCTAssertTrue(mark.waitForExistence(timeout: 30) || marked.exists)
+        if marked.exists {
+            marked.tap()
+            XCTAssertTrue(mark.waitForExistence(timeout: 5), "Снятие отметки возвращает «Отметить сегодня»")
+        }
+        mark.tap()
+        XCTAssertTrue(marked.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Использовано сегодня"].exists)
     }
 
     // MARK: QA run 9

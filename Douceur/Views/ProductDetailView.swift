@@ -70,16 +70,16 @@ struct ProductDetailView: View {
 
     var body: some View {
         mainBody
-            .alert("Ещё одна такая — на полке", isPresented: $showsSpareConfirmation) {
+            .alert("Ещё одна такая уже на полке", isPresented: $showsSpareConfirmation) {
                 Button("Готово") {}
             } message: {
-                Text("Закрытая карточка с тем же названием, оттенком и оценками. Даты — свои.")
+                Text("Закрытая карточка с тем же названием, оттенком и оценками. Даты у неё свои.")
             }
             .alert("Закончилось?", isPresented: $showsFinishedPrompt) {
                 Button("Да, закончилось") { finish() }
                 Button("Ещё есть", role: .cancel) { product.remainingPercent = 5 }
             } message: {
-                Text("Перенесём в «Пора обновить» — купить снова можно одним нажатием.")
+                Text("Перенесём в «Пора обновить», купить снова можно одним нажатием.")
             }
             .sheet(isPresented: $showsBuyAgain) { BuyAgainSheet(product: product) }
             .sheet(isPresented: $showsEdit) { EditProductSheet(product: product) }
@@ -916,7 +916,7 @@ struct ProductDetailView: View {
                     ForEach(product.packHistory.sorted { $0.number > $1.number }, id: \.number) { pack in
                         divider
                         packRow(number: pack.number,
-                                dates: "\(BloomFormat.dayMonthShort(pack.start)) — \(BloomFormat.dayMonthShort(pack.end))",
+                                dates: "\(BloomFormat.dayMonthShort(pack.start)) – \(BloomFormat.dayMonthShort(pack.end))",
                                 note: pack.discarded ? "выброшено" : (pack.days < 1 ? "меньше дня" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))"),
                                 price: pack.priceText)
                     }
@@ -928,7 +928,7 @@ struct ProductDetailView: View {
                     }
                 } else {
                     divider
-                    Text("История упаковок и сколько хватило каждой — в Pro")
+                    Text("История упаковок и сколько хватило каждой: в Pro")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .padding(.vertical, 12)
                 }
@@ -1102,7 +1102,7 @@ struct ProductDetailView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Тестирую").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Пробую новое средство — отмечу, подошло ли")
+                    Text("Пробую новое средство, отмечу, подошло ли")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1373,7 +1373,7 @@ struct ProductDetailView: View {
             HStack(spacing: 8) {
                 // Ревью r10: галочка «Использовала» — лаймовая.
                 Image(systemName: "checkmark").foregroundStyle(Color.bloomActionAccent)
-                Text(product.usedToday ? "Отмечено сегодня" : "Использовано сегодня")
+                Text(product.usedToday ? "Отмечено сегодня" : "Отметить сегодня")
             }
         }
         // QA неудобство 5: на iOS 26 confirmationDialog стал поповером без «Не сейчас» — alert с явными кнопками.
@@ -1381,7 +1381,7 @@ struct ProductDetailView: View {
             Button("Открыть и отметить") { product.markUsedWithUndo() }
             Button("Не сейчас", role: .cancel) {}
         } message: {
-            Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
+            Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.")
         }
         .buttonStyle(BloomPrimaryButtonStyle())
         .padding(.horizontal, 24)

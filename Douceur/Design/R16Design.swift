@@ -196,7 +196,7 @@ struct BadgesSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         BloomSheetHeader(title: "Значки") { dismiss() }
-                        Text("Отмеченные значки видны прямо на фото. Любимое — ещё и двойным тапом по фото.")
+                        Text("Отмеченные значки видны прямо на фото. Любимое можно отметить и двойным тапом по фото.")
                             .font(.app(size: 13))
                             .foregroundStyle(Color.bloomMuted)
                             .fixedSize(horizontal: false, vertical: true)

@@ -30,7 +30,7 @@ final class ReminderFlowTests: XCTestCase {
         save("notif_banner")
         banner.tap()
         // Нажатие открывает карточку средства (у карточки своя кнопка «Использовала сегодня»).
-        let used = XCUIApplication().buttons["Использовано сегодня"]
+        let used = XCUIApplication().buttons["Отметить сегодня"]
         XCTAssertTrue(used.waitForExistence(timeout: 10))
         XCTAssertTrue(XCUIApplication().staticTexts["Advanced Snail 96"].exists)
         save("notif_opened_card")

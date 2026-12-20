@@ -43,7 +43,7 @@ final class CelebrationCenter: ObservableObject {
         let title = count == 1 ? "Первая карточка" : "\(count) \(productWord(count)) на полке"
         let lines = count == 1
             ? ["Полка начата. Остальное можно заполнить позже."]
-            : ["Ваша коллекция растёт.", "Красивая полка получается.", "Так держать — без спешки."]
+            : ["Ваша коллекция растёт.", "Красивая полка получается.", "Так держать, без спешки."]
         let subtitle = lines.randomElement() ?? ""
         show(Celebration(symbol: "sparkles", artName: "celebration", title: title, subtitle: subtitle))
     }

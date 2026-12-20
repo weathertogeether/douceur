@@ -690,7 +690,7 @@ struct AddProductView: View {
         }
         .padding(.horizontal, 18)
         .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        Text(isBrandGift ? "У подарка цены и магазина нет — их можно добавить позже, если купите сами."
+        Text(isBrandGift ? "У подарка цены и магазина нет. Их можно добавить позже, если купите сами."
                          : "Цена видна только вам и попадает в статистику трат.")
             .font(.app(size: 13))
             .foregroundStyle(Color.bloomMuted)

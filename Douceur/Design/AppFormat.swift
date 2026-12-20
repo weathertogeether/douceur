@@ -18,8 +18,8 @@ func productCountTitle(_ count: Int) -> String {
 
 func expiryCaption(_ days: Int) -> String {
     if days < 0 { return "Срок уже прошёл" }
-    if days == 0 { return "Ближайший срок — сегодня" }
-    return "Ближайший — через \(days) дн."
+    if days == 0 { return "Ближайший срок сегодня" }
+    return "Ближайший через \(days) дн."
 }
 
 

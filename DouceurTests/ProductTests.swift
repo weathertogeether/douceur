@@ -971,4 +971,29 @@ final class ProductTests: XCTestCase {
         let inkDark = UIColor(Color.bloomInk).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
         XCTAssertEqual(dark, inkDark, "В тёмной теме — как было")
     }
+
+    // MARK: Сборка 23
+
+    /// Облачко Спуна: хвостик торчит над облачком (к Спуну); пожелания без длинных тире.
+    func testSpoonBubbleHasTailAndWishesHaveNoDashes() {
+        let rect = CGRect(x: 0, y: 0, width: 240, height: 60)
+        let shape = BubbleShape(radius: 18)
+        let path = shape.path(in: rect)
+        // Верх облачка начинается на высоте хвостика, а путь доходит до самого верха — это хвостик.
+        XCTAssertEqual(path.boundingRect.minY, 0, accuracy: 0.5)
+        XCTAssertTrue(path.contains(CGPoint(x: rect.maxX - 30, y: 3)), "Хвостик у правого края, под Спуном")
+        XCTAssertFalse(path.contains(CGPoint(x: 30, y: 3)), "Слева над облачком пусто")
+        for mood in [OrbMood.morning, .day, .evening, .night] {
+            XCTAssertEqual(mood.wishes.count, 8)
+            for wish in mood.wishes {
+                XCTAssertFalse(wish.contains("—"), wish)
+                // Эмодзи в конце переносится вместе со словом: перед ним неразрывный пробел.
+                if let last = wish.last, last.unicodeScalars.first?.properties.isEmojiPresentation == true
+                    || last.unicodeScalars.contains(where: { $0.properties.isEmoji && $0.value > 0x2000 }) {
+                    XCTAssertFalse(wish.contains(" " + String(last)), wish)
+                    XCTAssertTrue(wish.contains("\u{00A0}" + String(last)), wish)
+                }
+            }
+        }
+    }
 }

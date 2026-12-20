@@ -39,7 +39,7 @@ struct ProductReminderSheet: View {
                 .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if product.effectiveExpiry == nil {
-                    Text("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки» — тогда будет о чём напомнить.")
+                    Text("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить.")
                         .font(.app(size: 13))
                         .foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ struct ProductReminderSheet: View {
 
                 if status == .denied {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Уведомления для Douceur выключены в Настройках — напоминание не придёт.")
+                        Text("Уведомления для Douceur выключены в Настройках, напоминание не придёт.")
                             .font(.app(size: 15))
                             .foregroundStyle(Color.bloomInk)
                             .fixedSize(horizontal: false, vertical: true)
@@ -117,7 +117,7 @@ struct ProductReminderSheet: View {
                     .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
 
-                Text("Напоминания о сроках — часть Douceur Pro. Сейчас бесплатно.")
+                Text("Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно.")
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
                     .padding(.horizontal, 4)
@@ -188,7 +188,7 @@ struct ProductReminderSheet: View {
             }
             .padding(.horizontal, 4)
         } else if product.effectiveExpiry != nil {
-            Text("Срок уже прошёл — напоминать не о чем.")
+            Text("Срок уже прошёл, напоминать не о чем.")
                 .font(.app(size: 13))
                 .foregroundStyle(Color.bloomMuted)
                 .padding(.horizontal, 4)
