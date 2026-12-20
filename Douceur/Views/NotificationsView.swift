@@ -5,7 +5,6 @@ import SwiftData
 struct NotificationsView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var products: [Product]
-    @Query private var shipments: [BrandShipment]
 
     private var expiring: [Product] {
         products
@@ -19,21 +18,15 @@ struct NotificationsView: View {
             .sorted { $0.1 < $1.1 }
     }
 
-    private var upcoming: [BrandShipment] {
-        shipments
-            .filter { $0.hasObligation && ($0.daysUntilDeadline.map { $0 <= 30 } ?? false) }
-            .sorted { ($0.deadline ?? .distantFuture) < ($1.deadline ?? .distantFuture) }
-    }
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     BloomSheetHeader(title: "Напоминания") { dismiss() }
 
-                    if expiring.isEmpty && upcoming.isEmpty && scheduled.isEmpty {
+                    if expiring.isEmpty && scheduled.isEmpty {
                         QuietEmptyState(title: "Напоминаний нет",
-                                        message: "Здесь появятся сроки годности и планы по сотрудничеству с брендами")
+                                        message: "Здесь появятся сроки годности")
                             .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .padding(.top, 20)
                     }
@@ -67,17 +60,6 @@ struct NotificationsView: View {
                                     }
                                     .frame(minHeight: 68)
                                     .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                    if !upcoming.isEmpty {
-                        section("Планы брендов") {
-                            ForEach(Array(upcoming.enumerated()), id: \.element.id) { i, shipment in
-                                if i > 0 { divider }
-                                NavigationLink(destination: ShipmentDetailView(shipment: shipment)) {
-                                    ShipmentRow(shipment: shipment).padding(.vertical, 12)
                                 }
                                 .buttonStyle(.plain)
                             }

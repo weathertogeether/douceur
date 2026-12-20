@@ -18,71 +18,96 @@ struct LoadingView: View {
     private let orbSize: CGFloat = 128
 
     var body: some View {
-        ZStack {
-            Color.bloomCard.ignoresSafeArea()
-            Color.bloomCanvas.ignoresSafeArea().opacity(morph)
+        GeometryReader { geo in
+            let h = geo.size.height
+            let w = geo.size.width
+            // 1) шар по центру с названием под ним (группа «шар + название» по центру экрана);
+            // 2) шар перетекает в волну, волна выше середины; под ней — только фраза.
+            let orbY = h * 0.5 - 30
+            let waveY = h * 0.40
+            let ballY = orbY + (waveY - orbY) * morph
+            ZStack {
+                Color.bloomCard
+                Color.bloomCanvas.opacity(morph)
 
-            TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
-                let t = reduceMotion ? 0 : max(0, context.date.timeIntervalSince(start))
-                wave(t: t)
-                    .scaleEffect(0.42 + 0.58 * morph)
-                    .opacity(morph)
-                    .blur(radius: (1 - morph) * 10)
-            }
+                TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
+                    let t = reduceMotion ? 0 : max(0, context.date.timeIntervalSince(start))
+                    wave(t: t)
+                        .scaleEffect(0.42 + 0.58 * morph)
+                        .opacity(morph)
+                        .blur(radius: (1 - morph) * 10)
+                }
+                .position(x: w / 2, y: ballY)
 
-            Image("LaunchOrb")
-                .resizable()
-                .frame(width: orbSize, height: orbSize)
-                .scaleEffect(1 + 0.5 * morph)
-                .opacity(1 - morph)
-                .blur(radius: morph * 14)
-                .accessibilityHidden(true)
+                Image("LaunchOrb")
+                    .resizable()
+                    .frame(width: orbSize, height: orbSize)
+                    .scaleEffect(1 + 0.5 * morph)
+                    .opacity(1 - morph)
+                    .blur(radius: morph * 14)
+                    .position(x: w / 2, y: ballY)
+                    .accessibilityHidden(true)
 
-            // Волна строго по центру экрана, название — сразу под ней.
-            Color.clear
-                .frame(width: waveSize, height: waveSize)
-                .overlay(alignment: .bottom) {
-                    VStack(spacing: 8) {
-                        Text("Douceur")
-                            .font(.display(size: 40))
-                            .foregroundStyle(Color.bloomInk)
-                        Text("Ваша полка, без лишнего")
-                            .font(.app(size: 15))
-                            .foregroundStyle(Color.bloomMuted)
-                    }
+                // Название — только у шара; с началом перетекания уходит.
+                // 20.12 (r22): название — розово-лавандовым градиентом.
+                Text("Douceur")
+                    .font(.display(size: 40))
+                    .foregroundStyle(LinearGradient(colors: [Color(hex: 0xEE86BA), Color(hex: 0xA98BFF)],
+                                                    startPoint: .leading, endPoint: .trailing))
+                    .opacity(max(0, 1 - morph * 2.2))
+                    .position(x: w / 2, y: orbY + orbSize / 2 + 40)
+                    .accessibilityLabel("Douceur")
+
+                // На волне — только фраза: приглушённым серым, не чёрным (20.12); ночью — светлый серый.
+                Text("Вся косметика — в одном месте")
+                    .font(.display(size: 22))
+                    .padding(.horizontal, 32)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color.bloomMuted)
                     .fixedSize()
-                    .alignmentGuide(.bottom) { $0[.top] - 22 }
                     .opacity(textShown ? 1 : 0)
                     .offset(y: textShown || reduceMotion ? 0 : 8)
-                    .accessibilityElement(children: .combine)
-                }
+                    .position(x: w / 2, y: waveY + waveSize / 2 + 26)
 
-            VStack(spacing: 12) {
-                Spacer()
-                ProgressLine(progress: progress)
-                    .frame(width: 120, height: 3)
-                Text("Загружаем вашу полку")
-                    .font(.app(size: 13, weight: .medium))
-                    .foregroundStyle(Color.bloomMuted)
+                loadingLine
+                    .opacity(textShown ? 1 : 0)
+                    .position(x: w / 2, y: h - 92)
             }
-            .padding(.bottom, 64)
-            .opacity(textShown ? 1 : 0)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Загружаем вашу полку")
-            .accessibilityValue("\(Int(progress * 100)) процентов")
         }
+        .ignoresSafeArea()
         .onAppear {
             start = .now
             let args = ProcessInfo.processInfo.arguments
-            // Только для проверки в симуляторе: `-splash-frame orb|mid` замирает на кадре.
+            // Только для проверки в симуляторе: `-splash-frame orb|mid|wave` замирает на кадре.
             if let i = args.firstIndex(of: "-splash-frame"), i + 1 < args.count {
-                morph = args[i + 1] == "mid" ? 0.5 : 0
-                textShown = false
+                switch args[i + 1] {
+                case "mid": morph = 0.5; textShown = false
+                case "wave": morph = 1; textShown = true
+                default: morph = 0; textShown = false
+                }
                 return
             }
-            withAnimation(.easeInOut(duration: reduceMotion ? 0.25 : 0.7).delay(0.12)) { morph = 1 }
-            withAnimation(.easeOut(duration: reduceMotion ? 0.2 : 0.5).delay(0.45)) { textShown = true }
+            play()
         }
+    }
+
+    private func play() {
+        // r21: сначала ~0,7 с шар с названием, потом перетекание в волну и фраза.
+        withAnimation(.easeInOut(duration: reduceMotion ? 0.25 : 0.8).delay(reduceMotion ? 0.1 : 0.75)) { morph = 1 }
+        withAnimation(.easeOut(duration: reduceMotion ? 0.2 : 0.5).delay(reduceMotion ? 0.3 : 1.25)) { textShown = true }
+    }
+
+    private var loadingLine: some View {
+        VStack(spacing: 12) {
+            ProgressLine(progress: progress)
+                .frame(width: 120, height: 3)
+            Text("Загружаем вашу полку")
+                .font(.app(size: 13, weight: .medium))
+                .foregroundStyle(Color.bloomMuted)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Загружаем вашу полку")
+        .accessibilityValue("\(Int(progress * 100)) процентов")
     }
 
     /// Волна дышит, чуть плывёт и поворачивается, цвета медленно переливаются,
@@ -156,7 +181,7 @@ struct RootView: View {
 
     /// Заставка видна не меньше этого времени, чтобы не мигать. Раньше была фиксированная пауза 2,4 с
     /// после подготовки базы; теперь ждём только подготовку и это минимальное время.
-    private let minimumDuration: Double = 1.2
+    private let minimumDuration: Double = 2.0  // r21: шар с названием → волна с фразой
     /// Только для проверки в симуляторе: `-hold-splash` оставляет заставку на экране.
     private let holdsSplash = ProcessInfo.processInfo.arguments.contains("-hold-splash")
 

@@ -387,7 +387,6 @@ struct BrandDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var products: [Product]
     @State private var showsAdd = false
-    @State private var showsShipments = false
 
     private var brandProducts: [Product] {
         products
@@ -461,13 +460,6 @@ struct BrandDetailView: View {
                     .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
 
-                Button { showsShipments = true } label: {
-                    BloomRow(icon: "shippingbox", tint: .peach, title: "Получения и сотрудничества") { EmptyView() }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 4)
-                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                }
-                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, BloomInsets.tabBar)
@@ -476,9 +468,6 @@ struct BrandDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAdd) {
             NavigationStack { AddProductView(prefilledBrand: brand.name) }
-        }
-        .sheet(isPresented: $showsShipments) {
-            ShipmentsView()
         }
     }
 

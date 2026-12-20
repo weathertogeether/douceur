@@ -8,6 +8,7 @@ struct ProductContextMenu: ViewModifier {
     @State private var feedback = 0
     @State private var resetTarget: ProductState?
     @State private var askOpenAndMark = false
+    @State private var asksDiscard = false
 
     func body(content: Content) -> some View {
         content
@@ -64,6 +65,12 @@ struct ProductContextMenu: ViewModifier {
                     }
                 }
                 Divider()
+                if product.isOnShelf {
+                    // 20.12: «Выбросила» с полки — с вопросом и «Отменить».
+                    Button("Выбросила", systemImage: "trash.slash", role: .destructive) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDiscard = true }
+                    }
+                }
                 Button("Удалить", systemImage: "trash", role: .destructive) {
                     let context = modelContext
                     let target = product
@@ -78,6 +85,10 @@ struct ProductContextMenu: ViewModifier {
             .sensoryFeedback(.selection, trigger: feedback)
             .modifier(ResetOpeningQuestion(target: $resetTarget, product: product) { state in
                 product.changeStateWithUndo(to: state)
+                save()
+            })
+            .modifier(DiscardQuestion(isPresented: $asksDiscard, product: product) {
+                product.discardWithUndo()
                 save()
             })
             .alert("Открыть сегодня и отметить?", isPresented: $askOpenAndMark) {

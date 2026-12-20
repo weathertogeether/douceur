@@ -2,13 +2,12 @@ import SwiftUI
 import SwiftData
 
 /// Календарь (макет r10): месяц с метками и список выбранного дня.
-/// Метки: сиреневое кольцо — кончается срок средства, голубая точка — дедлайн бренда, лаймовая — «Использовала»,
+/// Метки: сиреневое кольцо — кончается срок средства, лаймовая точка — «Использовала»,
 /// маленький карандаш — есть заметка. Сегодня — тонкое кольцо, выбранный день — мягкая сиреневая заливка.
 struct CalendarView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \DayNote.createdAt, order: .reverse) private var notes: [DayNote]
-    @Query private var shipments: [BrandShipment]
     @Query private var products: [Product]
     @State private var selectedDate: Date
     @State private var displayedMonth: Date
@@ -19,8 +18,6 @@ struct CalendarView: View {
     @State private var noteToDelete: DayNote?
 
     private static let lilac = Color(hex: 0xA98BFF)
-    /// Дедлайны поставок брендов — свой цвет: голубой из плитки «Все средства».
-    private static let sky = Color(hex: 0x7FA2FF)
 
     init(initialDate: Date = .now) {
         var start = initialDate
@@ -44,9 +41,6 @@ struct CalendarView: View {
         products.filter { $0.wasUsed(on: date) }.sorted { $0.displayName < $1.displayName }
     }
     private func notes(on date: Date) -> [DayNote] { notes.filter { $0.day.isSameDay(as: date) } }
-    private func shipments(on date: Date) -> [BrandShipment] {
-        shipments.filter { $0.deadline?.isSameDay(as: date) == true }
-    }
 
     private var monthDays: [Date?] {
         var calendar = Calendar.current
@@ -176,7 +170,6 @@ struct CalendarView: View {
         let selected = date.isSameDay(as: selectedDate)
         let today = date.isSameDay(as: .now)
         let expires = !expiring(on: date).isEmpty
-        let deadline = !shipments(on: date).isEmpty
         let wasUsed = !used(on: date).isEmpty
         let hasNote = !notes(on: date).isEmpty
         return Button {
@@ -201,7 +194,6 @@ struct CalendarView: View {
                         }
                     }
                 HStack(spacing: 3) {
-                    if deadline { Circle().fill(Self.sky).frame(width: 6, height: 6) }
                     if wasUsed { Circle().fill(Color(hex: 0xB8DA2A)).frame(width: 6, height: 6) }
                     if hasNote {
                         Image(systemName: "pencil")
@@ -215,15 +207,14 @@ struct CalendarView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(dayAccessibility(date, expires: expires, deadline: deadline, used: wasUsed, note: hasNote))
+        .accessibilityLabel(dayAccessibility(date, expires: expires, used: wasUsed, note: hasNote))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func dayAccessibility(_ date: Date, expires: Bool, deadline: Bool, used: Bool, note: Bool) -> String {
+    private func dayAccessibility(_ date: Date, expires: Bool, used: Bool, note: Bool) -> String {
         var parts = [date.dayTitle]
         if date.isSameDay(as: .now) { parts.append("сегодня") }
         if expires { parts.append("кончается срок") }
-        if deadline { parts.append("дедлайн бренда") }
         if used { parts.append("использовали") }
         if note { parts.append("есть заметка") }
         return parts.joined(separator: ", ")
@@ -235,10 +226,6 @@ struct CalendarView: View {
             HStack(spacing: 5) {
                 Circle().strokeBorder(Self.lilac, lineWidth: 1.6).frame(width: 10, height: 10)
                 Text("срок")
-            }
-            HStack(spacing: 5) {
-                Circle().fill(Self.sky).frame(width: 7, height: 7)
-                Text("дедлайн")
             }
             HStack(spacing: 5) {
                 Circle().fill(Color(hex: 0xB8DA2A)).frame(width: 7, height: 7)
@@ -287,8 +274,7 @@ struct CalendarView: View {
         let exp = expiring(on: selectedDate)
         let use = used(on: selectedDate)
         let dayNotes = notes(on: selectedDate)
-        let ships = shipments(on: selectedDate)
-        if exp.isEmpty && use.isEmpty && dayNotes.isEmpty && ships.isEmpty {
+        if exp.isEmpty && use.isEmpty && dayNotes.isEmpty {
             emptyDay
         } else {
             VStack(alignment: .leading, spacing: 18) {
@@ -303,32 +289,6 @@ struct CalendarView: View {
                                         .padding(.horizontal, 10).frame(height: 26)
                                         .background(BloomTint.lavender.soft, in: Capsule())
                                 }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                if !ships.isEmpty {
-                    group("Дедлайны брендов") {
-                        ForEach(Array(ships.enumerated()), id: \.offset) { i, ship in
-                            if i > 0 { line }
-                            NavigationLink { ShipmentDetailView(shipment: ship) } label: {
-                                HStack(spacing: 12) {
-                                    SoftIcon(systemName: "shippingbox", tint: .blue, size: 44)
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text("Обзор для \(ship.brandName)").font(.app(size: 15, weight: .semibold))
-                                            .foregroundStyle(Color.bloomInk)
-                                        Text(ship.hasObligation ? "Сотрудничество" : "Подарок от бренда")
-                                            .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                                    }
-                                    Spacer(minLength: 8)
-                                    Text("дедлайн").font(.app(size: 13, weight: .medium))
-                                        .foregroundStyle(Color(hex: 0x3F67C9))
-                                        .padding(.horizontal, 10).frame(height: 26)
-                                        .background(BloomTint.blue.soft, in: Capsule())
-                                }
-                                .frame(minHeight: 64)
-                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                         }

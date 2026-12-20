@@ -150,7 +150,8 @@ extension Product {
             // Старые данные без сохранённого статуса: «Открыто» с прежней датой вскрытия.
             state = openingDate != nil ? .open : .closed
         }
-        remainingPercent = remainingBeforeFinish ?? 100
+        // Старые данные без сохранённого остатка — остаток не трогаем (не 100 %).
+        remainingPercent = remainingBeforeFinish ?? remainingPercent
         finishedAt = nil
         discardedAt = nil
         stateBeforeFinish = ""
@@ -193,12 +194,14 @@ extension Product {
         finishedAt = nil
         renewedAt = .now
         remainingPercent = 100
-        lastUsedAt = nil
+        // Сегодняшняя отметка «Использовала» остаётся (приёмка 20, R11): купила и сразу пользуется.
+        if let last = lastUsedAt, !Calendar.current.isDateInToday(last) { lastUsedAt = nil }
     }
 
     /// «Ещё одна такая»: отдельная закрытая карточка — всё то же, кроме дат.
+    /// У подарка копия — без привязки к получению (20.12): это другая баночка, не из той посылки.
     func spareCopy() -> Product {
-        let copy = duplicate()
+        let copy = duplicate(withShipment: false)
         copy.state = .closed
         copy.openingDate = nil
         copy.expiryDate = nil
@@ -399,7 +402,8 @@ enum Lifecycle {
         products.reduce(0) { sum, product in
             let history = product.packHistory
             if history.isEmpty { return sum + (product.state == .refill || product.state == .finished ? 1 : 0) }
-            return sum + history.filter { !$0.discarded }.count
+            // Упаковка меньше дня (ошибка или пробник) в «До дна» не идёт — как и в среднем сроке.
+            return sum + history.filter { !$0.discarded && $0.days >= 1 }.count
         }
     }
 

@@ -29,6 +29,7 @@ struct ProductDetailView: View {
     @State private var sectionDirection = 1
     @State private var swipeOffset: CGFloat = 0
     @State private var resetTarget: ProductState?
+    @State private var asksDiscard = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var priceText = ""
     @State private var volumeText = ""
@@ -181,6 +182,10 @@ struct ProductDetailView: View {
         .modifier(ResetOpeningQuestion(target: $resetTarget, product: product) { state in
             if !product.isOnShelf { product.finishedAt = nil }
             withAnimation(.snappy) { product.changeStateWithUndo(to: state) }
+        })
+        .modifier(DiscardQuestion(isPresented: $asksDiscard, product: product) {
+            withAnimation(.snappy) { product.discardWithUndo() }
+            try? modelContext.save()
         })
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Пока печатают, большая кнопка не нужна: она закрывала поле и «Готово» над клавиатурой.
@@ -466,6 +471,12 @@ struct ProductDetailView: View {
                 }
             } label: {
                 Label("Статус: \(product.state.title)", systemImage: product.state.systemImage)
+            }
+            // 20.12: выбросить с полки сразу, не через «Закончилось».
+            Button(role: .destructive) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDiscard = true }
+            } label: {
+                Label("Выбросила", systemImage: "trash.slash")
             }
             }
             Button {

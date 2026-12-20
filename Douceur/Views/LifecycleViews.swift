@@ -811,7 +811,21 @@ enum TapToDismissKeyboard {
     private static var installed = Set<ObjectIdentifier>()
     private static let delegate = Delegate()
 
+    private static var selectObserver: NSObjectProtocol?
+
     static func install() {
+        // Приёмка 20, R11-1: в цифровом поле (цена, объём) при фокусе выделяем всё —
+        // ввод заменяет прежнее значение, а не дописывается перед ним (было 1590 → «16901590»).
+        if selectObserver == nil {
+            selectObserver = NotificationCenter.default.addObserver(
+                forName: UITextField.textDidBeginEditingNotification, object: nil, queue: .main
+            ) { note in
+                guard let field = note.object as? UITextField,
+                      [.decimalPad, .numberPad].contains(field.keyboardType),
+                      field.text?.isEmpty == false else { return }
+                DispatchQueue.main.async { field.selectAll(nil) }
+            }
+        }
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             for window in scene.windows where !installed.contains(ObjectIdentifier(window)) {
                 let tap = UITapGestureRecognizer(target: delegate, action: #selector(Delegate.tapped(_:)))

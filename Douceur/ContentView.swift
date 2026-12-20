@@ -4,7 +4,6 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Product.createdAt) private var debugProducts: [Product]
-    @Query private var debugShipments: [BrandShipment]
     /// Только для проверки в симуляторе: -screen card|card-makeup|section|section-makeup|section-empty|expiry|add|add-makeup|
     /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night
     private let debugScreen: String? = {
@@ -166,8 +165,6 @@ extension ContentView {
             }
         case "notifications":
             NotificationsView()
-        case "add-shipment":
-            NavigationStack { AddShipmentView() }
         case "toast-demo":
             // Только для снимков: плашка «Отменить» поверх «Всех средств».
             NavigationStack { ProductListView(title: "Все средства", products: debugProducts.filter(\.isOnShelf)) }
@@ -178,10 +175,6 @@ extension ContentView {
                 }
         case "stats":
             NavigationStack { StatsView() }
-        case "shipment":
-            if let s = debugShipments.first(where: { $0.hasObligation }) ?? debugShipments.first {
-                NavigationStack { ShipmentDetailView(shipment: s) }
-            }
         case "pro":
             ProInfoView()
         case "mood-gallery":

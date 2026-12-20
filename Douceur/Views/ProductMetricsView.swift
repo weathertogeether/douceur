@@ -174,11 +174,7 @@ struct MetricSliderRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
-                Image(systemName: definition.symbol)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(definition.tint.ink.opacity(0.85))
-                    .frame(width: 32, height: 32)
-                    .background(definition.tint.soft, in: Circle())
+                R20IconCircle(systemName: definition.symbol, tint: definition.tint, size: 32, weight: .semibold)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(definition.title)

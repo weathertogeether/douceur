@@ -10,7 +10,6 @@ struct AddProductView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var brands: [Brand]
     @Query private var products: [Product]
-    @Query private var shipments: [BrandShipment]
     @Query private var customCategories: [CustomCategory]
 
     @State private var name = ""
@@ -31,7 +30,6 @@ struct AddProductView: View {
     @State private var needsReview = false
     @State private var isDisliked = false
     @State private var isTravel = false
-    @State private var selectedShipmentID: PersistentIdentifier?
     @State private var photoItem: PhotosPickerItem?
     @State private var showsCamera = false
     @State private var showsNoCamera = false
@@ -278,7 +276,7 @@ struct AddProductView: View {
         let zone = ZoneTint.background(group: currentSection.group, area: currentSection.area)
         return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(gridCategories) { item in
-                typeTile(title: item.title, icon: item.systemImage, background: zone,
+                typeTile(title: item.title, icon: item.systemImage, background: zone, zoneIcon: true,
                          isOn: customCategoryID.isEmpty && category == item) {
                     category = item
                     customCategoryID = ""
@@ -309,19 +307,26 @@ struct AddProductView: View {
         }
     }
 
-    private func typeTile(title: String, icon: String, background: Color, ink: Color = ZoneTint.ink, isOn: Bool,
+    private func typeTile(title: String, icon: String, background: Color, ink: Color = ZoneTint.ink, zoneIcon: Bool = false, isOn: Bool,
                           action: @escaping () -> Void) -> some View {
         Button {
             withAnimation(.snappy) { action() }
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
             VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(ink)
-                    .frame(width: 40, height: 40)
-                    .background(background, in: Circle())
-                    .accessibilityHidden(true)
+                Group {
+                    // r22: значки зоны — «сочнее», картинка тёмная (как r21); свои категории и «Другое» — как были.
+                    if zoneIcon {
+                        R20IconCircle(systemName: icon, tint: ZoneTint.tint(group: currentSection.group, area: currentSection.area), size: 40, lightJuicy: true)
+                    } else {
+                        Image(systemName: icon)
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(ink)
+                            .frame(width: 40, height: 40)
+                            .background(background, in: Circle())
+                    }
+                }
+                .accessibilityHidden(true)
                 // Две строки всегда: плитки одной высоты, длинные подписи не обрезаются.
                 Text(title)
                     .font(.app(size: 13, weight: isOn ? .semibold : .medium))
@@ -629,23 +634,8 @@ struct AddProductView: View {
             if let warning = Lifecycle.openingBeforePurchaseWarning(opening: openingDate, purchase: purchaseDate) {
                 SoftDateWarning(text: warning).padding(.bottom, 10)
             }
-            if isBrandGift {
-                Divider().overlay(Color.bloomLine)
-                HStack {
-                    Text("Получение").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Spacer()
-                    Picker("Получение", selection: $selectedShipmentID) {
-                        Text("Не выбрано").tag(PersistentIdentifier?.none)
-                        ForEach(shipments) { shipment in
-                            Text(shipment.brandName.isEmpty ? "Без названия" : shipment.brandName)
-                                .tag(PersistentIdentifier?.some(shipment.persistentModelID))
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .tint(Color.bloomInk)
-                }
-                .frame(minHeight: 54)
-            } else {
+            // 20.12: получения от брендов убраны из интерфейса — у подарка только источник «Подарок».
+            if !isBrandGift {
                 Divider().overlay(Color.bloomLine)
                 HStack(spacing: 10) {
                     Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -755,11 +745,19 @@ struct AddProductView: View {
     private var typeChip: some View {
         Button { goTo(step: 1) } label: {
             HStack(spacing: 12) {
-                Image(systemName: selectedIcon)
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(ZoneTint.ink)
-                    .frame(width: 40, height: 40)
-                    .background(selectedZoneColor, in: Circle())
+                Group {
+                    if customCategoryID.isEmpty {
+                        R20IconCircle(systemName: selectedIcon,
+                                      tint: ZoneTint.tint(group: category?.group ?? currentSection.group,
+                                                          area: category?.area ?? currentSection.area), size: 40, lightJuicy: true)
+                    } else {
+                        Image(systemName: selectedIcon)
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(ZoneTint.ink)
+                            .frame(width: 40, height: 40)
+                            .background(selectedZoneColor, in: Circle())
+                    }
+                }
                 // QA X15: длинный тип («Тональное средство · лицо») — в две строки, не обрезаем.
                 Text(selectedTypeTitle)
                     .font(.app(size: 17, weight: .semibold))
@@ -1209,9 +1207,6 @@ struct AddProductView: View {
         if isMakeupSelection {
             product.shade = shade.trimmingCharacters(in: .whitespacesAndNewlines)
             product.shadeHex = shadeHex
-        }
-        if let selectedShipmentID {
-            product.shipment = shipments.first { $0.persistentModelID == selectedShipmentID }
         }
         if !cleanedBrand.isEmpty {
             var brandsByKey = Dictionary(uniqueKeysWithValues: brands.map { ($0.key, $0) })

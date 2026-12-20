@@ -226,11 +226,29 @@ struct ShaderTile<Content: View>: View {
     var radius: CGFloat = 30
     var padding: CGFloat = 18
     var neon = false
+    /// r20: принудительно новая (true) или прежняя (false) плитка; nil — по правилу `R20.uses`.
+    var r20: Bool? = nil
     @ViewBuilder var content: () -> Content
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        if !(r20 ?? R20.uses(shader)) { oldBody(shape) } else {
+            // r20: цвета плиток основательницы, светлый ободок изнутри по краю, без цветных теней снаружи.
+            content()
+                .foregroundStyle(Color.bloomInk)
+                .environment(\.colorScheme, shader.r20LightText ? .dark : .light)
+                .padding(padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(R20TileBackground(style: shader))
+                .clipShape(shape)
+                .contentShape(shape)
+                .overlay(R20Rim(shape: shape))
+                .shadow(color: Color.bloomShadow.opacity(0.06), radius: 10, y: 5)
+        }
+    }
+
+    @ViewBuilder private func oldBody(_ shape: RoundedRectangle) -> some View {
         let dark = scheme == .dark
         content()
             .foregroundStyle(Color.bloomInk)
@@ -479,12 +497,8 @@ struct SoftIcon: View {
     var tint: BloomTint
     var size: CGFloat = 36
     var body: some View {
-        Image(systemName: systemName)
-            .font(.system(size: size * 0.44, weight: .medium))
-            // Значок тёмный на пастельном круге — без фиолетового и розового текста.
-            .foregroundStyle(Color(hex: 0x2A2530))
-            .frame(width: size, height: size)
-            .background(tint.soft, in: Circle())
+        // r20/r22: «сочнее» — см. R20Tiles.swift.
+        R20IconCircle(systemName: systemName, tint: tint, size: size)
             .accessibilityHidden(true)
     }
 }

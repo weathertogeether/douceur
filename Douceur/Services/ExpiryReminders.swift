@@ -109,7 +109,10 @@ final class ExpiryReminders {
 
     /// Снимает все наши напоминания и ставит заново ближайшие (не больше 60).
     func rescheduleAll(context: ModelContext) async {
-        let ours = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.idPrefix) }
+        // 20.12: получения от брендов убраны — их отложенные напоминания о дедлайнах снимаем тоже.
+        let ours = await center.pendingNotificationRequests().map(\.identifier).filter {
+            $0.hasPrefix(Self.idPrefix) || $0.hasPrefix("shipment") || $0.hasPrefix("deadline") || $0.hasPrefix("brand-")
+        }
         center.removePendingNotificationRequests(withIdentifiers: ours)
 
         guard ProAccess.isPro else { return }

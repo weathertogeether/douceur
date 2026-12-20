@@ -552,6 +552,66 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(price.waitForNonExistence(timeout: 3), "Крестик закрыл лист")
     }
 
+    // MARK: Сборка 21
+
+    /// 20.12: «Выбросила» у средства на полке — вопрос, «Отменить», потом «Вернуть на полку» в карточке.
+    @MainActor
+    func testDiscardFromShelfCardAsksAndReturns() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Energy Ampoule"])
+        let more = app.buttons["Ещё"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 30))
+        more.tap()
+        let discard = app.buttons["Выбросила"].firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        discard.tap()
+        let confirm = app.alerts.buttons["Выбросила"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Сначала вопрос")
+        confirm.tap()
+        XCTAssertTrue(app.buttons["Отменить"].waitForExistence(timeout: 5), "Плашка «Отменить»")
+        let back = app.buttons["Вернуть на полку"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "Из архива можно вернуть")
+        back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: 5))
+    }
+
+    /// Приёмка 20, R11-1: ввод в поле цены заменяет прежнюю цену, а не дописывается к ней.
+    @MainActor
+    func testPriceInputReplacesPreviousValue() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Lip Sleeping Mask", "-open-buy-again"])
+        let price = app.textFields["Цена новой упаковки"].firstMatch
+        XCTAssertTrue(price.waitForExistence(timeout: 30))
+        XCTAssertEqual(price.value as? String, "2390")
+        price.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        sleep(1)
+        price.typeText("1690")
+        XCTAssertEqual(price.value as? String, "1690", "Ввод заменил прежнюю цену")
+    }
+
+    /// 20.12: получений нет — календарь без дедлайнов, у подарка в создании нет выбора получения.
+    @MainActor
+    func testCalendarAndAddWithoutShipments() throws {
+        let app = launch(["-ui-testing", "-demo-data"])
+        let avatar = app.buttons["Профиль"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: 30))
+        avatar.tap()
+        let calendar = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Календарь'")).firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        calendar.tap()
+        XCTAssertTrue(app.staticTexts["заметка"].waitForExistence(timeout: 5), "Календарь открылся")
+        XCTAssertFalse(app.staticTexts["дедлайн"].exists, "Без дедлайнов брендов")
+        app.terminate()
+
+        let add = launch(["-ui-testing"])
+        openAddSerum(add)
+        add.buttons["Покупка"].firstMatch.tap()
+        let gift = add.buttons["Подарок"].firstMatch
+        XCTAssertTrue(gift.waitForExistence(timeout: 5))
+        gift.tap()
+        XCTAssertFalse(add.staticTexts["Получение"].waitForExistence(timeout: 2), "Нет выбора получения")
+        XCTAssertFalse(add.textFields["Цена"].exists)
+    }
+
     // MARK: QA run 9
 
     private let metricNames = ["Увлажнение", "Питание", "Комфорт"]

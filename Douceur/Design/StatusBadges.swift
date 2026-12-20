@@ -457,6 +457,23 @@ extension ProductMark {
 
 
 /// «Сделать снова невскрытым?» — перед сменой «Открыто → Новое» (QA run 9, B2).
+/// «Выбросила» у средства на полке (20.12, r22): сначала вопрос, после — «Отменить»;
+/// из архива можно «Вернуть на полку». В статистике — «выбросила», не «до дна».
+struct DiscardQuestion: ViewModifier {
+    @Binding var isPresented: Bool
+    let product: Product
+    var onConfirm: () -> Void
+
+    func body(content: Content) -> some View {
+        content.alert("Выбросить «\(Lifecycle.short(product.displayName))»?", isPresented: $isPresented) {
+            Button("Выбросила", role: .destructive) { onConfirm() }
+            Button("Не сейчас", role: .cancel) {}
+        } message: {
+            Text("Средство уйдёт в архив и не засчитается как «до дна».")
+        }
+    }
+}
+
 struct ResetOpeningQuestion: ViewModifier {
     @Binding var target: ProductState?
     let product: Product

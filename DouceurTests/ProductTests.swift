@@ -894,4 +894,66 @@ final class ProductTests: XCTestCase {
         p.markFinished()
         XCTAssertEqual(p.averagePackDays, average, "Упаковка меньше дня не учитывается")
     }
+
+    // MARK: Сборка 21
+
+    /// 20.12: «Выбросила» с полки — «выбросила», не «до дна»; «Вернуть на полку» возвращает как было.
+    func testDiscardFromShelfAndReturn() {
+        let p = Product(name: "Old Cream")
+        let opened = Calendar.current.date(byAdding: .day, value: -90, to: .now)!
+        p.state = .open; p.openingDate = opened; p.remainingPercent = 40
+        p.markDiscarded()
+        XCTAssertEqual(p.state, .archived)
+        XCTAssertTrue(p.wasDiscarded)
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 0)
+        XCTAssertEqual(p.packHistory.first?.discarded, true)
+        p.returnToShelf()
+        XCTAssertEqual(p.state, .open)
+        XCTAssertEqual(p.openingDate, opened)
+        XCTAssertEqual(p.remainingPercent, 40)
+        XCTAssertTrue(p.packHistory.isEmpty)
+    }
+
+    /// 20.12: «Ещё одна такая» у подарка — без привязки к получению, и копия не вставляется в базу сама.
+    @MainActor
+    func testSpareCopyOfGiftHasNoShipment() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let shipment = BrandShipment(brandName: "celimax")
+        let gift = Product(name: "PR Essence")
+        gift.isBrandGift = true
+        context.insert(shipment); context.insert(gift)
+        gift.shipment = shipment
+        try context.save()
+        let copy = gift.spareCopy()
+        XCTAssertNil(copy.shipment)
+        XCTAssertTrue(copy.isBrandGift)
+        try context.save()
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Product>()).count, 1, "Копия не вставилась сама")
+        XCTAssertEqual(shipment.products.count, 1)
+    }
+
+    /// Приёмка 20: «меньше дня» не идёт в «До дна»; сегодняшняя отметка остаётся после «Купила снова»;
+    /// «Вернуть на полку» без сохранённого остатка не ставит 100 %.
+    func testShortPackNotCountedAndUsageKeptAfterBuyAgain() {
+        let p = Product(name: "Sample")
+        p.state = .open
+        p.openingDate = .now
+        p.markUsed()
+        p.markFinished()
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 0, "Упаковка меньше дня — не «до дна»")
+        p.buyAgain(purchaseDate: .now, expiry: nil)
+        XCTAssertNotNil(p.lastUsedAt, "Сегодняшняя отметка осталась")
+
+        let old = Product(name: "Old")
+        old.openingDate = Calendar.current.date(byAdding: .day, value: -30, to: .now)
+        old.state = .refill
+        old.remainingPercent = 35
+        old.finishedAt = .now
+        old.returnToShelf()
+        XCTAssertEqual(old.remainingPercent, 35)
+    }
 }
