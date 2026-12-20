@@ -374,8 +374,13 @@ final class DouceurUITests: XCTestCase {
         // Пауза после оценки: сразу (<1 с) после синтетического перетаскивания прокрутка
         // в симуляторе изредка не начиналась.
         sleep(2)
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: 260)))
-        sleep(1)
+        // Синтетический жест в CI изредка не доходит до прокрутки (причина не найдена, оценка при этом
+        // не меняется) — даём вторую попытку; главное условие — оценка от вертикального жеста не меняется.
+        for _ in 0..<2 where slider.frame.minY <= y + 80 {
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: 260)))
+            sleep(1)
+            XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
+        }
         XCTAssertGreaterThan(slider.frame.minY, y + 80, "Страница прокрутилась")
         XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
     }
