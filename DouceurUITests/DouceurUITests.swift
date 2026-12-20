@@ -495,16 +495,41 @@ final class DouceurUITests: XCTestCase {
         XCTAssertEqual(element.value as? String, "3 из 5", "Нажатие на 3-ю ставит 3")
         tapStar(3)
         XCTAssertEqual(element.value as? String, "3 из 5", "Повторное нажатие не сбрасывает")
-        let reset = app.buttons["Сбросить оценку"].firstMatch
+        let reset = app.buttons["Сбросить общую оценку"].firstMatch
         XCTAssertTrue(reset.waitForExistence(timeout: 3))
         reset.tap()
         XCTAssertEqual(element.value as? String, "нет")
-        XCTAssertTrue(app.buttons["Сбросить оценку"].waitForNonExistence(timeout: 3), "Кнопки нет, когда оценки нет")
+        XCTAssertTrue(app.buttons["Сбросить общую оценку"].waitForNonExistence(timeout: 3), "Кнопки нет, когда оценки нет")
         let undo = app.buttons["Отменить"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         undo.tap()
         sleep(1)
         XCTAssertEqual(element.value as? String, "3 из 5", "«Отменить» вернул оценку")
+    }
+
+    /// QA run 10, B5 и неудобство: «Купила снова» с главной — «Готово» над ценой, касание мимо, крестик.
+    @MainActor
+    func testBuyAgainFromHomeKeyboardAndClose() throws {
+        let app = launch(["-ui-testing", "-demo-data"])
+        let row = app.buttons["Купила снова: Cicaplast Baume B5"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        var swipes = 0
+        while !row.isHittable && swipes < 8 { app.swipeUp(velocity: .slow); swipes += 1 }
+        row.tap()
+        let price = app.textFields["Цена новой упаковки"]
+        XCTAssertTrue(price.waitForExistence(timeout: 5))
+        price.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        let done = app.buttons["Готово"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 3), "«Готово» над цифровой клавиатурой")
+        done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3))
+        price.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        app.staticTexts["Дата покупки"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3), "Касание мимо закрыло клавиатуру")
+        app.buttons["Закрыть"].firstMatch.tap()
+        XCTAssertTrue(price.waitForNonExistence(timeout: 3), "Крестик закрыл лист")
     }
 
     // MARK: QA run 9

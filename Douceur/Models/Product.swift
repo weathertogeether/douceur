@@ -94,6 +94,8 @@ final class Product {
     var openingDateBeforeReset: Date? = nil
     /// «Вернуть на полку» (20.12): статус и остаток до «Закончилось»/«Выбросила»/«Архив».
     var stateBeforeFinish: String = ""
+    /// Когда выбросила (nil — не выбрасывала): подписи архивной карточки (QA run 10, B8).
+    var discardedAt: Date? = nil
     var remainingBeforeFinish: Int? = nil
     var openingResetAt: Date? = nil
     var stateBeforeUsageOpen: String = ""
@@ -225,7 +227,9 @@ final class Product {
         openingDate != nil && (newState == .closed || newState == .awaitingTesting)
     }
 
-    func duplicate() -> Product {
+    /// `withShipment: false` — копия не связана ни с чем в базе и поэтому не вставляется в неё сама
+    /// (QA run 10, B1: связь с получением сразу вставляла копию, и удалённый подарок оставался).
+    func duplicate(withShipment: Bool = true) -> Product {
         let copy = Product(name: name, brand: brand)
         copy.category = category
         copy.hasCategory = hasCategory
@@ -253,7 +257,7 @@ final class Product {
         copy.reminderLeadDays = reminderLeadDays
         copy.reminderHour = reminderHour
         copy.quantity = quantity
-        copy.shipment = shipment
+        if withShipment { copy.shipment = shipment }
         copy.remainingPercent = remainingPercent
         copy.volumeValue = volumeValue
         copy.volumeUnit = volumeUnit

@@ -831,4 +831,67 @@ final class ProductTests: XCTestCase {
         defaults.set("light", forKey: AppAppearance.key)
         XCTAssertEqual(AppAppearance.current.interfaceStyle, .light)
     }
+
+    // MARK: QA run 10 — «Закончилось»
+
+    /// B1: подарок, привязанный к получению, удаляется; «Отменить» возвращает его вместе со связью.
+    @MainActor
+    func testDeletingGiftWithShipmentAndUndo() throws {
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let shipment = BrandShipment(brandName: "celimax")
+        let gift = Product(name: "QA PR Essence")
+        gift.isBrandGift = true
+        context.insert(shipment); context.insert(gift)
+        gift.shipment = shipment
+        try context.save()
+        let uid = gift.uid
+
+        let pending = Lifecycle.delete(gift, context: context)
+        try context.save()
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Product>()).count, 0, "Средства нет")
+        XCTAssertTrue(shipment.products.isEmpty)
+
+        pending.undo()
+        let back = try context.fetch(FetchDescriptor<Product>())
+        XCTAssertEqual(back.count, 1)
+        XCTAssertEqual(back.first?.uid, uid)
+        XCTAssertTrue(back.first?.shipment === shipment, "Связь с получением вернулась")
+    }
+
+    /// B2, B7: «Закончилось» → «Выбросила» — это «выбросила»: «до дна» не растёт, дата окончания прежняя.
+    func testDiscardAfterFinishCountsAsDiscarded() {
+        let p = Product(name: "QA PAO Serum")
+        p.openingDate = Calendar.current.date(byAdding: .day, value: -100, to: .now)
+        p.state = .open
+        let finished = Calendar.current.date(byAdding: .day, value: -20, to: .now)!
+        p.markFinished(at: finished)
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 1)
+        p.markDiscarded()
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 0, "«До дна» −1")
+        XCTAssertEqual(p.packHistory.first?.discarded, true, "В «Упаковках» — выбросила")
+        XCTAssertEqual(p.finishedAt, finished, "Дата окончания не перезаписана")
+        XCTAssertTrue(p.wasDiscarded)
+        XCTAssertNil(p.averagePackDays)
+    }
+
+    /// B4: «Купила снова» у подарка снимает «Подарок»; B6: упаковка меньше дня не тянет средний срок.
+    func testBuyAgainClearsGiftAndShortPackIgnored() {
+        let p = Product(name: "Gift")
+        p.isBrandGift = true
+        p.state = .open
+        p.openingDate = Calendar.current.date(byAdding: .day, value: -60, to: .now)
+        p.purchaseDate = p.openingDate
+        p.markFinished()
+        p.buyAgain(purchaseDate: .now, expiry: nil)
+        XCTAssertFalse(p.isBrandGift)
+        let average = p.averagePackDays
+        XCTAssertNotNil(average)
+        // Вторая упаковка закончилась в тот же день.
+        p.markFinished()
+        XCTAssertEqual(p.averagePackDays, average, "Упаковка меньше дня не учитывается")
+    }
 }

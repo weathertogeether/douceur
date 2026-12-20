@@ -347,7 +347,7 @@ struct ShelfUrgencyBadge: View {
         } else if let nearest, nearest <= 30 {
             ExpiryChip(tone: ExpiryTone(days: nearest),
                        text: nearest == 0 ? "срок сегодня" : (compact ? "срок · \(nearest) дн" : "ближайший срок · \(nearest) дн"))
-                .accessibilityLabel("Ближайший срок через \(nearest) \(BloomFormat.days(nearest))")
+                .accessibilityLabel(nearest == 0 ? "Ближайший срок сегодня" : "Ближайший срок через \(nearest) \(BloomFormat.days(nearest))")
         }
     }
 }
@@ -730,7 +730,7 @@ struct ShelfSectionView: View {
             // Один лист «Изменить»: название, значок, «Сохранить» и «Удалить категорию» (подтверждение внутри листа).
             SubcategoryEditorSheet(mode: .edit(custom), onDelete: { category in
                 if filter == .custom(category.id) { filter = .all }
-                CustomTaxonomy.delete(category: category, products: products, context: modelContext)
+                CustomTaxonomy.deleteWithUndo(category: category, products: products, context: modelContext)
             })
         }
         .confirmationDialog(
@@ -741,7 +741,7 @@ struct ShelfSectionView: View {
             Button("Удалить категорию", role: .destructive) {
                 if let category = categoryToDelete {
                     if filter == .custom(category.id) { filter = .all }
-                    CustomTaxonomy.delete(category: category, products: products, context: modelContext)
+                    CustomTaxonomy.deleteWithUndo(category: category, products: products, context: modelContext)
                 }
                 categoryToDelete = nil
             }

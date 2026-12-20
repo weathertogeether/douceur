@@ -91,7 +91,7 @@ struct ProductMetricsView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Сбросить оценку")
+                    .accessibilityLabel("Сбросить общую оценку")
                     .transition(.opacity)
                 }
             }

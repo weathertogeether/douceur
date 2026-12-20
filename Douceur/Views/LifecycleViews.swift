@@ -156,7 +156,7 @@ struct BuyAgainSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            BloomSheetHeader(title: "Купила снова", doneTitle: "На полку") { confirm() }
+            BloomSheetHeader(title: "Купила снова", doneTitle: "На полку", onCancel: { dismiss() }) { confirm() }
 
             HStack(spacing: 12) {
                 ProductThumb(product: product, size: CGSize(width: 44, height: 44), radius: 14)
@@ -201,8 +201,8 @@ struct BuyAgainSheet: View {
                     }
                 }
                 .frame(minHeight: 54)
-                // У подарка от бренда цены нет — как и в карточке.
-                if !product.isBrandGift {
+                // QA run 10, B4: новую упаковку купила сама — цена есть и у бывшего подарка.
+                do {
                     Rectangle().fill(Color.bloomLine).frame(height: 1)
                     HStack(spacing: 10) {
                         Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -234,23 +234,33 @@ struct BuyAgainSheet: View {
             .padding(.horizontal, 16)
             .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
-            Text("Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится.")
+            Text(product.isBrandGift
+                 ? "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется."
+                 : "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится.")
                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                 .padding(.horizontal, 4)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
+        // Касание мимо поля закрывает клавиатуру: у поля и кнопок свои жесты, они важнее.
+        .contentShape(Rectangle())
+        .onTapGesture { priceFocused = false }
         .background(BloomBackground())
-        .presentationDetents([product.isBrandGift ? .medium : .height(500)])
-        // У цифровой клавиатуры цены нет клавиши ввода — «Готово» над ней (QA run 8, B3).
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                if priceFocused {
+        .presentationDetents([.height(520)])
+        // У цифровой клавиатуры цены нет клавиши ввода — «Готово» над ней. Своя полоса, а не `.toolbar(.keyboard)`:
+        // тот не появлялся, когда лист открыт с главной без NavigationStack (QA run 10, B5).
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if priceFocused {
+                HStack {
                     Spacer()
                     Button { priceFocused = false } label: {
                         Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 16).frame(minHeight: 44)
                     }
+                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 8)
+                .background(Color.bloomCard)
             }
         }
         .presentationCornerRadius(32)
@@ -276,11 +286,10 @@ struct BuyAgainSheet: View {
         }
         withAnimation(.snappy) { product.buyAgain(purchaseDate: purchaseDate, expiry: expiry) }
         // Прежняя упаковка уже записана в историю со своей ценой; новая — с ценой из листа.
-        if !product.isBrandGift {
-            product.price = ProductDetailView.number(priceText)
-            if product.price != nil {
-                product.currencyCode = currency
-            }
+        // «Подарок» снят в `buyAgain`: эту упаковку купила сама.
+        product.price = ProductDetailView.number(priceText)
+        if product.price != nil {
+            product.currencyCode = currency
         }
         try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)

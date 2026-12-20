@@ -197,17 +197,21 @@ struct HeartBadge: View {
 struct PhasePill: View {
     let phase: ShelfPhase
     var compact = false
+    /// Выброшенное в архиве — «Выбросила» вместо «Закончилось» (QA run 10, B8).
+    var discarded = false
+    private var title: String { discarded && phase == .finished ? "Выбросила" : phase.title }
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: phase.icon).font(.system(size: compact ? 9 : 10, weight: .bold)).accessibilityHidden(true)
-            Text(phase.title).font(.app(size: compact ? 11 : 12, weight: .semibold))
+            Image(systemName: discarded && phase == .finished ? "trash" : phase.icon)
+                .font(.system(size: compact ? 9 : 10, weight: .bold)).accessibilityHidden(true)
+            Text(title).font(.app(size: compact ? 11 : 12, weight: .semibold))
         }
         .foregroundStyle(phase.palette.ink)
         .padding(.horizontal, compact ? 7 : 8)
         .frame(height: compact ? 20 : 22)
         .background(phase.palette.soft, in: Capsule())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Статус: \(phase.title)")
+        .accessibilityLabel("Статус: \(title)")
     }
 }
 
@@ -220,7 +224,7 @@ struct GridMarksOverlayA: View {
         ZStack {
             // Решение r14: на плитке только «Новое» и «Закончилось», «Открыто» — обычное состояние, его не показываем.
             if ShelfPhase(product) != .open {
-                PhasePill(phase: ShelfPhase(product), compact: true)
+                PhasePill(phase: ShelfPhase(product), compact: true, discarded: product.wasDiscarded)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             if product.isFavorite {

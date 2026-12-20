@@ -544,6 +544,8 @@ struct ProductDetailView: View {
                         // QA X12: удаление фото — с плашкой «Отменить».
                         let saved = product.photoData
                         product.photoData = nil
+                        // QA run 10, B3: сохраняем сразу — иначе при закрытии приложения фото возвращалось.
+                        try? modelContext.save()
                         renderShareImage()
                         UndoCenter.shared.offer("Фото удалено") {
                             product.photoData = saved
@@ -714,6 +716,11 @@ struct ProductDetailView: View {
 
     private var lifecycleSubtitle: String {
         var parts: [String] = []
+        // Выброшенное — «Выбросила», без обещания «вернётся с новыми датами» (QA run 10, B8).
+        if product.wasDiscarded {
+            parts.append("Выбросила \(BloomFormat.dayMonth(product.discardedAt ?? product.finishedAt ?? .now))")
+            return parts.joined(separator: " · ")
+        }
         if let finished = product.finishedAt { parts.append("Закончилось \(BloomFormat.dayMonth(finished))") }
         if product.state == .refill {
             if let left = product.daysUntilAutoArchive {
@@ -899,7 +906,7 @@ struct ProductDetailView: View {
                         divider
                         packRow(number: pack.number,
                                 dates: "\(BloomFormat.dayMonthShort(pack.start)) — \(BloomFormat.dayMonthShort(pack.end))",
-                                note: pack.discarded ? "выбросила" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))",
+                                note: pack.discarded ? "выбросила" : (pack.days < 1 ? "меньше дня" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))"),
                                 price: pack.priceText)
                     }
                     if let average = product.averagePackDays {

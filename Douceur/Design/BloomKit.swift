@@ -17,6 +17,8 @@ struct BloomSheetHeader: View {
     var title: String
     var doneTitle = "Готово"
     var doneDisabled = false
+    /// Крестик «Закрыть» слева от кнопки (QA run 10: из листа выходили только свайпом).
+    var onCancel: (() -> Void)? = nil
     var onDone: () -> Void
 
     var body: some View {
@@ -28,6 +30,18 @@ struct BloomSheetHeader: View {
                 .minimumScaleFactor(0.8)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
+            if let onCancel {
+                Button(action: onCancel) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color.bloomInk)
+                        .frame(width: 40, height: 40)
+                        .background(Color.bloomCanvas, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Закрыть")
+            }
             Button(action: onDone) {
                 Text(doneTitle)
                     .font(.app(size: 15, weight: .semibold))

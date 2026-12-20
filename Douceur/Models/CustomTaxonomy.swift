@@ -76,6 +76,32 @@ enum CustomTaxonomy {
         try? context.save()
     }
 
+    /// Удалить свою категорию с плашкой «Отменить» (QA run 10): «Отменить» возвращает категорию
+    /// с тем же id, названием и значком, а средства — обратно в неё.
+    @MainActor
+    static func deleteWithUndo(category: CustomCategory, products: [Product], context: ModelContext) {
+        struct Moved { let product: Product; let category: ProductCategory; let hasCategory: Bool; let otherKey: String }
+        let moved = products.filter { $0.customCategoryID == category.id }
+            .map { Moved(product: $0, category: $0.category, hasCategory: $0.hasCategory, otherKey: $0.otherSectionKey) }
+        let id = category.id, title = category.title, section = category.sectionKey
+        let symbol = category.symbol, created = category.createdAt
+        delete(category: category, products: products, context: context)
+        UndoCenter.shared.offer("Категория «\(title)» удалена") {
+            let restored = CustomCategory(title: title, sectionKey: section)
+            restored.id = id
+            restored.symbol = symbol
+            restored.createdAt = created
+            context.insert(restored)
+            for m in moved where m.product.modelContext != nil {
+                m.product.customCategoryID = id
+                m.product.category = m.category
+                m.product.hasCategory = m.hasCategory
+                m.product.otherSectionKey = m.otherKey
+            }
+            try? context.save()
+        }
+    }
+
     static func delete(category: CustomCategory, products: [Product], context: ModelContext) {
         // Средства своей категории остаются в родительском разделе (как «Другое» этого раздела).
         for product in products where product.customCategoryID == category.id {

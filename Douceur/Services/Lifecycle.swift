@@ -67,14 +67,22 @@ extension Product {
 
     /// Сколько в среднем хватает упаковки (только допользованные), nil — ещё не было.
     var averagePackDays: Int? {
-        let finished = packHistory.filter { !$0.discarded }
+        // Упаковка, которой хватило меньше дня (ошибка или пробник), средний срок не тянет (QA run 10, B6).
+        let finished = packHistory.filter { !$0.discarded && $0.days >= 1 }
         guard !finished.isEmpty else { return nil }
         return finished.map(\.days).reduce(0, +) / finished.count
     }
 
     private func closeCurrentPack(discarded: Bool, at date: Date) {
         var history = packHistory
-        guard !history.contains(where: { $0.number == packCount }) else { return }
+        if let i = history.firstIndex(where: { $0.number == packCount }) {
+            // «Закончилось» → «Выбросила»: упаковка уже записана — помечаем выброшенной (QA run 10, B2).
+            if discarded, !history[i].discarded {
+                history[i].discarded = true
+                packHistory = history
+            }
+            return
+        }
         // Цена, валюта и дата покупки уходят в историю вместе с упаковкой.
         history.append(PackRecord(number: packCount, start: currentPackStart, end: date, discarded: discarded,
                                   price: price, currencyCode: currencyCode.isEmpty ? nil : currencyCode,
@@ -116,6 +124,13 @@ extension Product {
         remainingBeforeFinish = remainingPercent
     }
 
+    /// Выбросила (а не допользовала): по дате или по последней записи упаковки.
+    var wasDiscarded: Bool {
+        guard !isOnShelf else { return false }
+        if discardedAt != nil { return true }
+        return packHistory.first(where: { $0.number == packCount })?.discarded == true
+    }
+
     /// «Вернуть на полку» доступно у закончившегося, выброшенного и архивного.
     var canReturnToShelf: Bool { !isOnShelf && !state.isActive }
 
@@ -137,6 +152,7 @@ extension Product {
         }
         remainingPercent = remainingBeforeFinish ?? 100
         finishedAt = nil
+        discardedAt = nil
         stateBeforeFinish = ""
         remainingBeforeFinish = nil
     }
@@ -155,7 +171,9 @@ extension Product {
         rememberShelfState()
         closeCurrentPack(discarded: true, at: date)
         state = .archived
-        finishedAt = date
+        // Уже закончилось раньше — дату окончания не перезаписываем (QA run 10, B7).
+        if finishedAt == nil { finishedAt = date }
+        discardedAt = date
     }
 
     /// «Купила снова»: та же карточка (название, бренд, оттенок, фото, оценки, любимое, отметки),
@@ -165,6 +183,9 @@ extension Product {
             closeCurrentPack(discarded: false, at: finishedAt ?? .now)
         }
         packCount += 1
+        // Подарок закончился, а новую упаковку купила сама (QA run 10, B4).
+        isBrandGift = false
+        discardedAt = nil
         state = .closed
         openingDate = nil
         purchaseDate = date
@@ -426,7 +447,7 @@ final class UndoCenter: ObservableObject {
         hideTask = Task { [weak self] in
             // `-toast-hold` — только для снимков: плашка не уходит сама.
             let hold = ProcessInfo.processInfo.arguments.contains("-toast-hold")
-            try? await Task.sleep(for: .seconds(hold ? 600 : 5))
+            try? await Task.sleep(for: .seconds(hold ? 600 : 8))
             guard !Task.isCancelled, let self else { return }
             withAnimation(.snappy) { self.item = nil }
             let after = self.onExpire
@@ -449,12 +470,19 @@ final class UndoCenter: ObservableObject {
 extension Product {
     private struct LifecycleSnapshot {
         var state: ProductState, finishedAt: Date?, remaining: Int, history: Data?
+        var discardedAt: Date? = nil, stateBeforeFinish = "", remainingBeforeFinish: Int? = nil
+    }
+
+    private var lifecycleSnapshot: LifecycleSnapshot {
+        LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData,
+                          discardedAt: discardedAt, stateBeforeFinish: stateBeforeFinish,
+                          remainingBeforeFinish: remainingBeforeFinish)
     }
 
     /// «Закончилось» с возможностью отменить.
     @MainActor
     func finishWithUndo(onKept: (() -> Void)? = nil) {
-        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        let snap = lifecycleSnapshot
         markFinished()
         Haptics.success()
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в «Пора обновить»",
@@ -465,7 +493,7 @@ extension Product {
     /// «Статус → Архив»: в архив без записи упаковки (это не «выбросила» и не «допользовала»).
     @MainActor
     func archiveWithUndo() {
-        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        let snap = lifecycleSnapshot
         if isOnShelf { stateBeforeFinish = state.rawValue; remainingBeforeFinish = remainingPercent }
         state = .archived
         finishedAt = .now
@@ -475,7 +503,7 @@ extension Product {
     /// «Выбросила» с возможностью отменить.
     @MainActor
     func discardWithUndo() {
-        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
+        let snap = lifecycleSnapshot
         markDiscarded()
         Haptics.success()
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» — в архиве") { [weak self] in self?.restore(snap) }
@@ -484,17 +512,13 @@ extension Product {
     /// «Вернуть на полку» с плашкой «Отменить».
     @MainActor
     func returnToShelfWithUndo() {
-        let snap = LifecycleSnapshot(state: state, finishedAt: finishedAt, remaining: remainingPercent, history: packHistoryData)
-        let before = stateBeforeFinish, remaining = remainingBeforeFinish
+        let snap = lifecycleSnapshot
         returnToShelf()
         try? modelContext?.save()
         Haptics.success()
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова на полке") { [weak self] in
             guard let self else { return }
             self.restore(snap)
-            self.stateBeforeFinish = before
-            self.remainingBeforeFinish = remaining
-            try? self.modelContext?.save()
         }
     }
 
@@ -503,6 +527,9 @@ extension Product {
         finishedAt = snap.finishedAt
         remainingPercent = snap.remaining
         packHistoryData = snap.history
+        discardedAt = snap.discardedAt
+        stateBeforeFinish = snap.stateBeforeFinish
+        remainingBeforeFinish = snap.remainingBeforeFinish
         try? modelContext?.save()
     }
 }
@@ -514,10 +541,14 @@ extension Product {
 @MainActor
 struct PendingDeletion {
     fileprivate let context: ModelContext
+    /// Снимок вне базы: ни одной связи с объектами контекста, пока не нажали «Отменить».
     fileprivate let copy: Product
+    /// Связь с получением возвращаем только после вставки копии.
+    fileprivate let shipment: BrandShipment?
 
     func undo() {
         context.insert(copy)
+        if let shipment, shipment.modelContext != nil, !shipment.isDeleted { copy.shipment = shipment }
         try? context.save()
     }
 }
@@ -525,7 +556,7 @@ struct PendingDeletion {
 extension Product {
     /// Точная копия для отмены удаления: `duplicate()` плюс то, что у копии обычно новое.
     func restorableCopy() -> Product {
-        let copy = duplicate()
+        let copy = duplicate(withShipment: false)
         copy.uid = uid
         copy.brandKey = brandKey
         copy.attitude = attitude
@@ -539,6 +570,13 @@ extension Product {
         copy.packCount = packCount
         copy.packHistoryData = packHistoryData
         copy.stateBeforeTesting = stateBeforeTesting
+        copy.stateBeforeFinish = stateBeforeFinish
+        copy.discardedAt = discardedAt
+        copy.remainingBeforeFinish = remainingBeforeFinish
+        copy.openingDateBeforeReset = openingDateBeforeReset
+        copy.openingResetAt = openingResetAt
+        copy.openedByUsageDay = openedByUsageDay
+        copy.stateBeforeUsageOpen = stateBeforeUsageOpen
         return copy
     }
 }
@@ -548,9 +586,10 @@ extension Lifecycle {
     @MainActor @discardableResult
     static func delete(_ product: Product, context: ModelContext) -> PendingDeletion {
         let copy = product.restorableCopy()
+        let shipment = product.shipment
         context.delete(product)
         try? context.save()
-        return PendingDeletion(context: context, copy: copy)
+        return PendingDeletion(context: context, copy: copy, shipment: shipment)
     }
 
     /// Удаление с плашкой «Отменить» на 5 секунд вместо «Вы уверены?».
