@@ -499,7 +499,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(reset.waitForExistence(timeout: 3))
         reset.tap()
         XCTAssertEqual(element.value as? String, "нет")
-        XCTAssertFalse(app.buttons["Сбросить оценку"].exists, "Кнопки нет, когда оценки нет")
+        XCTAssertTrue(app.buttons["Сбросить оценку"].waitForNonExistence(timeout: 3), "Кнопки нет, когда оценки нет")
         let undo = app.buttons["Отменить"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         undo.tap()
