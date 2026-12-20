@@ -11,7 +11,12 @@ struct DouceurApp: App {
     init() {
         let navFont = AppFont.uiFont(family: AppFont.titleFamily, size: 34, weight: .bold)
         let inline = AppFont.uiFont(family: AppFont.titleFamily, size: 17, weight: .bold)
-        let ink = UIColor(red: 0.10, green: 0.09, blue: 0.13, alpha: 1)
+        // QA run 9, B6: заголовки листов — по теме (в тёмной светлые, как bloomInk).
+        let ink = UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(hex: 0xF4F0FA)
+                : UIColor(red: 0.10, green: 0.09, blue: 0.13, alpha: 1)
+        }
         let nav = UINavigationBarAppearance()
         nav.configureWithTransparentBackground()
         nav.largeTitleTextAttributes = [.font: navFont, .foregroundColor: ink]

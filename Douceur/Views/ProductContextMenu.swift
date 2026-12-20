@@ -6,6 +6,8 @@ struct ProductContextMenu: ViewModifier {
     @Bindable var product: Product
     @Environment(\.modelContext) private var modelContext
     @State private var feedback = 0
+    @State private var resetTarget: ProductState?
+    @State private var askOpenAndMark = false
 
     func body(content: Content) -> some View {
         content
@@ -46,7 +48,12 @@ struct ProductContextMenu: ViewModifier {
                     } else {
                         Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Использовала сегодня",
                                systemImage: "checkmark.circle") {
-                            product.markUsedWithUndo()
+                            // QA run 9, B10: у «Нового» — тот же вопрос, что на главной и в карточке.
+                            if product.usageWillOpen {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { askOpenAndMark = true }
+                            } else {
+                                product.markUsedWithUndo()
+                            }
                         }
                     }
                 }
@@ -63,12 +70,28 @@ struct ProductContextMenu: ViewModifier {
                 ProductMenuPreview(product: product)
             }
             .sensoryFeedback(.selection, trigger: feedback)
+            .modifier(ResetOpeningQuestion(target: $resetTarget, product: product) { state in
+                product.changeStateWithUndo(to: state)
+                save()
+            })
+            .alert("Открыть сегодня и отметить?", isPresented: $askOpenAndMark) {
+                Button("Открыть и отметить") { product.markUsedWithUndo(); feedback += 1 }
+                Button("Не сейчас", role: .cancel) {}
+            } message: {
+                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
+            }
     }
 
     private func setPhase(_ phase: ShelfPhase) {
         guard ShelfPhase(product) != phase else { return }
         switch phase {
-        case .new: product.changeState(to: .closed)
+        case .new:
+            // Меню закрывается с анимацией — вопрос после неё.
+            if product.stateChangeDropsOpening(.closed) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { resetTarget = .closed }
+                return
+            }
+            product.changeState(to: .closed)
         case .open: product.changeState(to: .open)
         case .finished: product.finishWithUndo()
         }

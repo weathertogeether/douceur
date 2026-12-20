@@ -17,16 +17,16 @@ struct MarkPalette {
     var soft: Color
     var ink: Color
 
-    static let mint = MarkPalette(soft: Color(hex: 0xE3F6EA), ink: Color(hex: 0x2F8A55))
-    static let peach = MarkPalette(soft: Color(hex: 0xFFE9E2), ink: Color(hex: 0xD0573F))
-    static let grey = MarkPalette(soft: Color(hex: 0xEEEDF2), ink: Color(hex: 0x6E6A78))
-    static let rose = MarkPalette(soft: Color(hex: 0xFFE4E8), ink: Color.heartOn)
-    static let violet = MarkPalette(soft: Color(hex: 0xEDE4FF), ink: Color(hex: 0x7F52D9))
-    static let blue = MarkPalette(soft: Color(hex: 0xE3EBFF), ink: Color(hex: 0x4A6FD8))
-    static let sky = MarkPalette(soft: Color(hex: 0xDFF2FF), ink: Color(hex: 0x2C8BC9))
-    static let gold = MarkPalette(soft: Color(hex: 0xFFF1D6), ink: Color(hex: 0xC98A1B))
-    static let lavender = MarkPalette(soft: Color(hex: 0xEFEAFF), ink: Color(hex: 0x6A4FD6))
-    static let pink = MarkPalette(soft: Color(hex: 0xFFE4EE), ink: Color(hex: 0xD04A86))
+    static let mint = MarkPalette(soft: Color(light: 0xE3F6EA, dark: 0x234032), ink: Color(light: 0x2F8A55, dark: 0x8FD9AC))
+    static let peach = MarkPalette(soft: Color(light: 0xFFE9E2, dark: 0x4A302D), ink: Color(light: 0xD0573F, dark: 0xF6A493))
+    static let grey = MarkPalette(soft: Color(light: 0xEEEDF2, dark: 0x302C3C), ink: Color(light: 0x6E6A78, dark: 0xB4AFC2))
+    static let rose = MarkPalette(soft: Color(light: 0xFFE4E8, dark: 0x4A2A3A), ink: Color.heartOn)
+    static let violet = MarkPalette(soft: Color(light: 0xEDE4FF, dark: 0x3D2C60), ink: Color(light: 0x7F52D9, dark: 0xC6A4FF))
+    static let blue = MarkPalette(soft: Color(light: 0xE3EBFF, dark: 0x27355C), ink: Color(light: 0x4A6FD8, dark: 0x9DB6FF))
+    static let sky = MarkPalette(soft: Color(light: 0xDFF2FF, dark: 0x1F3A4E), ink: Color(light: 0x2C8BC9, dark: 0x8CCBF2))
+    static let gold = MarkPalette(soft: Color(light: 0xFFF1D6, dark: 0x4A3C1C), ink: Color(light: 0xC98A1B, dark: 0xF1C46A))
+    static let lavender = MarkPalette(soft: Color(light: 0xEFEAFF, dark: 0x3A2F5C), ink: Color(light: 0x6A4FD6, dark: 0xB9A6FF))
+    static let pink = MarkPalette(soft: Color(light: 0xFFE4EE, dark: 0x4A2A40), ink: Color(light: 0xD04A86, dark: 0xF59AC0))
 }
 
 /// Самолётик «Беру в поездки» — наклонён носом вверх, как на взлёте.
@@ -448,5 +448,24 @@ extension ProductMark {
             return
         }
         toggle(p)
+    }
+}
+
+
+/// «Сделать снова невскрытым?» — перед сменой «Открыто → Новое» (QA run 9, B2).
+struct ResetOpeningQuestion: ViewModifier {
+    @Binding var target: ProductState?
+    let product: Product
+    var onConfirm: (ProductState) -> Void
+
+    func body(content: Content) -> some View {
+        content.alert("Сделать снова невскрытым?",
+                      isPresented: Binding(get: { target != nil }, set: { if !$0 { target = nil } }),
+                      presenting: target) { state in
+            Button("Сделать невскрытым", role: .destructive) { onConfirm(state) }
+            Button("Не сейчас", role: .cancel) {}
+        } message: { _ in
+            Text("Дата вскрытия будет убрана.")
+        }
     }
 }

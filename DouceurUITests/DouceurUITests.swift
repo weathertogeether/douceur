@@ -371,16 +371,8 @@ final class DouceurUITests: XCTestCase {
         let start = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
         // Тянем вниз: страница прокручивается назад к началу — запас прокрутки есть всегда
         // (вверх у конца раздела запаса могло не хватить — отсюда редкие падения в CI).
-        // Пауза после оценки: сразу (<1 с) после синтетического перетаскивания прокрутка
-        // в симуляторе изредка не начиналась.
-        sleep(2)
-        // Синтетический жест в CI изредка не доходит до прокрутки (причина не найдена, оценка при этом
-        // не меняется) — даём вторую попытку; главное условие — оценка от вертикального жеста не меняется.
-        for _ in 0..<2 where slider.frame.minY <= y + 80 {
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: 260)))
-            sleep(1)
-            XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
-        }
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 6, dy: 260)))
+        sleep(1)
         XCTAssertGreaterThan(slider.frame.minY, y + 80, "Страница прокрутилась")
         XCTAssertEqual(slider.value as? String, value, "Оценка не изменилась")
     }
@@ -441,6 +433,138 @@ final class DouceurUITests: XCTestCase {
         card.tap()
         XCTAssertTrue(app.staticTexts["Сначала то, что истекло или истекает раньше"].waitForExistence(timeout: 5))
         app.buttons["Закрыть"].firstMatch.tap()
+    }
+
+    // MARK: QA run 9
+
+    private let metricNames = ["Увлажнение", "Питание", "Комфорт"]
+
+    private func metricRow(_ app: XCUIApplication, _ n: String) -> XCUIElement {
+        app.otherElements.matching(NSPredicate(format: "label == %@", n)).firstMatch
+    }
+
+    private func metricValues(_ app: XCUIApplication) -> [String] {
+        metricNames.map { metricRow(app, $0).value as? String ?? "нет" }
+    }
+
+    /// Положение страницы: верх первой видимой строки показателя, приведённый к первой.
+    private func anchorY(_ app: XCUIApplication) -> CGFloat? {
+        for (i, n) in metricNames.enumerated() {
+            let e = metricRow(app, n)
+            if e.exists { return e.frame.minY - CGFloat(i) * 103 }
+        }
+        return nil
+    }
+
+    private func point(_ app: XCUIApplication, _ p: CGPoint) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x, dy: p.y))
+    }
+
+    /// Строки показателей — в середину экрана медленным свайпом по левому краю (без инерции).
+    private func reposition(_ app: XCUIApplication) {
+        for _ in 0..<5 {
+            let r = metricRow(app, "Питание")
+            let y = r.exists ? r.frame.midY : 2000
+            if y > 380 && y < 560 { return }
+            let delta = max(min(470 - y, 300), -300)
+            let a = CGPoint(x: 12, y: delta > 0 ? 300 : 650)
+            point(app, a).press(forDuration: 0.05, thenDragTo: point(app, CGPoint(x: 12, y: a.y + delta)),
+                                withVelocity: .slow, thenHoldForDuration: 0.6)
+            sleep(1)
+        }
+    }
+
+    /// B1: флик, косой флик и диагонали 20°/35° — по ползунку и по названию строки — прокручивают
+    /// страницу, не меняют оценку и не переключают раздел. 30 попыток, допускается одна неудача.
+    @MainActor
+    func testCardFlicksAndDiagonalsScroll() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Energy Ampoule",
+                          "-card-section", "2"])
+        let tab = app.buttons["Оценка"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30))
+        if !tab.isSelected { tab.tap() }
+        XCTAssertTrue(metricRow(app, "Увлажнение").waitForExistence(timeout: 5))
+        struct Kind { let name: String; let dx: CGFloat; let v: CGFloat; let hold: TimeInterval }
+        let kinds = [Kind(name: "флик", dx: 6, v: 2000, hold: 0.05),
+                     Kind(name: "флик без задержки", dx: 6, v: 2000, hold: 0),
+                     Kind(name: "диагональ 20°", dx: 75, v: 900, hold: 0.05),
+                     Kind(name: "диагональ 35°", dx: 140, v: 900, hold: 0.05),
+                     Kind(name: "косой флик 25°", dx: 95, v: 2000, hold: 0.05)]
+        var ok = 0, failures: [String] = []
+        for attempt in 0..<30 {
+            let kind = kinds[attempt % kinds.count]
+            let onSlider = (attempt / kinds.count) % 2 == 0
+            reposition(app)
+            sleep(1)
+            guard let row = metricNames.prefix(2).map({ metricRow(app, $0) }).first(where: { $0.exists && $0.frame.minY > 250 && $0.frame.maxY < 720 }) else {
+                failures.append("\(attempt): нет строки"); continue
+            }
+            let start = onSlider ? CGPoint(x: row.frame.minX + row.frame.width * 0.45, y: row.frame.maxY - 27)
+                                 : CGPoint(x: 210, y: row.frame.minY + 22)
+            let dir: CGFloat = attempt % 2 == 0 ? 1 : -1
+            let before = metricValues(app)
+            let y0 = anchorY(app) ?? 0
+            point(app, start).press(forDuration: kind.hold,
+                                    thenDragTo: point(app, CGPoint(x: start.x + kind.dx, y: start.y + dir * 210)),
+                                    withVelocity: XCUIGestureVelocity(kind.v), thenHoldForDuration: 0)
+            sleep(2)
+            let dy = abs((anchorY(app) ?? 9999) - y0)
+            let sameSection = app.buttons["Оценка"].firstMatch.isSelected
+            if !sameSection { app.buttons["Оценка"].firstMatch.tap(); sleep(1) }
+            let after = metricValues(app)
+            if dy >= 25 && sameSection && after == before {
+                ok += 1
+            } else {
+                failures.append("\(attempt) \(kind.name) \(onSlider ? "ползунок" : "название"): Δ=\(Int(dy)) раздел=\(sameSection) оценка \(before == after ? "та же" : "изменилась")")
+            }
+        }
+        print("GESTURES ok=\(ok) of 30; " + failures.joined(separator: " | "))
+        XCTAssertGreaterThanOrEqual(ok, 29, failures.joined(separator: "\n"))
+    }
+
+    /// Явно горизонтальный свайп по содержимому по-прежнему листает разделы карточки.
+    @MainActor
+    func testHorizontalSwipeSwitchesCardSection() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream"])
+        let main = app.buttons["Главное"].firstMatch
+        XCTAssertTrue(main.waitForExistence(timeout: 30))
+        let from = point(app, CGPoint(x: 330, y: 560))
+        from.press(forDuration: 0.05, thenDragTo: point(app, CGPoint(x: 70, y: 566)), withVelocity: .default, thenHoldForDuration: 0)
+        XCTAssertTrue(app.buttons["Сроки"].firstMatch.waitForSelected(timeout: 3), "Свайп влево открыл «Сроки»")
+    }
+
+    /// B2: «Открыто → Новое» спрашивает; «Отменить» и возврат в «Открыто» в тот же день возвращают дату вскрытия.
+    @MainActor
+    func testResetToNewAsksAndRestoresOpeningDate() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Advanced Snail 96"])
+        let new = app.buttons["Новое"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 30))
+        new.tap()
+        let confirm = app.buttons["Сделать невскрытым"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Спросили «Сделать снова невскрытым?»")
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["Не вскрыта"].waitForExistence(timeout: 5))
+        let undo = app.buttons["Отменить"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(app.staticTexts["Не вскрыта"].waitForNonExistence(timeout: 3), "Отмена вернула вскрытие")
+    }
+
+    /// B10: «Открыть и отметить сегодня» из меню долгого нажатия — с вопросом.
+    @MainActor
+    func testContextMenuOpenAndMarkAsks() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf", "-shelf-open", "all"])
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Shampoo Repair")).firstMatch.waitForExistence(timeout: 30))
+        let cell = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Barrier Cream")).firstMatch
+        for _ in 0..<6 where !cell.isHittable { app.swipeUp(velocity: .slow); sleep(1) }
+        XCTAssertTrue(cell.isHittable, "Barrier Cream в списке")
+        cell.press(forDuration: 1.2)
+        let item = app.buttons["Открыть и отметить сегодня"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+        XCTAssertTrue(app.buttons["Открыть и отметить"].waitForExistence(timeout: 5), "Тот же вопрос, что в карточке")
+        XCTAssertTrue(app.buttons["Не сейчас"].exists)
+        app.buttons["Не сейчас"].tap()
     }
 
     // MARK: QA run 8
@@ -555,5 +679,13 @@ final class DouceurUITests: XCTestCase {
         app.launchArguments = args
         app.launch()
         return app
+    }
+}
+
+private extension XCUIElement {
+    func waitForSelected(timeout: TimeInterval) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end { if isSelected { return true }; usleep(200_000) }
+        return isSelected
     }
 }

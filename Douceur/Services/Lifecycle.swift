@@ -366,7 +366,11 @@ final class UndoCenter: ObservableObject {
     /// Сколько открыто экранов, где плашку надо показывать сверху (карточка: внизу её кнопки
     /// «Купила снова / Выбросила» и закреплённая «Использовала сегодня»). На остальных — внизу, как было.
     @Published var topPlacementScreens = 0
-    var prefersTop: Bool { topPlacementScreens > 0 }
+    /// Календарь (QA run 9, B4): внизу плашка ложилась на галочки списка дня — там она сверху,
+    /// под кнопкой «Назад», поверх заголовка.
+    @Published var calendarScreens = 0
+    var prefersTop: Bool { topPlacementScreens > 0 || calendarScreens > 0 }
+    var topInset: CGFloat { topPlacementScreens > 0 ? 62 : 112 }
     private var hideTask: Task<Void, Never>?
 
     /// Что сделать, когда тост ушёл сам (не отменили): например, показать праздник.
@@ -531,6 +535,27 @@ extension Product {
             self.stateBeforeUsageOpen = before
             try? self.modelContext?.save()
             if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        }
+    }
+
+    /// Смена статуса с плашкой «Отменить» (QA run 9, B2): «Открыто → Новое» убирает дату вскрытия,
+    /// отмена возвращает и статус, и дату.
+    @MainActor
+    func changeStateWithUndo(to newState: ProductState) {
+        let savedState = state, opened = openingDate, finished = finishedAt
+        let before = openingDateBeforeReset, resetAt = openingResetAt
+        let dropsOpening = stateChangeDropsOpening(newState)
+        changeState(to: newState)
+        try? modelContext?.save()
+        guard dropsOpening else { return }
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова новое") { [weak self] in
+            guard let self else { return }
+            self.state = savedState
+            self.openingDate = opened
+            self.finishedAt = finished
+            self.openingDateBeforeReset = before
+            self.openingResetAt = resetAt
+            try? self.modelContext?.save()
         }
     }
 

@@ -89,6 +89,10 @@ final class Product {
     /// QA X1: день, когда средство вскрыли вместе со значком «Постоянный уход» («Открыть сегодня»).
     /// Сняли значок — это вскрытие откатывается.
     var permanentOpenedDay: Date? = nil
+    /// QA run 9, B2: дата вскрытия, убранная сменой «Открыто → Новое», и когда это было.
+    /// Если в тот же день вернуть «Открыто», прежняя дата возвращается.
+    var openingDateBeforeReset: Date? = nil
+    var openingResetAt: Date? = nil
     var stateBeforeUsageOpen: String = ""
 
     @Relationship(deleteRule: .cascade, inverse: \ProductMetric.product)
@@ -190,13 +194,32 @@ final class Product {
     }
 
     func changeState(to newState: ProductState) {
+        let previousOpening = openingDate
         state = newState
         // QA X1: «Постоянный уход» сам по себе средство не вскрывает — дату ставит только явный выбор.
         if newState.impliesOpened, newState != .permanentCare {
-            if openingDate == nil { openingDate = .now }
+            if openingDate == nil { openingDate = restorableOpeningDate ?? .now }
+            openingDateBeforeReset = nil
+            openingResetAt = nil
         } else if newState == .closed || newState == .awaitingTesting {
+            if let previousOpening {
+                openingDateBeforeReset = previousOpening
+                openingResetAt = .now
+            }
             openingDate = nil
         }
+    }
+
+    /// Дата вскрытия, убранная сегодня случайным «Новое», — её и вернём при «Открыто».
+    var restorableOpeningDate: Date? {
+        guard let date = openingDateBeforeReset, let at = openingResetAt,
+              Calendar.current.isDateInToday(at) else { return nil }
+        return date
+    }
+
+    /// Смена статуса уберёт дату вскрытия — спрашиваем (QA run 9, B2).
+    func stateChangeDropsOpening(_ newState: ProductState) -> Bool {
+        openingDate != nil && (newState == .closed || newState == .awaitingTesting)
     }
 
     func duplicate() -> Product {
@@ -282,12 +305,8 @@ extension Product {
             stateBeforeUsageOpen = ""
             return
         }
-        // Решение по вопросу QA 1: эта отметка перевела «Новое» в «Открыто», а других отметок нет —
-        // возвращаем «Новое» и убираем дату вскрытия, которую она поставила.
-        if usageLog.isEmpty, state == .open, let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) {
-            openingDate = nil
-            state = .closed
-        }
+        // QA run 9, B3: вскрытие, поставленное вручную, снятие отметки не трогает —
+        // откатываем только то, что поставила сама отметка (openedByUsageDay выше).
     }
 
     /// Отметка «Использовала» вскроет средство (оно «Новое»): спрашиваем «Открыть сегодня и отметить?».

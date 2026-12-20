@@ -614,7 +614,9 @@ struct UndoToast: View {
                 HStack(spacing: 12) {
                     Image(systemName: "arrow.uturn.backward.circle.fill")
                         .font(.system(size: 20))
-                        .foregroundStyle(Color.bloomLime, Color.bloomInk)
+                        // QA run 9, B8: в тёмной теме — светлая стрелка на тёмно-лавандовом кружке.
+                        .foregroundStyle(Color(light: DarkTheme.limeHex, dark: 0xF4F0FA),
+                                         Color(light: 0x16151C, dark: 0x3A2F5C))
                         .accessibilityHidden(true)
                     Text(item.message).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                         .lineLimit(2).minimumScaleFactor(0.9)
@@ -637,11 +639,14 @@ struct UndoToast: View {
                 .padding(.leading, 16)
                 .padding(.trailing, 8)
                 .frame(minHeight: 56)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Color(light: 0xFFFFFF, dark: 0x2E2742), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                // Край плашки виден и на тёмной карточке под ней.
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(Color(light: Color.clear, dark: Color(hex: 0xB9A6FF).opacity(0.35)), lineWidth: 0.8))
                 .shadow(color: Color.bloomShadow.opacity(0.14), radius: 18, y: 8)
                 .padding(.horizontal, 20)
                 // В карточке — сверху, под шапкой, чтобы не закрывать кнопки внизу (QA run-6).
-                .padding(.top, center.prefersTop ? 62 : 0)
+                .padding(.top, center.prefersTop ? center.topInset : 0)
                 .padding(.bottom, center.prefersTop ? 0 : 92)
                 .transition(.move(edge: center.prefersTop ? .top : .bottom).combined(with: .opacity))
                 .id(item.id)
@@ -678,10 +683,12 @@ private final class PassThroughWindow: UIWindow {
         // SwiftUI рисует кнопки без отдельных UIView, поэтому пропускаем нажатия по геометрии:
         // окно забирает только полосу тоста и только пока тост на экране.
         // Тост бывает в 2 строки (до ~84 pt). В карточке он сверху, под шапкой (UndoToast, отступ 62).
-        let (shown, top) = MainActor.assumeIsolated { (UndoCenter.shared.item != nil, UndoCenter.shared.prefersTop) }
+        let (shown, top, inset) = MainActor.assumeIsolated {
+            (UndoCenter.shared.item != nil, UndoCenter.shared.prefersTop, UndoCenter.shared.topInset)
+        }
         guard shown else { return nil }
         let band: ClosedRange<CGFloat> = top
-            ? (safeAreaInsets.top + 62 - 4)...(safeAreaInsets.top + 62 + 88)
+            ? (safeAreaInsets.top + inset - 4)...(safeAreaInsets.top + inset + 88)
             : (bounds.height - safeAreaInsets.bottom - 92 - 88)...(bounds.height - safeAreaInsets.bottom - 80)
         guard band.contains(point.y) else { return nil }
         return super.hitTest(point, with: event)

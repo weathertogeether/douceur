@@ -94,6 +94,9 @@ struct CalendarView: View {
         .background { BloomBackground() }
         .overlay(alignment: .top) { StatusBarScrim() }
         .toolbar(.hidden, for: .navigationBar)
+        // QA run 9, B4: плашка «Отменить» в календаре — сверху, не на галочках списка дня.
+        .onAppear { UndoCenter.shared.calendarScreens += 1 }
+        .onDisappear { UndoCenter.shared.calendarScreens = max(UndoCenter.shared.calendarScreens - 1, 0) }
         .navigationBarBackButtonHidden(true)
         .sheet(isPresented: $showAdd) {
             AddNoteView(initialDate: selectedDate)
@@ -534,15 +537,29 @@ struct AddNoteView: View {
         }
     }
 
+    /// QA run 9, неудобство 7: сохранённая заметка — с плашкой «Отменить».
     private func save() {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let context = modelContext
         if let note {
+            let oldText = note.text, oldDay = note.day
             note.text = clean
             note.day = day.dayKey
+            try? context.save()
+            UndoCenter.shared.offer("Заметка изменена") {
+                note.text = oldText
+                note.day = oldDay
+                try? context.save()
+            }
         } else {
-            modelContext.insert(DayNote(day: day.dayKey, text: clean))
+            let created = DayNote(day: day.dayKey, text: clean)
+            context.insert(created)
+            try? context.save()
+            UndoCenter.shared.offer("Заметка сохранена") {
+                context.delete(created)
+                try? context.save()
+            }
         }
-        try? modelContext.save()
         dismiss()
     }
 }

@@ -419,8 +419,10 @@ struct HorizontalPanArea: UIViewRepresentable {
         init(_ parent: HorizontalPanArea) { self.parent = parent }
 
         /// Касание, которое останавливает прокрутку по инерции, — не оценка (QA run 7, неудобство 9).
+        /// Перетаскивание вбок берётся и сразу после прокрутки (QA run 9, неудобство 8): ограничиваем только касание.
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            guard let scroll = (g.view as? PanAreaView)?.enclosingScrollView else { return true }
+            guard g is UITapGestureRecognizer,
+                  let scroll = (g.view as? PanAreaView)?.enclosingScrollView else { return true }
             return !scroll.isDecelerating && !scroll.isDragging
         }
 
@@ -478,5 +480,101 @@ final class PanAreaView: UIView {
         guard let scroll = v as? UIScrollView, scroll !== enclosingScrollView else { return }
         enclosingScrollView = scroll
         if let tap { tap.require(toFail: scroll.panGestureRecognizer) }
+    }
+}
+
+
+/// Свайп разделов карточки (QA run 9, B1): `UIPanGestureRecognizer` на вертикальной прокрутке,
+/// работает одновременно с ней и начинается только при явно горизонтальном жесте.
+/// Не начинается на ползунке, у левого края (жест «назад») и во вложенных горизонтальных лентах.
+struct SectionSwipeArea: UIViewRepresentable {
+    var onChanged: (CGFloat) -> Void
+    var onEnded: (CGFloat) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> InstallerView {
+        let view = InstallerView()
+        view.isUserInteractionEnabled = false
+        view.coordinator = context.coordinator
+        return view
+    }
+
+    func updateUIView(_ uiView: InstallerView, context: Context) { context.coordinator.parent = self }
+
+    static func dismantleUIView(_ uiView: InstallerView, coordinator: Coordinator) { coordinator.detach() }
+
+    final class InstallerView: UIView {
+        weak var coordinator: Coordinator?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil else { coordinator?.detach(); return }
+            var v = superview
+            while let current = v, !(current is UIScrollView) { v = current.superview }
+            if let scroll = v as? UIScrollView { coordinator?.attach(to: scroll) }
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var parent: SectionSwipeArea
+        private var pan: UIPanGestureRecognizer?
+        private weak var scroll: UIScrollView?
+        init(_ parent: SectionSwipeArea) { self.parent = parent }
+
+        func attach(to scroll: UIScrollView) {
+            guard self.scroll !== scroll else { return }
+            detach()
+            let pan = UIPanGestureRecognizer(target: self, action: #selector(handle(_:)))
+            pan.delegate = self
+            pan.cancelsTouchesInView = false
+            scroll.addGestureRecognizer(pan)
+            self.pan = pan
+            self.scroll = scroll
+        }
+
+        func detach() {
+            if let pan { pan.view?.removeGestureRecognizer(pan) }
+            pan = nil
+        }
+
+        /// Только явно горизонтальный жест: |dx| > 2·|dy|.
+        static func isHorizontal(velocity v: CGPoint, translation t: CGPoint) -> Bool {
+            let dx = max(abs(v.x), abs(t.x) * 10), dy = max(abs(v.y), abs(t.y) * 10)
+            return dx > 2 * dy
+        }
+
+        @MainActor func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            if SliderGesture.blocksSectionSwipe { return false }
+            guard let scroll else { return false }
+            if touch.location(in: scroll.window).x < 28 { return false }
+            // Вложенная горизонтальная лента (чипы и т. п.) листает себя, а не разделы.
+            var v = touch.view
+            while let current = v, current !== scroll {
+                if let inner = current as? UIScrollView, inner.contentSize.width > inner.bounds.width + 1 { return false }
+                if current is PanAreaView { return false }
+                v = current.superview
+            }
+            return true
+        }
+
+        @MainActor func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer, !SliderGesture.blocksSectionSwipe else { return false }
+            return Self.isHorizontal(velocity: pan.velocity(in: pan.view), translation: pan.translation(in: pan.view))
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+        @MainActor @objc func handle(_ g: UIPanGestureRecognizer) {
+            let dx = g.translation(in: g.view).x
+            switch g.state {
+            case .began, .changed:
+                parent.onChanged(dx)
+            case .ended:
+                parent.onEnded(dx + g.velocity(in: g.view).x * 0.2)
+            case .cancelled, .failed:
+                parent.onEnded(0)
+            default: break
+            }
+        }
     }
 }

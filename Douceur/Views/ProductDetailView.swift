@@ -28,9 +28,7 @@ struct ProductDetailView: View {
     @State private var section: CardSection = .main
     @State private var sectionDirection = 1
     @State private var swipeOffset: CGFloat = 0
-    @State private var sectionSwipe: Bool?
-    /// Начало текущего жеста: отменённый прокруткой DragGesture не зовёт onEnded — новый жест решаем заново.
-    @State private var sectionSwipeStart: CGPoint?
+    @State private var resetTarget: ProductState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var priceText = ""
     @State private var volumeText = ""
@@ -180,6 +178,10 @@ struct ProductDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(cardBackground)
+        .modifier(ResetOpeningQuestion(target: $resetTarget, product: product) { state in
+            if !product.isOnShelf { product.finishedAt = nil }
+            withAnimation(.snappy) { product.changeStateWithUndo(to: state) }
+        })
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Пока печатают, большая кнопка не нужна: она закрывала поле и «Готово» над клавиатурой.
             if focusedField != nil {
@@ -357,37 +359,25 @@ struct ProductDetailView: View {
             }
             .frame(maxWidth: .infinity, alignment: .top)
             .contentShape(Rectangle())
-            // Одновременно с прокруткой: свайп разделов не должен перехватывать вертикальный скролл
-            // (QA run 7: изредка страница не прокручивалась свайпом по ползунку).
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 20)
-                    .onChanged { g in
-                        if sectionSwipe == nil || sectionSwipeStart != g.startLocation {
-                            sectionSwipeStart = g.startLocation
-                            // Тянут ползунок оценки — разделы не листаем.
-                            sectionSwipe = !SliderGesture.blocksSectionSwipe
-                                && abs(g.translation.width) > abs(g.translation.height) * 1.4
-                                && g.startLocation.x > 28
-                            if sectionSwipe != true, swipeOffset != 0 { withAnimation(.snappy) { swipeOffset = 0 } }
-                        }
-                        guard sectionSwipe == true else { return }
-                        let dx = g.translation.width
+            // QA run 9, B1: свайп разделов — UIKit-жест на самой прокрутке, начинается только при явно
+            // горизонтальном движении (|dx| > 2·|dy|). Вертикальный, косой и быстрый флик всегда у прокрутки.
+            .background {
+                SectionSwipeArea(
+                    onChanged: { dx in
                         let atEdge = (dx > 0 && section == .main) || (dx < 0 && section == CardSection.allCases.last)
                         swipeOffset = atEdge ? dx * 0.25 : dx * 0.85
-                    }
-                    .onEnded { g in
-                        defer { sectionSwipe = nil }
-                        guard sectionSwipe == true else { return }
-                        let dx = g.predictedEndTranslation.width
-                        if dx < -90, let next = CardSection(rawValue: section.rawValue + 1) {
+                    },
+                    onEnded: { predicted in
+                        if predicted < -90, let next = CardSection(rawValue: section.rawValue + 1) {
                             go(to: next)
-                        } else if dx > 90, let previous = CardSection(rawValue: section.rawValue - 1) {
+                        } else if predicted > 90, let previous = CardSection(rawValue: section.rawValue - 1) {
                             go(to: previous)
                         } else {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { swipeOffset = 0 }
                         }
                     }
-            )
+                )
+            }
     }
 
     // MARK: - Шапка
@@ -649,6 +639,8 @@ struct ProductDetailView: View {
             Haptics.success()
             return
         }
+        // QA run 9, B2: «Открыто → Новое» уберёт дату вскрытия — сначала вопрос.
+        if product.stateChangeDropsOpening(status) { resetTarget = status; return }
         // Из «Обновить»/архива обратно на полку без «Купила снова» — просто снимаем отметку окончания.
         if !product.isOnShelf { product.finishedAt = nil }
         product.changeState(to: status)

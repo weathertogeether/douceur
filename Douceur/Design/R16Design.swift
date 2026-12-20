@@ -54,13 +54,13 @@ struct BadgesButton: View {
             HStack(spacing: 6) {
                 // Коротко: значок метки и число — чтобы «Закончилось» в статусе помещалось целиком.
                 Image(systemName: count > 0 ? "tag.fill" : "tag").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
-                    .foregroundStyle(Color(hex: 0x6A4FD6))
+                    .foregroundStyle(BloomTint.lavender.ink)
                 if count == 0 { Image(systemName: "plus").font(.system(size: 11, weight: .bold)) }
                 if count > 0 {
                     Text("\(count)").font(.app(size: 12, weight: .bold))
-                        .foregroundStyle(Color(hex: 0x6A4FD6))
+                        .foregroundStyle(BloomTint.lavender.ink)
                         .frame(minWidth: 20, minHeight: 20)
-                        .background(Color(hex: 0xEFEAFF), in: Circle())
+                        .background(BloomTint.lavender.soft, in: Circle())
                 }
             }
             .foregroundStyle(Color.bloomInk)
@@ -87,9 +87,9 @@ struct PhotoMarksRow: View {
             ForEach(customIcons, id: \.self) { icon in
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color(hex: 0x6A4FD6))
+                    .foregroundStyle(BloomTint.lavender.ink)
                     .frame(width: 34, height: 34)
-                    .background(Color(hex: 0xEFEAFF), in: Circle())
+                    .background(BloomTint.lavender.soft, in: Circle())
                     .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
                     .accessibilityHidden(true)
             }
@@ -273,9 +273,9 @@ struct BadgesSheet: View {
             Image(systemName: badge.systemImage)
                 .accessibilityHidden(true)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color(hex: 0x6A4FD6))
+                .foregroundStyle(BloomTint.lavender.ink)
                 .frame(width: 36, height: 36)
-                .background(Color(hex: 0xEFEAFF), in: Circle())
+                .background(BloomTint.lavender.soft, in: Circle())
             Text(badge.title).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
             Spacer()
             Toggle(badge.title, isOn: Binding(get: { product.customBadgeIDs.contains(badge.id) }, set: { on in

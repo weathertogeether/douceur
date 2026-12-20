@@ -716,4 +716,64 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(BrandSearch.rank(name: "Dear, Klairs", query: "klairs"), 2)
         XCTAssertEqual(BrandSearch.rank(name: "Angiopharm", query: "angio"), 1)
     }
+
+    /// QA run 9, B2: «Открыто → Новое» запоминает дату вскрытия; «Открыто» в тот же день её возвращает.
+    func testResetToNewRemembersOpeningDate() {
+        let p = Product(name: "Snail")
+        let date = Calendar.current.date(byAdding: .day, value: -40, to: .now)!
+        p.state = .open; p.openingDate = date
+        XCTAssertTrue(p.stateChangeDropsOpening(.closed))
+        XCTAssertFalse(p.stateChangeDropsOpening(.open))
+        p.changeState(to: .closed)
+        XCTAssertNil(p.openingDate)
+        XCTAssertEqual(p.openingDateBeforeReset, date)
+        p.changeState(to: .open)
+        XCTAssertEqual(p.openingDate, date, "Прежняя дата вернулась")
+        XCTAssertNil(p.openingDateBeforeReset)
+        // Сброс был давно — новое вскрытие ставит сегодня.
+        p.changeState(to: .closed)
+        p.openingResetAt = Calendar.current.date(byAdding: .day, value: -3, to: .now)
+        p.changeState(to: .open)
+        XCTAssertTrue(Calendar.current.isDateInToday(p.openingDate!))
+    }
+
+    /// QA run 9, B3: снятие отметки не откатывает вскрытие, сделанное вручную.
+    func testUnmarkKeepsManualOpening() {
+        let p = Product(name: "Barrier Cream")
+        p.state = .closed
+        p.changeState(to: .open)
+        let opened = p.openingDate
+        XCTAssertFalse(p.usageWillOpen)
+        p.markUsed()
+        p.unmarkUsed(on: .now)
+        XCTAssertEqual(p.state, .open)
+        XCTAssertEqual(p.openingDate, opened)
+        // А вскрытие, которое поставила сама отметка, откатывается.
+        let q = Product(name: "Toner")
+        q.state = .closed
+        q.markUsed()
+        XCTAssertNotNil(q.openingDate)
+        q.unmarkUsed(on: .now)
+        XCTAssertNil(q.openingDate)
+        XCTAssertEqual(q.state, .closed)
+    }
+
+    /// QA run 9, B5/B9: пастельные подложки в тёмной теме — тёмные, а не белые пятна.
+    func testSoftTintsHaveDarkVariants() {
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        func brightness(_ c: Color, _ t: UITraitCollection) -> CGFloat {
+            var b: CGFloat = 0, h: CGFloat = 0, s: CGFloat = 0, a: CGFloat = 0
+            UIColor(c).resolvedColor(with: t).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+            return b
+        }
+        for tint in BloomTint.allCases {
+            XCTAssertGreaterThan(brightness(tint.soft, light), 0.75, "\(tint) светлая подложка")
+            XCTAssertLessThan(brightness(tint.soft, dark), 0.45, "\(tint) тёмная подложка")
+            XCTAssertGreaterThan(brightness(tint.ink, dark), 0.6, "\(tint) значок читается в тёмной")
+        }
+        for palette in [MarkPalette.mint, .peach, .grey, .rose, .violet, .blue, .sky, .gold, .lavender, .pink] {
+            XCTAssertLessThan(brightness(palette.soft, dark), 0.45)
+        }
+    }
 }

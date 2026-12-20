@@ -64,25 +64,26 @@ enum BloomTint: CaseIterable {
 
     var soft: Color {
         switch self {
-        case .lavender: Color(hex: 0xEFEAFF)
-        case .pink: Color(hex: 0xFFE4EE)
-        case .peach: Color(hex: 0xFFE9E4)
-        case .mint: Color(hex: 0xE6F6EC)
-        case .violet: Color(hex: 0xEDE2FF)
-        case .blue: Color(hex: 0xE3EBFF)
-        case .lime: Color(hex: 0xF0FBC8)
+        // QA run 9, B5/B9: в тёмной теме — глубокие тона «ночной лаванды» вместо белых пятен.
+        case .lavender: Color(light: 0xEFEAFF, dark: 0x3A2F5C)
+        case .pink: Color(light: 0xFFE4EE, dark: 0x4A2A40)
+        case .peach: Color(light: 0xFFE9E4, dark: 0x4A302D)
+        case .mint: Color(light: 0xE6F6EC, dark: 0x234032)
+        case .violet: Color(light: 0xEDE2FF, dark: 0x3D2C60)
+        case .blue: Color(light: 0xE3EBFF, dark: 0x27355C)
+        case .lime: Color(light: 0xF0FBC8, dark: 0x3A4519)
         }
     }
 
     var ink: Color {
         switch self {
-        case .lavender: Color(hex: 0x6A4FD6)
-        case .pink: Color(hex: 0xC93B72)
-        case .peach: Color(hex: 0xC2412F)
-        case .mint: Color(hex: 0x2F8A55)
-        case .violet: Color(hex: 0x7F45D6)
-        case .blue: Color(hex: 0x3F67C9)
-        case .lime: Color(hex: 0x5C7700)
+        case .lavender: Color(light: 0x6A4FD6, dark: 0xB9A6FF)
+        case .pink: Color(light: 0xC93B72, dark: 0xF59AC0)
+        case .peach: Color(light: 0xC2412F, dark: 0xF6A493)
+        case .mint: Color(light: 0x2F8A55, dark: 0x8FD9AC)
+        case .violet: Color(light: 0x7F45D6, dark: 0xC6A4FF)
+        case .blue: Color(light: 0x3F67C9, dark: 0x9DB6FF)
+        case .lime: Color(light: 0x5C7700, dark: 0xD3EC6E)
         }
     }
 
