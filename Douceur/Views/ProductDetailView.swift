@@ -439,7 +439,7 @@ struct ProductDetailView: View {
         Menu {
             if !product.isOnShelf {
                 Button { showsBuyAgain = true } label: {
-                    Label("Купила снова", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Купить снова", systemImage: "arrow.triangle.2.circlepath")
                 }
                 if product.canReturnToShelf {
                     Button {
@@ -453,7 +453,7 @@ struct ProductDetailView: View {
                         withAnimation(.snappy) { product.discardWithUndo() }
                         try? modelContext.save()
                     } label: {
-                        Label("Выбросила", systemImage: "trash")
+                        Label("Выбросить", systemImage: "trash")
                     }
                 }
             } else {
@@ -476,7 +476,7 @@ struct ProductDetailView: View {
             Button(role: .destructive) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDiscard = true }
             } label: {
-                Label("Выбросила", systemImage: "trash.slash")
+                Label("Выбросить", systemImage: "trash.slash")
             }
             }
             Button {
@@ -691,7 +691,7 @@ struct ProductDetailView: View {
             }
             HStack(spacing: 10) {
                 Button { showsBuyAgain = true } label: {
-                    Text("Купила снова").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
+                    Text("Купить снова").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Color.bloomAction, in: Capsule())
                 }
@@ -701,7 +701,7 @@ struct ProductDetailView: View {
                         withAnimation(.snappy) { product.discardWithUndo() }
                         try? modelContext.save()
                     } label: {
-                        Text("Выбросила").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text("Выбросить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Color.bloomCanvas, in: Capsule())
                     }
@@ -729,7 +729,7 @@ struct ProductDetailView: View {
         var parts: [String] = []
         // Выброшенное — «Выбросила», без обещания «вернётся с новыми датами» (QA run 10, B8).
         if product.wasDiscarded {
-            parts.append("Выбросила \(BloomFormat.dayMonth(product.discardedAt ?? product.finishedAt ?? .now))")
+            parts.append("Выброшено \(BloomFormat.dayMonth(product.discardedAt ?? product.finishedAt ?? .now))")
             return parts.joined(separator: " · ")
         }
         if let finished = product.finishedAt { parts.append("Закончилось \(BloomFormat.dayMonth(finished))") }
@@ -848,7 +848,7 @@ struct ProductDetailView: View {
             divider
             HStack(spacing: 12) {
                 Text("Магазин").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                TextField("", text: $product.shop, prompt: focusedField == .shop ? nil : Text("где купила").foregroundStyle(Color.bloomMuted))
+                TextField("", text: $product.shop, prompt: focusedField == .shop ? nil : Text("где купили").foregroundStyle(Color.bloomMuted))
                     .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .shop)
@@ -917,7 +917,7 @@ struct ProductDetailView: View {
                         divider
                         packRow(number: pack.number,
                                 dates: "\(BloomFormat.dayMonthShort(pack.start)) — \(BloomFormat.dayMonthShort(pack.end))",
-                                note: pack.discarded ? "выбросила" : (pack.days < 1 ? "меньше дня" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))"),
+                                note: pack.discarded ? "выброшено" : (pack.days < 1 ? "меньше дня" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))"),
                                 price: pack.priceText)
                     }
                     if let average = product.averagePackDays {
@@ -1373,7 +1373,7 @@ struct ProductDetailView: View {
             HStack(spacing: 8) {
                 // Ревью r10: галочка «Использовала» — лаймовая.
                 Image(systemName: "checkmark").foregroundStyle(Color.bloomActionAccent)
-                Text(product.usedToday ? "Отмечено сегодня" : "Использовала сегодня")
+                Text(product.usedToday ? "Отмечено сегодня" : "Использовано сегодня")
             }
         }
         // QA неудобство 5: на iOS 26 confirmationDialog стал поповером без «Не сейчас» — alert с явными кнопками.

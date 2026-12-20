@@ -91,8 +91,8 @@ struct StatsSummary {
             .filter { $0.packHistory.contains { !$0.discarded && current.contains($0.end) } }
             .sorted { ($0.finishedAt ?? .distantPast) > ($1.finishedAt ?? .distantPast) }
 
-        // «По сроку» (ответ на вопрос QA 3): только ушедшие по сроку в этом периоде — «Выбросила»
-        // или истёкшие и убранные в архив. Закончившиеся до дна сюда не входят.
+        // «Выброшено» (приёмка 21, R12-2): всё выброшенное в этом периоде — «Выбросить» (и до срока тоже)
+        // и просроченные, убранные в архив. Закончившиеся до дна сюда не входят.
         expiredProducts = products.filter { p in
             if p.packHistory.contains(where: { $0.discarded && current.contains($0.end) }) { return true }
             guard p.state == .archived, let gone = p.finishedAt, current.contains(gone),

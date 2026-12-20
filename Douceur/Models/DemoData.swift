@@ -178,7 +178,7 @@ enum DemoData {
                 p.lastUsedAt = p.usageLog.max()
             }
         }
-        context.insert(DayNote(day: today, text: "Новая сыворотка щиплет чуть-чуть, нанесла поверх тонера — норм"))
+        context.insert(DayNote(day: today, text: "Новая сыворотка щиплет чуть-чуть, если поверх тонера — норм"))
         context.insert(DayNote(day: day(-3).dayKey, text: "Кожа после пилинга сухая, крем погуще на ночь"))
         context.insert(DayNote(day: day(12).dayKey, text: "Купить новый SPF к отпуску"))
         let shipment = BrandShipment(brandName: "celimax")

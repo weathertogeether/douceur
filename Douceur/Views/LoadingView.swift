@@ -161,13 +161,15 @@ struct LoadingView: View {
 }
 
 /// Тонкая линия загрузки: светлая дорожка и чёрное заполнение.
-private struct ProgressLine: View {
+struct ProgressLine: View {
     var progress: Double
+    /// Сборка 22: в светлой теме линия тёмно-серая (тон фразы на волне), а не чёрная; в тёмной — как было.
+    static let fill = Color(light: Color(hex: 0x57545F), dark: Color.bloomInk)
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.bloomInk.opacity(0.08))
-                Capsule().fill(Color.bloomInk)
+                Capsule().fill(Self.fill)
                     .frame(width: max(geo.size.height, geo.size.width * min(max(progress, 0), 1)))
             }
         }

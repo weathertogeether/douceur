@@ -57,7 +57,7 @@ final class DouceurUITests: XCTestCase {
         card.tap()
 
         // Карточка из вкладки: нижняя панель спрятана, кнопка «Использовала сегодня» видна (BUG-04).
-        let used = app.buttons["Использовала сегодня"]
+        let used = app.buttons["Использовано сегодня"]
         XCTAssertTrue(used.waitForExistence(timeout: 5))
         XCTAssertTrue(used.isHittable)
 
@@ -112,7 +112,7 @@ final class DouceurUITests: XCTestCase {
         card.press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Беру в поездки"].waitForExistence(timeout: 5)
                       || app.buttons["Не беру в поездки"].exists)
-        XCTAssertTrue(app.buttons["Использовала сегодня"].exists || app.buttons["Снять отметку за сегодня"].exists
+        XCTAssertTrue(app.buttons["Использовано сегодня"].exists || app.buttons["Снять отметку за сегодня"].exists
                       || app.buttons["Открыть и отметить сегодня"].exists)
         // Только для снимка меню: TEST_RUNNER_HOLD_MENU=1 — держим меню открытым.
         if ProcessInfo.processInfo.environment["HOLD_MENU"] != nil { sleep(40) }
@@ -162,7 +162,7 @@ final class DouceurUITests: XCTestCase {
         finished.tap()
         // Плашка «Отменить» в карточке сверху и не закрывает «Купила снова»: нажимаем сразу.
         if ProcessInfo.processInfo.environment["HOLD_SHOT"] != nil { sleep(15) }
-        let buyAgain = app.buttons["Купила снова"]
+        let buyAgain = app.buttons["Купить снова"]
         XCTAssertTrue(buyAgain.waitForExistence(timeout: 3))
         buyAgain.tap()
         let toShelf = app.buttons["На полку"]
@@ -283,7 +283,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(search.isHittable)
         // Из глубины — на другую вкладку и обратно.
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Пора обновить:")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["Купила снова: Lip Sleeping Mask"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Купить снова: Lip Sleeping Mask"].waitForExistence(timeout: 5))
         app.buttons["Главная"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Профиль"].waitForExistence(timeout: 5))
         app.buttons["Полка"].firstMatch.tap()
@@ -296,7 +296,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testUsedOnClosedAsksAndCanBeUndone() throws {
         let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Barrier Cream"])
-        let used = app.buttons["Использовала сегодня"]
+        let used = app.buttons["Использовано сегодня"]
         XCTAssertTrue(used.waitForExistence(timeout: 30))
         used.tap()
         let confirm = app.buttons["Открыть и отметить"]
@@ -448,7 +448,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(back.waitForExistence(timeout: 30))
         back.tap()
         XCTAssertTrue(app.buttons["Отменить"].waitForExistence(timeout: 5), "Плашка «Отменить»")
-        XCTAssertTrue(app.buttons["Использовала сегодня"].waitForExistence(timeout: 5)
+        XCTAssertTrue(app.buttons["Использовано сегодня"].waitForExistence(timeout: 5)
                       || app.buttons["Отмечено сегодня"].exists, "Средство снова на полке")
         XCTAssertFalse(app.buttons["Вернуть на полку"].exists)
     }
@@ -522,7 +522,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testBuyAgainFromHomeKeyboardAndClose() throws {
         let app = launch(["-ui-testing", "-demo-data"])
-        let row = app.buttons["Купила снова: Cicaplast Baume B5"].firstMatch
+        let row = app.buttons["Купить снова: Cicaplast Baume B5"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 30))
         // Строку — к середине экрана: внизу её закрывает стеклянная панель вкладок.
         let height = app.windows.firstMatch.frame.height
@@ -535,7 +535,7 @@ final class DouceurUITests: XCTestCase {
         row.tap()
         let sheet = app.buttons["На полку"].firstMatch
         if !sheet.waitForExistence(timeout: 8) { row.tap() }
-        XCTAssertTrue(sheet.waitForExistence(timeout: 8), "Лист «Купила снова»")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 8), "Лист «Купить снова»")
         let price = app.textFields["Цена новой упаковки"].firstMatch
         XCTAssertTrue(price.waitForExistence(timeout: 5), "Поле цены")
         price.tap()
@@ -561,10 +561,10 @@ final class DouceurUITests: XCTestCase {
         let more = app.buttons["Ещё"].firstMatch
         XCTAssertTrue(more.waitForExistence(timeout: 30))
         more.tap()
-        let discard = app.buttons["Выбросила"].firstMatch
+        let discard = app.buttons["Выбросить"].firstMatch
         XCTAssertTrue(discard.waitForExistence(timeout: 5))
         discard.tap()
-        let confirm = app.alerts.buttons["Выбросила"].firstMatch
+        let confirm = app.alerts.buttons["Выбросить"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Сначала вопрос")
         confirm.tap()
         XCTAssertTrue(app.buttons["Отменить"].waitForExistence(timeout: 5), "Плашка «Отменить»")
@@ -610,6 +610,47 @@ final class DouceurUITests: XCTestCase {
         gift.tap()
         XCTAssertFalse(add.staticTexts["Получение"].waitForExistence(timeout: 2), "Нет выбора получения")
         XCTAssertFalse(add.textFields["Цена"].exists)
+    }
+
+    // MARK: Сборка 22
+
+    /// R12-2: плитка статистики — «Выброшено», без «По сроку · истёк срок».
+    @MainActor
+    func testStatsDiscardedTile() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "stats"])
+        XCTAssertTrue(app.staticTexts["Выброшено"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["По сроку"].exists)
+        XCTAssertFalse(app.staticTexts["истёк срок"].exists)
+    }
+
+    /// Календарь: нажатие на месяц — выбор месяца и года сразу; «Сегодня» возвращает текущий месяц.
+    @MainActor
+    func testCalendarMonthYearPicker() throws {
+        let app = launch(["-ui-testing", "-demo-data"])
+        let avatar = app.buttons["Профиль"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: 30))
+        avatar.tap()
+        let calendar = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Календарь'")).firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        calendar.tap()
+        let title = app.buttons["calendar-month-title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let originalLabel = title.label
+        title.tap()
+        let next = app.buttons["Следующий год"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        next.tap()
+        let year = Calendar.current.component(.year, from: .now) + 1
+        let december = app.buttons["декабрь \(year)"].firstMatch
+        XCTAssertTrue(december.waitForExistence(timeout: 3))
+        december.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Декабрь \(year)")).firstMatch
+            .waitForExistence(timeout: 5), "Сразу декабрь следующего года")
+        title.tap()
+        let today = app.buttons["Сегодня"].firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        today.tap()
+        XCTAssertTrue(app.buttons[originalLabel].waitForExistence(timeout: 5), "«Сегодня» вернул текущий месяц")
     }
 
     // MARK: QA run 9

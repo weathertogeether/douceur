@@ -219,7 +219,7 @@ struct AttentionView: View {
     private var quickActions: some View {
         // Вариант A: три одинаковые компактные кнопки, вход в календарь — третьей.
         HStack(spacing: 10) {
-            QuickActionButton(title: "Использовала", icon: "checkmark", tint: .lime, compact: true) { picker = .used }
+            QuickActionButton(title: "Использовано", icon: "checkmark", tint: .lime, compact: true) { picker = .used }
             QuickActionButton(title: "Заметка", icon: "square.and.pencil", tint: .mint, compact: true) { showAddNote = true }
             QuickActionButton(title: "Календарь", icon: "calendar", tint: .lavender, compact: true) { showCalendar = true }
         }
@@ -649,7 +649,7 @@ private struct ProductPickSheet: View {
             } message: { _ in
                 Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней — от неё считается срок.")
             }
-            .navigationTitle(kind == .used ? "Использовала" : "Закончилось")
+            .navigationTitle(kind == .used ? "Использовано" : "Закончилось")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -852,7 +852,7 @@ struct ExpiringProductsView: View {
             .buttonStyle(.plain)
             Menu {
                 Button("Закончилось", systemImage: "checkmark.circle") { finish(p) }
-                Button("Выбросила", systemImage: "trash") { discard(p) }
+                Button("Выбросить", systemImage: "trash") { discard(p) }
             } label: {
                 Text("Убрать")
                     .font(.app(size: 13, weight: .medium))

@@ -156,7 +156,7 @@ struct BuyAgainSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            BloomSheetHeader(title: "Купила снова", doneTitle: "На полку", onCancel: { dismiss() }) { confirm() }
+            BloomSheetHeader(title: "Купить снова", doneTitle: "На полку", onCancel: { dismiss() }) { confirm() }
 
             HStack(spacing: 12) {
                 ProductThumb(product: product, size: CGSize(width: 44, height: 44), radius: 14)
@@ -326,7 +326,7 @@ struct RefillRow: View {
             }
             .buttonStyle(.plain)
             Button(action: onBuyAgain) {
-                Text("Купила снова")
+                Text("Купить снова")
                     .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
                     .padding(.horizontal, 14)
@@ -336,12 +336,12 @@ struct RefillRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Купила снова: \(product.displayName)")
+            .accessibilityLabel("Купить снова: \(product.displayName)")
         }
         .padding(.vertical, 10)
         .frame(minHeight: 64)
         .contextMenu {
-            Button("Выбросила", systemImage: "trash") {
+            Button("Выбросить", systemImage: "trash") {
                 withAnimation(.snappy) { product.discardWithUndo() }
                 try? modelContext.save()
             }

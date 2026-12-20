@@ -274,7 +274,7 @@ private struct OnboardingCardMock: View {
                         .frame(width: 36, height: 36)
                         .background(Color.bloomCanvas, in: Circle())
                 }
-                Label("Использовала сегодня", systemImage: "checkmark")
+                Label("Использовано сегодня", systemImage: "checkmark")
                     .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
                     .frame(maxWidth: .infinity, minHeight: 46)

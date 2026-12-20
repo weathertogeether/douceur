@@ -53,7 +53,7 @@ struct ProductContextMenu: ViewModifier {
                             product.unmarkUsedWithUndo(on: .now)
                         }
                     } else {
-                        Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Использовала сегодня",
+                        Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Использовано сегодня",
                                systemImage: "checkmark.circle") {
                             // QA run 9, B10: у «Нового» — тот же вопрос, что на главной и в карточке.
                             if product.usageWillOpen {
@@ -67,7 +67,7 @@ struct ProductContextMenu: ViewModifier {
                 Divider()
                 if product.isOnShelf {
                     // 20.12: «Выбросила» с полки — с вопросом и «Отменить».
-                    Button("Выбросила", systemImage: "trash.slash", role: .destructive) {
+                    Button("Выбросить", systemImage: "trash.slash", role: .destructive) {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDiscard = true }
                     }
                 }

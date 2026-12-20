@@ -86,11 +86,11 @@ struct StatsView: View {
             }
         }
         .navigationDestination(item: $list) { kind in
-            StatsProductList(title: kind == .finished ? "До дна" : "Истёк срок",
+            StatsProductList(title: kind == .finished ? "До дна" : "Выброшено",
                              subtitle: periodTitle(stats.interval.start),
                              products: kind == .finished ? stats.finishedProducts : stats.expiredProducts,
                              empty: kind == .finished ? "За этот период ничего не закончилось"
-                                                      : "За этот период сроки не выходили")
+                                                      : "За этот период ничего не выброшено")
         }
     }
 
@@ -249,16 +249,18 @@ struct StatsView: View {
     private func expiredTile(_ s: StatsSummary) -> some View {
         ShaderTile(shader: .lilac, radius: 30, padding: 18) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("По сроку").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                // Приёмка 21, R12-2: всё выброшенное за период (и до срока, и просрочка).
+                Text("Выброшено").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                 Spacer(minLength: 8)
                 DotNumber(text: "\(s.expired)", size: 44)
-                Text("истёк срок").font(.app(size: 15, weight: .medium)).padding(.top, 8)
+                Text(BloomFormat.plural(s.expired, "средство", "средства", "средств"))
+                    .font(.app(size: 15, weight: .medium)).padding(.top, 8)
             }
             .frame(maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(maxHeight: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Истёк срок: \(s.expired)")
+        .accessibilityLabel("Выброшено: \(BloomFormat.products(s.expired))")
     }
 
     // MARK: - Дней подряд
@@ -310,7 +312,7 @@ struct StatsView: View {
         case 7: "Каждый день — так держать"
         case 4...6: "Почти каждый день"
         case 1...3: "Хорошее начало"
-        default: "Отмечайте «Использовала» — кольцо заполнится"
+        default: "Отмечайте «Использовано» — кольцо заполнится"
         }
     }
 
@@ -372,7 +374,7 @@ struct StatsView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Чаще всего").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
-                Text("по отметкам «Использовала»").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                Text("по отметкам «Использовано»").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             ForEach(Array(s.mostUsed.enumerated()), id: \.element.id) { i, item in
@@ -409,7 +411,7 @@ struct StatsView: View {
             MoodOrb(mood: .current(), size: 72)
             Text("Пока считать почти нечего")
                 .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            Text("Отмечай «Использовала», добавляй цены — и я соберу тут твою статистику.")
+            Text("Отмечай «Использовано», добавляй цены — и я соберу тут твою статистику.")
                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

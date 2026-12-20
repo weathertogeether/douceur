@@ -98,7 +98,7 @@ enum Attitude: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .undecided: "Ещё не поняла"
+        case .undecided: "Пока непонятно"
         case .favorite: "Любимое"
         case .staple: "Постоянный уход"
         case .neutral: "Нейтрально"
@@ -357,7 +357,7 @@ enum ProductSource: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .bought: "Купила"
+        case .bought: "Куплено"
         case .gifted: "Подарили"
         case .brandPR: "От бренда"
         }
@@ -375,7 +375,7 @@ enum ShipmentStatus: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .notStarted: "Не начала"
+        case .notStarted: "Не начато"
         case .testing: "Тестирую"
         case .contentReady: "Контент готов"
         case .published: "Опубликовано"

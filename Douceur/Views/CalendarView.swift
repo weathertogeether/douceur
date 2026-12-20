@@ -11,6 +11,7 @@ struct CalendarView: View {
     @Query private var products: [Product]
     @State private var selectedDate: Date
     @State private var displayedMonth: Date
+    @State private var showsMonthPicker = false
     @State private var showAdd = false
     /// Заметка, открытая на правку нажатием.
     @State private var editingNote: DayNote?
@@ -92,6 +93,13 @@ struct CalendarView: View {
         .onAppear { UndoCenter.shared.calendarScreens += 1 }
         .onDisappear { UndoCenter.shared.calendarScreens = max(UndoCenter.shared.calendarScreens - 1, 0) }
         .navigationBarBackButtonHidden(true)
+        .sheet(isPresented: $showsMonthPicker) {
+            MonthYearPicker(month: displayedMonth) { month in
+                withAnimation(.snappy) { displayedMonth = month }
+            } onToday: {
+                withAnimation(.snappy) { displayedMonth = .now; selectedDate = .now }
+            }
+        }
         .sheet(isPresented: $showAdd) {
             AddNoteView(initialDate: selectedDate)
         }
@@ -122,9 +130,21 @@ struct CalendarView: View {
     private var monthCard: some View {
         VStack(spacing: 12) {
             HStack {
-                Text(Self.monthName(displayedMonth))
-                    .font(.app(size: 17, weight: .semibold))
+                // Сборка 22: нажатие на месяц — выбор месяца и года сразу, без листания по одному.
+                Button { showsMonthPicker = true } label: {
+                    HStack(spacing: 4) {
+                        Text(Self.monthName(displayedMonth))
+                            .font(.app(size: 17, weight: .semibold))
+                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold))
+                            .accessibilityHidden(true)
+                    }
                     .foregroundStyle(Color.bloomInk)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(Self.monthName(displayedMonth)), выбрать месяц и год")
+                .accessibilityIdentifier("calendar-month-title")
                 Spacer()
                 monthArrow("chevron.left", label: "Предыдущий месяц") { changeMonth(by: -1) }
                 monthArrow("chevron.right", label: "Следующий месяц") { changeMonth(by: 1) }
@@ -318,7 +338,7 @@ struct CalendarView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Снять отметку «Использовала»: \(p.displayName)")
+                                .accessibilityLabel("Снять отметку «Использовано»: \(p.displayName)")
                             }
                         }
                     }
@@ -424,6 +444,94 @@ struct CalendarView: View {
         withAnimation(.snappy) {
             displayedMonth = Calendar.current.date(byAdding: .month, value: value, to: displayedMonth) ?? displayedMonth
         }
+    }
+}
+
+/// Выбор месяца и года (сборка 22): год стрелками, месяцы сеткой 3 × 4, «Сегодня».
+struct MonthYearPicker: View {
+    let month: Date
+    var onPick: (Date) -> Void
+    var onToday: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var year: Int = Calendar.current.component(.year, from: .now)
+
+    private static let names = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+    private static let fullNames = ["январь", "февраль", "март", "апрель", "май", "июнь",
+                                    "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
+
+    var body: some View {
+        let cal = Calendar.current
+        let shownMonth = cal.component(.month, from: month), shownYear = cal.component(.year, from: month)
+        let nowMonth = cal.component(.month, from: .now), nowYear = cal.component(.year, from: .now)
+        VStack(spacing: 18) {
+            HStack {
+                Button { onToday(); dismiss() } label: {
+                    Text("Сегодня").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .padding(.horizontal, 16).frame(height: 40)
+                        .background(Color.bloomCanvas, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
+                        .frame(width: 40, height: 40).background(Color.bloomCanvas, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Закрыть")
+            }
+            HStack {
+                yearArrow("chevron.left", label: "Предыдущий год") { year -= 1 }
+                Spacer()
+                Text(String(year)).font(.display(size: 28)).foregroundStyle(Color.bloomInk)
+                    .accessibilityIdentifier("picker-year")
+                Spacer()
+                yearArrow("chevron.right", label: "Следующий год") { year += 1 }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                ForEach(1...12, id: \.self) { m in
+                    let selected = m == shownMonth && year == shownYear
+                    let current = m == nowMonth && year == nowYear
+                    Button {
+                        if let date = cal.date(from: DateComponents(year: year, month: m, day: 1)) { onPick(date) }
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        dismiss()
+                    } label: {
+                        Text(Self.names[m - 1])
+                            .font(.app(size: 15, weight: selected || current ? .semibold : .regular))
+                            .foregroundStyle(selected ? Color.bloomOnInk : Color.bloomInk)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(selected ? Color.bloomInk : Color.bloomCanvas,
+                                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay {
+                                if current && !selected {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .strokeBorder(Color.bloomInk, lineWidth: 1.2)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Self.fullNames[m - 1] + " " + String(year))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .background(Color.bloomCard.ignoresSafeArea())
+        .presentationDetents([.height(430)])
+        .presentationCornerRadius(32)
+        .presentationDragIndicator(.visible)
+        .onAppear { year = Calendar.current.component(.year, from: month) }
+    }
+
+    private func yearArrow(_ name: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                .frame(width: 44, height: 44).background(Color.bloomCanvas, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 

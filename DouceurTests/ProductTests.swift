@@ -956,4 +956,19 @@ final class ProductTests: XCTestCase {
         old.returnToShelf()
         XCTAssertEqual(old.remainingPercent, 35)
     }
+
+    // MARK: Сборка 22
+
+    /// Заставка: линия загрузки в светлой теме тёмно-серая, не чёрная; в тёмной — прежняя (как текст).
+    func testSplashProgressLineColors() {
+        let light = UIColor(ProgressLine.fill).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        let ink = UIColor(Color.bloomInk).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        XCTAssertNotEqual(light, ink, "Не чёрная")
+        var w: CGFloat = 0, a: CGFloat = 0
+        light.getWhite(&w, alpha: &a)
+        XCTAssertGreaterThan(w, 0.25, "Тёмно-серая")
+        let dark = UIColor(ProgressLine.fill).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let inkDark = UIColor(Color.bloomInk).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        XCTAssertEqual(dark, inkDark, "В тёмной теме — как было")
+    }
 }

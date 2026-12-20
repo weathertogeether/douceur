@@ -199,7 +199,7 @@ struct PhasePill: View {
     var compact = false
     /// Выброшенное в архиве — «Выбросила» вместо «Закончилось» (QA run 10, B8).
     var discarded = false
-    private var title: String { discarded && phase == .finished ? "Выбросила" : phase.title }
+    private var title: String { discarded && phase == .finished ? "Выброшено" : phase.title }
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: discarded && phase == .finished ? "trash" : phase.icon)
@@ -466,7 +466,7 @@ struct DiscardQuestion: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert("Выбросить «\(Lifecycle.short(product.displayName))»?", isPresented: $isPresented) {
-            Button("Выбросила", role: .destructive) { onConfirm() }
+            Button("Выбросить", role: .destructive) { onConfirm() }
             Button("Не сейчас", role: .cancel) {}
         } message: {
             Text("Средство уйдёт в архив и не засчитается как «до дна».")
