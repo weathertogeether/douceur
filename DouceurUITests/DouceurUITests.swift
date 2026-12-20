@@ -96,6 +96,9 @@ final class DouceurUITests: XCTestCase {
         let new = card.buttons["Новое"]
         XCTAssertTrue(new.waitForExistence(timeout: 30))
         new.tap()
+        // QA run 9, B2: у вскрытого — вопрос «Сделать снова невскрытым?».
+        let confirm = card.buttons["Сделать невскрытым"]
+        if confirm.waitForExistence(timeout: 3) { confirm.tap() }
         XCTAssertTrue(card.staticTexts["Не вскрыта"].waitForExistence(timeout: 3))
     }
 
