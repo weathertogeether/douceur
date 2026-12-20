@@ -524,15 +524,20 @@ final class DouceurUITests: XCTestCase {
         let app = launch(["-ui-testing", "-demo-data"])
         let row = app.buttons["Купила снова: Cicaplast Baume B5"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 30))
+        // Строку — к середине экрана: внизу её закрывает стеклянная панель вкладок.
+        let height = app.windows.firstMatch.frame.height
         var swipes = 0
-        while !row.isHittable && swipes < 8 { app.swipeUp(velocity: .slow); swipes += 1 }
-        let price = app.textFields["Цена новой упаковки"]
-        // На медленном CI первое касание может прийтись на ещё едущую прокрутку — повторяем.
-        for _ in 0..<3 where !price.exists {
-            if row.isHittable { row.tap() } else { app.swipeUp(velocity: .slow) }
-            _ = price.waitForExistence(timeout: 5)
+        while swipes < 10 {
+            let y = row.frame.midY
+            if y > height * 0.6 { app.swipeUp(velocity: .slow) } else if y < height * 0.15 { app.swipeDown(velocity: .slow) } else { break }
+            swipes += 1; sleep(1)
         }
-        XCTAssertTrue(price.waitForExistence(timeout: 5), "Лист «Купила снова»")
+        row.tap()
+        let sheet = app.buttons["На полку"].firstMatch
+        if !sheet.waitForExistence(timeout: 8) { row.tap() }
+        XCTAssertTrue(sheet.waitForExistence(timeout: 8), "Лист «Купила снова»")
+        let price = app.textFields["Цена новой упаковки"].firstMatch
+        XCTAssertTrue(price.waitForExistence(timeout: 5), "Поле цены")
         price.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
         let done = app.buttons["Готово"].firstMatch
