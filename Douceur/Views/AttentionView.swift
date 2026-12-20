@@ -788,7 +788,7 @@ struct ExpiringProductsView: View {
                     }
                     .padding(.top, 12)
                     if let date = soon.first?.effectiveExpiry {
-                        Text("ближайшее \(BloomFormat.dayMonth(date))")
+                        Text("ближайший срок \(BloomFormat.dayMonth(date))")
                             .font(.app(size: 15))
                             .foregroundStyle(Color.bloomAuraText)
                             .lineLimit(1)

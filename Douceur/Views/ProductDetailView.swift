@@ -928,7 +928,7 @@ struct ProductDetailView: View {
                     }
                 } else {
                     divider
-                    Text("История упаковок и сколько хватило каждой: в Pro")
+                    Text("История упаковок и сколько хватило каждой доступны в Pro")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .padding(.vertical, 12)
                 }
@@ -1102,7 +1102,7 @@ struct ProductDetailView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Тестирую").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Пробую новое средство, отмечу, подошло ли")
+                    Text("Пробую новое средство. Потом отмечу, подошло ли")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }

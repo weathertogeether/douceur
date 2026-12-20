@@ -37,7 +37,7 @@ struct StatsView: View {
                     .padding(.top, 14)
 
                 if yearLocked {
-                    proTeaser(title: "Итоги года в Pro",
+                    proTeaser(title: "Итоги года (Pro)",
                               text: "Сколько потрачено за год, сколько баночек до дна и что вы используете чаще всего.")
                         .padding(.top, 20)
                 } else if s.isSparse {
@@ -61,7 +61,7 @@ struct StatsView: View {
                         if ProAccess.isPro {
                             mostUsedCard(s).padding(.top, 12)
                         } else {
-                            proTeaser(title: "Чаще всего: в Pro",
+                            proTeaser(title: "Чаще всего (Pro)",
                                       text: "Три средства, которые вы отмечаете чаще остальных.")
                                 .padding(.top, 12)
                         }
