@@ -709,7 +709,7 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(BrandSearch.ranked(catalog, query: "artvisage", limit: 8).first?.brand.name, "ART-VISAGE")
         XCTAssertEqual(BrandSearch.rank(name: "ART&FACT", query: "art fact"), 0)
         XCTAssertEqual(BrandSearch.rank(name: "L'Oréal Paris", query: "loreal"), 1)
-        XCTAssertEqual(BrandSearch.rank(name: "Dr.Jart+", query: "dr jart"), 1)
+        XCTAssertEqual(BrandSearch.rank(name: "Dr.Jart+", query: "dr jart"), 0, "Знаки и пробелы не мешают точному совпадению")
 
         // B4: по русскому названию и по слову — не «начинается с».
         XCTAssertGreaterThan(BrandSearch.rank(name: "Angiopharm", query: "ангиофарм") ?? 0, 1)
