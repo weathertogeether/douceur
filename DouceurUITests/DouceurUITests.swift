@@ -480,12 +480,23 @@ final class DouceurUITests: XCTestCase {
         let tab = app.buttons["Оценка"].firstMatch
         XCTAssertTrue(tab.waitForExistence(timeout: 30))
         if !tab.isSelected { tab.tap() }
-        let stars = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Общая оценка' AND value CONTAINS 'из 5' OR (label == 'Общая оценка' AND value == 'нет')"))
-            .allElementsBoundByIndex.first { $0.isHittable }
+        let query = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Общая оценка' AND (value CONTAINS 'из 5' OR value == 'нет')"))
+        // Большие звёзды раздела «Оценка» шире звёзд на плитке; ждём, пока раздел покажется.
+        var stars: XCUIElement?
+        for _ in 0..<15 {
+            stars = query.allElementsBoundByIndex.filter { $0.frame.width > 150 }.first
+            if stars != nil { break }
+            sleep(1)
+        }
         let element = try XCTUnwrap(stars, "Звёзды общей оценки")
-        // Центры звёзд: 5 × 30 pt с промежутком 6 pt.
+        // Внизу карточки звёзды закрыты кнопкой «Использовала сегодня» — поднимаем их к середине экрана.
+        var lifts = 0
+        while element.frame.maxY > app.windows.firstMatch.frame.height * 0.6 && lifts < 4 {
+            app.swipeUp(velocity: .slow); lifts += 1; sleep(1)
+        }
+        // Пять звёзд поровну по ширине элемента: центр n-й — (n − 0,5) / 5.
         func tapStar(_ n: Int) {
-            let x = (CGFloat(n - 1) * 36 + 15) / 174
+            let x = (CGFloat(n) - 0.5) / 5
             element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
             sleep(1)
         }
@@ -515,9 +526,13 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 30))
         var swipes = 0
         while !row.isHittable && swipes < 8 { app.swipeUp(velocity: .slow); swipes += 1 }
-        row.tap()
         let price = app.textFields["Цена новой упаковки"]
-        XCTAssertTrue(price.waitForExistence(timeout: 5))
+        // На медленном CI первое касание может прийтись на ещё едущую прокрутку — повторяем.
+        for _ in 0..<3 where !price.exists {
+            if row.isHittable { row.tap() } else { app.swipeUp(velocity: .slow) }
+            _ = price.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(price.waitForExistence(timeout: 5), "Лист «Купила снова»")
         price.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
         let done = app.buttons["Готово"].firstMatch
