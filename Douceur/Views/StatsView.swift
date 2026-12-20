@@ -312,7 +312,7 @@ struct StatsView: View {
         case 7: "Каждый день, так держать"
         case 4...6: "Почти каждый день"
         case 1...3: "Хорошее начало"
-        default: "Отмечайте «Использовано», и кольцо заполнится"
+        default: "Отмечайте средства, и кольцо заполнится"
         }
     }
 
@@ -374,7 +374,7 @@ struct StatsView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Чаще всего").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
-                Text("по отметкам «Использовано»").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                Text("по отметкам").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             ForEach(Array(s.mostUsed.enumerated()), id: \.element.id) { i, item in
@@ -411,7 +411,7 @@ struct StatsView: View {
             MoodOrb(mood: .current(), size: 72)
             Text("Пока считать почти нечего")
                 .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            Text("Отмечай «Использовано», добавляй цены, и я соберу тут твою статистику.")
+            Text("Отмечай средства, добавляй цены, и я соберу тут твою статистику.")
                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

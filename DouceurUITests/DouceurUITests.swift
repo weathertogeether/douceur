@@ -664,6 +664,9 @@ final class DouceurUITests: XCTestCase {
             XCTAssertTrue(bubble.waitForExistence(timeout: 30), "Облачко Спуна (\(mood))")
             XCTAssertTrue(bubble.label.hasPrefix("Спун говорит: "))
             XCTAssertFalse(bubble.label.contains("—"))
+            // Быстрая кнопка на главной — «Отметить» (сборка 23).
+            XCTAssertTrue(app.buttons["Отметить"].firstMatch.exists)
+            XCTAssertFalse(app.buttons["Использовано"].exists)
             app.terminate()
         }
     }

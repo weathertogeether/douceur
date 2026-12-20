@@ -338,7 +338,7 @@ struct CalendarView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Снять отметку «Использовано»: \(p.displayName)")
+                                .accessibilityLabel("Снять отметку: \(p.displayName)")
                             }
                         }
                     }
