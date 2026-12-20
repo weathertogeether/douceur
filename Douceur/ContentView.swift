@@ -23,6 +23,8 @@ struct ContentView: View {
         return .home
     }()
     @State private var showsAdd = false
+    /// Каждое открытие «+» — новая форма с нуля, без прошлого выбора типа (QA run 8, неудобство 7).
+    @State private var addSession = UUID()
     /// Нажатие на вкладку открывает её корень с любой глубины: меняем id стека — он пересоздаётся с корня.
     @State private var rootIDs: [BloomTab: Int] = [:]
     /// Карточка, открытая нажатием на уведомление.
@@ -65,7 +67,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsAdd) {
             NavigationStack { AddProductView(prefilledCategory: ProcessInfo.processInfo.arguments.contains("-add-more") ? .serum : nil) }
+                .id(addSession)
         }
+        .onChange(of: showsAdd) { _, shown in if shown { addSession = UUID() } }
         .onAppear {
             DemoData.seed(context: modelContext)
             // Только для проверки: `-debug-reminder-in N` — разрешение и уведомление о сроке через N секунд.

@@ -242,6 +242,17 @@ struct BuyAgainSheet: View {
         .padding(.horizontal, 24)
         .background(BloomBackground())
         .presentationDetents([product.isBrandGift ? .medium : .height(500)])
+        // У цифровой клавиатуры цены нет клавиши ввода — «Готово» над ней (QA run 8, B3).
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if priceFocused {
+                    Spacer()
+                    Button { priceFocused = false } label: {
+                        Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    }
+                }
+            }
+        }
         .presentationCornerRadius(32)
         .onAppear {
             priceText = product.price.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) } ?? ""
@@ -772,5 +783,42 @@ struct NewSubcategoryChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Добавить свою категорию")
+    }
+}
+
+
+/// Касание мимо поля закрывает клавиатуру во всём приложении (QA run 8, B3): у цифровой
+/// клавиатуры нет клавиши ввода. Распознаватель на окне не отменяет касаний — кнопки работают как прежде,
+/// а касание по самому полю ввода клавиатуру не трогает.
+@MainActor
+enum TapToDismissKeyboard {
+    private static var installed = Set<ObjectIdentifier>()
+    private static let delegate = Delegate()
+
+    static func install() {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows where !installed.contains(ObjectIdentifier(window)) {
+                let tap = UITapGestureRecognizer(target: delegate, action: #selector(Delegate.tapped(_:)))
+                tap.cancelsTouchesInView = false
+                tap.delegate = delegate
+                window.addGestureRecognizer(tap)
+                installed.insert(ObjectIdentifier(window))
+            }
+        }
+    }
+
+    final class Delegate: NSObject, UIGestureRecognizerDelegate {
+        @objc func tapped(_ g: UITapGestureRecognizer) { g.view?.endEditing(true) }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            var v = touch.view
+            while let current = v {
+                if current is UITextField || current is UITextView { return false }
+                v = current.superview
+            }
+            return true
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }

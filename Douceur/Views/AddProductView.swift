@@ -23,6 +23,7 @@ struct AddProductView: View {
     @State private var comment = ""
     @State private var purchaseDate: Date?
     @State private var openingDate: Date?
+    @State private var askPermanentOpen = false
     @State private var expiryDate: Date?
     @State private var paoMonths = 0
     @State private var isFavorite = false
@@ -107,11 +108,11 @@ struct AddProductView: View {
         // r14: прокрученный заголовок не просвечивает под часами.
         .overlay(alignment: .top) { StatusBarScrim() }
         .toolbar(.hidden, for: .navigationBar)
-        // «Готово» над клавиатурой — только у объёма и комментария: у названия и бренда есть своя клавиша,
-        // а плавающая кнопка закрывала бы подсказки брендов.
+        // «Готово» над клавиатурой — у цифровых полей (цена, объём) и комментария: у названия и бренда
+        // есть своя клавиша, а плавающая кнопка закрывала бы подсказки брендов (QA run 8, B3).
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
-                if focus == .volume || focus == .comment {
+                if focus == .price || focus == .volume || focus == .comment {
                     Spacer()
                     Button { focus = nil } label: {
                         Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -156,6 +157,8 @@ struct AddProductView: View {
             }
         }
         .onChange(of: state) { _, newState in
+            // «Постоянный уход» сам не вскрывает: дату ставит вопрос «Открыть сегодня?».
+            if newState == .permanentCare { return }
             if newState.impliesOpened {
                 if openingDate == nil { openingDate = .now }
             } else if newState == .closed || newState == .awaitingTesting {
@@ -165,7 +168,7 @@ struct AddProductView: View {
         .onChange(of: openingDate) { _, date in
             if date != nil {
                 if state != .testing && state != .permanentCare { state = .open }
-            } else if state.impliesOpened {
+            } else if state.impliesOpened, state != .permanentCare {
                 state = .closed
             }
         }
@@ -532,13 +535,29 @@ struct AddProductView: View {
         fieldLabel("Статус")
         FlowChips(spacing: 8) {
             ForEach([ProductState.closed, .open, .testing, .permanentCare, .awaitingTesting]) { item in
-                BloomChip(title: item.title, isOn: state == item) { withAnimation(.snappy) { state = item } }
+                BloomChip(title: item.title, isOn: state == item) {
+                    // Неудобство 6 (run 8): «Постоянный уход» на невскрытом — как значок, с вопросом.
+                    if item == .permanentCare, state != .permanentCare, openingDate == nil {
+                        askPermanentOpen = true
+                    } else {
+                        withAnimation(.snappy) { state = item }
+                    }
+                }
             }
+        }
+        .alert("Открыть сегодня?", isPresented: $askPermanentOpen) {
+            Button("Открыть сегодня") {
+                withAnimation(.snappy) { state = .permanentCare; openingDate = .now }
+            }
+            Button("Не вскрывать") { withAnimation(.snappy) { state = .permanentCare } }
+            Button("Не сейчас", role: .cancel) {}
+        } message: {
+            Text("«Постоянный уход» можно отметить и у невскрытого средства.")
         }
 
         fieldLabel("Срок после вскрытия").padding(.top, 4)
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+        // QA run 8, B5: чипы переносятся на вторую строку — выбранное «Не знаю» и «Другое…» видны сразу.
+        FlowChips(spacing: 8) {
                 // QA неудобство 3: «3 мес» — для туши; остальное — «Другое…» (дубль-степпер убран).
                 ForEach([3, 6, 12, 24], id: \.self) { months in
                     BloomChip(title: "\(months) мес", isOn: paoMonths == months) { paoMonths = months }
@@ -558,11 +577,7 @@ struct AddProductView: View {
                         .background(custom ? Color.bloomInk : Color.bloomCard, in: Capsule())
                 }
                 .accessibilityLabel("Другой срок после вскрытия")
-            }
-            .padding(.horizontal, 24)
         }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -24)
         Text("Значок открытой баночки на упаковке, например 12M")
             .font(.app(size: 13))
             .foregroundStyle(Color.bloomMuted)
@@ -589,7 +604,7 @@ struct AddProductView: View {
                     .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
                 Button { showsPurchaseDate = true } label: {
-                    Text(purchaseDate.map { BloomFormat.dayMonthShortYear($0) } ?? "Выбрать")
+                    Text(purchaseDate.map { BloomFormat.dayMonthShortYear($0) } ?? "Выбрать дату")
                         .font(.app(size: 15, weight: purchaseDate == nil ? .semibold : .regular))
                         .foregroundStyle(Color.bloomInk)
                         .padding(.horizontal, 12)
@@ -957,7 +972,7 @@ struct AddProductView: View {
                 if editingDate == row {
                     editingDate = nil
                 } else {
-                    // Только раскрываем: дату ставит явное «Вскрыто сегодня» или выбор в календаре (BUG-14).
+                    // Только раскрываем: дату ставит выбор в календаре или «Сегодня» в нём (BUG-14).
                     editingDate = row
                 }
             }
@@ -979,35 +994,15 @@ struct AddProductView: View {
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder
+    /// QA run 8, B6: как в карточке — капсула «Выбрать дату», в календаре есть «Сегодня».
     private func dateEditor(date: Binding<Date?>, clearTitle: String) -> some View {
-        if date.wrappedValue == nil {
-            HStack(spacing: 10) {
-                Button {
-                    withAnimation(.snappy) { date.wrappedValue = Calendar.current.startOfDay(for: .now) }
-                } label: {
-                    Text(editingDate == .opened ? "Вскрыто сегодня" : "Указать дату")
-                        .font(.app(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.bloomOnAction)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 40)
-                        .background(Color.bloomAction, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                Spacer()
-            }
-            .padding(.bottom, 12)
-        } else {
-            dateEditorPicker(date: date, clearTitle: clearTitle)
-        }
-    }
-
-    private func dateEditorPicker(date: Binding<Date?>, clearTitle: String) -> some View {
         HStack {
             BloomCompactDatePicker(title: editingDate == .opened ? "Дата вскрытия" : "Годен до",
                                    selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
-                                   upTo: editingDate == .opened ? .now : nil)
+                                   upTo: editingDate == .opened ? .now : nil,
+                                   emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil)
             Spacer()
+            if date.wrappedValue != nil {
             Button {
                 withAnimation(.snappy) {
                     date.wrappedValue = nil
@@ -1022,11 +1017,10 @@ struct AddProductView: View {
                     .background(Color.bloomCanvas, in: Capsule())
             }
             .buttonStyle(.plain)
+            }
         }
         .padding(.bottom, 12)
     }
-
-    // MARK: Ещё детали (поля старой формы)
 
     private func topBar<Trailing: View>(leading: String, leadingLabel: String, leadingAction: @escaping () -> Void,
                                         @ViewBuilder trailing: () -> Trailing) -> some View {

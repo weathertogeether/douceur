@@ -260,7 +260,8 @@ private struct NearestExpiryTile: View {
                     (Text(product.displayName).font(.app(size: 17, weight: .semibold))
                      + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
                         .foregroundColor(Color.bloomAuraText))
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                         .padding(.top, 18)
                     Spacer(minLength: 12)
                     TickRuler(mark: 1)
@@ -275,7 +276,8 @@ private struct NearestExpiryTile: View {
                     (Text(product.displayName).font(.app(size: 17, weight: .semibold))
                      + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
                         .foregroundColor(Color.bloomAuraText))
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                         .padding(.top, 18)
                     Spacer(minLength: 12)
                     TickRuler(mark: 1 - min(Double(days) / 30, 1))
@@ -328,10 +330,13 @@ private struct QuickActionButton: View {
             if compact {
                 VStack(spacing: 8) {
                     SoftIcon(systemName: icon, tint: tint, size: 36)
+                    // QA run 8, B7: при крупном шрифте подпись сжимается, а не обрезается.
                     Text(title)
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(Color.bloomInk)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 4)
                 }
                 .frame(maxWidth: .infinity, minHeight: 84)
                 .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -386,7 +391,7 @@ struct BloomProductLine: View {
                     // Ревью r10: «Срок вышел» — строкой под названием, а не чипом, который выдавливал название на 2 строки.
                     (Text("Срок вышел").foregroundColor(Color.bloomExpText)
                      + Text(product.brand.isEmpty ? "" : " · \(product.brand)").foregroundColor(Color.bloomMuted))
-                        .font(.app(size: 15)).lineLimit(1)
+                        .font(.app(size: 15)).lineLimit(2).minimumScaleFactor(0.8)
                 } else if !product.brand.isEmpty || !product.activeMarks.isEmpty {
                     // r14: значки — маленькими цветными кружками после бренда.
                     // Крупный шрифт: если бренд со значками не помещаются в строку, значки уходят ниже,
@@ -395,7 +400,7 @@ struct BloomProductLine: View {
                         HStack(spacing: 6) {
                             if !product.brand.isEmpty {
                                 Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                                    .lineLimit(1).fixedSize()
+                                    .lineLimit(1).minimumScaleFactor(0.7)
                             }
                             LineMarks(product: product)
                         }

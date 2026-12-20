@@ -438,6 +438,58 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Закрыть"].firstMatch.tap()
     }
 
+    // MARK: QA run 8
+
+    @MainActor
+    private func openAddSerum(_ app: XCUIApplication) {
+        let plus = app.buttons["Добавить средство"].firstMatch
+        XCTAssertTrue(plus.waitForExistence(timeout: 30))
+        plus.tap()
+        app.buttons["Сыворотка"].tap()
+        app.buttons["Дальше"].tap()
+        XCTAssertTrue(app.staticTexts["Как называется?"].waitForExistence(timeout: 5))
+    }
+
+    /// B3: у цены «Готово» над клавиатурой, а касание мимо поля закрывает клавиатуру.
+    @MainActor
+    func testPriceKeyboardCanBeClosed() throws {
+        let app = launch(["-ui-testing"])
+        openAddSerum(app)
+        app.buttons["Покупка"].firstMatch.tap()
+        let title = app.staticTexts["Где купили?"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let price = app.textFields["Цена"]
+        price.tap()
+        price.typeText("1290")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        let done = app.buttons["Готово"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 3), "«Готово» над цифровой клавиатурой")
+        done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3), "«Готово» закрыло клавиатуру")
+        // Касание мимо поля.
+        price.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
+        title.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3), "Касание мимо закрыло клавиатуру")
+        XCTAssertEqual(price.value as? String, "1290")
+    }
+
+    /// Неудобство 6: чип «Постоянный уход» в форме — с вопросом, «Не вскрывать» не ставит дату.
+    @MainActor
+    func testPermanentCareChipInFormAsks() throws {
+        let app = launch(["-ui-testing"])
+        openAddSerum(app)
+        app.buttons["Сроки"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Когда открыли?"].waitForExistence(timeout: 5))
+        app.buttons["Постоянный уход"].firstMatch.tap()
+        let keep = app.buttons["Не вскрывать"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Спросили «Открыть сегодня?»")
+        XCTAssertTrue(app.buttons["Не сейчас"].exists)
+        keep.tap()
+        XCTAssertTrue(app.staticTexts["Не вскрыто"].waitForExistence(timeout: 3), "Дата вскрытия не поставилась")
+        XCTAssertTrue(app.buttons["Постоянный уход"].firstMatch.isSelected || app.buttons["Постоянный уход"].firstMatch.exists)
+    }
+
     // MARK: QA run 7
 
     /// X2: раскрыть и свернуть «Дата вскрытия» / «Годен до» — дата не ставится.

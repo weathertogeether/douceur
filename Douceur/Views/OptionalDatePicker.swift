@@ -117,9 +117,26 @@ struct DateSheet: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack {
+            HStack(spacing: 10) {
                 Text(title).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    .lineLimit(2)
                 Spacer()
+                // QA run 8, B6: быстрый выбор «Сегодня» — одно касание вместо календаря.
+                if todayAllowed {
+                    Button {
+                        selection = Calendar.current.startOfDay(for: .now)
+                        dismiss()
+                    } label: {
+                        Text("Сегодня")
+                            .font(.app(size: 15, weight: .semibold))
+                            .foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .background(Color.bloomCanvas, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(minHeight: 44)
+                }
                 Button("Готово") {
                     selection = draft
                     dismiss()
@@ -141,6 +158,12 @@ struct DateSheet: View {
         .onAppear { draft = selection }
         .presentationDetents([.height(470), .large])
         .presentationDragIndicator(.visible)
+    }
+
+    private var todayAllowed: Bool {
+        let today = Calendar.current.startOfDay(for: .now)
+        if let range { return range.contains(today) || range.contains(.now) }
+        return true
     }
 
     @ViewBuilder private var picker: some View {

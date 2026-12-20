@@ -546,7 +546,7 @@ final class ProductTests: XCTestCase {
 
         let brands = ["AMOREFACE", "ART&FACT", "Factology", "Fac Lab"].map { Brand(name: $0) }
         let ranked = BrandSearch.ranked(brands, query: "fac").map(\.brand.name)
-        XCTAssertEqual(ranked, ["Fac Lab", "Factology", "ART&FACT", "AMOREFACE"])
+        XCTAssertEqual(ranked, ["Factology", "Fac Lab", "ART&FACT", "AMOREFACE"], "Популярный Factology выше алфавита")
     }
 
     func testUsedOnClosedThenUnmarkRestoresClosed() {
@@ -687,5 +687,33 @@ final class ProductTests: XCTestCase {
         let bundle = Bundle(for: Product.self)
         XCTAssertEqual(bundle.bundleIdentifier, "com.douceur.app")
         XCTAssertNil(bundle.object(forInfoDictionaryKey: "UIUserInterfaceStyle"))
+    }
+
+    /// QA run 8: B1 — популярные выше алфавита; B2 — без пробелов и знаков; B4 — «начинается» только по самому названию.
+    func testBrandSearchPopularAndPunctuation() throws {
+        let url = try XCTUnwrap(Bundle(for: Product.self).url(forResource: "Brands", withExtension: "json"))
+        let names = try JSONDecoder().decode([String].self, from: Data(contentsOf: url))
+        let catalog = names.map { Brand(name: $0) }
+        for required in ["SHIK", "SHIK studio", "Angiopharm", "Factology", "ART&FACT", "Natura Siberica", "Belita",
+                         "Librederm", "MIXIT", "Organic Kitchen", "Lamel", "Premium Professional", "Name Skin Care"] {
+            XCTAssertTrue(names.contains(required), "\(required) в справочнике")
+        }
+        let cos = BrandSearch.ranked(catalog, query: "cos", limit: 8).map(\.brand.name)
+        XCTAssertEqual(cos.first, "COS", "Точное — первым")
+        XCTAssertEqual(cos[1], "COSRX", "Популярный — сразу за точным")
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "fac", limit: 8).first?.brand.name, "Factology")
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "ang", limit: 8).first?.brand.name, "Angiopharm")
+        XCTAssertTrue(BrandSearch.ranked(catalog, query: "shik", limit: 8).map(\.brand.name).starts(with: ["SHIK", "SHIK studio"]))
+
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "art visage", limit: 8).first?.brand.name, "ART-VISAGE")
+        XCTAssertEqual(BrandSearch.ranked(catalog, query: "artvisage", limit: 8).first?.brand.name, "ART-VISAGE")
+        XCTAssertEqual(BrandSearch.rank(name: "ART&FACT", query: "art fact"), 0)
+        XCTAssertEqual(BrandSearch.rank(name: "L'Oréal Paris", query: "loreal"), 1)
+        XCTAssertEqual(BrandSearch.rank(name: "Dr.Jart+", query: "dr jart"), 1)
+
+        // B4: по русскому названию и по слову — не «начинается с».
+        XCTAssertGreaterThan(BrandSearch.rank(name: "Angiopharm", query: "ангиофарм") ?? 0, 1)
+        XCTAssertEqual(BrandSearch.rank(name: "Dear, Klairs", query: "klairs"), 2)
+        XCTAssertEqual(BrandSearch.rank(name: "Angiopharm", query: "angio"), 1)
     }
 }

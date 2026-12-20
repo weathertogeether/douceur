@@ -55,11 +55,12 @@ struct BrandsDirectoryView: View {
         if !query.isEmpty {
             // QA X7: при поиске — сначала начинающиеся с запроса, потом остальные совпадения.
             let ranked = BrandSearch.ranked(brands, query: searchText, isMine: \.isFavorite)
-            let starts = ranked.filter { $0.rank <= 2 }.map(\.brand)
-            let rest = ranked.filter { $0.rank > 2 }.map(\.brand)
+            // QA run 8, B4: «Начинаются с …» — только если с запроса начинается само название.
+            let starts = ranked.filter { $0.rank <= 1 }.map(\.brand)
+            let rest = ranked.filter { $0.rank > 1 }.map(\.brand)
             var groups: [BrandGroup] = []
             if !starts.isEmpty { groups.append(BrandGroup(id: "Начинаются с «\(searchText.trimmingCharacters(in: .whitespaces))»", brands: starts)) }
-            if !rest.isEmpty { groups.append(BrandGroup(id: starts.isEmpty ? "Совпадения" : "Ещё совпадения", brands: rest)) }
+            if !rest.isEmpty { groups.append(BrandGroup(id: starts.isEmpty ? "Подходят" : "Ещё совпадения", brands: rest)) }
             return groups
         }
         return Dictionary(grouping: visibleDirectory, by: groupKey)

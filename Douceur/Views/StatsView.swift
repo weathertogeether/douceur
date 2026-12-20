@@ -508,7 +508,7 @@ struct StatsEntryRow: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Статистика").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text(subtitle(s)).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                    Text(subtitle(s)).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(2).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
