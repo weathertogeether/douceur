@@ -472,6 +472,41 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Как в системе"].firstMatch.tap()
     }
 
+    /// 20.12: звезда ставит оценку, равную ей; повторное нажатие не сбрасывает; «Сбросить» — с «Отменить».
+    @MainActor
+    func testStarRatingSetsAndResetsWithUndo() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Energy Ampoule",
+                          "-card-section", "2"])
+        let tab = app.buttons["Оценка"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30))
+        if !tab.isSelected { tab.tap() }
+        let stars = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Общая оценка' AND value CONTAINS 'из 5' OR (label == 'Общая оценка' AND value == 'нет')"))
+            .allElementsBoundByIndex.first { $0.isHittable }
+        let element = try XCTUnwrap(stars, "Звёзды общей оценки")
+        // Центры звёзд: 5 × 30 pt с промежутком 6 pt.
+        func tapStar(_ n: Int) {
+            let x = (CGFloat(n - 1) * 36 + 15) / 174
+            element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
+            sleep(1)
+        }
+        tapStar(4)
+        XCTAssertEqual(element.value as? String, "4 из 5")
+        tapStar(3)
+        XCTAssertEqual(element.value as? String, "3 из 5", "Нажатие на 3-ю ставит 3")
+        tapStar(3)
+        XCTAssertEqual(element.value as? String, "3 из 5", "Повторное нажатие не сбрасывает")
+        let reset = app.buttons["Сбросить оценку"].firstMatch
+        XCTAssertTrue(reset.waitForExistence(timeout: 3))
+        reset.tap()
+        XCTAssertEqual(element.value as? String, "нет")
+        XCTAssertFalse(app.buttons["Сбросить оценку"].exists, "Кнопки нет, когда оценки нет")
+        let undo = app.buttons["Отменить"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
+        sleep(1)
+        XCTAssertEqual(element.value as? String, "3 из 5", "«Отменить» вернул оценку")
+    }
+
     // MARK: QA run 9
 
     private let metricNames = ["Увлажнение", "Питание", "Комфорт"]

@@ -68,8 +68,32 @@ struct ProductMetricsView: View {
                 }
             }
             Spacer(minLength: 8)
-            RatingStars(value: product.rating, size: 26, spacing: 6, title: "Общая оценка") { value in
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { product.rating = value }
+            VStack(alignment: .trailing, spacing: 4) {
+                RatingStars(value: product.rating, size: 26, spacing: 6, title: "Общая оценка") { value in
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { product.rating = value }
+                }
+                // 20.12: полный сброс — только этой кнопкой, с плашкой «Отменить».
+                if product.rating > 0 {
+                    Button {
+                        let previous = product.rating
+                        withAnimation(.snappy) { product.rating = 0 }
+                        try? product.modelContext?.save()
+                        UndoCenter.shared.offer("Оценка сброшена") {
+                            product.rating = previous
+                            try? product.modelContext?.save()
+                        }
+                    } label: {
+                        Text("Сбросить")
+                            .font(.app(size: 13, weight: .medium))
+                            .foregroundStyle(Color.bloomMuted)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 32)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Сбросить оценку")
+                    .transition(.opacity)
+                }
             }
         }
     }
@@ -356,8 +380,10 @@ struct RatingStars: View {
                     .frame(width: size + 4, height: size + 6)
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        guard let onChange else { return }
-                        onChange(score == value ? 0 : score)
+                        // 20.12: звезда ставит оценку, равную ей; повторное нажатие на выбранную ничего не сбрасывает
+                        // (сброс — отдельной кнопкой «Сбросить»).
+                        guard let onChange, score != value else { return }
+                        onChange(score)
                         bounced += 1
                         UISelectionFeedbackGenerator().selectionChanged()
                     }
