@@ -996,4 +996,16 @@ final class ProductTests: XCTestCase {
             }
         }
     }
+
+    /// Kans есть в справочнике и находится по-русски («канс»).
+    func testKansInCatalogAndFoundInRussian() throws {
+        let url = try XCTUnwrap(Bundle(for: Product.self).url(forResource: "Brands", withExtension: "json")
+            ?? Bundle.main.url(forResource: "Brands", withExtension: "json"))
+        let names = try JSONDecoder().decode([String].self, from: Data(contentsOf: url))
+        XCTAssertTrue(names.contains("Kans"))
+        XCTAssertEqual(Set(names.map { Brand.key(for: $0) }).count, names.count, "Без дублей")
+        XCTAssertNotNil(BrandSearch.rank(name: "Kans", query: "канс"))
+        XCTAssertNotNil(BrandSearch.rank(name: "Kans", query: "kans"))
+        XCTAssertFalse(BrandSearch.isPopular("Kans"))
+    }
 }
