@@ -78,16 +78,24 @@ struct BrandsDirectoryView: View {
 
     // MARK: Экран
 
+    /// r24: «Мои бренды» в Профиле — экран внутри стека профиля, сразу на «Моих», с кнопкой «Назад».
+    var embedded = false
+    @Environment(\.dismiss) private var dismissScreen
+
     var body: some View {
-        NavigationStack {
+        if embedded { page.hidesBloomTabBar() } else { NavigationStack { page } }
+    }
+
+    private var page: some View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        HStack(alignment: .center) {
-                            BloomTitle(title: "Бренды")
-                            ProfileHeaderButton()
+                        if embedded {
+                            HStack { RoundIconButton(systemName: "chevron.left", label: "Назад") { dismissScreen() }; Spacer() }
+                                .padding(.top, 8)
                         }
-                        .padding(.top, 8)
+                        BloomTitle(title: embedded ? "Мои бренды" : "Бренды")
+                            .padding(.top, embedded ? 8 : 8)
                         searchField
                         if searchText.isEmpty { favoritesSection }
                         BloomSegmented(options: [(BrandsMode.directory, "Все бренды · \(brands.count)"),
@@ -117,7 +125,7 @@ struct BrandsDirectoryView: View {
             .sheet(isPresented: $showsAddBrand) {
                 AddBrandView(initialName: newBrandName)
             }
-        }
+            .onAppear { if embedded { mode = .mine } }
     }
 
     private var searchField: some View {
@@ -144,7 +152,7 @@ struct BrandsDirectoryView: View {
         .padding(.leading, 18)
         .padding(.trailing, searchText.isEmpty ? 18 : 4)
         .frame(height: 50)
-        .background(Color.bloomCard, in: Capsule())
+        .bloomSurface(Capsule())
         .overlay(Capsule().stroke(Color.bloomLine))
     }
 
@@ -197,7 +205,7 @@ struct BrandsDirectoryView: View {
                                 .padding(.leading, 6)
                                 .padding(.trailing, 16)
                                 .frame(height: 44)
-                                .background(Color.bloomCard, in: Capsule())
+                                .bloomSurface(Capsule())
                                 .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)
@@ -255,7 +263,7 @@ struct BrandsDirectoryView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // MARK: Справочник
@@ -283,7 +291,7 @@ struct BrandsDirectoryView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     // MARK: Строки
@@ -457,7 +465,7 @@ struct BrandDetailView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 4)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
 
             }

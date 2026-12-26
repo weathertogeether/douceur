@@ -12,25 +12,18 @@ struct ProductListView: View {
     var emptyMessage: String = "Добавьте первое средство кнопкой +"
     /// Чипы «Все N / Тестирую N» (для «Все средства»).
     var showsTestingFilter = false
-    /// Персонаж в пустом состоянии — только там, где ещё ничего нет (фильтр «В поездку»).
+    /// Персонаж в пустом состоянии — только там, где ещё ничего нет.
     var showsOrbWhenEmpty = false
     /// Закончившиеся — фильтр «Обновить» (для «Все средства»).
     var refillProducts: [Product] = []
-    /// «+» сразу ставит отметку «Беру в поездки».
-    var prefillTravel = false
-
-    private enum ListFilter { case all, testing, refill, travel }
+    private enum ListFilter { case all, testing, refill }
 
     @State private var showsAdd = false
     @State private var sort: ShelfSort = .expiry
     @State private var filter: ListFilter = {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-list-travel") { return .travel }
         return args.contains("-list-refill") ? .refill : .all
     }()
-
-    /// Отмеченные «Беру в поездки» (решение основательницы: фильтр в «Все средства» вместо плитки).
-    private var travel: [Product] { products.filter(\.isTravel) }
 
     private var testing: [Product] { products.filter { $0.state.modernized == .testing } }
     private var visible: [Product] {
@@ -38,13 +31,7 @@ struct ProductListView: View {
         case .all: products
         case .testing: testing
         case .refill: refillProducts
-        case .travel: travel
         }
-    }
-
-    private var gridEmptyTitle: String { filter == .travel ? "В поездку пока ничего" : emptyTitle }
-    private var gridEmptyMessage: String {
-        filter == .travel ? "Включите «Беру в поездки» в карточке средства, и оно появится в этом фильтре" : emptyMessage
     }
 
     var body: some View {
@@ -67,8 +54,6 @@ struct ProductListView: View {
                         ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             BloomChip(title: "Все \(products.count)", isOn: filter == .all) { filter = .all }
-                            // Всегда виден, даже пустой: так отметку «Беру в поездки» можно найти.
-                            BloomChip(title: travel.isEmpty ? "В поездку" : "В поездку \(travel.count)", isOn: filter == .travel) { filter = .travel }
                             if !testing.isEmpty {
                                 BloomChip(title: "Тестирую \(testing.count)", isOn: filter == .testing) { filter = .testing }
                             }
@@ -95,8 +80,8 @@ struct ProductListView: View {
                     }
 
                     ShelfProductGrid(products: sort.apply(to: visible), emptyArt: emptyArt,
-                                     emptyTitle: gridEmptyTitle, emptyMessage: gridEmptyMessage,
-                                     showsOrb: showsOrbWhenEmpty || filter == .travel)
+                                     emptyTitle: emptyTitle, emptyMessage: emptyMessage,
+                                     showsOrb: showsOrbWhenEmpty)
                         .padding(.top, 14)
                 }
                 .padding(.horizontal, 24)
@@ -106,8 +91,7 @@ struct ProductListView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsAdd) {
             NavigationStack {
-                AddProductView(prefilledBrand: brand, prefilledCategory: category, prefilledCustomCategoryID: customCategoryID,
-                               prefilledTravel: prefillTravel || filter == .travel)
+                AddProductView(prefilledBrand: brand, prefilledCategory: category, prefilledCustomCategoryID: customCategoryID)
             }
         }
     }
@@ -140,7 +124,7 @@ struct ShelfProductGrid: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         } else {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(products) { product in
@@ -209,7 +193,7 @@ struct ShelfProductCard: View {
             .frame(height: 118, alignment: .top)
         }
         .padding(8)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)

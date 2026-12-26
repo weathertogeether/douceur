@@ -40,7 +40,7 @@ struct PhaseTrack: View {
             }
         }
         .padding(4)
-        .background(Color.bloomCard, in: Capsule())
+        .bloomSurface(Capsule())
         .bloomCardShadow()
     }
 }
@@ -66,7 +66,7 @@ struct BadgesButton: View {
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 13)
             .frame(height: 48)
-            .background(Color.bloomCard, in: Capsule())
+            .bloomSurface(Capsule())
             .bloomCardShadow()
         }
         .buttonStyle(.plain)
@@ -128,7 +128,7 @@ struct CardHeroPhoto: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .frame(width: 40, height: 40)
-                            .background(Color.bloomCard, in: Circle())
+                            .bloomSurface(Circle())
                             .bloomCardShadow()
                     }
                     .buttonStyle(.plain)
@@ -208,7 +208,7 @@ struct BadgesSheet: View {
                             }
                         }
                         .padding(.horizontal, 16)
-                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .bloomCardShadow()
                         .padding(.top, 14)
 
@@ -238,7 +238,7 @@ struct BadgesSheet: View {
                             .buttonStyle(.plain)
                         }
                         .padding(.horizontal, 16)
-                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .bloomCardShadow()
                         .padding(.top, 10)
                     }

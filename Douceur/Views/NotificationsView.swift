@@ -27,7 +27,7 @@ struct NotificationsView: View {
                     if expiring.isEmpty && scheduled.isEmpty {
                         QuietEmptyState(title: "Напоминаний нет",
                                         message: "Здесь появятся сроки годности")
-                            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .padding(.top, 20)
                     }
                     if !expiring.isEmpty {
@@ -85,7 +85,7 @@ struct NotificationsView: View {
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { content() }
                 .padding(.horizontal, 16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .padding(.top, 24)
     }

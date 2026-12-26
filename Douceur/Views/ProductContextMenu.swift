@@ -41,11 +41,6 @@ struct ProductContextMenu: ViewModifier {
                     product.isFavorite.toggle()
                     save()
                 }
-                Button(product.isTravel ? "Не беру в поездки" : "Беру в поездки",
-                       systemImage: "airplane.departure") {
-                    product.isTravel.toggle()
-                    save()
-                }
                 if product.isOnShelf {
                     // 1.2 (19): отметку можно снять; у «Нового» подпись прямо говорит, что оно откроется.
                     if product.usedToday {

@@ -68,7 +68,7 @@ struct BadgeToggleChip: View {
             }
             .padding(.horizontal, 14)
             .frame(height: 40)
-            .background(Color.bloomCard, in: Capsule())
+            .bloomSurface(Capsule())
             .overlay(Capsule().strokeBorder(isOn ? Color.bloomInk.opacity(0.85) : .clear, lineWidth: 1.2))
             .contentShape(Capsule())
         }

@@ -1,17 +1,7 @@
 import SwiftUI
 
-/// Дизайн r9: тот же аватар «М», что на главной, — в правом верхнем углу Полки, Брендов и Любимого.
-/// Открывает профиль в стеке текущей вкладки. Коралловая точка срочного — только на главной.
+/// Раньше здесь был аватар в правом верхнем углу экранов. С панели «Главная · Полка · + · Любимое · Профиль»
+/// профиль открывается вкладкой, поэтому в шапках кнопки больше нет. Тип оставлен, чтобы не трогать раскладку шапок.
 struct ProfileHeaderButton: View {
-    @AppStorage("profile-name") private var profileName = ""
-
-    var body: some View {
-        NavigationLink {
-            ProfileView()
-        } label: {
-            ProfileAvatar(name: profileName)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Профиль")
-    }
+    var body: some View { EmptyView() }
 }

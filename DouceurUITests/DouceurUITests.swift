@@ -16,11 +16,16 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
 
-        // Без типа «Дальше» недоступна (BUG-05).
+        // Первый шаг: название и бренд. Без названия «Дальше» недоступна.
         let next = app.buttons["Дальше"]
         XCTAssertTrue(next.waitForExistence(timeout: 5))
         XCTAssertFalse(next.isEnabled)
-        XCTAssertTrue(app.staticTexts["Выберите тип"].exists)
+        XCTAssertTrue(app.staticTexts["Введите название"].exists)
+        app.buttons["Выбрать тип"].firstMatch.tap()
+
+        // Без типа «Дальше» недоступна (BUG-05).
+        XCTAssertTrue(app.staticTexts["Выберите тип"].waitForExistence(timeout: 5))
+        XCTAssertFalse(next.isEnabled)
         app.buttons["Сыворотка"].tap()
         XCTAssertTrue(next.isEnabled)
         next.tap()
@@ -48,11 +53,9 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 3))
         save.tap()
 
+        // Полка — сразу список средств: строка с названием открывает карточку.
         app.buttons["Полка"].firstMatch.tap()
-        let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Все средства'")).firstMatch
-        XCTAssertTrue(all.waitForExistence(timeout: 5))
-        all.tap()
-        let card = app.staticTexts["Test Serum"].firstMatch
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Test Serum")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         card.tap()
 
@@ -83,6 +86,7 @@ final class DouceurUITests: XCTestCase {
 
     // MARK: Нажатия рядом с аурой (BUG-01/02)
 
+    /// Профиль открывается вкладкой нижней панели (аватара в шапке больше нет).
     @MainActor
     func testAvatarOpensProfileAndStatusSegmentsWork() throws {
         let app = launch(["-ui-testing", "-demo-data"])
@@ -110,10 +114,12 @@ final class DouceurUITests: XCTestCase {
         let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Shampoo Repair")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 30))
         card.press(forDuration: 1.2)
-        XCTAssertTrue(app.buttons["Беру в поездки"].waitForExistence(timeout: 5)
-                      || app.buttons["Не беру в поездки"].exists)
+        XCTAssertTrue(app.buttons["Удалить"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Отметить сегодня"].exists || app.buttons["Снять отметку за сегодня"].exists
                       || app.buttons["Открыть и отметить сегодня"].exists)
+        // Отметки «Беру в поездки» больше нет: средства кладут в подборку «Поездка».
+        XCTAssertFalse(app.buttons["Беру в поездки"].exists)
+        XCTAssertFalse(app.buttons["Не беру в поездки"].exists)
         // Только для снимка меню: TEST_RUNNER_HOLD_MENU=1 — держим меню открытым.
         if ProcessInfo.processInfo.environment["HOLD_MENU"] != nil { sleep(40) }
         app.buttons["Удалить"].firstMatch.tap()
@@ -259,11 +265,11 @@ final class DouceurUITests: XCTestCase {
 
     @MainActor
     func testFreeNewSectionShowsProSheet() throws {
-        let app = launch(["-ui-testing", "-demo-data", "-free", "-tab-shelf"])
-        let more = app.buttons["Ещё: мои разделы, архив, новый раздел"]
-        XCTAssertTrue(more.waitForExistence(timeout: 30))
-        more.tap()
-        app.buttons["Новый раздел · Pro"].firstMatch.tap()
+        // «Свои разделы» теперь открываются из листа «Сортировка и фильтры»; здесь сразу нужный экран.
+        let app = launch(["-ui-testing", "-demo-data", "-free", "-tab-shelf", "-shelf-open", "mine"])
+        let newSection = app.buttons["Новый раздел"].firstMatch
+        XCTAssertTrue(newSection.waitForExistence(timeout: 30))
+        newSection.tap()
         XCTAssertTrue(app.buttons["Подробнее о Pro"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.alerts["Новый раздел"].exists)
     }
@@ -285,7 +291,7 @@ final class DouceurUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Пора обновить:")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Купить снова: Lip Sleeping Mask"].waitForExistence(timeout: 5))
         app.buttons["Главная"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Профиль"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Отметить"].firstMatch.waitForExistence(timeout: 5), "Открылась главная")
         app.buttons["Полка"].firstMatch.tap()
         XCTAssertTrue(search.waitForExistence(timeout: 5))
     }
@@ -387,6 +393,10 @@ final class DouceurUITests: XCTestCase {
         let plus = app.buttons["Добавить средство"].firstMatch
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
+        // Добавление начинается с названия и бренда; тип, как и раньше, выбираем в сетке.
+        let pickType = app.buttons["Выбрать тип"].firstMatch
+        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
+        pickType.tap()
         app.buttons["Сыворотка"].tap()
         app.buttons["Дальше"].tap()
 
@@ -412,11 +422,9 @@ final class DouceurUITests: XCTestCase {
         shop.typeText("Летуаль")
         app.buttons["Сохранить"].tap()
 
+        // Полка — сразу список средств: строка с названием открывает карточку.
         app.buttons["Полка"].firstMatch.tap()
-        let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Все средства'")).firstMatch
-        XCTAssertTrue(all.waitForExistence(timeout: 5))
-        all.tap()
-        let card = app.staticTexts["Price Serum"].firstMatch
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Price Serum")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         card.tap()
         let line = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Летуаль' AND label CONTAINS '1'")).firstMatch
@@ -819,6 +827,65 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Не сейчас"].tap()
     }
 
+    // MARK: Подборки (27.12)
+
+    /// Полка: одна строка «Подборки» → список → встроенная «Поездка» без чек-листа; выбор обложки.
+    @MainActor
+    func testCollectionsRowListAndCoverPicker() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Подборки")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        row.tap()
+        let trip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Подборка Поездка")).firstMatch
+        XCTAssertTrue(trip.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Новая подборка"].exists)
+        trip.tap()
+        XCTAssertTrue(app.staticTexts["Поездка"].firstMatch.waitForExistence(timeout: 5))
+        // Чек-листа в подборке нет.
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Собрано")).firstMatch.exists)
+        app.buttons["Ещё: добавить средства, обложка, завершить"].firstMatch.tap()
+        let coverItem = app.buttons["Обложка"].firstMatch
+        XCTAssertTrue(coverItem.waitForExistence(timeout: 5))
+        coverItem.tap()
+        XCTAssertTrue(app.buttons["Тёмные"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Обложка «Аква-гель»"].isSelected, "У «Поездки» по умолчанию «Аква-гель»")
+        app.buttons["Тёмные"].tap()
+        let dark = app.buttons["Обложка «Бабочки»"]
+        XCTAssertTrue(dark.waitForExistence(timeout: 3))
+        dark.tap()
+        XCTAssertTrue(dark.isSelected)
+        XCTAssertTrue(app.buttons["Своё фото"].exists)
+        app.buttons["Готово"].firstMatch.tap()
+    }
+
+    /// Без Pro: «Поездка» открыта, своя подборка и своё фото обложки ведут на лист Pro.
+    @MainActor
+    func testFreeCollectionsAreProButTripIsFree() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-free", "-screen", "collections"])
+        let new = app.buttons["Новая подборка, функция Pro"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 30))
+        new.tap()
+        XCTAssertTrue(app.buttons["Подробнее о Pro"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["«Поездка» остаётся бесплатной"].exists)
+        app.buttons["Закрыть"].firstMatch.tap()
+        let trip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Подборка Поездка")).firstMatch
+        XCTAssertTrue(trip.waitForExistence(timeout: 5))
+        trip.tap()
+        XCTAssertTrue(app.buttons["Добавить средства"].firstMatch.waitForExistence(timeout: 5), "«Поездка» доступна без Pro")
+    }
+
+    /// Карточка: подборки строкой «В подборках: …», без значка и переключателя «Беру в поездки».
+    @MainActor
+    func testCardShowsCollectionsLine() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "card-name", "-card-name", "Noni Energy Ampoule"])
+        let line = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "В подборках:")).firstMatch
+        XCTAssertTrue(app.buttons["Ещё"].firstMatch.waitForExistence(timeout: 30), "Карточка открылась")
+        for _ in 0..<8 where !line.exists { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(line.waitForExistence(timeout: 5))
+        XCTAssertTrue(line.label.contains("Поездка"))
+        XCTAssertFalse(app.switches["Беру в поездки"].exists)
+    }
+
     // MARK: QA run 8
 
     @MainActor
@@ -826,6 +893,10 @@ final class DouceurUITests: XCTestCase {
         let plus = app.buttons["Добавить средство"].firstMatch
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
+        // Добавление начинается с названия и бренда; тип, как и раньше, выбираем в сетке.
+        let pickType = app.buttons["Выбрать тип"].firstMatch
+        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
+        pickType.tap()
         app.buttons["Сыворотка"].tap()
         app.buttons["Дальше"].tap()
         XCTAssertTrue(app.staticTexts["Как называется?"].waitForExistence(timeout: 5))
@@ -912,6 +983,10 @@ final class DouceurUITests: XCTestCase {
         let plus = app.buttons["Добавить средство"].firstMatch
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
+        // Добавление начинается с названия и бренда; тип, как и раньше, выбираем в сетке.
+        let pickType = app.buttons["Выбрать тип"].firstMatch
+        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
+        pickType.tap()
         app.buttons["Сыворотка"].tap()
         app.buttons["Дальше"].tap()
         let brand = app.textFields["Бренд"]

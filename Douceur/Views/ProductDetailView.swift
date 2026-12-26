@@ -25,6 +25,9 @@ struct ProductDetailView: View {
     @State private var showsSpareConfirmation = false
     @State private var showsPacks = false
     @State private var showsEdit = false
+    /// «В подборку» из карточки.
+    @State private var showsCollections = false
+    @Query(sort: \ProductCollection.createdAt) private var r24Collections: [ProductCollection]
     @State private var section: CardSection = .main
     @State private var sectionDirection = 1
     @State private var swipeOffset: CGFloat = 0
@@ -63,7 +66,7 @@ struct ProductDetailView: View {
         [product.name, product.brand, product.reviewText, product.storageLocation, product.shop, product.shade,
          "\(product.rating)", "\(product.remainingPercent)", "\(product.price ?? -1)", "\(product.volumeValue ?? -1)",
          product.volumeUnit, "\(product.isFavorite)", "\(product.isBrandGift)", "\(product.needsReview)",
-         "\(product.isTravel)", "\(product.quantity)", product.customBadgeIDs.joined(separator: ","),
+         "\(product.quantity)", product.customBadgeIDs.joined(separator: ","),
          product.lastUsedAt?.description ?? "-", product.purchaseDate?.description ?? "-", reminderSignature]
             .joined(separator: "|")
     }
@@ -83,6 +86,9 @@ struct ProductDetailView: View {
             }
             .sheet(isPresented: $showsBuyAgain) { BuyAgainSheet(product: product) }
             .sheet(isPresented: $showsEdit) { EditProductSheet(product: product) }
+            .sheet(isPresented: $showsCollections) {
+                R24AddToCollectionSheet(productUIDs: [product.uid]).presentationDetents([.medium, .large])
+            }
             .sheet(isPresented: $showsBadgesSheet) { BadgesSheet(product: product) }
             .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: categoryTitle) }
     }
@@ -485,6 +491,11 @@ struct ProductDetailView: View {
                 Label("Изменить", systemImage: "pencil")
             }
             Button {
+                showsCollections = true
+            } label: {
+                Label("В подборку", systemImage: "square.stack.3d.up")
+            }
+            Button {
                 addSpare()
             } label: {
                 Label("Ещё одна такая", systemImage: "plus.square.on.square")
@@ -761,7 +772,7 @@ struct ProductDetailView: View {
         .padding(.horizontal, 18)
         .padding(.top, 14)
         .padding(.bottom, 4)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -860,7 +871,7 @@ struct ProductDetailView: View {
             }
         }
         .padding(.horizontal, 18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -935,7 +946,7 @@ struct ProductDetailView: View {
             }
         }
         .padding(.horizontal, 18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -962,7 +973,7 @@ struct ProductDetailView: View {
     /// Дни текущей упаковки — от её покупки или вскрытия; средний срок прошлых — внизу списка (QA: «~106 дн»).
     private var packSummary: String { product.packSummary() }
 
-    /// Фон карточки — ровный #F2F2F4, без цвета средства (1.2 (18)).
+    /// Фон карточки — ровный цвет экрана, без цвета средства (1.2 (18)).
     private var cardBackground: some View {
         Color.bloomCanvas.ignoresSafeArea()
     }
@@ -1140,7 +1151,7 @@ struct ProductDetailView: View {
             }
         }
         .padding(.horizontal, 18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -1169,7 +1180,7 @@ struct ProductDetailView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -1206,17 +1217,31 @@ struct ProductDetailView: View {
             .onTapGesture { focusedField = .note }
             divider
 
-            HStack(spacing: 12) {
-                Text("Беру в поездки").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 8)
-                Toggle("Беру в поездки", isOn: $product.isTravel)
-                    .toggleStyle(InkToggleStyle())
+            // Подборки на карточке — текстовой строкой «В подборках: …», не значком.
+            // «Поездка» встроена и бесплатна, поэтому отметки Pro на строке нет.
+            Button { showsCollections = true } label: {
+                HStack(spacing: 12) {
+                    let names = r24Collections.filter { !$0.isArchived && $0.contains(product) }.map(\.name)
+                    Group {
+                        if names.isEmpty {
+                            Text("Добавить в подборку").font(.app(size: 15, weight: .semibold)).foregroundColor(Color.bloomInk)
+                        } else {
+                            Text("В подборках: ").font(.app(size: 15, weight: .semibold)).foregroundColor(Color.bloomInk)
+                            + Text(names.joined(separator: ", ")).font(.app(size: 15)).foregroundColor(Color.bloomMuted)
+                        }
+                    }
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                }
+                .frame(minHeight: 54)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: 54)
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -1308,7 +1333,7 @@ struct ProductDetailView: View {
         .padding(.horizontal, 18)
         .padding(.bottom, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 

@@ -1,16 +1,18 @@
 import SwiftUI
 
-// Визуальный язык Douceur «Гибрид»: фон #F2F2F4, белые карточки, одна аура-плитка
+// Визуальный язык Douceur «Гибрид»: фон #F8FAFA (с 27.12), белые карточки с тонкой линией, одна аура-плитка
 // (размытое многоцветное свечение кодом) с тёмным текстом, точечные цифры,
 // тёмная штрих-шкала, лаймовый чип срочного, чёрные кнопки, Playfair + Manrope.
 // Эталон — макеты TH (THHome / THShelf / THCard).
 
 extension Color {
     // Тёмная тема: A «графит» / B «ночная лаванда» — см. DarkTheme.swift.
-    static let bloomCanvas = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x141315, 0x161321))
+    static let bloomCanvas = Color(light: 0xF8FAFA, dark: DarkTheme.pick(0x141315, 0x161321))
     static let bloomCard = Color(light: 0xFFFFFF, dark: DarkTheme.pick(0x201F22, 0x231E33))
     static let bloomInk = Color(light: 0x16151C, dark: DarkTheme.pick(0xF3F2F1, 0xF4F0FA))
     static let bloomMuted = Color(light: 0x57545F, dark: DarkTheme.pick(0xA9A6AC, 0xB0A8C6))
+    /// 27.12: тонкая линия вокруг белой карточки на почти белом фоне. В тёмной теме её нет.
+    static let bloomCardLine = Color(light: Color(hex: 0xE6ECEC), dark: .clear)
     static let bloomLine = Color(light: 0xEFEEF2, dark: DarkTheme.pick(0x2E2D30, 0x342D47))
     /// Подпись на ауре (чуть теплее чёрного). Аура и в тёмной теме светлая — цвет тот же.
     static let bloomAuraText = Color(hex: 0x3A2A33)
@@ -106,7 +108,7 @@ private struct BloomCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(padding)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .bloomCardShadow()
     }
 }
@@ -116,9 +118,15 @@ extension View {
         modifier(BloomCardModifier(radius: radius, padding: padding))
     }
 
-    /// Мягкая нейтральная тень белой карточки (без цвета).
+    /// Очень мягкая тень белой карточки (27.12: 0 2 10, около 4% чёрного). В тёмной теме тени нет.
     func bloomCardShadow() -> some View {
-        shadow(color: Color.bloomShadow.opacity(0.06), radius: 10, y: 5)
+        shadow(color: Color.bloomShadow.opacity(0.04), radius: 5, y: 2)
+    }
+
+    /// Белая поверхность карточки, чипа или круглой кнопки с тонкой линией #E6ECEC по краю (светлая тема).
+    func bloomSurface<S: InsettableShape>(_ shape: S) -> some View {
+        background(Color.bloomCard, in: shape)
+            .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1).allowsHitTesting(false))
     }
 }
 
@@ -138,6 +146,9 @@ enum BloomShader {
     case lilac
     /// «Все средства» (r9): мягкий голубой с каплей сирени — из той же семьи, что голубые пятна других аур.
     case sky
+    /// 27.12, главная: «Вода» (аква + перивинкл + мята) с тёмным текстом. Только в светлой теме,
+    /// в тёмной плитка остаётся прежней тёплой.
+    case water
 }
 
 private struct AuraSpot {
@@ -186,6 +197,9 @@ struct AuraBackground: View {
              AuraSpot(x: 0.96, y: 0.96, rx: 0.58, ry: 0.70, color: Color(hex: 0xA98BFF, opacity: 0.85)),
              AuraSpot(x: 0.70, y: 0.36, rx: 0.42, ry: 0.55, color: Color(hex: 0xD4C2FF, opacity: 0.9)),
              AuraSpot(x: 0.28, y: 0.92, rx: 0.40, ry: 0.50, color: Color(hex: 0xB9D2FF, opacity: 0.7))]
+        case .water:
+            // «Вода» рисуется отдельным фоном (WaterBackground), пятен ауры у неё нет.
+            []
         case .sky:
             [AuraSpot(x: 0.02, y: 0.04, rx: 0.46, ry: 0.70, color: Color(hex: 0xA9E4FF, opacity: 0.75)),
              AuraSpot(x: 0.72, y: 0.62, rx: 0.56, ry: 0.70, color: Color(hex: 0x7FA2FF, opacity: 0.85)),
@@ -220,6 +234,29 @@ struct AuraBackground: View {
     }
 }
 
+/// Фон плитки «Вода» (r29, вариант 1): основа #E2F5F4 и три размытых пятна, как в макете.
+struct WaterBackground: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            ZStack {
+                Color(hex: 0xE2F5F4)
+                Ellipse().fill(Color(hex: 0x62C8CB))
+                    .frame(width: w * 0.70, height: h * 0.95).position(x: w * 0.73, y: h * 0.425)
+                Ellipse().fill(Color(hex: 0x9DB1F0))
+                    .frame(width: w * 0.60, height: h * 0.85).position(x: w * 0.15, y: h * 0.075)
+                Ellipse().fill(Color(hex: 0x93E2BF))
+                    .frame(width: w * 0.55, height: h * 0.80).position(x: w * 0.175, y: h * 0.95)
+            }
+            .frame(width: w, height: h)
+            .blur(radius: 34 * w / 352)
+            .background(Color(hex: 0xE2F5F4))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Плитка с аурой и тёмным текстом. Неоновый контур — только у героя экрана.
 struct ShaderTile<Content: View>: View {
     var shader: BloomShader = .warm
@@ -233,7 +270,8 @@ struct ShaderTile<Content: View>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if !(r20 ?? R20.uses(shader)) { oldBody(shape) } else {
+        if shader == .water, scheme == .light { waterBody(shape) }
+        else if !(r20 ?? R20.uses(shader)) { oldBody(shape) } else {
             // r20: цвета плиток основательницы, светлый ободок изнутри по краю, без цветных теней снаружи.
             content()
                 .foregroundStyle(Color.bloomInk)
@@ -248,8 +286,23 @@ struct ShaderTile<Content: View>: View {
         }
     }
 
+    /// «Вода»: мягкое размытое смешение аквы, перивинкла и мяты, тёмный текст, без цветного свечения.
+    private func waterBody(_ shape: RoundedRectangle) -> some View {
+        content()
+            .foregroundStyle(Color.bloomInk)
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { WaterBackground() }
+            .clipShape(shape)
+            .contentShape(shape)
+            .overlay(shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1.5))
+            .shadow(color: Color.bloomShadow.opacity(0.06), radius: 10, y: 5)
+    }
+
     @ViewBuilder private func oldBody(_ shape: RoundedRectangle) -> some View {
         let dark = scheme == .dark
+        // «Вода» в тёмной теме: прежняя тёплая плитка без изменений.
+        let shader: BloomShader = self.shader == .water ? .warm : self.shader
         content()
             .foregroundStyle(Color.bloomInk)
             // Тёмная тема: плитка — пастельный островок, текст внутри тёмный, как днём.
@@ -518,6 +571,7 @@ struct BloomChip: View {
                 .padding(.horizontal, 16)
                 .frame(height: 38)
                 .background(isOn ? Color.bloomInk : Color.bloomCard, in: Capsule())
+                .overlay(Capsule().strokeBorder(isOn ? Color.clear : Color.bloomCardLine, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -556,7 +610,7 @@ struct BloomSegmented<T: Hashable>: View {
             }
         }
         .padding(4)
-        .background(Color.bloomCard, in: Capsule())
+        .bloomSurface(Capsule())
         .bloomCardShadow()
     }
 }
@@ -689,15 +743,16 @@ struct BloomRow<Trailing: View>: View {
 
 // MARK: - Нижнее меню: лёгкое стекло, подписи, чёрная «+»
 
+/// r24, вариант B: Главная · Полка · [+] · Любимое · Профиль. «Бренды» ушли в Профиль и фильтр полки.
 enum BloomTab: Int, CaseIterable {
-    case home, shelf, brands, favorites
+    case home, shelf, favorites, profile
 
     var title: String {
         switch self {
         case .home: "Главная"
         case .shelf: "Полка"
-        case .brands: "Бренды"
         case .favorites: "Любимое"
+        case .profile: "Профиль"
         }
     }
 
@@ -705,8 +760,8 @@ enum BloomTab: Int, CaseIterable {
         switch self {
         case .home: "house"
         case .shelf: "square.grid.2x2"
-        case .brands: "rosette"
         case .favorites: "heart"
+        case .profile: "person.crop.circle"
         }
     }
 
@@ -714,8 +769,8 @@ enum BloomTab: Int, CaseIterable {
         switch self {
         case .home: "house.fill"
         case .shelf: "square.grid.2x2.fill"
-        case .brands: "rosette"
         case .favorites: "heart.fill"
+        case .profile: "person.crop.circle.fill"
         }
     }
 }
@@ -753,7 +808,7 @@ struct BloomTabBar: View {
                 HStack(spacing: 0) {
                     item(.home, width: width); item(.shelf, width: width)
                     NeonPlusButton(action: onAdd).frame(width: plusWidth)
-                    item(.brands, width: width); item(.favorites, width: width)
+                    item(.favorites, width: width); item(.profile, width: width)
                 }
                 .padding(.horizontal, inset)
                 .frame(height: 68)
@@ -784,11 +839,11 @@ struct BloomTabBar: View {
             func pause(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
             await pause(1.2)
             while !Task.isCancelled {
-            for tab in [BloomTab.shelf, .brands, .favorites, .home] {
+            for tab in [BloomTab.shelf, .favorites, .profile, .home] {
                 move(to: tab, width: width); await pause(1.1)
             }
             // Ведём пальцем от «Главной» до «Любимого» и обратно до «Полки».
-            let path: [CGFloat] = Array(stride(from: center(of: .home, width: width), through: center(of: .favorites, width: width), by: 6))
+            let path: [CGFloat] = Array(stride(from: center(of: .home, width: width), through: center(of: .profile, width: width), by: 6))
             withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { lifted = true; dragX = path.first }
             for x in path {
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) { dragX = x; squashed = isOverPlus(x, width: width) }
@@ -889,7 +944,7 @@ struct BloomTabBar: View {
             .onEnded { g in
                 guard dragX != nil else { return }
                 var target = nearest(to: g.location.x, width: width)
-                if isOverPlus(g.location.x, width: width) { target = g.translation.width > 0 ? .brands : .shelf }
+                if isOverPlus(g.location.x, width: width) { target = g.translation.width > 0 ? .favorites : .shelf }
                 onTap(target)
                 withAnimation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.4, dampingFraction: 0.7)) {
                     dragX = nil

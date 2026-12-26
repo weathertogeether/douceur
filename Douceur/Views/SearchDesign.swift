@@ -184,7 +184,7 @@ struct SearchScreen: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 48)
-            .background(Color.bloomCard, in: Capsule())
+            .bloomSurface(Capsule())
             .bloomCardShadow()
             Button("Отмена") { dismiss() }
                 .font(.app(size: 17, weight: .medium))
@@ -238,7 +238,7 @@ struct SearchScreen: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
             .padding(.top, 10)
         }
@@ -264,7 +264,7 @@ struct SearchScreen: View {
             FlowChips(spacing: 8) {
                 ForEach(ProductMark.allCases) { m in
                     filterChip(m.longTitle, icon: m.icon(on: true), palette: m.palette, isOn: marks.contains(m),
-                               tilted: m == .travel) { toggle(&marks, m) }
+                               tilted: false) { toggle(&marks, m) }
                 }
             }
         }
@@ -301,6 +301,7 @@ struct SearchScreen: View {
             .padding(.horizontal, 14)
             .frame(height: 38)
             .background(isOn ? palette.soft : Color.bloomCard, in: Capsule())
+            .overlay(Capsule().strokeBorder(isOn ? Color.clear : Color.bloomCardLine, lineWidth: 1))
             .overlay { if isOn { Capsule().strokeBorder(palette.ink.opacity(0.3), lineWidth: 1) } }
         }
         .buttonStyle(.plain)
@@ -318,6 +319,7 @@ struct SearchScreen: View {
                         .foregroundStyle(showsFilterPanel ? Color.bloomOnInk : Color.bloomInk)
                         .frame(width: 38, height: 38)
                         .background(showsFilterPanel ? Color.bloomInk : Color.bloomCard, in: Circle())
+                        .overlay(Circle().strokeBorder(showsFilterPanel ? Color.clear : Color.bloomCardLine, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Фильтры")
@@ -327,7 +329,7 @@ struct SearchScreen: View {
                 }
                 ForEach(ProductMark.allCases.filter { marks.contains($0) }) { m in
                     filterChip(m.longTitle, icon: m.icon(on: true), palette: m.palette, isOn: true,
-                               tilted: m == .travel) { marks.remove(m) }
+                               tilted: false) { marks.remove(m) }
                 }
                 ForEach(SearchArea.allCases, id: \.self) { a in
                     if area == a || area == nil {
@@ -369,7 +371,7 @@ struct SearchScreen: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
                 .padding(.top, 10)
             }
@@ -420,7 +422,7 @@ struct SearchScreen: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
                 .padding(.top, 10)
             }

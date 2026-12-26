@@ -59,7 +59,9 @@ final class ScreenshotTests: XCTestCase {
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
 
-        app.tabBars.buttons["Бренды"].firstMatch.tap()
+        // «Бренды» ушли из панели: теперь это «Мои бренды» в профиле.
+        app.buttons["Профиль"].firstMatch.tap()
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Мои бренды'")).firstMatch)
         sleep(1)
         shot(app, "09-brands")
         let search = app.textFields["Найти бренд"]
@@ -86,12 +88,20 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         app.tabBars.buttons["Полка"].firstMatch.tap()
         sleep(1)
-        let travel = app.staticTexts["Путешествия"]
-        if travel.waitForExistence(timeout: 3) {
-            travel.tap()
+        // Подборки: строка на полке, список и встроенная «Поездка».
+        let collections = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Подборки'")).firstMatch
+        if collections.waitForExistence(timeout: 3) {
+            collections.tap()
             sleep(1)
-            shot(app, "12-custom-section")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            shot(app, "12-collections")
+            let trip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Подборка Поездка'")).firstMatch
+            if trip.waitForExistence(timeout: 3) {
+                trip.tap()
+                sleep(1)
+                shot(app, "12-collection")
+            }
+            app.tabBars.buttons["Полка"].firstMatch.tap()
+            sleep(1)
         }
         let profile = app.buttons["Профиль и Pro"]
         if profile.waitForExistence(timeout: 3) {

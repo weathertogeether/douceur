@@ -303,7 +303,7 @@ struct StatsView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -365,7 +365,7 @@ struct StatsView: View {
             }
         }
         .padding(18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -400,7 +400,7 @@ struct StatsView: View {
             }
         }
         .padding(18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -419,7 +419,7 @@ struct StatsView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 }
@@ -456,7 +456,7 @@ struct StatsProductList: View {
                         }
                     }
                     .padding(.horizontal, 18)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 20)
                 }
@@ -518,7 +518,7 @@ struct StatsEntryRow: View {
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 60)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
             .contentShape(Rectangle())
         }

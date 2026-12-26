@@ -1,0 +1,100 @@
+{
+  "identifier" : "D0UC3UR1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "3990",
+      "familyShareable" : false,
+      "internalID" : "6760000003",
+      "localizations" : [
+        {
+          "description" : "Все возможности Pro навсегда, без подписки",
+          "displayName" : "Douceur Pro навсегда",
+          "locale" : "ru"
+        }
+      ],
+      "productID" : "com.douceur.app.pro.lifetime",
+      "referenceName" : "Douceur Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "ru",
+    "_storefront" : "RUS"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21760001",
+      "localizations" : [
+        {
+          "description" : "Все возможности Douceur Pro",
+          "displayName" : "Douceur Pro",
+          "locale" : "ru"
+        }
+      ],
+      "name" : "Douceur Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "1490",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6760000002",
+          "introductoryOffer" : {
+            "internalID" : "6760000012",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "Все возможности Pro на год",
+              "displayName" : "Douceur Pro на год",
+              "locale" : "ru"
+            }
+          ],
+          "productID" : "com.douceur.app.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Douceur Pro Yearly",
+          "subscriptionGroupID" : "21760001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "199",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "6760000001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Все возможности Pro на месяц",
+              "displayName" : "Douceur Pro на месяц",
+              "locale" : "ru"
+            }
+          ],
+          "productID" : "com.douceur.app.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Douceur Pro Monthly",
+          "subscriptionGroupID" : "21760001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

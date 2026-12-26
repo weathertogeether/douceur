@@ -89,6 +89,7 @@ struct CustomCategoryChip: View {
             .padding(.trailing, 16)
             .frame(height: 38)
             .background(isOn ? Color.bloomInk : Color.bloomCard, in: Capsule())
+            .overlay(Capsule().strokeBorder(isOn ? Color.clear : Color.bloomCardLine, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -178,7 +179,7 @@ struct SubcategoryEditorSheet: View {
                             .onSubmit { if canSave { save() } }
                     }
                     .padding(14)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 18)
 
@@ -222,7 +223,7 @@ struct SubcategoryEditorSheet: View {
                         }
                     }
                     .padding(16)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 10)
 
@@ -235,7 +236,7 @@ struct SubcategoryEditorSheet: View {
                                 .font(.app(size: 15, weight: .semibold))
                                 .foregroundStyle(Color.bloomExpText)
                                 .frame(maxWidth: .infinity, minHeight: 50)
-                                .background(Color.bloomCard, in: Capsule())
+                                .bloomSurface(Capsule())
                         }
                         .buttonStyle(.plain)
                         .padding(.top, 18)

@@ -232,7 +232,7 @@ struct BuyAgainSheet: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
             Text(product.isBrandGift
                  ? "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется."
@@ -386,7 +386,7 @@ struct RefillListView: View {
                     BloomTitle(title: "Пора обновить", subtitle: subtitle).padding(.top, 14)
                     if refill.isEmpty {
                         QuietEmptyState(title: "Всё на месте", message: "Сюда попадает то, что закончилось")
-                            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .padding(.top, 18)
                     } else {
                         ShelfCard {
@@ -441,7 +441,7 @@ struct RefillHomeBlock: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
         .sheet(item: $buyAgain) { BuyAgainSheet(product: $0) }
@@ -509,6 +509,8 @@ struct ProLimitSheet: View {
         .presentationDetents([.large])
         .presentationCornerRadius(32)
         .sheet(isPresented: $showsPro) { ProInfoView() }
+        // Pro оформили прямо отсюда: лист с лимитом больше не нужен.
+        .onChange(of: ProAccess.isPro) { _, pro in if pro { dismiss() } }
     }
 
     private func point(_ text: String) -> some View {
@@ -557,59 +559,6 @@ struct SourceSegmented: View {
     }
 }
 
-// MARK: - В поездку: быстро отметить средства
-
-/// Лист со всеми средствами на полке: нажатие ставит или снимает «Беру в поездки».
-struct TravelPickSheet: View {
-    @Query(sort: \Product.name) private var products: [Product]
-    @Environment(\.dismiss) private var dismiss
-
-    private var shelf: [Product] { products.filter(\.isOnShelf) }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                BloomSheetHeader(title: "В поездку") { dismiss() }
-                Text("Отметьте, что берёте с собой")
-                    .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                VStack(spacing: 0) {
-                    ForEach(Array(shelf.enumerated()), id: \.element.id) { i, p in
-                        if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
-                        Button {
-                            withAnimation(.snappy) { p.isTravel.toggle() }
-                            UISelectionFeedbackGenerator().selectionChanged()
-                        } label: {
-                            HStack(spacing: 12) {
-                                ProductThumb(product: p, size: CGSize(width: 44, height: 44), radius: 14)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(p.displayName).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                        .lineLimit(1)
-                                    if !p.brand.isEmpty {
-                                        Text(p.brand).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
-                                    }
-                                }
-                                Spacer(minLength: 8)
-                                Image(systemName: p.isTravel ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(size: 22, weight: .regular))
-                                    .foregroundStyle(p.isTravel ? Color.bloomInk : Color.bloomChevron)
-                            }
-                            .frame(minHeight: 60)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(p.isTravel ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, 16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 24)
-        }
-        .background(BloomBackground())
-        .presentationCornerRadius(32)
-    }
-}
 
 /// Плашка «Отменить» над нижней панелью (вместо «Вы уверены?»): белая, мягкая тень, текст и чёрная ссылка
 /// на лаймовой подложке. Держится 5 секунд.
@@ -620,7 +569,7 @@ struct UndoToast: View {
             if !center.prefersTop { Spacer() }
             if let item = center.item {
                 HStack(spacing: 12) {
-                    Image(systemName: "arrow.uturn.backward.circle.fill")
+                    Image(systemName: item.isInfo ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
                         .font(.system(size: 20))
                         // QA run 9, B8: в тёмной теме — светлая стрелка на тёмно-лавандовом кружке.
                         .foregroundStyle(Color(light: DarkTheme.limeHex, dark: 0xF4F0FA),
@@ -631,6 +580,7 @@ struct UndoToast: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .layoutPriority(1)
                     Spacer(minLength: 8)
+                    if !item.isInfo {
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
                         // QA X10: «Отменить» не сжимается — сокращается сообщение.
                         Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomLimeText)
@@ -643,9 +593,10 @@ struct UndoToast: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    }
                 }
                 .padding(.leading, 16)
-                .padding(.trailing, 8)
+                .padding(.trailing, item.isInfo ? 16 : 8)
                 .frame(minHeight: 56)
                 .background(Color(light: 0xFFFFFF, dark: 0x2E2742), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 // Край плашки виден и на тёмной карточке под ней.
@@ -663,7 +614,7 @@ struct UndoToast: View {
             if center.prefersTop { Spacer() }
         }
         .animation(.snappy, value: center.item?.id)
-        .sensoryFeedback(.warning, trigger: center.item?.id) { _, new in new != nil }
+        .sensoryFeedback(.warning, trigger: center.item?.id) { _, new in new != nil && center.item?.isInfo != true }
     }
 }
 
@@ -693,7 +644,8 @@ private final class PassThroughWindow: UIWindow {
         // окно забирает только полосу тоста и только пока тост на экране.
         // Тост бывает в 2 строки (до ~84 pt). В карточке он сверху, под шапкой (UndoToast, отступ 62).
         let (shown, top, inset) = MainActor.assumeIsolated {
-            (UndoCenter.shared.item != nil, UndoCenter.shared.prefersTop, UndoCenter.shared.topInset)
+            // Сообщение без «Отменить» нажатий не забирает.
+            (UndoCenter.shared.item.map { !$0.isInfo } ?? false, UndoCenter.shared.prefersTop, UndoCenter.shared.topInset)
         }
         guard shown else { return nil }
         let band: ClosedRange<CGFloat> = top

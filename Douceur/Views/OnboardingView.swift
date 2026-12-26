@@ -175,7 +175,7 @@ private struct OnboardingSpoonMock: View {
                 .foregroundStyle(Color.bloomInk)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
-                .background(Color.bloomCard, in: Capsule())
+                .bloomSurface(Capsule())
                 .bloomCardShadow()
                 .overlay(alignment: .bottom) {
                     // хвостик облачка
@@ -299,7 +299,7 @@ private struct OnboardingCardMock: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 36)
-        .background(Color.bloomCard, in: Capsule())
+        .bloomSurface(Capsule())
         .bloomCardShadow()
     }
 }

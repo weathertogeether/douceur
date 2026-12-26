@@ -129,7 +129,7 @@ struct ShadePickerSheet: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(minHeight: 64)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                 Text("Цвет")
                     .font(.app(size: 13, weight: .medium))
@@ -169,7 +169,7 @@ struct ShadePickerSheet: View {
                     .frame(minHeight: 44)
                 }
                 .padding(16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if !shade.isEmpty || !shadeHex.isEmpty {
                     Button {
@@ -182,7 +182,7 @@ struct ShadePickerSheet: View {
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 18)
                             .frame(minHeight: 44)
-                            .background(Color.bloomCard, in: Capsule())
+                            .bloomSurface(Capsule())
                     }
                     .buttonStyle(.plain)
                     .frame(maxWidth: .infinity)

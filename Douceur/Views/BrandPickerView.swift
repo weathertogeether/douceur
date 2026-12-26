@@ -75,7 +75,7 @@ struct BrandPickerView: View {
                     addOwnRow
                 }
                 .padding(.horizontal, 16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
                 if filteredBrands.isEmpty {
                     QuietEmptyState(title: "Не найдено", message: "Добавьте его как свой бренд")
@@ -98,7 +98,7 @@ struct BrandPickerView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 4)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
             }
             .padding(.horizontal, 20)
@@ -128,7 +128,7 @@ struct BrandPickerView: View {
         }
         .padding(.horizontal, 18)
         .frame(height: 50)
-        .background(Color.bloomCard, in: Capsule())
+        .bloomSurface(Capsule())
     }
 
     private func sectionHeader(_ text: String) -> some View {

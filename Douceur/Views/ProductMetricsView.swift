@@ -47,7 +47,7 @@ struct ProductMetricsView: View {
             .padding(.top, 16)
             .padding(.bottom, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
     }

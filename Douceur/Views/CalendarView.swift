@@ -170,7 +170,7 @@ struct CalendarView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 16)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
     }
 
@@ -282,7 +282,7 @@ struct CalendarView: View {
                     .foregroundStyle(Color.bloomInk)
                     .padding(.horizontal, 14)
                     .frame(height: 40)
-                    .background(Color.bloomCard, in: Capsule())
+                    .bloomSurface(Capsule())
                     .bloomCardShadow()
             }
             .buttonStyle(.plain)
@@ -391,7 +391,7 @@ struct CalendarView: View {
             VStack(spacing: 0) { content() }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
         }
     }
@@ -428,7 +428,7 @@ struct CalendarView: View {
             Spacer(minLength: 0)
         }
         .padding(16)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .bloomCardShadow()
         .accessibilityElement(children: .combine)
     }
@@ -582,7 +582,7 @@ struct AddNoteView: View {
                             .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomExpText)
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Color.bloomCard, in: Capsule())
+                            .bloomSurface(Capsule())
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 24)

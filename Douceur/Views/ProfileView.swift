@@ -9,7 +9,8 @@ enum ProfileLinks {
     static let feedbackEmail: String? = nil
     /// Apple ID приложения из App Store Connect (только цифры). Нужен для «Оценить в App Store».
     static let appStoreID: String? = nil
-    static let privacyPolicy: URL? = nil
+    static let privacyPolicy: URL? = ProLinks.privacy
+    static let terms: URL? = ProLinks.terms
     static let support: URL? = nil
 }
 
@@ -26,6 +27,9 @@ struct ProfileView: View {
     @Query private var products: [Product]
 
     @State private var showPro = false
+    @State private var showManageSubscription = false
+    private var store: ProStore { .shared }
+    private var access: ProAccessState { .shared }
     @State private var showNotifications = false
     @State private var showOnboarding = false
     /// Строка, рядом с которой сейчас показано «Скоро».
@@ -38,6 +42,9 @@ struct ProfileView: View {
     @State private var cropSource: AvatarCropSource?
     @State private var avatarItem: PhotosPickerItem?
 
+    /// r24: Профиль — вкладка панели: без «Назад», панель видна.
+    var isTab = false
+
     private var activeCount: Int { products.filter(\.isOnShelf).count }
     /// «Допользовала» — только закончившиеся упаковки, без выброшенного (NEW-15).
     private var finishedCount: Int { Lifecycle.usedUpTotal(products) }
@@ -46,19 +53,26 @@ struct ProfileView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
-                    Spacer()
+                if !isTab {
+                    HStack {
+                        RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                        Spacer()
+                    }
+                    .padding(.top, 8)
                 }
-                .padding(.top, 8)
 
-                BloomTitle(title: "Профиль").padding(.top, 16)
+                BloomTitle(title: "Профиль").padding(.top, isTab ? 8 : 16)
 
                 header.padding(.top, 20)
                 proTile.padding(.top, 16)
 
                 sectionTitle("Разделы")
                 VStack(spacing: 0) {
+                    NavigationLink { BrandsDirectoryView(embedded: true) } label: {
+                        BloomRow(icon: "rosette", tint: .pink, title: "Мои бренды", subtitle: myBrandsSubtitle) { EmptyView() }
+                    }
+                    .buttonStyle(.plain)
+                    divider
                     NavigationLink { StatsView() } label: {
                         BloomRow(icon: "chart.bar", tint: .peach, title: "Статистика", subtitle: "Траты, пустые баночки, серия дней") { EmptyView() }
                     }
@@ -112,6 +126,10 @@ struct ProfileView: View {
                     .disabled(!ProAccess.isPro)
                     divider
                     rowButton("sparkles", .pink, "Экраны знакомства", "Показать снова") { showOnboarding = true }
+                    if showsTesterRow {
+                        divider
+                        testerRow
+                    }
                 }
                 .bloomCard(radius: 24, padding: 16)
                 .onChange(of: appearance) { _, value in
@@ -125,9 +143,24 @@ struct ProfileView: View {
                     linkRow("envelope", .mint, "Написать нам", "Идеи, ошибки, пожелания",
                             url: ProfileLinks.feedbackEmail.flatMap(mailURL))
                     divider
-                    linkRow("arrow.clockwise", .blue, "Восстановить покупки", "Если Pro уже был куплен", url: nil)
+                    if access.plan?.isSubscription == true {
+                        rowButton("creditcard", .lime, "Управлять подпиской", "Сменить план или отменить") {
+                            showManageSubscription = true
+                        }
+                        divider
+                    }
+                    Button { restorePurchases() } label: {
+                        BloomRow(icon: "arrow.clockwise", tint: .blue, title: "Восстановить покупки",
+                                 subtitle: "Если Pro уже был куплен") {
+                            if store.isRestoring { ProgressView().controlSize(.small) }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.isBusy)
                     divider
                     linkRow("lock", .lavender, "Политика конфиденциальности", nil, url: ProfileLinks.privacyPolicy)
+                    divider
+                    linkRow("doc.text", .peach, "Условия использования", nil, url: ProfileLinks.terms)
                 }
                 .bloomCard(radius: 24, padding: 16)
 
@@ -154,9 +187,11 @@ struct ProfileView: View {
         .overlay(alignment: .top) { StatusBarScrim() }
         .toolbar(.hidden, for: .navigationBar)
         // Ревью r10: в профиле не подсвечиваем вкладку «Главная» — нижней панели здесь нет.
-        .hidesBloomTabBar()
+        // r24: во вкладке панель на месте.
+        .modifier(R24HidesTabBar(enabled: !isTab))
         .keyboardDoneBar()
         .sheet(isPresented: $showPro) { ProInfoView() }
+        .manageSubscriptionsSheet(isPresented: $showManageSubscription)
         .photosPicker(isPresented: $showsAvatarLibrary, selection: $avatarItem, matching: .images)
         .onChange(of: avatarItem) { _, item in
             guard let item else { return }
@@ -255,6 +290,63 @@ struct ProfileView: View {
 
     // MARK: Pro
 
+    private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+
+    /// Метка справа от «Douceur Pro»: купленный план или тестовый режим. Без Pro метки нет.
+    private var proStatus: String? {
+        if ProAccess.forcedFree { return nil }
+        if let plan = access.plan { return plan.title }
+        // На снимках и в UI-тестах экран выглядит как в App Store: без тестовых пометок.
+        if access.isTestBuild, access.testerOn, !Self.isUITesting { return "Тестовый режим" }
+        return nil
+    }
+
+    /// Строка под заголовком, когда Pro куплен: какой план и до какого дня.
+    private var proPlanLine: String? {
+        guard !ProAccess.forcedFree, let plan = access.plan else { return nil }
+        if plan == .lifetime { return "Pro с вами навсегда" }
+        guard let expiry = access.expiry else { return "Подписка активна" }
+        return "Подписка активна до \(BloomFormat.dayMonthYear(expiry))"
+    }
+
+    private var proButtonTitle: String {
+        access.plan != nil && !ProAccess.forcedFree ? "Что входит в Pro" : "Подробнее о Pro"
+    }
+
+    /// Строка «Тестовый режим Pro» есть только в тестовых сборках (отладка, симулятор, TestFlight).
+    private var showsTesterRow: Bool { access.isTestBuild && !Self.isUITesting }
+
+    private var testerRow: some View {
+        Toggle(isOn: Binding(get: { access.testerOn }, set: { access.setTester($0) })) {
+            HStack(spacing: 12) {
+                SoftIcon(systemName: "flask", tint: .lime, size: 36)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Тестовый режим Pro").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text("Видно только в тестовых сборках").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityIdentifier("settings-tester-pro")
+    }
+
+    private func restorePurchases() {
+        Task {
+            switch await store.restore() {
+            case .restored:
+                Haptics.success()
+                UndoCenter.shared.inform("Покупки восстановлены")
+            case .nothingFound:
+                UndoCenter.shared.inform("Покупок не найдено")
+            case .cancelled:
+                break
+            case .failed:
+                UndoCenter.shared.inform("Не получилось восстановить покупки. Попробуйте позже")
+            }
+        }
+    }
+
     @ViewBuilder private var proTile: some View {
         if scheme == .dark { darkProTile } else { lightProTile }
     }
@@ -267,12 +359,18 @@ struct ProfileView: View {
             HStack(spacing: 12) {
                 Text("Douceur Pro").font(.app(size: 22, weight: .bold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
-                Text("Сейчас бесплатно")
-                    .font(.app(size: 13, weight: .medium))
-                    .foregroundStyle(Color(hex: 0xE4DCFF))
-                    .padding(.horizontal, 11)
-                    .frame(height: 28)
-                    .background(lilac.opacity(0.28), in: Capsule())
+                if let proStatus {
+                    Text(proStatus)
+                        .font(.app(size: 13, weight: .medium))
+                        .foregroundStyle(Color(hex: 0xE4DCFF))
+                        .padding(.horizontal, 11)
+                        .frame(height: 28)
+                        .background(lilac.opacity(0.28), in: Capsule())
+                }
+            }
+            if let proPlanLine {
+                Text(proPlanLine).font(.app(size: 14, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                    .padding(.top, 6)
             }
             VStack(alignment: .leading, spacing: 8) {
                 darkProPoint("Напоминания о сроках годности")
@@ -280,7 +378,7 @@ struct ProfileView: View {
                 darkProPoint("Свои значки, например «Для отпуска»")
             }
             .padding(.top, 14)
-            Button { showPro = true } label: { Text("Подробнее о Pro") }
+            Button { showPro = true } label: { Text(proButtonTitle) }
                 .buttonStyle(DarkProButtonStyle(filled: true))
                 .padding(.top, 18)
         }
@@ -316,12 +414,18 @@ struct ProfileView: View {
                 HStack {
                     Text("Douceur Pro").font(.app(size: 22, weight: .bold))
                     Spacer()
-                    Text("Сейчас бесплатно")
-                        .font(.app(size: 13, weight: .medium))
-                        .foregroundStyle(Color.bloomLimeText)
-                        .padding(.horizontal, 11)
-                        .frame(height: 28)
-                        .background(Color.bloomLime, in: Capsule())
+                    if let proStatus {
+                        Text(proStatus)
+                            .font(.app(size: 13, weight: .medium))
+                            .foregroundStyle(Color.bloomLimeText)
+                            .padding(.horizontal, 11)
+                            .frame(height: 28)
+                            .background(Color.bloomLime, in: Capsule())
+                    }
+                }
+                if let proPlanLine {
+                    Text(proPlanLine).font(.app(size: 14, weight: .medium)).foregroundStyle(Color.bloomAuraText)
+                        .padding(.top, 6)
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     proPoint("Напоминания о сроках годности")
@@ -330,7 +434,7 @@ struct ProfileView: View {
                 }
                 .padding(.top, 14)
                 Button { showPro = true } label: {
-                    Text("Подробнее о Pro")
+                    Text(proButtonTitle)
                 }
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .padding(.top, 18)
@@ -465,6 +569,20 @@ final class ProfilePhotoStore: ObservableObject {
 }
 
 /// Круглый аватар: фото профиля, иначе первая буква имени, а без имени — наш шарик.
+struct R24HidesTabBar: ViewModifier {
+    var enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled { content.hidesBloomTabBar() } else { content }
+    }
+}
+
+extension ProfileView {
+    var myBrandsSubtitle: String {
+        let n = Set(products.filter { $0.isOnShelf && !$0.brand.isEmpty }.map(\.brandKey)).count
+        return "\(n) \(BloomFormat.plural(n, "бренд", "бренда", "брендов")) на полке, справочник"
+    }
+}
+
 struct ProfileAvatar: View {
     var name: String
     var size: CGFloat = 44

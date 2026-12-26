@@ -1,12 +1,11 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - Полка: три крупные карточки с провалом внутрь
+// MARK: - Части прежней полки: разделы, строки, плитки (сама полка теперь в R24Shelf.swift)
 
 /// Куда можно провалиться с полки.
 enum ShelfRoute: Hashable {
     case group(BeautyGroup)
-    case travel
     case all
     case archive
     case mine
@@ -14,228 +13,6 @@ enum ShelfRoute: Hashable {
     case refill
     /// Встроенный раздел по id («care-face», «makeup-lips»).
     case section(String)
-}
-
-struct ShelfView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \Product.createdAt, order: .reverse) private var products: [Product]
-    @Query(sort: \CustomSection.createdAt) private var customSections: [CustomSection]
-    @Query private var customCategories: [CustomCategory]
-    @State private var path: [ShelfRoute] = []
-    @State private var showSearch = false
-    @State private var showNotifications = false
-    @State private var newSectionTitle = ""
-    @State private var showNewSection = false
-    @State private var didApplyLaunchRoute = false
-    @MainActor private static var launchRouteApplied = false
-    @State private var showTravelPicker = false
-
-    /// На полке — всё, что не в архиве.
-    private var shelf: [Product] { products.filter { $0.state.isActive } }
-    private var archived: [Product] { products.filter { $0.state.isArchived } }
-    private var refill: [Product] { Product.refillSorted(products) }
-    private var travel: [Product] { shelf.filter(\.isTravel) }
-    private func groupProducts(_ group: BeautyGroup) -> [Product] {
-        group.areas.flatMap { area -> [Product] in
-            let section = ShelfSection(group: group, area: area)
-            return shelf.filter { CustomTaxonomy.product($0, belongsTo: section.id, builtIn: section, categories: customCategories) }
-        }
-    }
-
-    /// Всё, что не попало в «Уход» и «Косметичку»: свои разделы и «Другое». Вместе с ними счётчики сходятся.
-    private var restCount: Int {
-        shelf.count - groupProducts(.care).count - groupProducts(.makeup).count
-    }
-
-    var body: some View {
-        NavigationStack(path: $path) {
-            ZStack {
-                BloomBackground()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .center) {
-                            Text("Полка")
-                                .font(.app(size: 34, weight: .medium))
-                                .foregroundStyle(Color.bloomInk)
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer()
-                            HStack(spacing: 10) {
-                                moreMenu
-                                ProfileHeaderButton()
-                            }
-                        }
-                        .padding(.top, 8)
-
-                        // Поиск: строка вверху полки, уезжает с прокруткой, открывает полноэкранный поиск.
-                        searchRow.padding(.top, 20)
-
-                        bento.padding(.top, 24)
-
-                        if !refill.isEmpty {
-                            NavigationLink(value: ShelfRoute.refill) {
-                                ShelfQuietRow(title: "Пора обновить", trailing: BloomFormat.products(refill.count))
-                                    .padding(.horizontal, 16)
-                                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                    .bloomCardShadow()
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Пора обновить: закончились \(BloomFormat.products(refill.count))")
-                            .padding(.top, 12)
-                        }
-
-                        if restCount > 0 {
-                            NavigationLink(value: ShelfRoute.mine) {
-                                ShelfQuietRow(title: "Свои разделы и другое", trailing: BloomFormat.products(restCount))
-                                    .padding(.horizontal, 16)
-                                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                    .bloomCardShadow()
-                            }
-                            .buttonStyle(.plain)
-                            .padding(.top, 12)
-                        }
-
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, BloomInsets.tabBar)
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: ShelfRoute.self) { route in
-                switch route {
-                case .group(let group):
-                    ShelfGroupView(group: group)
-                case .section(let id):
-                    if let section = TaxonomyCatalog.section(id: id) {
-                        ShelfSectionView(title: section.title, sectionKey: section.id, builtIn: section)
-                    }
-                case .travel:
-                    ProductListView(title: "В поездку", products: travel,
-                                    emptyTitle: "В поездку пока ничего",
-                                    emptyMessage: "Включите «Беру в поездки» в карточке средства, и оно появится здесь",
-                                    showsOrbWhenEmpty: true, prefillTravel: true)
-                case .all:
-                    ProductListView(title: "Все средства", products: shelf,
-                                    emptyTitle: "Полка пустая", emptyMessage: "",
-                                    showsTestingFilter: true, refillProducts: refill)
-                case .archive:
-                    ProductListView(title: "Архив", products: archived, emptyTitle: "Архив пуст", emptyMessage: "")
-                case .mine:
-                    ShelfCustomSectionsView()
-                case .refill:
-                    RefillListView()
-                }
-            }
-            .fullScreenCover(isPresented: $showSearch) {
-                NavigationStack { SearchScreen() }
-            }
-            .onAppear {
-                // Только для снимков: `-open-search` — сразу открыть поиск.
-                if ProcessInfo.processInfo.arguments.contains("-open-search") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSearch = true }
-                }
-            }
-            .sheet(isPresented: $showNotifications) {
-                NotificationsView()
-            }
-            .sheet(isPresented: $showTravelPicker) {
-                TravelPickSheet()
-            }
-            .newSectionAlert(isPresented: $showNewSection, title: $newSectionTitle) { title in
-                modelContext.insert(CustomSection(title: title))
-                try? modelContext.save()
-            }
-            .onAppear(perform: applyLaunchRoute)
-        }
-    }
-
-    /// Для проверки в симуляторе: `-shelf-open care|makeup|travel|all|mine|archive`.
-    private func applyLaunchRoute() {
-        // Один раз за запуск: полка пересоздаётся при нажатии на вкладку, маршрут не должен открываться снова.
-        guard !didApplyLaunchRoute, !Self.launchRouteApplied else { return }
-        didApplyLaunchRoute = true
-        Self.launchRouteApplied = true
-        let args = ProcessInfo.processInfo.arguments
-        guard let i = args.firstIndex(of: "-shelf-open"), i + 1 < args.count else { return }
-        let value = args[i + 1]
-        if value.hasPrefix("care-") || value.hasPrefix("makeup-") {
-            // `-shelf-open care-face` — сразу раздел, с группой под ним в стеке.
-            let group: BeautyGroup = value.hasPrefix("care-") ? .care : .makeup
-            path = [.group(group), .section(value)]
-            return
-        }
-        let route: ShelfRoute? = switch value {
-        case "care": .group(.care)
-        case "makeup": .group(.makeup)
-        case "travel": .travel
-        case "all": .all
-        case "mine": .mine
-        case "archive": .archive
-        case "refill": .refill
-        default: nil
-        }
-        if let route { path = [route] }
-    }
-
-    // MARK: Бенто
-
-    private var bento: some View {
-        let care = groupProducts(.care), makeup = groupProducts(.makeup)
-        return HStack(alignment: .top, spacing: 12) {
-            NavigationLink(value: ShelfRoute.group(.care)) {
-                ShelfCareTile(products: care)
-            }
-            VStack(spacing: 12) {
-                NavigationLink(value: ShelfRoute.group(.makeup)) {
-                    ShelfSmallTile(title: "Косметичка", products: makeup, shader: .cool)
-                }
-                // На месте прежней «В поездку» — голубая «Все средства» с общим числом (решение основательницы).
-                NavigationLink(value: ShelfRoute.all) {
-                    ShelfSmallTile(title: "Все средства", products: shelf, shader: .sky, showsUrgency: false)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .frame(height: 428)
-    }
-
-    // MARK: Поиск и меню
-
-    private var searchRow: some View {
-        Button { showSearch = true } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Color.bloomMuted)
-                Text("Найти средство")
-                    .font(.app(size: 15))
-                    .foregroundStyle(Color.bloomMuted)
-                Spacer()
-            }
-            .padding(.horizontal, 16)
-            .frame(height: 48)
-            .background(Color.bloomCard, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Поиск по полке")
-    }
-
-    private var moreMenu: some View {
-        Menu {
-            Button("Мои разделы", systemImage: "folder") { path.append(.mine) }
-            Button(archived.isEmpty ? "Архив" : "Архив · \(archived.count)", systemImage: "archivebox") { path.append(.archive) }
-            Divider()
-            Button("Новый раздел · Pro", systemImage: "folder.badge.plus") {
-                newSectionTitle = ""
-                showNewSection = true
-            }
-            Button("Напоминания о сроках", systemImage: "bell") { showNotifications = true }
-        } label: {
-            RoundIconLabel(systemName: "ellipsis")
-        }
-        .accessibilityLabel("Ещё: мои разделы, архив, новый раздел")
-    }
-
 }
 
 /// Высокая плитка «Уход»: тёплая аура, чип срочного, точечная цифра количества.
@@ -583,7 +360,7 @@ struct ShelfCard<Content: View>: View {
         VStack(spacing: 0) { content() }
             .padding(.horizontal, 14)
             .padding(.vertical, 2)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
     }
 }
@@ -804,7 +581,7 @@ struct ShelfSectionView: View {
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(Color.bloomInk)
                                 .frame(width: 36, height: 36)
-                                .background(Color.bloomCard, in: Circle())
+                                .bloomSurface(Circle())
                                 .frame(minWidth: 44, minHeight: 44)
                                 .contentShape(Rectangle())
                         }
@@ -872,7 +649,7 @@ struct ShelfSortMenu: View {
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 14)
             .frame(height: 44)
-            .background(Color.bloomCard, in: Capsule())
+            .bloomSurface(Capsule())
         }
         .accessibilityLabel("Сортировка: \(sort.title)")
     }

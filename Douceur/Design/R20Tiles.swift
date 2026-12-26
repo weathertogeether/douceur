@@ -9,7 +9,7 @@ enum R20 {
     static func uses(_ s: BloomShader) -> Bool {
         switch s {
         case .tall, .cool, .sky: return true
-        case .warm, .compact, .lilac: return false
+        case .warm, .compact, .lilac, .water: return false
         }
     }
 }
@@ -29,7 +29,7 @@ extension BloomShader {
             [0xF8D0E4, 0xF3B4DC, 0xDDA6F2,
              0xF2A8D8, 0xE096E6, 0xB582F2,
              0xD3A8F2, 0xB07EF1, 0x9558EE]
-        case .warm:      // розово-лавандовая широкая
+        case .warm, .water:      // розово-лавандовая широкая
             [0xD8C4EF, 0xF590C8, 0xC4AAF3,
              0xC2AFEF, 0xE8B2DD, 0xA28CF3,
              0xB3A2F1, 0xC6B6EF, 0x9C86F1]

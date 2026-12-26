@@ -29,19 +29,6 @@ struct MarkPalette {
     static let pink = MarkPalette(soft: Color(light: 0xFFE4EE, dark: 0x4A2A40), ink: Color(light: 0xD04A86, dark: 0xF59AC0))
 }
 
-/// Самолётик «Беру в поездки» — наклонён носом вверх, как на взлёте.
-struct TravelGlyph: View {
-    var size: CGFloat
-    var color: Color
-    var body: some View {
-        Image(systemName: "airplane")
-            .font(.system(size: size, weight: .semibold))
-            .foregroundStyle(color)
-            .rotationEffect(.degrees(-38))
-            .accessibilityHidden(true)
-    }
-}
-
 // MARK: Статус: Новое · Открыто · Закончилось
 
 enum ShelfPhase: CaseIterable, Hashable {
@@ -83,7 +70,8 @@ enum ShelfPhase: CaseIterable, Hashable {
 
 enum ProductMark: CaseIterable, Identifiable {
     /// 1.2 (19): «Постоянный уход» вернули значком (раньше был только в меню «…» → «Статус»).
-    case favorite, permanent, gift, review, travel
+    // r25: «Беру в поездки» больше не значок — это встроенная подборка «Поездка».
+    case favorite, permanent, gift, review
 
     var id: Self { self }
 
@@ -93,7 +81,6 @@ enum ProductMark: CaseIterable, Identifiable {
         case .permanent: "Постоянный уход"
         case .gift: "Подарок"
         case .review: "Обзор"
-        case .travel: "В поездку"
         }
     }
 
@@ -103,7 +90,6 @@ enum ProductMark: CaseIterable, Identifiable {
         case .permanent: "Постоянный уход"
         case .gift: "Подарок от бренда"
         case .review: "Сделать обзор"
-        case .travel: "Беру в поездки"
         }
     }
 
@@ -113,7 +99,6 @@ enum ProductMark: CaseIterable, Identifiable {
         case .permanent: "repeat"
         case .gift: on ? "gift.fill" : "gift"
         case .review: on ? "video.fill" : "video"
-        case .travel: "airplane"
         }
     }
 
@@ -123,7 +108,6 @@ enum ProductMark: CaseIterable, Identifiable {
         case .permanent: .gold
         case .gift: .violet
         case .review: .blue
-        case .travel: .sky
         }
     }
 
@@ -133,7 +117,6 @@ enum ProductMark: CaseIterable, Identifiable {
         case .permanent: p.state == .permanentCare
         case .gift: p.isBrandGift
         case .review: p.needsReview
-        case .travel: p.isTravel
         }
     }
 
@@ -145,7 +128,6 @@ enum ProductMark: CaseIterable, Identifiable {
             p.setPermanent(!(p.state == .permanentCare), openToday: false)
         case .gift: p.isBrandGift.toggle()
         case .review: p.needsReview.toggle()
-        case .travel: p.isTravel.toggle()
         }
     }
 }
@@ -163,15 +145,9 @@ struct MarkIcon: View {
 
     var body: some View {
         let color = on ? mark.palette.ink : Color.bloomChevron
-        Group {
-            if mark == .travel {
-                TravelGlyph(size: size * 0.46, color: color)
-            } else {
-                Image(systemName: mark.icon(on: on))
-                    .font(.system(size: size * 0.46, weight: .semibold))
-                    .foregroundStyle(color)
-            }
-        }
+        Image(systemName: mark.icon(on: on))
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(color)
         .frame(width: size, height: size)
         .background(on ? mark.palette.soft : Color.bloomCard, in: Circle())
         .overlay { if ring { Circle().stroke(Color.bloomCard, lineWidth: 1.5) } }
@@ -187,7 +163,7 @@ struct HeartBadge: View {
             .font(.system(size: size * 0.46, weight: .semibold))
             .foregroundStyle(Color.heartOn)
             .frame(width: size, height: size)
-            .background(Color.bloomCard, in: Circle())
+            .bloomSurface(Circle())
             .shadow(color: Color.bloomShadow.opacity(0.08), radius: 4, y: 2)
             .accessibilityLabel("Любимое")
     }
@@ -272,15 +248,11 @@ struct MarkChip: View {
             Haptics.selection()
         } label: {
             HStack(spacing: 6) {
-                if mark == .travel {
-                    TravelGlyph(size: 13, color: on ? mark.palette.ink : Color.bloomChevron)
-                } else {
-                    Image(systemName: mark.icon(on: on))
-                        .accessibilityHidden(true)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(on ? mark.palette.ink : Color.bloomChevron)
-                        .symbolEffect(.bounce, value: on)
-                }
+                Image(systemName: mark.icon(on: on))
+                    .accessibilityHidden(true)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(on ? mark.palette.ink : Color.bloomChevron)
+                    .symbolEffect(.bounce, value: on)
                 Text(mark.longTitle)
                     .font(.app(size: 15, weight: on ? .semibold : .regular))
                     .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)

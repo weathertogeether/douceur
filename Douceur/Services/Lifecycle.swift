@@ -424,6 +424,8 @@ final class UndoCenter: ObservableObject {
         let id = UUID()
         let message: String
         let undo: () -> Void
+        /// Просто сообщение (например, «Pro подключён»): без кнопки «Отменить».
+        var isInfo = false
     }
     @Published private(set) var item: Item?
     /// Сколько открыто экранов, где плашку надо показывать сверху (карточка: внизу её кнопки
@@ -458,6 +460,21 @@ final class UndoCenter: ObservableObject {
             self.onExpire = nil
             try? await Task.sleep(for: .milliseconds(300))
             after?()
+        }
+    }
+
+    /// Короткое сообщение без отмены: тем же тостом, уходит само через 4 секунды.
+    func inform(_ message: String) {
+        ToastWindow.install()
+        let previous = onExpire
+        onExpire = nil
+        previous?()
+        item = Item(message: message, undo: {}, isInfo: true)
+        hideTask?.cancel()
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled, let self else { return }
+            withAnimation(.snappy) { self.item = nil }
         }
     }
 

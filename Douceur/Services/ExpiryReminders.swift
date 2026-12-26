@@ -3,11 +3,7 @@ import SwiftData
 import UIKit
 import UserNotifications
 
-/// Доступ к Pro. StoreKit пока не подключён — всё открыто. Единственное место, где это решается.
-enum ProAccess {
-    /// Только для проверки: `-free` включает бесплатную версию (лимиты, замки).
-    static var isPro: Bool { !ProcessInfo.processInfo.arguments.contains("-free") }
-}
+// `ProAccess` (правило доступа к Pro) живёт в Services/ProAccess.swift.
 
 /// Локальные напоминания о сроках годности (функция Pro).
 /// Разрешение спрашиваем не при запуске, а когда человек впервые открывает напоминание

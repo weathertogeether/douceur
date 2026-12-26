@@ -5,7 +5,9 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Product.createdAt) private var debugProducts: [Product]
     /// Только для проверки в симуляторе: -screen card|card-makeup|section|section-makeup|section-empty|expiry|add|add-makeup|
-    /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night
+    /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night.
+    /// Подборки: -screen collections|collection-light|collection-dark|cover-light|cover-dark (открываются во вкладке «Полка»).
+    /// Тёмная тема для снимков: `-appearance dark` (то же значение, что хранит настройка «Оформление»).
     private let debugScreen: String? = {
         let a = ProcessInfo.processInfo.arguments
         guard let i = a.firstIndex(of: "-screen"), i + 1 < a.count else { return nil }
@@ -16,8 +18,9 @@ struct ContentView: View {
     @ObservedObject private var tabBar = TabBarVisibility.shared
     @State private var selectedTab: BloomTab = {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-tab-shelf") { return .shelf }
-        if args.contains("-tab-brands") { return .brands }
+        if args.contains("-tab-shelf") || CollectionScreenArg.opensShelfTab { return .shelf }
+        // `-screen profile` раньше открывал профиль поверх главной; теперь профиль — вкладка.
+        if args.contains("-tab-profile") || R24Args.value("-screen") == "profile" { return .profile }
         if args.contains("-tab-favorites") { return .favorites }
         return .home
     }()
@@ -41,17 +44,18 @@ struct ContentView: View {
                 .id(rootIDs[.home, default: 0])
                 .tag(BloomTab.home)
                 .toolbar(.hidden, for: .tabBar)
-            ShelfView()
+            // Полка — сразу список средств.
+            R24ShelfView()
                 .id(rootIDs[.shelf, default: 0])
                 .tag(BloomTab.shelf)
-                .toolbar(.hidden, for: .tabBar)
-            BrandsDirectoryView()
-                .id(rootIDs[.brands, default: 0])
-                .tag(BloomTab.brands)
                 .toolbar(.hidden, for: .tabBar)
             FavoritesView()
                 .id(rootIDs[.favorites, default: 0])
                 .tag(BloomTab.favorites)
+                .toolbar(.hidden, for: .tabBar)
+            NavigationStack { ProfileView(isTab: true) }
+                .id(rootIDs[.profile, default: 0])
+                .tag(BloomTab.profile)
                 .toolbar(.hidden, for: .tabBar)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -71,6 +75,11 @@ struct ContentView: View {
         .onChange(of: showsAdd) { _, shown in if shown { addSession = UUID() } }
         .onAppear {
             DemoData.seed(context: modelContext)
+            // Для всех пользователей, один раз: прежняя отметка «Беру в поездки» → встроенная подборка «Поездка».
+            CollectionMigration.ensureTrip(context: modelContext)
+            if DemoData.isEnabled {
+                CollectionDemo.seed(context: modelContext, products: (try? modelContext.fetch(FetchDescriptor<Product>())) ?? [])
+            }
             // Только для проверки: `-debug-reminder-in N` — разрешение и уведомление о сроке через N секунд.
             let args = ProcessInfo.processInfo.arguments
             if let i = args.firstIndex(of: "-debug-reminder-in"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
@@ -221,7 +230,7 @@ extension ContentView {
 #Preview {
     ContentView()
         .modelContainer(
-            for: [Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self],
+            for: [Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, ProductCollection.self],
             inMemory: true
         )
 }

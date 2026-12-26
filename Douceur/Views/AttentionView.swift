@@ -10,13 +10,6 @@ struct AttentionView: View {
     @State private var showAddNote = false
     /// Только для снимков: `-open-calendar` сразу открывает календарь.
     @State private var showCalendar = ProcessInfo.processInfo.arguments.contains("-open-calendar")
-    /// Только для проверки в симуляторе: `-screen profile` сразу открывает профиль.
-    @State private var showProfile: Bool = {
-        let a = ProcessInfo.processInfo.arguments
-        guard let i = a.firstIndex(of: "-screen"), i + 1 < a.count else { return false }
-        return a[i + 1] == "profile"
-    }()
-    @AppStorage("profile-name") private var profileName = ""
     @State private var picker: QuickPick? = ProcessInfo.processInfo.arguments.contains("-open-used") ? .used : nil
 
     private var active: [Product] { products.filter { $0.state.isActive } }
@@ -54,11 +47,6 @@ struct AttentionView: View {
     /// «Использовала»: всё на полке — сначала вскрытые, потом новые (отметка откроет их).
     private var usableProducts: [Product] {
         openedProducts + active.filter { !$0.state.impliesOpened }.sorted { $0.displayName < $1.displayName }
-    }
-
-    /// Срочное: срок вышел или до конца ≤7 дней. Только тогда на аватаре коралловая точка.
-    private var hasUrgent: Bool {
-        active.contains { ($0.daysUntilExpiry ?? 99) <= 7 }
     }
 
     @State private var mood = OrbMood.current()
@@ -117,7 +105,6 @@ struct AttentionView: View {
             .scrollIndicators(.hidden)
             .background { BloomBackground() }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showProfile) { ProfileView() }
             .navigationDestination(isPresented: $showCalendar) { CalendarView() }
             .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
                 let now = OrbMood.current()
@@ -147,19 +134,6 @@ struct AttentionView: View {
                 // Пустая главная — без маленького Спуна: большой уже в карточке «Полка пока пуста».
                 greetingWithOrb(greetingText, size: 34, orb: 44, showsOrb: !active.isEmpty)
                 Spacer(minLength: 8)
-                Button { showProfile = true } label: {
-                    ProfileAvatar(name: profileName)
-                        .overlay(alignment: .topTrailing) {
-                            if hasUrgent {
-                                Circle().fill(Color.bloomCoral)
-                                    .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
-                                    .frame(width: 10, height: 10).offset(x: -1, y: 1)
-                                    .accessibilityLabel("Требует внимания")
-                            }
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Профиль")
             }
             if expiredCount > 0 {
                 NavigationLink(destination: ExpiringProductsView()) {
@@ -238,7 +212,8 @@ private struct NearestExpiryTile: View {
     var expiredCount = 0
 
     var body: some View {
-        ShaderTile(shader: .warm, radius: 30, padding: 0, neon: true) {
+        // 27.12: в светлой теме большая плитка «Вода», в тёмной прежняя.
+        ShaderTile(shader: .water, radius: 30, padding: 0, neon: true) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center) {
                     Text(product.map { ($0.daysUntilExpiry ?? 0) < 0 } == true ? "Просрочено" : "Ближайший срок").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
@@ -342,7 +317,7 @@ private struct QuickActionButton: View {
                         .padding(.horizontal, 4)
                 }
                 .frame(maxWidth: .infinity, minHeight: 84)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .bloomCardShadow()
                 .contentShape(RoundedRectangle(cornerRadius: 22))
             } else {
@@ -358,7 +333,7 @@ private struct QuickActionButton: View {
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .bloomCardShadow()
             .contentShape(RoundedRectangle(cornerRadius: 22))
             }
@@ -484,7 +459,7 @@ private struct AttentionSummaryCard: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
                 .frame(minHeight: 72)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
                 .contentShape(Rectangle())
             }
@@ -529,7 +504,7 @@ private struct AttentionListSheet: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .bloomCardShadow()
                     .padding(.top, 18)
                 }
@@ -578,7 +553,7 @@ private struct AttentionCard: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
     }
@@ -635,7 +610,7 @@ private struct ProductPickSheet: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
             }
@@ -824,7 +799,7 @@ struct ExpiringProductsView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .bloomCardShadow()
         }
         .padding(.top, 28)

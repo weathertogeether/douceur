@@ -10,15 +10,21 @@
 		0016DE7B18CF89272D6DBADE /* CustomTaxonomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FE507DF0C2A7293C9F35E2F /* CustomTaxonomy.swift */; };
 		04A404388E7D3ED280BF1E64 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25E7FF7104FF19A9B3DCDE1E /* ScreenshotTests.swift */; };
 		062ECE74A1CF1AAC14FE5780 /* empty-calendar.png in Resources */ = {isa = PBXBuildFile; fileRef = 7034B8AAECF6BC594E75BFB3 /* empty-calendar.png */; };
+		0C218D745F40F263AD7958DD /* R24Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCDD063D6C7FC31300A4C23 /* R24Shelf.swift */; };
+		0CD31B3CD7A89017DA60E25B /* cover-dark-glass-flower.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AE54B4F026E8AB04AABED52C /* cover-dark-glass-flower.jpg */; };
 		0D9406798F8D6C3ECB579CA8 /* celebration.png in Resources */ = {isa = PBXBuildFile; fileRef = D7F1A4B4D196682FDA6873C0 /* celebration.png */; };
 		0EB6754FD2F6ABDF41BF669C /* AppBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F809A1C52A4F851B42D6E5B /* AppBootstrap.swift */; };
 		148573B77C88DACC66CD005F /* R19Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4972C0A6674219859B4D6F77 /* R19Design.swift */; };
 		167BC413EB9CF065EC50A244 /* BrandsDirectoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F6DF1F000FA82E484558B2E /* BrandsDirectoryView.swift */; };
 		17572D03B1217C1A0D34E507 /* Mascots.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE652527A9C5AF06C733E668 /* Mascots.swift */; };
 		19104596446A349B77E4DD80 /* finished.png in Resources */ = {isa = PBXBuildFile; fileRef = 33004D776EAA856CFA9D80AF /* finished.png */; };
+		20D0A6DAB0EF08143FFB90A0 /* cover-dark-flowers.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DEC54276ABD2C4632DE56777 /* cover-dark-flowers.jpg */; };
 		2499E8399AD053AAE31F52C2 /* glyph-sheetmask.png in Resources */ = {isa = PBXBuildFile; fileRef = 15F4AB3F93143AF8DBABC939 /* glyph-sheetmask.png */; };
 		2577B0718F3631A786B67A86 /* AddShipmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58BF7235E3B6BF623C17840 /* AddShipmentView.swift */; };
+		269831EDD4BF7E87D6DABB01 /* cover-mint-mousse.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 897681A0FA56930AB0AD46A0 /* cover-mint-mousse.jpg */; };
 		2DDFB6B30EBB4D22AB4134A2 /* AddBrandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B3E75DA16DD2C86EDBC3CD9 /* AddBrandView.swift */; };
+		320FE5AE3FD20029630ADDBC /* TypeGuess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 161DC99D23AC1C5F0D72F254 /* TypeGuess.swift */; };
+		32A0FBFA88420EBC4E89085F /* ProStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 494E62C5AE39247876C9E44A /* ProStore.swift */; };
 		3350D4B06FABDC0F8F525045 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE80360AB50E3CD7B1BE3C6 /* StatsView.swift */; };
 		348A92A7996488AA3C2E1A93 /* BrandShipment.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB743B956E03EE12FCBCAD86 /* BrandShipment.swift */; };
 		352DDE7B50FA8A2829C758FD /* ReminderFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D4C97FCAC40B0C974F6342 /* ReminderFlowTests.swift */; };
@@ -44,6 +50,7 @@
 		4E3F4FE6603B2694E0503DBD /* glyph-brush.png in Resources */ = {isa = PBXBuildFile; fileRef = 2D32FD2980C49DE2E97BCE5E /* glyph-brush.png */; };
 		4FA449B315EB75F111D54AA8 /* glyph-polish.png in Resources */ = {isa = PBXBuildFile; fileRef = 33055D1D4FBAA6696DBDA68B /* glyph-polish.png */; };
 		5047FFE06C2E8C7C7F59ED65 /* section-makeup-body.png in Resources */ = {isa = PBXBuildFile; fileRef = B73B4A7C194975B2C7A8598C /* section-makeup-body.png */; };
+		51FC0FC5DCE4DD0D1726201A /* ProAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D17D4A8B96E5A60E8D9DCD /* ProAccess.swift */; };
 		55CD2E19B078132387A111DD /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DD32F32A7059085C998AD9 /* Enums.swift */; };
 		5D44424EFFF6C775887459E2 /* empty-archive.png in Resources */ = {isa = PBXBuildFile; fileRef = E6161A189C148AF8C4CDDAEC /* empty-archive.png */; };
 		5FD85C605EB3DFC36254F623 /* RatingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */; };
@@ -77,6 +84,7 @@
 		9427A8063EF99C49484EBE84 /* AttentionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01731228FDF0C9760870E5C3 /* AttentionView.swift */; };
 		9634138F8C6BD7F316CBEE4D /* ShelfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */; };
 		996C6E1627699210038F7A39 /* HeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F95F6A5F5B8BF0230EC33A2 /* HeroCard.swift */; };
+		9A52CB23889510F729D03C02 /* cover-dark-chrome-butterflies.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5B90981BDC57174D84A7C19E /* cover-dark-chrome-butterflies.jpg */; };
 		9CCC52F2BD05082DC4B26153 /* glyph-comb.png in Resources */ = {isa = PBXBuildFile; fileRef = 767752F15993C58086719EDC /* glyph-comb.png */; };
 		9CF4591F831E698BC1D6D118 /* empty-shelf.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B17771DC8449657EF2A7913 /* empty-shelf.png */; };
 		9D3D1C177B5EDC5DA22A162F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */; };
@@ -84,14 +92,18 @@
 		ABB7AD3C24E8E5ABA0CB3A70 /* glyph-lipstick.png in Resources */ = {isa = PBXBuildFile; fileRef = 7A39778420C38B79809955DB /* glyph-lipstick.png */; };
 		AC077A19C9B7105DDB024FD7 /* OptionalDatePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272CB1F362F44731F534B452 /* OptionalDatePicker.swift */; };
 		AD83E4770B7840A7CD33A922 /* ShipmentDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FEBC4C8EC470BE7DB058972 /* ShipmentDetailView.swift */; };
+		ADD9B957E2CA10BD27C7DE25 /* cover-cream.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DB607EF6C10F030803646FFA /* cover-cream.jpg */; };
 		B02A2048F9A0DD5B1324B849 /* ProInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */; };
 		B07E16DC6E6D48060A10C88A /* ProductMetricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6E94F4EFF56F62D828D5B73 /* ProductMetricsView.swift */; };
 		B30D159E822BFE03827A606C /* DayNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */; };
 		B404AAA18AE741ED886B82B7 /* glyph-tube.png in Resources */ = {isa = PBXBuildFile; fileRef = 89FFA4A9C765DC3F2DCBE6F1 /* glyph-tube.png */; };
 		B5A9E143CBA74DACC9D2AA08 /* DarkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96861C48E0386DC527BB6A9E /* DarkTheme.swift */; };
+		B839E993322AE39FD481C5DB /* cover-aqua-gel.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DD94B6F7042DE5429216EB2F /* cover-aqua-gel.jpg */; };
 		BA712CF07AD2225426A479C7 /* AppFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC48B1F34D9026169ED95CE /* AppFormat.swift */; };
 		C037C2FE42E32B333FDCCCC3 /* CustomBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35D42D0E3D772CFFD671A2F8 /* CustomBadge.swift */; };
 		C182CF1A22AD652603460760 /* onboarding-3.png in Resources */ = {isa = PBXBuildFile; fileRef = FC6135229872A9B72D73B51E /* onboarding-3.png */; };
+		C6A39118542E391C4786C793 /* ProAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36D7CE3DC0DFC319B2B21631 /* ProAccessTests.swift */; };
+		CD4B35A1435C3B4648C48BE6 /* cover-duo-gel-cream.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E1B3A9A6199586A0D03F2EF6 /* cover-duo-gel-cream.jpg */; };
 		CE049A7E62F984229BC8986B /* R16Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ACA12C05F5C638D5A8AEBB0 /* R16Design.swift */; };
 		D0D1C2483DD40E48D2DA0BA7 /* BrandPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95484B72395E189E12B64D62 /* BrandPickerView.swift */; };
 		D11A6CAB257718849FB6EB83 /* ProductListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5B92E43B59BAE7E7ED7097 /* ProductListView.swift */; };
@@ -105,12 +117,16 @@
 		E54C7E51D0A6270000131539 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9603FC6645F2A9C67458756C /* NotificationsView.swift */; };
 		E5DD34656241BC11E1F8EAE0 /* ProductContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37CCEB3D8725BA2D119D2231 /* ProductContextMenu.swift */; };
 		E71034D638E15B6C44308C85 /* glyph-jar.png in Resources */ = {isa = PBXBuildFile; fileRef = 3FAD048F397519D9516B477A /* glyph-jar.png */; };
+		E7919B3657F2CE61B25E9FCF /* cover-periwinkle-serum.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 25200E5E072B8B4774EF9326 /* cover-periwinkle-serum.jpg */; };
+		E7AD0EE0F739EF2AB8882D7B /* ProductCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A602543B9B4D17362AD879 /* ProductCollection.swift */; };
 		E8256A411EDB017008748A78 /* onboarding-2.png in Resources */ = {isa = PBXBuildFile; fileRef = D9CC4C5191BB267BC1A77B32 /* onboarding-2.png */; };
 		E973BA453B9FE40C7C6C66E3 /* ProductTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB4F87424028627F5B7D967 /* ProductTests.swift */; };
 		ED196E36707354CA59CFCCA7 /* SearchDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */; };
 		EE00DBDE94FCB0E7DFFCCDFC /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317CA0B4C8F0C97919ED6037 /* FavoritesView.swift */; };
 		EFDDA93040AD2C4E41043893 /* CategoryPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC265622D21135A09319D95 /* CategoryPickerView.swift */; };
 		F14CB8326385DCA05CFC7B5C /* ShadePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */; };
+		F17281F188261D4B3888EA18 /* CollectionCovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683452058D13C9859FFAC7FB /* CollectionCovers.swift */; };
+		F20C2C0F3E129B47C7E430E2 /* R24Collections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2497419B99EB3833A68835 /* R24Collections.swift */; };
 		F65B5254A654EF7254319440 /* section-care-body.png in Resources */ = {isa = PBXBuildFile; fileRef = CBE99C63ECF9A529578EC51F /* section-care-body.png */; };
 		FB324888842BC9174FD47EAC /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = A553805CC301C9B6028CA7FB /* Brand.swift */; };
 		FF07C671134D81F3CE49F8E6 /* LifecycleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C093A475FE27AFA4C72643 /* LifecycleViews.swift */; };
@@ -140,13 +156,16 @@
 		0B17771DC8449657EF2A7913 /* empty-shelf.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-shelf.png"; sourceTree = "<group>"; };
 		0CE80360AB50E3CD7B1BE3C6 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		0EC439751957EA2A100314AE /* Taxonomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Taxonomy.swift; sourceTree = "<group>"; };
+		12D17D4A8B96E5A60E8D9DCD /* ProAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProAccess.swift; sourceTree = "<group>"; };
 		12EB38D0CCA63CA1FF9E5345 /* pro-bg.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pro-bg.jpg"; sourceTree = "<group>"; };
 		13D697C7056F1BCA8FBD120A /* AppDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDates.swift; sourceTree = "<group>"; };
 		15F4AB3F93143AF8DBABC939 /* glyph-sheetmask.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-sheetmask.png"; sourceTree = "<group>"; };
 		160905541594954FF94917B9 /* glyph-palette.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-palette.png"; sourceTree = "<group>"; };
+		161DC99D23AC1C5F0D72F254 /* TypeGuess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeGuess.swift; sourceTree = "<group>"; };
 		1A1DF15A90B1AE51404732BF /* section-care-face.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-care-face.png"; sourceTree = "<group>"; };
 		1B3E75DA16DD2C86EDBC3CD9 /* AddBrandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddBrandView.swift; sourceTree = "<group>"; };
 		2478B5F7B9B4710631A28595 /* glyph-mascara.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-mascara.png"; sourceTree = "<group>"; };
+		25200E5E072B8B4774EF9326 /* cover-periwinkle-serum.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-periwinkle-serum.jpg"; sourceTree = "<group>"; };
 		25E7FF7104FF19A9B3DCDE1E /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		26F557E74BC1466A24A2F89A /* glyph-serum.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-serum.png"; sourceTree = "<group>"; };
 		272CB1F362F44731F534B452 /* OptionalDatePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionalDatePicker.swift; sourceTree = "<group>"; };
@@ -158,15 +177,18 @@
 		33A9FFF3A37A778C1C4C55D3 /* onboarding-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "onboarding-1.png"; sourceTree = "<group>"; };
 		35379688C97ED60B9394EBA0 /* DouceurUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouceurUITests.swift; sourceTree = "<group>"; };
 		35D42D0E3D772CFFD671A2F8 /* CustomBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomBadge.swift; sourceTree = "<group>"; };
+		36D7CE3DC0DFC319B2B21631 /* ProAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProAccessTests.swift; sourceTree = "<group>"; };
 		36DD32F32A7059085C998AD9 /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
 		37CCEB3D8725BA2D119D2231 /* ProductContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductContextMenu.swift; sourceTree = "<group>"; };
 		3ACD881F4825D6EA7932CF14 /* ProfileHeaderButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileHeaderButton.swift; sourceTree = "<group>"; };
+		3B2497419B99EB3833A68835 /* R24Collections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R24Collections.swift; sourceTree = "<group>"; };
 		3B9B02217AD7B31CA422A044 /* empty-brands.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-brands.png"; sourceTree = "<group>"; };
 		3FAD048F397519D9516B477A /* glyph-jar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-jar.png"; sourceTree = "<group>"; };
 		427479114B701C0B8FA54CE6 /* Manrope.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Manrope.ttf; sourceTree = "<group>"; };
 		464B7069A19F2C65B03AA1C7 /* ProductBadgesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductBadgesView.swift; sourceTree = "<group>"; };
 		484BCF1571D0B7004707D8FA /* DouceurUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DouceurUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		48C72FD8BFEE52EBF6C180B7 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		494E62C5AE39247876C9E44A /* ProStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProStore.swift; sourceTree = "<group>"; };
 		4972C0A6674219859B4D6F77 /* R19Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R19Design.swift; sourceTree = "<group>"; };
 		49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingsView.swift; sourceTree = "<group>"; };
 		4CABDE8DA7D01A5B0EDEA88F /* glyph-cotton.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-cotton.png"; sourceTree = "<group>"; };
@@ -174,10 +196,12 @@
 		4FC48B1F34D9026169ED95CE /* AppFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormat.swift; sourceTree = "<group>"; };
 		583CAF6003C3E0DC69A1DA02 /* DouceurApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouceurApp.swift; sourceTree = "<group>"; };
 		5AF770DEB4BAD440325E54F0 /* glyph-shampoo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-shampoo.png"; sourceTree = "<group>"; };
+		5B90981BDC57174D84A7C19E /* cover-dark-chrome-butterflies.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-dark-chrome-butterflies.jpg"; sourceTree = "<group>"; };
 		5C3249E29B581AF5E198A3DF /* ProductDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailView.swift; sourceTree = "<group>"; };
 		5ED9CBAD04A327EFF2AED4F8 /* EditProductSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProductSheet.swift; sourceTree = "<group>"; };
 		5FEBC4C8EC470BE7DB058972 /* ShipmentDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShipmentDetailView.swift; sourceTree = "<group>"; };
 		6605CFE9CC3FC1C3F7E404EE /* ShelfView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfView.swift; sourceTree = "<group>"; };
+		683452058D13C9859FFAC7FB /* CollectionCovers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionCovers.swift; sourceTree = "<group>"; };
 		6B8DD3FE2495A8A9D9B62666 /* section-care-hair.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-care-hair.png"; sourceTree = "<group>"; };
 		6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6F809A1C52A4F851B42D6E5B /* AppBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBootstrap.swift; sourceTree = "<group>"; };
@@ -193,6 +217,7 @@
 		7F6DF1F000FA82E484558B2E /* BrandsDirectoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandsDirectoryView.swift; sourceTree = "<group>"; };
 		866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadePickerView.swift; sourceTree = "<group>"; };
 		88D4FC6AAA67A0F8B88532A5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
+		897681A0FA56930AB0AD46A0 /* cover-mint-mousse.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-mint-mousse.jpg"; sourceTree = "<group>"; };
 		89FFA4A9C765DC3F2DCBE6F1 /* glyph-tube.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-tube.png"; sourceTree = "<group>"; };
 		8F229A668F1426842A92C353 /* ProductMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductMetric.swift; sourceTree = "<group>"; };
 		8FE507DF0C2A7293C9F35E2F /* CustomTaxonomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTaxonomy.swift; sourceTree = "<group>"; };
@@ -213,6 +238,7 @@
 		AB8CBCA351C1DA8ACF09DDF3 /* PlayfairDisplay.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PlayfairDisplay.ttf; sourceTree = "<group>"; };
 		ABB4F87424028627F5B7D967 /* ProductTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductTests.swift; sourceTree = "<group>"; };
 		AD68EF8CE4D71F989183B100 /* ExpiryReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpiryReminders.swift; sourceTree = "<group>"; };
+		AE54B4F026E8AB04AABED52C /* cover-dark-glass-flower.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-dark-glass-flower.jpg"; sourceTree = "<group>"; };
 		AF8CFB21DDE0E21177452ACA /* AddProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddProductView.swift; sourceTree = "<group>"; };
 		AFAE7BB53DF7E179D92ACF08 /* DouceurTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DouceurTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B32AC00302E13E6727EE34A1 /* section-makeup-face.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-makeup-face.png"; sourceTree = "<group>"; };
@@ -223,6 +249,7 @@
 		BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProInfoView.swift; sourceTree = "<group>"; };
 		BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R20Tiles.swift; sourceTree = "<group>"; };
 		C0AEA6CB76D6845BD735CD66 /* AvatarCropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCropView.swift; sourceTree = "<group>"; };
+		C5A602543B9B4D17362AD879 /* ProductCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCollection.swift; sourceTree = "<group>"; };
 		C8BB1F6A2C8532D1F92911BD /* CategoryIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIcons.swift; sourceTree = "<group>"; };
 		CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoonWish.swift; sourceTree = "<group>"; };
 		CBE99C63ECF9A529578EC51F /* section-care-body.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-care-body.png"; sourceTree = "<group>"; };
@@ -232,7 +259,12 @@
 		CF5B92E43B59BAE7E7ED7097 /* ProductListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductListView.swift; sourceTree = "<group>"; };
 		D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayNote.swift; sourceTree = "<group>"; };
 		D7F1A4B4D196682FDA6873C0 /* celebration.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = celebration.png; sourceTree = "<group>"; };
+		D93FE928A1B10DCCBC9AC727 /* Douceur.storekit */ = {isa = PBXFileReference; path = Douceur.storekit; sourceTree = "<group>"; };
 		D9CC4C5191BB267BC1A77B32 /* onboarding-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "onboarding-2.png"; sourceTree = "<group>"; };
+		DB607EF6C10F030803646FFA /* cover-cream.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-cream.jpg"; sourceTree = "<group>"; };
+		DD94B6F7042DE5429216EB2F /* cover-aqua-gel.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-aqua-gel.jpg"; sourceTree = "<group>"; };
+		DEC54276ABD2C4632DE56777 /* cover-dark-flowers.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-dark-flowers.jpg"; sourceTree = "<group>"; };
+		E1B3A9A6199586A0D03F2EF6 /* cover-duo-gel-cream.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-duo-gel-cream.jpg"; sourceTree = "<group>"; };
 		E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchDesign.swift; sourceTree = "<group>"; };
 		E51B2EF6D6A88C17279E8878 /* ProPaywall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProPaywall.swift; sourceTree = "<group>"; };
 		E6161A189C148AF8C4CDDAEC /* empty-archive.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-archive.png"; sourceTree = "<group>"; };
@@ -242,6 +274,7 @@
 		EB743B956E03EE12FCBCAD86 /* BrandShipment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandShipment.swift; sourceTree = "<group>"; };
 		EE40047802C27302BA7FDDFF /* StatusBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadges.swift; sourceTree = "<group>"; };
 		EFC251B200F07FAF1E95DD90 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		EFCDD063D6C7FC31300A4C23 /* R24Shelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R24Shelf.swift; sourceTree = "<group>"; };
 		F2766FAF89A5D975BA53CD92 /* empty-favorites.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-favorites.png"; sourceTree = "<group>"; };
 		F3478E822686E02B2D6F69E4 /* Product.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Product.swift; sourceTree = "<group>"; };
 		F6C093A475FE27AFA4C72643 /* LifecycleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifecycleViews.swift; sourceTree = "<group>"; };
@@ -263,6 +296,7 @@
 		06FE48A154225905FE1A1206 = {
 			isa = PBXGroup;
 			children = (
+				D93FE928A1B10DCCBC9AC727 /* Douceur.storekit */,
 				6DB431BB894F28D73227D84C /* Douceur */,
 				2CDAC8D57CE177C9E838C899 /* DouceurTests */,
 				8FB8808AAB85E8203F967BFD /* DouceurUITests */,
@@ -273,6 +307,7 @@
 		2CDAC8D57CE177C9E838C899 /* DouceurTests */ = {
 			isa = PBXGroup;
 			children = (
+				36D7CE3DC0DFC319B2B21631 /* ProAccessTests.swift */,
 				ABB4F87424028627F5B7D967 /* ProductTests.swift */,
 			);
 			path = DouceurTests;
@@ -283,6 +318,8 @@
 			children = (
 				AD68EF8CE4D71F989183B100 /* ExpiryReminders.swift */,
 				795EC32FF9616B457C9C5C9C /* Lifecycle.swift */,
+				12D17D4A8B96E5A60E8D9DCD /* ProAccess.swift */,
+				494E62C5AE39247876C9E44A /* ProStore.swift */,
 				E6BC59EE030505DFF04AB39F /* Stats.swift */,
 			);
 			path = Services;
@@ -300,6 +337,7 @@
 				7F6DF1F000FA82E484558B2E /* BrandsDirectoryView.swift */,
 				9F0C8914A85B0D1B8DCDE303 /* CalendarView.swift */,
 				EAC265622D21135A09319D95 /* CategoryPickerView.swift */,
+				683452058D13C9859FFAC7FB /* CollectionCovers.swift */,
 				5ED9CBAD04A327EFF2AED4F8 /* EditProductSheet.swift */,
 				317CA0B4C8F0C97919ED6037 /* FavoritesView.swift */,
 				F6C093A475FE27AFA4C72643 /* LifecycleViews.swift */,
@@ -317,6 +355,8 @@
 				2C9121F98B00E09C51496DF3 /* ProfileView.swift */,
 				BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */,
 				E51B2EF6D6A88C17279E8878 /* ProPaywall.swift */,
+				3B2497419B99EB3833A68835 /* R24Collections.swift */,
+				EFCDD063D6C7FC31300A4C23 /* R24Shelf.swift */,
 				49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */,
 				E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */,
 				866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */,
@@ -383,8 +423,10 @@
 				EFC251B200F07FAF1E95DD90 /* DemoData.swift */,
 				36DD32F32A7059085C998AD9 /* Enums.swift */,
 				F3478E822686E02B2D6F69E4 /* Product.swift */,
+				C5A602543B9B4D17362AD879 /* ProductCollection.swift */,
 				8F229A668F1426842A92C353 /* ProductMetric.swift */,
 				0EC439751957EA2A100314AE /* Taxonomy.swift */,
+				161DC99D23AC1C5F0D72F254 /* TypeGuess.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -393,6 +435,14 @@
 			isa = PBXGroup;
 			children = (
 				D7F1A4B4D196682FDA6873C0 /* celebration.png */,
+				DD94B6F7042DE5429216EB2F /* cover-aqua-gel.jpg */,
+				DB607EF6C10F030803646FFA /* cover-cream.jpg */,
+				5B90981BDC57174D84A7C19E /* cover-dark-chrome-butterflies.jpg */,
+				DEC54276ABD2C4632DE56777 /* cover-dark-flowers.jpg */,
+				AE54B4F026E8AB04AABED52C /* cover-dark-glass-flower.jpg */,
+				E1B3A9A6199586A0D03F2EF6 /* cover-duo-gel-cream.jpg */,
+				897681A0FA56930AB0AD46A0 /* cover-mint-mousse.jpg */,
+				25200E5E072B8B4774EF9326 /* cover-periwinkle-serum.jpg */,
 				E6161A189C148AF8C4CDDAEC /* empty-archive.png */,
 				3B9B02217AD7B31CA422A044 /* empty-brands.png */,
 				7034B8AAECF6BC594E75BFB3 /* empty-calendar.png */,
@@ -561,6 +611,14 @@
 				DC0C28E1DA0C980CDC225E93 /* Manrope.ttf in Resources */,
 				880EA1325A801EC9E55374E9 /* PlayfairDisplay.ttf in Resources */,
 				0D9406798F8D6C3ECB579CA8 /* celebration.png in Resources */,
+				B839E993322AE39FD481C5DB /* cover-aqua-gel.jpg in Resources */,
+				ADD9B957E2CA10BD27C7DE25 /* cover-cream.jpg in Resources */,
+				9A52CB23889510F729D03C02 /* cover-dark-chrome-butterflies.jpg in Resources */,
+				20D0A6DAB0EF08143FFB90A0 /* cover-dark-flowers.jpg in Resources */,
+				0CD31B3CD7A89017DA60E25B /* cover-dark-glass-flower.jpg in Resources */,
+				CD4B35A1435C3B4648C48BE6 /* cover-duo-gel-cream.jpg in Resources */,
+				269831EDD4BF7E87D6DABB01 /* cover-mint-mousse.jpg in Resources */,
+				E7919B3657F2CE61B25E9FCF /* cover-periwinkle-serum.jpg in Resources */,
 				5D44424EFFF6C775887459E2 /* empty-archive.png in Resources */,
 				8B41F4941E0D40474C6B5DE4 /* empty-brands.png in Resources */,
 				062ECE74A1CF1AAC14FE5780 /* empty-calendar.png in Resources */,
@@ -601,6 +659,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C6A39118542E391C4786C793 /* ProAccessTests.swift in Sources */,
 				E973BA453B9FE40C7C6C66E3 /* ProductTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -640,6 +699,7 @@
 				6AC959F2138810F4F3B0F59D /* CalendarView.swift in Sources */,
 				4458EAA8CAC83FA3B73541E5 /* CategoryIcons.swift in Sources */,
 				EFDDA93040AD2C4E41043893 /* CategoryPickerView.swift in Sources */,
+				F17281F188261D4B3888EA18 /* CollectionCovers.swift in Sources */,
 				9D3D1C177B5EDC5DA22A162F /* ContentView.swift in Sources */,
 				C037C2FE42E32B333FDCCCC3 /* CustomBadge.swift in Sources */,
 				0016DE7B18CF89272D6DBADE /* CustomTaxonomy.swift in Sources */,
@@ -660,10 +720,13 @@
 				E54C7E51D0A6270000131539 /* NotificationsView.swift in Sources */,
 				DBA58C8161CEEFEAF8A987A6 /* OnboardingView.swift in Sources */,
 				AC077A19C9B7105DDB024FD7 /* OptionalDatePicker.swift in Sources */,
+				51FC0FC5DCE4DD0D1726201A /* ProAccess.swift in Sources */,
 				B02A2048F9A0DD5B1324B849 /* ProInfoView.swift in Sources */,
 				6328F9F6DB18ABF5AC791F5C /* ProPaywall.swift in Sources */,
+				32A0FBFA88420EBC4E89085F /* ProStore.swift in Sources */,
 				619C9E20DF72814181E7DF13 /* Product.swift in Sources */,
 				6CED0D1BA549C78901DC315A /* ProductBadgesView.swift in Sources */,
+				E7AD0EE0F739EF2AB8882D7B /* ProductCollection.swift in Sources */,
 				E5DD34656241BC11E1F8EAE0 /* ProductContextMenu.swift in Sources */,
 				4164F38B5B0E1577045FE075 /* ProductDetailView.swift in Sources */,
 				D11A6CAB257718849FB6EB83 /* ProductListView.swift in Sources */,
@@ -676,6 +739,8 @@
 				CE049A7E62F984229BC8986B /* R16Design.swift in Sources */,
 				148573B77C88DACC66CD005F /* R19Design.swift in Sources */,
 				7C0F101A134DE6B5E47197EC /* R20Tiles.swift in Sources */,
+				F20C2C0F3E129B47C7E430E2 /* R24Collections.swift in Sources */,
+				0C218D745F40F263AD7958DD /* R24Shelf.swift in Sources */,
 				5FD85C605EB3DFC36254F623 /* RatingsView.swift in Sources */,
 				ED196E36707354CA59CFCCA7 /* SearchDesign.swift in Sources */,
 				F14CB8326385DCA05CFC7B5C /* ShadePickerView.swift in Sources */,
@@ -688,6 +753,7 @@
 				3350D4B06FABDC0F8F525045 /* StatsView.swift in Sources */,
 				48F0FCC6DF8638338B7E5ECC /* StatusBadges.swift in Sources */,
 				434F78E282444F83633897D3 /* Taxonomy.swift in Sources */,
+				320FE5AE3FD20029630ADDBC /* TypeGuess.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -888,7 +954,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -908,7 +974,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

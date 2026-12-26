@@ -36,7 +36,7 @@ struct ProductReminderSheet: View {
                     .frame(minHeight: 54)
                 }
                 .padding(.horizontal, 16)
-                .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if product.effectiveExpiry == nil {
                     Text("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить.")
@@ -76,7 +76,7 @@ struct ProductReminderSheet: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                     VStack(spacing: 0) {
                         Menu {
@@ -89,7 +89,7 @@ struct ProductReminderSheet: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 16)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                     summary
                 }
@@ -114,7 +114,7 @@ struct ProductReminderSheet: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
 
                 Text("Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно.")

@@ -29,7 +29,7 @@ struct HeroPlaceholder: View {
                 .foregroundStyle(Color.bloomInk)
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(Color.bloomCard, in: Capsule())
+                .bloomSurface(Capsule())
                 .bloomCardShadow()
             }
         }

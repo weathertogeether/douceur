@@ -3,6 +3,10 @@ options:
   bundleIdPrefix: com.weathertogeether
   createIntermediateGroups: true
 
+# Локальная конфигурация StoreKit: товары Pro для запуска из Xcode без App Store Connect.
+fileGroups:
+  - Douceur.storekit
+
 targets:
   Douceur:
     type: application
@@ -32,7 +36,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app
         MARKETING_VERSION: "1.2"
-        CURRENT_PROJECT_VERSION: "23"
+        CURRENT_PROJECT_VERSION: "24"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
 
@@ -76,6 +80,7 @@ schemes:
           - test
     run:
       config: Debug
+      storeKitConfiguration: Douceur.storekit
     test:
       config: Debug
       targets:

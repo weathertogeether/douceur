@@ -29,7 +29,6 @@ struct AddProductView: View {
     @State private var isBrandGift = false
     @State private var needsReview = false
     @State private var isDisliked = false
-    @State private var isTravel = false
     @State private var photoItem: PhotosPickerItem?
     @State private var showsCamera = false
     @State private var showsNoCamera = false
@@ -73,16 +72,15 @@ struct AddProductView: View {
     private enum DateRow: Hashable { case opened, expiry }
 
     /// `prefilledSection` — открыть первый шаг сразу в нужной зоне, не выбирая тип за человека (BUG-07);
-    /// `prefilledTravel` — «+» из «В поездку» сразу ставит отметку (BUG-06).
     init(prefilledBrand: String = "", prefilledCategory: ProductCategory? = nil, prefilledCustomCategoryID: String = "",
-         prefilledSection: ShelfSection? = nil, prefilledTravel: Bool = false) {
+         prefilledSection: ShelfSection? = nil) {
         _customCategoryID = State(initialValue: prefilledCustomCategoryID)
         _brand = State(initialValue: prefilledBrand)
         _confirmedBrand = State(initialValue: prefilledBrand)
         _category = State(initialValue: prefilledCategory)
-        _isTravel = State(initialValue: prefilledTravel)
         let hasPrefill = prefilledCategory != nil || !prefilledCustomCategoryID.isEmpty
-        _step = State(initialValue: hasPrefill ? 2 : 1)
+        // r24: добавление начинается с названия и бренда (шаг 0), тип потом.
+        _step = State(initialValue: hasPrefill ? 2 : 0)
         let group = prefilledCategory?.group ?? prefilledSection?.group
         _kind = State(initialValue: group == .makeup ? .makeup : .care)
         _area = State(initialValue: prefilledCategory?.area ?? prefilledSection?.area ?? .face)
@@ -97,8 +95,10 @@ struct AddProductView: View {
     var body: some View {
         ZStack {
             BloomBackground()
-            if step == 1 {
-                stepOne.transition(.asymmetric(insertion: .move(edge: .leading), removal: .move(edge: .leading)))
+            if step == 0 {
+                stepZero.transition(.asymmetric(insertion: .move(edge: .leading), removal: .move(edge: .leading)))
+            } else if step == 1 {
+                stepOne.transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
             } else {
                 stepTwo.transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .trailing)))
             }
@@ -172,6 +172,103 @@ struct AddProductView: View {
         }
     }
 
+    // MARK: - Шаг 0 (r24): название и бренд, подсказка типа
+
+    private var guess: TypeGuess.Result? { TypeGuess.guess(name: name, existing: products) }
+
+    private var stepZero: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                topBar(leading: "xmark", leadingLabel: "Закрыть") { close() } trailing: {
+                    Button { goTo(step: 1) } label: {
+                        Text("Выбрать тип").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            .padding(.horizontal, 14).frame(height: 40)
+                            .bloomSurface(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                BloomTitle(title: "Что добавим?").padding(.top, 4)
+                Text("Начните с названия, тип подскажем").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                    .padding(.top, -8)
+                bloomTextField("Название, например «Snail 96 Mucin»", text: $name, field: .name)
+                    .padding(.top, 4)
+                bloomTextField("Бренд", text: $brand, field: .brand)
+                if let guess {
+                    guessCard(guess)
+                } else if !trimmedName.isEmpty {
+                    Button { goTo(step: 1) } label: {
+                        HStack(spacing: 12) {
+                            SoftIcon(systemName: "square.grid.2x2", tint: .lavender, size: 40)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Тип не угадали").font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                Text("Выберите его в сетке типов").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                        }
+                        .padding(16)
+                        .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) {
+            bottomAction(title: "Дальше", showsArrow: true, isEnabled: !trimmedName.isEmpty, hint: "Введите название") {
+                if let guess, category == nil, customCategoryID.isEmpty { applyGuess(guess) } else { goTo(step: hasSelection ? 2 : 1) }
+            }
+        }
+    }
+
+    private func applyGuess(_ g: TypeGuess.Result) {
+        category = g.category
+        customCategoryID = ""
+        kind = g.category.group == .makeup ? .makeup : .care
+        if let a = g.category.area { area = a }
+        goTo(step: 2)
+    }
+
+    private func guessCard(_ g: TypeGuess.Result) -> some View {
+        let group = g.category.group == .makeup ? "Косметичка" : "Уход"
+        let zone = ZoneTint.tint(group: g.category.group, area: g.category.area)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на")
+                .font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
+            Button { applyGuess(g) } label: {
+                HStack(spacing: 12) {
+                    R20IconCircle(systemName: g.category.systemImage, tint: zone, size: 44, lightJuicy: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(group) · \(g.category.title)").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text("Нажмите, чтобы подтвердить").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    }
+                    Spacer(minLength: 6)
+                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Color.bloomOnAction)
+                        .frame(width: 36, height: 36)
+                        .background(Color.bloomAction, in: Circle())
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Похоже на \(group), \(g.category.title). Подтвердить")
+            Rectangle().fill(Color.bloomLine).frame(height: 1)
+            Button { goTo(step: 1) } label: {
+                HStack {
+                    Text("Выбрать другой").font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                }
+                .frame(height: 30).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
     // MARK: - Шаг 1
 
     private var stepOne: some View {
@@ -185,7 +282,7 @@ struct AddProductView: View {
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .frame(width: 44, height: 44)
-                            .background(Color.bloomCard, in: Circle())
+                            .bloomSurface(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Все категории и свои разделы")
@@ -341,7 +438,7 @@ struct AddProductView: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .frame(height: 104, alignment: .top)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .strokeBorder(isOn ? Color.bloomInk : .clear, lineWidth: 1.5)
@@ -393,7 +490,7 @@ struct AddProductView: View {
             .accessibilityLabel("Выбрать из галереи")
         }
         .padding(14)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.top, 4)
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
@@ -528,7 +625,7 @@ struct AddProductView: View {
                 showsShadePicker = true
             }
             .padding(.horizontal, 16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .padding(.top, 4)
         }
         // Значки, «Где лежит» и комментарий — в конце «Главного» (3 раздела вместо 4).
@@ -580,6 +677,7 @@ struct AddProductView: View {
                         .padding(.horizontal, 16)
                         .frame(height: 38)
                         .background(custom ? Color.bloomInk : Color.bloomCard, in: Capsule())
+                        .overlay(Capsule().strokeBorder(custom ? Color.clear : Color.bloomCardLine, lineWidth: 1))
                 }
                 .accessibilityLabel("Другой срок после вскрытия")
         }
@@ -689,7 +787,7 @@ struct AddProductView: View {
             .frame(minHeight: 54)
         }
         .padding(.horizontal, 18)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         Text(isBrandGift ? "У подарка цены и магазина нет. Их можно добавить позже, если купите сами."
                          : "Цена видна только вам и попадает в статистику трат.")
             .font(.app(size: 13))
@@ -713,7 +811,6 @@ struct AddProductView: View {
         fieldLabel("Значки")
         FlowChips(spacing: 8) {
             BadgeToggleChip(title: "Любимое", icon: "heart.fill", ink: Color.heartOn, isOn: $isFavorite)
-            BadgeToggleChip(title: "Беру в поездки", icon: "airplane.departure", ink: Color(hex: 0x2C8BC9), isOn: $isTravel)
             BadgeToggleChip(title: "Сделать обзор", icon: "video.fill", ink: Color(hex: 0x4A6FD8), isOn: $needsReview)
             BadgeToggleChip(title: "Не понравилось", icon: "hand.thumbsdown.fill", ink: Color(hex: 0x6E6A78), isOn: $isDisliked)
         }
@@ -728,7 +825,7 @@ struct AddProductView: View {
             .font(.app(size: 15))
             .foregroundStyle(Color.bloomInk)
             .padding(16)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func bloomPlainCardField(_ prompt: String, text: Binding<String>, field: Field) -> some View {
@@ -739,7 +836,7 @@ struct AddProductView: View {
             .submitLabel(.done)
             .padding(.horizontal, 16)
             .frame(minHeight: 52)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var typeChip: some View {
@@ -773,7 +870,7 @@ struct AddProductView: View {
             .padding(.leading, 6)
             .padding(.trailing, 14)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -920,7 +1017,7 @@ struct AddProductView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Совпадение с запросом — жирным, как в макете.
@@ -949,7 +1046,7 @@ struct AddProductView: View {
             }
         }
         .padding(.horizontal, 16)
-        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var openedSubtitle: String {
@@ -1030,14 +1127,14 @@ struct AddProductView: View {
             }
             // Прогресс из двух сегментов вместо подписи «Шаг N из 2».
             HStack(spacing: 6) {
-                ForEach(1...2, id: \.self) { index in
+                ForEach(0...2, id: \.self) { index in
                     Capsule()
                         .fill(index <= step ? Color.bloomInk : Color.bloomLine)
                         .frame(height: 3)
                 }
             }
             .accessibilityElement()
-            .accessibilityLabel("Шаг \(step) из 2")
+            .accessibilityLabel("Шаг \(step + 1) из 3")
         }
         .padding(.top, 8)
     }
@@ -1124,7 +1221,7 @@ struct AddProductView: View {
                 }
             }
             .frame(minHeight: 56)
-            .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(focus == field ? Color.bloomInk : .clear, lineWidth: 1.5)
@@ -1194,7 +1291,6 @@ struct AddProductView: View {
         product.isBrandGift = isBrandGift
         product.needsReview = needsReview
         product.isDisliked = isDisliked
-        product.isTravel = isTravel
         product.source = isBrandGift ? .brandPR : .bought
         product.photoData = photoData
         product.volumeValue = ProductDetailView.number(volumeText)

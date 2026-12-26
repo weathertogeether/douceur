@@ -1,5 +1,6 @@
 #!/bin/bash
 # Снимает основные экраны Douceur в симуляторе. Использование: ci-screens.sh <udid> <path-to-Douceur.app> <out-dir>
+# Тёмная тема включается аргументом `-appearance dark`: это то же значение, что хранит настройка «Оформление».
 set -u
 UDID="$1"; APP="$2"; OUT="$3"
 BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
@@ -13,14 +14,21 @@ shot() {
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null 2>&1 && echo "ok  $name" || echo "ERR $name"
 }
 shot "01-glavnaya"
-shot "02-polka"        -tab-shelf
-shot "03-brendy"       -tab-brands
-shot "04-lyubimoe"     -tab-favorites
-shot "05-razdel"       -screen section
-shot "06-kartochka"    -screen card
-shot "07-sroki"        -screen expiry
-shot "08-dobavlenie"   -screen add
-shot "09-statistika"   -screen stats
-shot "10-pro"          -screen pro
-shot "11-kalendar"     -open-calendar
-shot "12-postavka"     -screen shipment
+shot "02-polka"                  -tab-shelf
+shot "03-podborki"               -screen collections
+shot "04-podborka-svetlaya"      -screen collection-light
+shot "05-podborka-temnaya"       -screen collection-dark
+shot "06-oblozhka-svetlye"       -screen cover-light
+shot "07-oblozhka-temnye"        -screen cover-dark
+shot "08-lyubimoe"               -tab-favorites
+shot "09-profil"                 -tab-profile
+shot "10-kartochka"              -screen card
+shot "11-dobavlenie"             -screen add
+shot "12-statistika"             -screen stats
+shot "13-pro"                    -screen pro
+shot "14-kalendar"               -open-calendar
+# Тёмная тема
+shot "15-glavnaya-noch"          -appearance dark
+shot "16-polka-noch"             -appearance dark -tab-shelf
+shot "17-podborka-noch"          -appearance dark -screen collection-light
+shot "18-podborka-temnaya-noch"  -appearance dark -screen collection-dark

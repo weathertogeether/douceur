@@ -30,12 +30,14 @@ struct DouceurApp: App {
             container = try ModelContainer(
                 for: Product.self, BrandShipment.self, DayNote.self, Brand.self,
                      CustomBadge.self, ProductMetric.self,
-                     CustomSection.self, CustomCategory.self,
+                     CustomSection.self, CustomCategory.self, ProductCollection.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
             )
         } catch {
             fatalError("Не удалось создать хранилище: \(error)")
         }
+        // Покупки: слушаем транзакции с самого запуска и сверяем право на Pro.
+        Task { @MainActor in ProStore.shared.start() }
     }
 
     var body: some Scene {
@@ -53,6 +55,8 @@ struct DouceurApp: App {
             // Вернулись в приложение — убираем в архив то, что пролежало в «Обновить» дольше срока.
             if phase == .active {
                 Lifecycle.sweep(context: container.mainContext)
+                // Подписка могла закончиться или продлиться, пока приложение было свёрнуто.
+                Task { await ProStore.shared.refreshEntitlements() }
             }
             if phase == .background {
                 let context = container.mainContext
