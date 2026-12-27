@@ -149,6 +149,9 @@ struct R24ShelfView: View {
     @State private var selected: Set<String> = []
     @State private var showAddToCollection = false
     @State private var showAddProduct = false
+    @State private var showNewZoneCategory = false
+    @State private var showZonePro = false
+    @State private var zoneCategoryToEdit: CustomCategory?
     @State private var didApplyLaunchRoute = false
 
     private var shelf: [Product] { products.filter(\.isOnShelf) }
@@ -289,6 +292,22 @@ struct R24ShelfView: View {
                     .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showNewBadge) { R24NewBadgeSheet() }
+            .sheet(isPresented: $showNewZoneCategory) {
+                SubcategoryEditorSheet(mode: .create(sectionKey: newZoneSectionKey)) { created in
+                    withAnimation(.snappy) { zone = "custom-" + created.id }
+                }
+            }
+            .sheet(item: $zoneCategoryToEdit) { custom in
+                SubcategoryEditorSheet(mode: .edit(custom), onDelete: { category in
+                    if zone == "custom-" + category.id { zone = nil }
+                    CustomTaxonomy.deleteWithUndo(category: category, products: products, context: modelContext)
+                })
+            }
+            .sheet(isPresented: $showZonePro) {
+                ProLimitSheet(typeTitle: "", limit: 0,
+                              headline: "Свои категории в Pro",
+                              message: "Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами.")
+            }
             .sheet(isPresented: $showAddProduct) { NavigationStack { AddProductView() } }
             .fullScreenCover(isPresented: $showSearch) { NavigationStack { SearchScreen() } }
             .onAppear {
@@ -428,12 +447,50 @@ struct R24ShelfView: View {
         ScrollView(.horizontal) {
             HStack(spacing: 0) {
                 zoneChip(id: nil, title: "Все средства")
-                ForEach(zoneChips, id: \.id) { chip in zoneChip(id: chip.id, title: chip.title) }
+                ForEach(zoneChips, id: \.id) { chip in
+                    if let custom = customCategories.first(where: { "custom-" + $0.id == chip.id }) {
+                        // Свою категорию можно изменить или удалить долгим нажатием.
+                        zoneChip(id: chip.id, title: chip.title)
+                            .contextMenu {
+                                Button("Изменить", systemImage: "pencil") { zoneCategoryToEdit = custom }
+                                Button("Удалить", systemImage: "trash", role: .destructive) { zoneCategoryToEdit = custom }
+                            }
+                    } else {
+                        zoneChip(id: chip.id, title: chip.title)
+                    }
+                }
+                if segmentGroup != nil { newZoneChip }
             }
             .padding(.horizontal, 11)
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -20)
+    }
+
+    /// «+ Новое» в конце строки: своя категория в этом разделе (Pro).
+    private var newZoneChip: some View {
+        Button {
+            if ProAccess.isPro { showNewZoneCategory = true } else { showZonePro = true }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "plus").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
+                Text("Новое").font(.app(size: 14, weight: .semibold))
+                if !ProAccess.isPro { ProTag() }
+            }
+            .foregroundStyle(Color.bloomInk)
+            .padding(.horizontal, 9)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(ProAccess.isPro ? "Новая категория" : "Новая категория, функция Pro")
+    }
+
+    /// Куда попадёт новая категория: в выбранную зону, иначе в первую зону раздела.
+    private var newZoneSectionKey: String {
+        let group = segmentGroup ?? .care
+        let area = zone.flatMap { BeautyArea(rawValue: $0) }.flatMap { group.areas.contains($0) ? $0 : nil } ?? group.areas.first ?? .face
+        return ShelfSection(group: group, area: area).id
     }
 
     private func zoneChip(id: String?, title: String) -> some View {

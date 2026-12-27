@@ -18,8 +18,9 @@ extension View {
     }
 
     /// Облачко висит под Спуном: правый край — на 30 pt правее его центра, длинная фраза переносится.
-    func hangsUnderSpoon(_ spoonX: CGFloat) -> some View {
-        frame(maxWidth: spoonX > 0 ? spoonX + 30 : .infinity, alignment: .trailing)
+    /// `reach` — на сколько облачко выходит вправо за центр Спуна.
+    func hangsUnderSpoon(_ spoonX: CGFloat, reach: CGFloat = 30) -> some View {
+        frame(maxWidth: spoonX > 0 ? spoonX + reach : .infinity, alignment: .trailing)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -50,7 +51,7 @@ struct SpoonBubbleFill: ShapeStyle {
     func resolve(in env: EnvironmentValues) -> some ShapeStyle {
         env.colorScheme == .dark
             ? LinearGradient(colors: [Color(hex: 0x2E2742), Color(hex: 0x2A2338)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            : LinearGradient(colors: [Color(hex: 0xF4EEFF), Color(hex: 0xFBEFF6)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            : LinearGradient(colors: [Color(hex: 0xE9E0FF), Color(hex: 0xF0E6FC)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
@@ -63,6 +64,14 @@ struct SpoonWishBubble: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
     @State private var textShown = false
+    /// Ширина шапки: облачко тянется вправо за Спуна, пока хватает места.
+    @State private var available: CGFloat = 0
+
+    /// Облачко больше стоит под Спуном, чем под приветствием: выходит вправо до 110 pt.
+    private var reach: CGFloat {
+        guard available > 0, tailX > 0 else { return 30 }
+        return min(110, max(30, available - tailX))
+    }
 
     var body: some View {
         let bubbleOn = shown || reduceMotion
@@ -76,12 +85,13 @@ struct SpoonWishBubble: View {
             .padding(.horizontal, 14)
             .padding(.top, 20).padding(.bottom, 10)
             .background {
-                BubbleShape(radius: 18).fill(SpoonBubbleFill())
-                    .overlay(BubbleShape(radius: 18).stroke(Color.bloomHairline, lineWidth: 1))
+                BubbleShape(tailFromTrailing: reach, radius: 18).fill(SpoonBubbleFill())
+                    .overlay(BubbleShape(tailFromTrailing: reach, radius: 18).stroke(Color.bloomHairline, lineWidth: 1))
             }
             .scaleEffect(bubbleOn ? 1 : 0.4, anchor: .topTrailing)
             .opacity(bubbleOn ? 1 : 0)
-            .hangsUnderSpoon(tailX)
+            .hangsUnderSpoon(tailX, reach: reach)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
             .onAppear {
                 guard !reduceMotion else { return }
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.72).delay(0.5)) { shown = true }

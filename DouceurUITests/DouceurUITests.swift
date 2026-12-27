@@ -884,9 +884,10 @@ final class DouceurUITests: XCTestCase {
         cover.tap()
         XCTAssertTrue(cover.isSelected)
         app.buttons["Создать"].firstMatch.tap()
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Подборка Свадьба")).firstMatch
-        if row.waitForExistence(timeout: 5) { row.tap() }
-        app.buttons["Ещё: добавить средства, обложка, завершить"].firstMatch.tap()
+        // Новая подборка открывается сама, в список возвращаться не нужно.
+        let more = app.buttons["Ещё: добавить средства, обложка, завершить"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 8), "После «Создать» открыта новая подборка")
+        more.tap()
         let coverItem = app.buttons["Обложка"].firstMatch
         XCTAssertTrue(coverItem.waitForExistence(timeout: 5))
         coverItem.tap()
@@ -1165,11 +1166,14 @@ final class DouceurUITests: XCTestCase {
         name.tap()
         name.typeText(productName)
         // Тип подсказан по слову «Serum», выбирать его в сетке не нужно.
-        let guess = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Похоже на Сыворотка")).firstMatch
+        let guess = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Верно, это Сыворотка")).firstMatch
         XCTAssertTrue(guess.waitForExistence(timeout: 5), "Тип подсказан по названию")
         // «Готово» в поле убирает клавиатуру.
         app.buttons["Готово"].firstMatch.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3))
+        // Подсказка сама тип не ставит: её подтверждают.
+        XCTAssertFalse(save.isEnabled)
+        guess.tap()
         XCTAssertTrue(save.isEnabled)
     }
 

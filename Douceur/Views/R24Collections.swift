@@ -60,6 +60,7 @@ struct CollectionsListView: View {
     @Query private var products: [Product]
     @State private var showNew = false
     @State private var showPro = false
+    @State private var openedUID: String?
 
     private var active: [ProductCollection] { collections.filter { !$0.isArchived } }
     private var archived: [ProductCollection] { collections.filter(\.isArchived) }
@@ -122,8 +123,17 @@ struct CollectionsListView: View {
         .overlay(alignment: .top) { StatusBarScrim() }
         .toolbar(.hidden, for: .navigationBar)
         .hidesBloomTabBar()
-        .sheet(isPresented: $showNew) { CollectionEditSheet() }
+        .sheet(isPresented: $showNew) {
+            // Новая подборка открывается сразу, как только закроется лист.
+            CollectionEditSheet { created in
+                let uid = created.uid
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openedUID = uid }
+            }
+        }
         .sheet(isPresented: $showPro) { CollectionsProSheet() }
+        .navigationDestination(item: $openedUID) { uid in
+            if let c = collections.first(where: { $0.uid == uid }) { R24CollectionView(collection: c) }
+        }
     }
 
     private func row(_ c: ProductCollection) -> some View {

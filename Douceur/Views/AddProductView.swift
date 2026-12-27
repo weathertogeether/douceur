@@ -198,8 +198,8 @@ struct AddProductView: View {
 
     private var guess: TypeGuess.Result? { TypeGuess.guess(name: name, existing: products) }
 
-    /// Тип есть: выбран в сетке или подсказан по названию.
-    private var quickHasType: Bool { hasSelection || guess != nil }
+    /// Тип есть, только когда он выбран в сетке или подсказка подтверждена нажатием «Верно».
+    private var quickHasType: Bool { hasSelection }
 
     private var stepZero: some View {
         ScrollView {
@@ -239,12 +239,10 @@ struct AddProductView: View {
                 VStack(spacing: 0) {
                     bottomAction(title: "Сохранить на полку", showsArrow: false,
                                  isEnabled: !trimmedName.isEmpty && quickHasType,
-                                 hint: trimmedName.isEmpty ? "Введите название" : "Выберите тип") {
-                        adoptGuess()
+                                 hint: trimmedName.isEmpty ? "Введите название" : (guess != nil ? "Подтвердите тип" : "Выберите тип")) {
                         save()
                     }
                     Button {
-                        adoptGuess()
                         if hasSelection {
                             goTo(step: 2)
                         } else {
@@ -297,12 +295,41 @@ struct AddProductView: View {
                 selectedTypeIcon
             }
         } else if let g = guess {
+            // Подсказку нужно подтвердить: «Верно» ставит тип, «Другой» открывает сетку.
             let title = Self.quickTypeTitle(for: g.category)
-            quickTypeRow(caption: g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на", title: title,
-                         accessibility: "Похоже на \(title). Изменить") {
+            HStack(spacing: 10) {
                 R20IconCircle(systemName: g.category.systemImage,
                               tint: ZoneTint.tint(group: g.category.group, area: g.category.area), size: 40, lightJuicy: true)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .lineLimit(2).minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 4)
+                Button { pickType(returnTo: 0) } label: {
+                    Text("Другой").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Выбрать другой тип")
+                Button { Haptics.selection(); adoptGuess() } label: {
+                    Text("Верно").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
+                        .padding(.horizontal, 14).frame(minHeight: 36)
+                        .background(Color.bloomAction, in: Capsule())
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Верно, это \(title)")
             }
+            .padding(.leading, 10)
+            .padding(.trailing, 10)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
         } else {
             Button { pickType(returnTo: 0) } label: {
                 HStack(spacing: 12) {
