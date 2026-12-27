@@ -52,6 +52,7 @@ enum R24Route: Hashable {
     case refill
     case archive
     case customSections
+    case product(String)
 }
 
 /// Аргументы запуска для снимков и UI-тестов.
@@ -239,10 +240,10 @@ struct R24ShelfView: View {
                     ProductListView(title: "Архив", products: products.filter { $0.state.isArchived }, emptyTitle: "Архив пуст", emptyMessage: "")
                 case .customSections:
                     ShelfCustomSectionsView()
+                case .product(let uid):
+                    // Путь стека типизирован R24Route: ссылка со String молча отбрасывалась, карточка не открывалась.
+                    if let p = products.first(where: { $0.uid == uid }) { ProductDetailView(product: p) }
                 }
-            }
-            .navigationDestination(for: String.self) { uid in
-                if let p = products.first(where: { $0.uid == uid }) { ProductDetailView(product: p) }
             }
             .sheet(isPresented: $showFilters) {
                 R24FilterSheet(filters: $filters, brandKeys: $brandKeys, sort: $sort, layout: $layout,
@@ -530,7 +531,7 @@ struct R24ShelfView: View {
             } label: { label() }
             .buttonStyle(.plain)
         } else {
-            NavigationLink(value: p.uid) { label() }
+            NavigationLink(value: R24Route.product(p.uid)) { label() }
                 .buttonStyle(.plain)
                 .simultaneousGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in
                     Haptics.selection()

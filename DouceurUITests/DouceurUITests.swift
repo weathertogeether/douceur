@@ -858,6 +858,24 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Готово"].firstMatch.tap()
     }
 
+    /// R13-1: карточка открывается с плитки средства в подборке и со строки полки, «Назад» возвращает.
+    @MainActor
+    func testProductCardOpensFromCollectionAndShelf() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "collection-light"])
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Дорожный тонер")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 30))
+        tile.tap()
+        XCTAssertTrue(app.buttons["Ещё"].firstMatch.waitForExistence(timeout: 5), "Карточка открылась из подборки")
+        app.buttons["Назад"].firstMatch.tap()
+        XCTAssertTrue(tile.waitForExistence(timeout: 5))
+
+        let shelf = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let row = shelf.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Gentle Cleanser")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        row.tap()
+        XCTAssertTrue(shelf.buttons["Ещё"].firstMatch.waitForExistence(timeout: 5), "Карточка открылась с полки")
+    }
+
     /// Без Pro: «Поездка» открыта, своя подборка и своё фото обложки ведут на лист Pro.
     @MainActor
     func testFreeCollectionsAreProButTripIsFree() throws {

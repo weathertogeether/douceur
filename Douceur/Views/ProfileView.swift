@@ -375,7 +375,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 8) {
                 darkProPoint("Напоминания о сроках годности")
                 darkProPoint("Свои разделы и категории")
-                darkProPoint("Свои значки, например «Для отпуска»")
+                darkProPoint("Свои подборки и значки")
             }
             .padding(.top, 14)
             Button { showPro = true } label: { Text(proButtonTitle) }
@@ -430,7 +430,7 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     proPoint("Напоминания о сроках годности")
                     proPoint("Свои разделы и категории")
-                    proPoint("Свои значки, например «Для отпуска»")
+                    proPoint("Свои подборки и значки")
                 }
                 .padding(.top, 14)
                 Button { showPro = true } label: {

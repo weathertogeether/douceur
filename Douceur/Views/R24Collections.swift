@@ -300,7 +300,9 @@ struct R24CollectionView: View {
 
     private var moreMenu: some View {
         Menu {
-            Button("Добавить средства", systemImage: "plus") { if canEdit { showAdd = true } else { showPro = true } }
+            if !collection.isArchived {
+                Button("Добавить средства", systemImage: "plus") { if canEdit { showAdd = true } else { showPro = true } }
+            }
             Button("Обложка", systemImage: "photo") { showCover = true }
             if !collection.isBuiltIn {
                 Button("Название и дата", systemImage: "pencil") { if canEdit { showEdit = true } else { showPro = true } }
@@ -381,7 +383,7 @@ struct R24CollectionView: View {
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(items, id: \.uid) { p in
-                        NavigationLink(value: p.uid) { CollectionProductCard(product: p) }
+                        NavigationLink(value: R24Route.product(p.uid)) { CollectionProductCard(product: p) }
                             .buttonStyle(.plain)
                             .contextMenu {
                                 Button("Убрать из подборки", systemImage: "minus.circle") {

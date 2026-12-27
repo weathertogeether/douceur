@@ -152,6 +152,8 @@ private struct ProPurchaseBar: View {
             }
             .buttonStyle(BloomPrimaryButtonStyle())
             .opacity(isEnabled || isWorking ? 1 : 0.4)
+            // Непрозрачная подложка: сквозь выключенную кнопку не должен читаться список под ней.
+            .background(Color.bloomCanvas, in: Capsule())
             .disabled(!isEnabled || isWorking)
             .accessibilityLabel(isWorking ? "Подождите" : title)
             .accessibilityIdentifier("pro-buy")
@@ -193,7 +195,9 @@ private struct ProPurchaseBar: View {
         .padding(.top, 22)
         .padding(.bottom, 6)
         .background(
-            LinearGradient(colors: [Color.bloomCanvas.opacity(0), Color.bloomCanvas, Color.bloomCanvas],
+            LinearGradient(stops: [.init(color: Color.bloomCanvas.opacity(0), location: 0),
+                                   .init(color: Color.bloomCanvas, location: 0.1),
+                                   .init(color: Color.bloomCanvas, location: 1)],
                            startPoint: .top, endPoint: .bottom)
         )
     }
@@ -428,15 +432,16 @@ struct ProPaywallA: View {
             withAnimation(.snappy) { plan = p }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(p.title).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                // Плитка «Год» светлая в обеих темах: текст на ней всегда тёмный.
+                Text(p.title).font(.app(size: 15, weight: .semibold)).foregroundStyle(p == .year ? Color(hex: 0x17161C) : Color.bloomInk)
                 Spacer(minLength: 10)
                 Group {
-                    DotNumber(text: digits(p), size: digitSize(digits(p)), color: .bloomInk)
-                    Text(unit(p)).font(.app(size: 12)).foregroundStyle(Color(hex: 0x4A4656))
+                    DotNumber(text: digits(p), size: digitSize(digits(p)), color: p == .year ? Color(hex: 0x17161C) : .bloomInk)
+                    Text(unit(p)).font(.app(size: 12)).foregroundStyle(p == .year ? Color(hex: 0x4A4656) : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.top, 5)
                 }
-                .opacity(dim ? 0.35 : 1)
+                .opacity(dim ? 0.6 : 1)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -448,7 +453,7 @@ struct ProPaywallA: View {
             .overlay(shape.strokeBorder(on ? Color.bloomInk : Color.white.opacity(0.8), lineWidth: on ? 1.5 : 1))
             .overlay(alignment: .top) {
                 if p == .year, let discountTag {
-                    LimeTag(text: discountTag).opacity(dim ? 0.5 : 1).offset(y: -10)
+                    LimeTag(text: discountTag).offset(y: -10)
                 }
             }
             .bloomCardShadow()
