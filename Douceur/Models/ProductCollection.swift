@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Подборка средств под событие или задачу («Образ на Новый год», «Поездка»).
@@ -18,7 +19,8 @@ final class ProductCollection {
     var isArchived: Bool = false
     /// Встроенная «Поездка» (вместо прежней отметки «Беру в поездки»): её нельзя разобрать, только очистить.
     var isBuiltIn: Bool = false
-    /// Готовая обложка (`CollectionCover.id`) или `CollectionCover.customID` для своего фото.
+    /// Готовая обложка (`CollectionCover.id`), `CollectionCover.customID` для своего фото
+    /// или `CollectionCover.autoStarsID`: звёзды по теме (светлые днём, тёмные ночью).
     var coverID: String = CollectionCover.defaultID
     /// Своё фото обложки (Pro). Лежит отдельным файлом, а не в базе.
     @Attribute(.externalStorage) var customCoverData: Data?
@@ -67,20 +69,24 @@ final class ProductCollection {
         [BloomFormat.products(count), eventChipText].compactMap { $0 }.joined(separator: " · ")
     }
 
-    var cover: CollectionCover { CollectionCover.find(coverID) }
+    /// Обложка «звёзды по теме»: какая именно показана, зависит от цветовой схемы.
+    var usesAutoCover: Bool { coverID == CollectionCover.autoStarsID }
+
+    /// Готовая обложка для этой цветовой схемы. У авто-обложки светлые или тёмные звёзды.
+    func cover(for scheme: ColorScheme) -> CollectionCover { CollectionCover.find(coverID, for: scheme) }
 
     /// Картинка обложки: своё фото, иначе готовая из набора.
-    var coverImage: UIImage? {
+    func coverImage(for scheme: ColorScheme) -> UIImage? {
         if coverID == CollectionCover.customID, let data = customCoverData, let image = UIImage(data: data) { return image }
-        return cover.image
+        return cover(for: scheme).image
     }
 
     /// Тёмная ли обложка: от этого зависит цвет времени и значков в строке состояния.
-    var coverIsDark: Bool {
+    func coverIsDark(for scheme: ColorScheme) -> Bool {
         if coverID == CollectionCover.customID, let data = customCoverData {
             return CollectionCover.isDark(photo: data)
         }
-        return cover.isDark
+        return cover(for: scheme).isDark
     }
 }
 
@@ -98,6 +104,21 @@ struct CollectionCover: Identifiable, Hashable {
 
     static let defaultID = "aqua-gel"
     static let customID = "custom"
+    /// Особая обложка встроенной «Поездки»: в светлой теме `stars-light`, в тёмной `dark-stars`.
+    /// В выборе обложки отдельной плиткой не показывается; ручной выбор записывает обычный id.
+    static let autoStarsID = "auto-stars"
+    static let autoStarsLightID = "stars-light"
+    static let autoStarsDarkID = "dark-stars"
+
+    /// Настоящий id готовой обложки: авто-обложка превращается в звёзды по теме.
+    static func resolvedID(_ id: String, for scheme: ColorScheme) -> String {
+        guard id == autoStarsID else { return id }
+        return scheme == .dark ? autoStarsDarkID : autoStarsLightID
+    }
+
+    static func find(_ id: String, for scheme: ColorScheme) -> CollectionCover {
+        find(resolvedID(id, for: scheme))
+    }
 
     static let light: [CollectionCover] = [
         .init(id: "aqua-gel", isDark: false, title: "Аква-гель"),
@@ -128,7 +149,7 @@ struct CollectionCover: Identifiable, Hashable {
     }
 
     /// Обложка новой подборки: светлые по кругу, чтобы соседние подборки различались.
-    /// `existingCount` считает и встроенную «Поездку» (у неё «Аква-гель»), поэтому первая своя получает следующую.
+    /// `existingCount` считает и встроенную «Поездку», поэтому первая своя получает вторую по списку.
     static func next(existingCount: Int) -> CollectionCover {
         light[max(existingCount, 0) % light.count]
     }
@@ -161,12 +182,28 @@ struct CollectionCover: Identifiable, Hashable {
 // MARK: - «Беру в поездки» → подборка «Поездка»
 
 enum CollectionMigration {
+    /// Флаг «обложка "Поездки" уже переведена на звёзды по теме».
+    static let autoCoverFlag = "trip-auto-cover-migrated"
+
     /// Встроенная «Поездка»: создаётся один раз при запуске, в неё переносятся средства с прежней отметкой.
     @discardableResult
     static func ensureTrip(context: ModelContext) -> ProductCollection? {
         let all = (try? context.fetch(FetchDescriptor<ProductCollection>())) ?? []
-        if let existing = all.first(where: \.isBuiltIn) { return existing }
-        let trip = ProductCollection(name: "Поездка", coverID: CollectionCover.defaultID, isBuiltIn: true)
+        let defaults = UserDefaults.standard
+        if let existing = all.first(where: \.isBuiltIn) {
+            // Один раз для уже установленных: прежний «Аква-гель» по умолчанию меняем на звёзды по теме.
+            // Если обложку выбирали вручную, не трогаем.
+            if !defaults.bool(forKey: autoCoverFlag) {
+                if existing.coverID == CollectionCover.defaultID {
+                    existing.coverID = CollectionCover.autoStarsID
+                    try? context.save()
+                }
+                defaults.set(true, forKey: autoCoverFlag)
+            }
+            return existing
+        }
+        let trip = ProductCollection(name: "Поездка", coverID: CollectionCover.autoStarsID, isBuiltIn: true)
+        defaults.set(true, forKey: autoCoverFlag)
         let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
         trip.productUIDs = products.filter(\.isTravel).map(\.uid)
         context.insert(trip)

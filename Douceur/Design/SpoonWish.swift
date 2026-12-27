@@ -55,15 +55,69 @@ struct SpoonBubbleFill: ShapeStyle {
     }
 }
 
-/// Облачко появляется через полсекунды после открытия главной: вырастает из-под Спуна, текст проявляется
-/// следом, облачко остаётся. При «Уменьшении движения» — сразу, без анимации.
+/// Когда облачко Спуна появляется с анимацией: один раз за вход в приложение.
+/// Вход — холодный запуск или возвращение из фона после заметной паузы (`replayPause`).
+/// Переключение вкладок и возврат назад анимацию не повторяют: облачко сразу стоит на месте.
+@MainActor
+final class SpoonEntrance: ObservableObject {
+    static let shared = SpoonEntrance()
+
+    /// Сколько приложение должно пробыть в фоне, чтобы облачко появилось с анимацией заново.
+    nonisolated static let replayPause: TimeInterval = 10 * 60
+
+    /// Растёт при каждом новом входе после паузы: облачко на экране проигрывает появление ещё раз.
+    @Published private(set) var entry: Int = 0
+    /// Анимация этого входа ещё не показана.
+    private(set) var isArmed = true
+    private var backgroundedAt: Date?
+    private var observers: [NSObjectProtocol] = []
+
+    private init() {
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.backgroundedAt = Date.now }
+        })
+        observers.append(center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.returned(at: Date.now) }
+        })
+    }
+
+    private func returned(at now: Date) {
+        guard let since = backgroundedAt else { return }
+        backgroundedAt = nil
+        if Self.shouldReplay(backgroundedAt: since, now: now) {
+            isArmed = true
+            entry += 1
+        }
+    }
+
+    /// Чистое правило паузы: проверяется без приложения.
+    nonisolated static func shouldReplay(backgroundedAt: Date, now: Date, pause: TimeInterval = SpoonEntrance.replayPause) -> Bool {
+        now.timeIntervalSince(backgroundedAt) >= pause
+    }
+
+    /// Облачко на экране: забирает право на анимацию. true — проиграть появление, false — показать сразу.
+    func consume() -> Bool {
+        guard isArmed else { return false }
+        isArmed = false
+        return true
+    }
+}
+
+/// Облачко с репликой Спуна. При входе в приложение (см. `SpoonEntrance`) появляется через полсекунды:
+/// вырастает из-под Спуна, текст проявляется следом. В остальных случаях (вкладки, возврат назад)
+/// сразу стоит на месте. При «Уменьшении движения» — всегда сразу, без анимации.
 struct SpoonWishBubble: View {
     let text: String
     /// Центр Спуна по горизонтали от левого края шапки.
     let tailX: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
+    @ObservedObject private var entrance = SpoonEntrance.shared
+    /// nil — ещё не решено (до первого `onAppear`): тогда смотрим, ждёт ли анимация входа.
+    @State private var shown: Bool?
     @State private var textShown = false
+    /// Облачко сейчас на экране (выбрана вкладка «Главная» и её корень не закрыт другим экраном).
+    @State private var onScreen = false
     /// Ширина шапки: облачко тянется вправо за Спуна, пока хватает места.
     @State private var available: CGFloat = 0
 
@@ -74,8 +128,10 @@ struct SpoonWishBubble: View {
     }
 
     var body: some View {
-        let bubbleOn = shown || reduceMotion
-        let textOn = textShown || reduceMotion
+        // Пока `onAppear` не решил: если анимация входа не ждёт, облачко уже на месте (без мигания).
+        let settled = shown == nil && !entrance.isArmed
+        let bubbleOn = (shown ?? false) || settled || reduceMotion
+        let textOn = textShown || settled || reduceMotion
         Text(text)
             .font(.app(size: 15))
             .foregroundStyle(Color.bloomInk)
@@ -93,13 +149,44 @@ struct SpoonWishBubble: View {
             .hangsUnderSpoon(tailX, reach: reach)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
             .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.72).delay(0.5)) { shown = true }
-                withAnimation(.easeOut(duration: 0.35).delay(0.85)) { textShown = true }
+                onScreen = true
+                playIfNeeded()
+            }
+            .onDisappear { onScreen = false }
+            // Вернулись из фона после паузы, а Главная уже на экране: появление проигрывается ещё раз.
+            .onChange(of: entrance.entry) { _, _ in
+                if onScreen { playIfNeeded() }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Спун говорит: \(text)")
             .accessibilityIdentifier("spoon-wish")
+    }
+
+    /// Проигрывает появление, если это первый показ за вход; иначе ставит облачко на место без анимации.
+    private func playIfNeeded() {
+        guard entrance.consume(), !reduceMotion else {
+            if shown != true || !textShown {
+                var instant = Transaction()
+                instant.disablesAnimations = true
+                withTransaction(instant) {
+                    shown = true
+                    textShown = true
+                }
+            }
+            return
+        }
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) {
+            shown = false
+            textShown = false
+        }
+        // Со следующего кадра: спрятанное состояние должно успеть отрисоваться, иначе при повторе
+        // (облачко уже стояло на месте) анимации не будет.
+        DispatchQueue.main.async {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.72).delay(0.5)) { shown = true }
+            withAnimation(.easeOut(duration: 0.35).delay(0.85)) { textShown = true }
+        }
     }
 }
 

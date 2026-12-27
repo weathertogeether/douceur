@@ -161,6 +161,7 @@ private struct CollectionScrollOffset: PreferenceKey {
 }
 
 struct R24CollectionView: View {
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var allProducts: [Product]
@@ -238,7 +239,7 @@ struct R24CollectionView: View {
         .toolbar { barButtons }
         .toolbarBackground(Color.clear, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(sheetUnderStatusBar ? nil : (collection.coverIsDark ? .dark : .light), for: .navigationBar)
+        .toolbarColorScheme(sheetUnderStatusBar ? nil : (collection.coverIsDark(for: scheme) ? .dark : .light), for: .navigationBar)
         .hidesBloomTabBar()
         .sheet(isPresented: $showCover) { CoverPickerSheet(collection: collection) }
         .sheet(isPresented: $showEdit) { CollectionEditSheet(editing: collection) }
@@ -275,7 +276,7 @@ struct R24CollectionView: View {
         GeometryReader { geo in
             let minY = geo.frame(in: .named("collection-scroll")).minY
             let stretch = max(minY, 0)
-            CollectionCoverImage(image: collection.coverImage)
+            CollectionCoverImage(image: collection.coverImage(for: scheme))
                 .frame(width: geo.size.width, height: Self.coverHeight + stretch)
                 .offset(y: -stretch)
                 .contentShape(Rectangle())

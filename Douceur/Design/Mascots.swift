@@ -309,7 +309,8 @@ private struct OrbGroundShadow: View {
 
     var body: some View {
         let h = size * 0.82
-        Ellipse().fill(Color(hex: 0x6B4FD0).opacity(0.16 * (1 - 0.35 * lift)))
+        let fade: Double = 0.16 * (1.0 - 0.35 * Double(lift))
+        Ellipse().fill(Color(hex: 0x6B4FD0).opacity(fade))
             .frame(width: size * (underPillow ? 1.12 : 0.68), height: h * 0.12)
             .blur(radius: size * 0.03)
             .scaleEffect(1 - 0.18 * lift)

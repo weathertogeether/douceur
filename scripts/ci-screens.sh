@@ -52,3 +52,12 @@ shot "31-kartochka-soft"         -appearance dark -dark-soft -screen card
 shot "32-glavnaya-volnuetsya"    -spoon worry
 # Спун с предметами: подушка, маски, полотенце, часы
 shot "33-spun-dekoracii"         -screen spoon-props
+# Ознакомление: пять экранов светлой темы и три тёмной (полка, подборки со звёздами, Pro)
+shot "34-oznakomlenie-1-polka"     -show-onboarding -onboarding-page 0
+shot "35-oznakomlenie-2-spun"      -show-onboarding -onboarding-page 1
+shot "36-oznakomlenie-3-kartochka" -show-onboarding -onboarding-page 2
+shot "37-oznakomlenie-4-podborki"  -show-onboarding -onboarding-page 3
+shot "38-oznakomlenie-5-pro"       -show-onboarding -onboarding-page 4
+shot "39-oznakomlenie-1-noch"      -appearance dark -show-onboarding -onboarding-page 0
+shot "40-oznakomlenie-4-noch"      -appearance dark -show-onboarding -onboarding-page 3
+shot "41-oznakomlenie-5-noch"      -appearance dark -show-onboarding -onboarding-page 4
