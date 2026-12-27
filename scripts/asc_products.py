@@ -222,3 +222,44 @@ if MODE == "create" and app:
     create(app)
     print("--- after ---")
     listing()
+
+
+# ---------- снимок для проверки (MODE=screenshot) ----------
+def upload(kind, relation, rel_type, ident, path):
+    import hashlib
+    data = open(path, "rb").read()
+    r = call("POST", f"/v1/{kind}", {"data": {"type": kind,
+             "attributes": {"fileName": "pro.png", "fileSize": len(data)},
+             "relationships": {relation: rel(rel_type, ident)}}})
+    if not r:
+        return False
+    shot = r["data"]["id"]
+    for op in r["data"]["attributes"]["uploadOperations"]:
+        chunk = data[op["offset"]:op["offset"] + op["length"]]
+        put = requests.request(op["method"], op["url"], data=chunk,
+                               headers={h["name"]: h["value"] for h in op["requestHeaders"]}, timeout=120)
+        if put.status_code >= 300:
+            print("upload failed", put.status_code); return False
+    done = call("PATCH", f"/v1/{kind}/{shot}", {"data": {"type": kind, "id": shot,
+                "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    return bool(done)
+
+
+def screenshots(app):
+    path = os.path.join(os.path.dirname(__file__), "asc_review.png")
+    _, included = pages(f"/v1/apps/{app}/subscriptionGroups?include=subscriptions&limit=50")
+    for s in included:
+        if s["type"] == "subscriptions":
+            print("screenshot", s["attributes"]["productId"],
+                  upload("subscriptionAppStoreReviewScreenshots", "subscription", "subscriptions", s["id"], path))
+    iaps, _ = pages(f"/v1/apps/{app}/inAppPurchasesV2?limit=50")
+    for i in iaps:
+        print("screenshot", i["attributes"]["productId"],
+              upload("inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseV2", "inAppPurchases", i["id"], path))
+
+
+if MODE == "screenshot" and app:
+    screenshots(app)
+    time.sleep(40)
+    print("--- after ---")
+    listing()
