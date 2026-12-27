@@ -259,7 +259,8 @@ struct ProductDetailView: View {
         .confirmationDialog("Фото средства", isPresented: $showsPhotoOptions) { photoOptions }
         .sheet(isPresented: $showsExpirySheet) {
             DateSheet(title: "Годен до",
-                      selection: Binding(get: { product.expiryDate ?? Calendar.current.startOfDay(for: .now) },
+                      // Срока ещё нет: в колесе стоит дата через год, а не сегодня, чтобы «Готово» не делало средство срочным (R14-1).
+                      selection: Binding(get: { product.expiryDate ?? Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now },
                                          set: { product.expiryDate = $0 }),
                       range: nil, upTo: nil)
         }
@@ -676,6 +677,7 @@ struct ProductDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(product.displayName)
                 .font(.display(size: 30))
+                .lineLimit(3)
                 .foregroundStyle(Color.bloomInk)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

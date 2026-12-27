@@ -499,11 +499,17 @@ final class DouceurUITests: XCTestCase {
             sleep(1)
         }
         let element = try XCTUnwrap(stars, "Звёзды общей оценки")
-        // Внизу карточки звёзды закрыты кнопкой «Использовала сегодня» — поднимаем их к середине экрана.
+        // Звёзды нужны между прилипшим переключателем разделов и нижней кнопкой «Отметить сегодня».
+        // Поднимаем коротким движением у левого края: длинный свайп уводит их под переключатель,
+        // и нажатие попадало в «Покупка» (раскладка r32, QA run 14).
+        let window = app.windows.firstMatch
         var lifts = 0
-        while element.frame.maxY > app.windows.firstMatch.frame.height * 0.6 && lifts < 4 {
-            app.swipeUp(velocity: .slow); lifts += 1; sleep(1)
+        while element.frame.maxY > window.frame.height * 0.8 && lifts < 4 {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.45)))
+            lifts += 1; sleep(1)
         }
+        XCTAssertGreaterThan(element.frame.minY, tab.frame.maxY, "Звёзды не под переключателем разделов")
         // Пять звёзд поровну по ширине элемента: центр n-й — (n − 0,5) / 5.
         func tapStar(_ n: Int) {
             let x = (CGFloat(n) - 0.5) / 5
@@ -871,8 +877,10 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("Свадьба\n")
-        let cover = app.buttons["Обложка «Цветы на тёмном»"]
+        let cover = app.buttons["Обложка «Голубая сыворотка»"]
         XCTAssertTrue(cover.waitForExistence(timeout: 5))
+        // Лента прокручена к обложке по умолчанию; нужная стоит рядом, при необходимости подтягиваем её.
+        for _ in 0..<3 where !cover.isHittable { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Обложка «")).firstMatch.swipeRight() }
         cover.tap()
         XCTAssertTrue(cover.isSelected)
         app.buttons["Создать"].firstMatch.tap()
@@ -882,8 +890,8 @@ final class DouceurUITests: XCTestCase {
         let coverItem = app.buttons["Обложка"].firstMatch
         XCTAssertTrue(coverItem.waitForExistence(timeout: 5))
         coverItem.tap()
-        XCTAssertTrue(app.buttons["Обложка «Цветы на тёмном»"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Обложка «Цветы на тёмном»"].isSelected)
+        XCTAssertTrue(app.buttons["Обложка «Голубая сыворотка»"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Обложка «Голубая сыворотка»"].isSelected)
     }
 
     /// R13-1: карточка открывается с плитки средства в подборке и с плитки на полке, «Назад» возвращает.

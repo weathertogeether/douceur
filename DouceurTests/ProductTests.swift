@@ -1008,4 +1008,29 @@ final class ProductTests: XCTestCase {
         XCTAssertNotNil(BrandSearch.rank(name: "Kans", query: "kans"))
         XCTAssertFalse(BrandSearch.isPopular("Kans"))
     }
+
+    // MARK: Подсказка типа (R14-3)
+
+    func testTypeGuessPrefersKeywordsAndWordStarts() {
+        let serum = Product(name: "Advanced Snail 96")
+        serum.category = .serum; serum.hasCategory = true
+        let ampoule = Product(name: "Noni Energy Ampoule")
+        ampoule.category = .serum; ampoule.hasCategory = true
+        let shelf = [serum, ampoule]
+        func guess(_ name: String) -> ProductCategory? { TypeGuess.guess(name: name, existing: shelf)?.category }
+        XCTAssertEqual(guess("Hand Cream"), .bodyCream)
+        XCTAssertEqual(guess("Крем для рук"), .bodyCream)
+        XCTAssertEqual(guess("Body Oil"), .bodyOil)
+        XCTAssertEqual(guess("Масло для тела"), .bodyOil)
+        XCTAssertEqual(guess("Блеск для волос"), .hairCare)
+        XCTAssertEqual(guess("Тени для бровей"), .browMakeup)
+        XCTAssertEqual(guess("Snail Cream"), .cream, "Слово типа важнее похожего средства")
+        XCTAssertEqual(guess("Energy Mask"), .mask)
+        XCTAssertNil(guess("Растение"), "«тени» внутри слова не считается")
+        XCTAssertNil(guess("Cotton Pads"))
+        XCTAssertEqual(guess("Glow Serum"), .serum)
+        let similar = TypeGuess.guess(name: "Energy Boost", existing: shelf)
+        XCTAssertEqual(similar?.category, .serum)
+        XCTAssertEqual(similar?.basedOn, ampoule.displayName)
+    }
 }

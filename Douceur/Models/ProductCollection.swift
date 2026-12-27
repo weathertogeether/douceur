@@ -105,12 +105,20 @@ struct CollectionCover: Identifiable, Hashable {
         .init(id: "periwinkle-serum", isDark: false, title: "Голубая сыворотка"),
         .init(id: "mint-mousse", isDark: false, title: "Мятный мусс"),
         .init(id: "duo-gel-cream", isDark: false, title: "Гель и крем"),
+        .init(id: "lavender-balm", isDark: false, title: "Лавандовый бальзам"),
+        .init(id: "foundation", isDark: false, title: "Тональные оттенки"),
+        .init(id: "lipstick", isDark: false, title: "Помада"),
+        .init(id: "lip-gloss", isDark: false, title: "Блеск для губ"),
+        .init(id: "stars-light", isDark: false, title: "Светлое небо со звёздами"),
     ]
 
     static let dark: [CollectionCover] = [
         .init(id: "dark-glass-flower", isDark: true, title: "Стеклянный цветок"),
         .init(id: "dark-flowers", isDark: true, title: "Цветы на тёмном"),
         .init(id: "dark-chrome-butterflies", isDark: true, title: "Бабочки"),
+        .init(id: "dark-stars", isDark: true, title: "Ночное небо"),
+        .init(id: "dark-newyear-ornaments", isDark: true, title: "Ёлочные шары"),
+        .init(id: "dark-newyear-bunnies", isDark: true, title: "Новогодние зайцы"),
     ]
 
     static let all = light + dark
@@ -175,7 +183,8 @@ enum CollectionDemo {
         let existing = (try? context.fetch(FetchDescriptor<ProductCollection>())) ?? []
         guard !existing.contains(where: { !$0.isBuiltIn }) else { return }
         let day: (Int) -> Date = { Calendar.current.date(byAdding: .day, value: $0, to: .now) ?? .now }
-        let shelf = products.filter(\.isOnShelf)
+        // Порядок выборки из базы не гарантирован: сортируем, чтобы состав демо-подборок не менялся от запуска к запуску.
+        let shelf = products.filter(\.isOnShelf).sorted { $0.name < $1.name }
         guard let trip = CollectionMigration.ensureTrip(context: context) else { return }
         if trip.productUIDs.isEmpty { trip.productUIDs = shelf.prefix(4).map(\.uid) }
         let party = ProductCollection(name: "Образ на Новый год", eventDate: day(9), coverID: "dark-glass-flower")

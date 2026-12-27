@@ -906,11 +906,13 @@ struct BloomTabBar: View {
         Group {
             if #available(iOS 26.0, *) {
                 GlassEffectContainer {
+                    // Стекло с плотным оттенком фона: содержимое под панелью не просвечивает пятнами.
                     row
-                        .glassEffect(.regular, in: Capsule())
+                        .glassEffect(.regular.tint(Color.bloomCanvas.opacity(0.78)), in: Capsule())
                 }
             } else {
                 row
+                    .background(Color.bloomCanvas.opacity(0.6), in: Capsule())
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.75), lineWidth: 0.6))
             }

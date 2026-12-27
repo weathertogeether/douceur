@@ -278,7 +278,7 @@ struct ProPaywallA: View {
 
     private var note: String {
         guard let product = product(plan) else {
-            return isLoading ? "Загружаем цены" : "Покупка пока недоступна. Попробуйте позже"
+            return isLoading ? "Загружаем цены" : "Покупка скоро появится"
         }
         switch plan {
         case .month:
@@ -442,7 +442,7 @@ struct ProPaywallA: View {
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.top, 5)
                 }
-                .opacity(dim ? 0.6 : 1)
+                .opacity(dim ? 0.85 : 1)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)

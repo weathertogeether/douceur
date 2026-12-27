@@ -144,6 +144,8 @@ struct R24ShelfView: View {
     @State private var showFilters = false
     @State private var showSearch = false
     @State private var selecting = false
+    /// Плитка, с которой долгим нажатием включили режим выбора, и когда это было.
+    @State private var longPressed: (uid: String, at: Date)?
     @State private var selected: Set<String> = []
     @State private var showAddToCollection = false
     @State private var showAddProduct = false
@@ -509,7 +511,22 @@ struct R24ShelfView: View {
     @ViewBuilder private var content: some View {
         let list = visible
         if list.isEmpty {
-            R24EmptyFilter { withAnimation(.snappy) { filters = []; badgeIDs = []; brandKeys = []; zone = nil } }
+            if filters.isEmpty && badgeIDs.isEmpty && brandKeys.isEmpty && zone == nil {
+                // Фильтров нет: раздел просто пуст (R14-4).
+                HStack(spacing: 14) {
+                    MoodOrb(mood: .evening, size: 48)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Здесь пока пусто").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text("Добавьте первое средство кнопкой «+».").font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(16)
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            } else {
+                R24EmptyFilter { withAnimation(.snappy) { filters = []; badgeIDs = []; brandKeys = []; zone = nil } }
+            }
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 Text(BloomFormat.products(list.count))
@@ -555,21 +572,29 @@ struct R24ShelfView: View {
 
     /// Нажатие — карточка (или отметка в режиме выбора); долгое нажатие — режим выбора.
     @ViewBuilder private func cell<C: View>(_ p: Product, @ViewBuilder label: () -> C) -> some View {
-        if selecting {
-            Button {
+        // Одна кнопка на оба режима: когда палец отпускают после долгого нажатия, её действие срабатывает ещё раз.
+        // Это нажатие гасим, иначе вместе с режимом выбора открывалась карточка (R14-2).
+        Button {
+            if let hold = longPressed, hold.uid == p.uid, Date.now.timeIntervalSince(hold.at) < 1.2 {
+                longPressed = nil
+                return
+            }
+            longPressed = nil
+            if selecting {
                 if selected.contains(p.uid) { selected.remove(p.uid) } else { selected.insert(p.uid) }
                 Haptics.selection()
-            } label: { label() }
-            .buttonStyle(.plain)
-        } else {
-            NavigationLink(value: R24Route.product(p.uid)) { label() }
-                .buttonStyle(.plain)
-                .simultaneousGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in
-                    Haptics.selection()
-                    withAnimation(.snappy) { selecting = true; selected = [p.uid] }
-                    TabBarVisibility.shared.hide()
-                })
-        }
+            } else {
+                path.append(.product(p.uid))
+            }
+        } label: { label() }
+        .buttonStyle(.plain)
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in
+            guard !selecting else { return }
+            longPressed = (p.uid, .now)
+            Haptics.selection()
+            withAnimation(.snappy) { selecting = true; selected = [p.uid] }
+            TabBarVisibility.shared.hide()
+        })
     }
 
     private var selectionBar: some View {

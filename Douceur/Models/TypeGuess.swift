@@ -1,6 +1,6 @@
 import Foundation
 
-/// r24: подсказка типа по названию. Сначала похожее средство, которое уже добавляли, затем ключевые слова.
+/// r24: подсказка типа по названию. Сначала ключевые слова, затем похожее средство, которое уже добавляли.
 /// Пользователь подтверждает нажатием, сами ничего не выбираем.
 enum TypeGuess {
     struct Result {
@@ -11,6 +11,10 @@ enum TypeGuess {
 
     /// Порядок важен: сначала узкие слова («lip mask», «eye cream»), потом общие.
     private static let rules: [([String], ProductCategory)] = [
+        (["hand cream", "крем для рук", "foot cream", "крем для ног"], .bodyCream),
+        (["body oil", "масло для тела"], .bodyOil),
+        (["тени для бровей", "карандаш для бровей", "brow pencil", "brow powder", "brow pomade"], .browMakeup),
+        (["блеск для волос", "спрей для волос", "сыворотка для волос", "hair serum", "hair spray", "hair mist"], .hairCare),
         (["lip sleeping", "lip mask", "lip balm", "бальзам для губ", "lip care"], .lipBalm),
         (["lip oil", "масло для губ"], .lipOil),
         (["lip tint", "тинт"], .lipTint),
@@ -36,7 +40,7 @@ enum TypeGuess {
         (["body scrub", "скраб для тела"], .bodyScrub),
         (["shower", "гель для душа", "body wash"], .bodyCleanser),
         (["serum", "ampoule", "essence", "сыворот", "ампул", "эссенц"], .serum),
-        (["toner", "тонер", "тоник", "pad"], .toner),
+        (["toner", "тонер", "тоник", "toner pad", "пэды"], .toner),
         (["cleansing", "cleanser", "foam", "пенк", "умыва", "гидрофильн"], .cleanser),
         (["sunscreen", "sun ", "spf", "солнцезащит"], .spf),
         (["mask", "маск"], .mask),
@@ -46,21 +50,22 @@ enum TypeGuess {
     ]
 
     static func guess(name: String, existing: [Product]) -> Result? {
-        let text = " " + name.lowercased() + " "
         guard name.trimmingCharacters(in: .whitespaces).count >= 3 else { return nil }
-        // Похожее уже было: совпадает слово длиннее 4 букв, кроме общих.
-        // Слова типа («ampoule», «essence») не считаем совпадением: их ловят правила ниже.
-        let common = Set(rules.flatMap(\.0).flatMap { $0.split(separator: " ").map(String.init) })
-            .union(["cream", "serum", "toner", "крем", "маска", "mask", "сыворотка", "water", "вода"])
-        let words = Set(text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init).filter { $0.count > 4 && !common.contains($0) })
+        let tokens = name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        let text = " " + tokens.joined(separator: " ") + " "
+        // Сначала ключевые слова. Ключ должен стоять в начале слова: «тени» не срабатывает на «Растение».
+        for (keys, category) in rules where keys.contains(where: { text.contains(" " + $0) }) {
+            return Result(category: category, basedOn: nil)
+        }
+        // Слов типа в названии нет: смотрим на похожее средство, которое уже добавляли
+        // (совпадает слово длиннее 4 букв, кроме общих).
+        let common: Set<String> = ["cream", "serum", "toner", "крем", "маска", "mask", "сыворотка", "water", "вода"]
+        let words = Set(tokens.filter { $0.count > 4 && !common.contains($0) })
         if let match = existing.first(where: { p in
             p.hasCategory && p.category != .other &&
             !words.isDisjoint(with: p.name.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init))
         }) {
             return Result(category: match.category, basedOn: match.displayName)
-        }
-        for (keys, category) in rules where keys.contains(where: { text.contains($0) }) {
-            return Result(category: category, basedOn: nil)
         }
         return nil
     }
