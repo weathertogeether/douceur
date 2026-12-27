@@ -59,7 +59,7 @@ struct LoadingView: View {
                     .accessibilityLabel("Douceur")
 
                 // На волне — только фраза: приглушённым серым, не чёрным (20.12); ночью — светлый серый.
-                Text("Вся косметика — в одном месте")
+                Text("Вся косметика – в одном месте")
                     .font(.display(size: 22))
                     .padding(.horizontal, 32)
                     .multilineTextAlignment(.center)

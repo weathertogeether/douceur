@@ -1170,7 +1170,7 @@ enum SpoonProp: String, CaseIterable {
     case eyeMask = "eyemask"
     /// уютно, в тканевой маске
     case sheetMask = "mask"
-    /// зевает, в полотенце после душа
+    /// зевает, в тюрбане из полотенца
     case towel
     /// волнуется, рядом песочные часы
     case hourglass
@@ -1193,13 +1193,13 @@ enum SpoonProp: String, CaseIterable {
         case .pillow: "На подушке"
         case .eyeMask: "В маске для сна"
         case .sheetMask: "В тканевой маске"
-        case .towel: "В полотенце"
+        case .towel: "В тюрбане"
         case .hourglass: "С часами"
         }
     }
 
     /// Автоматический выбор, стабильный в течение дня: ночью подушка и маска для сна чередуются по дням;
-    /// тканевая маска (вечер) и полотенце (утро) появляются через день, в разные дни; часы у «волнуется» всегда.
+    /// тканевая маска (вечер) и тюрбан из полотенца (утро) появляются через день, в разные дни; часы у «волнуется» всегда.
     static func automatic(for emotion: SpoonEmotion, on date: Date = .now, calendar: Calendar = .current) -> SpoonProp {
         let day = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
         switch emotion {
@@ -1286,14 +1286,13 @@ private struct SpoonPropCanvas: View {
                 dent.addCurve(to: pt(0.94, 0.845), control1: pt(0.7, 0.94), control2: pt(0.84, 0.9))
                 clipped.stroke(dent, with: .color(Color(hex: dim ? 0x9C90C4 : 0xCFC2F5).opacity(0.9)), style: StrokeStyle(lineWidth: hair * 1.2, lineCap: .round))
                 guard !small else { return }
+                // по одной мягкой складке с каждой стороны, от вмятины к краю
                 var folds = Path()
-                for (x, dir) in [(CGFloat(-0.07), CGFloat(1)), (CGFloat(1.07), CGFloat(-1))] {
-                    folds.move(to: pt(x, 0.74))
-                    folds.addQuadCurve(to: pt(x, 1.0), control: pt(x + 0.05 * dir, 0.87))
-                    folds.move(to: pt(x + 0.055 * dir, 0.8))
-                    folds.addQuadCurve(to: pt(x + 0.055 * dir, 0.97), control: pt(x + 0.085 * dir, 0.885))
+                for (x, dir) in [(CGFloat(0.02), CGFloat(-1)), (CGFloat(0.98), CGFloat(1))] {
+                    folds.move(to: pt(x, 0.9))
+                    folds.addQuadCurve(to: pt(x + 0.075 * dir, 0.99), control: pt(x + 0.055 * dir, 0.9))
                 }
-                c.stroke(folds, with: .color(Color(hex: dim ? 0x9C90C4 : 0xCFC2F5)), style: StrokeStyle(lineWidth: hair * 1.2, lineCap: .round))
+                c.stroke(folds, with: .color(Color(hex: dim ? 0x9C90C4 : 0xCFC2F5).opacity(0.85)), style: StrokeStyle(lineWidth: hair * 1.2, lineCap: .round))
 
             case (.sheetMask, .skin):
                 // белая полупрозрачная тканевая маска по форме тела, с вырезами под глаза и рот и «ушками» по бокам
@@ -1312,7 +1311,8 @@ private struct SpoonPropCanvas: View {
                                   control2: CGPoint(x: x + dir * w * 0.075, y: eyeY + h * 0.14))
                     ears.closeSubpath()
                 }
-                let cloth = white.opacity(dim ? 0.82 : 0.9)
+                // в тёмной теме маска светлее остальных предметов: иначе на 44 pt она сереет
+                let cloth = (dim ? Color(hex: 0xF2F0F7) : Color.white).opacity(0.9)
                 let edge = Color(hex: dim ? 0x9FB4C4 : 0xC9E4E8)
                 ctx.fill(ears, with: .color(cloth))
                 ctx.stroke(ears, with: .color(edge), lineWidth: hair)
@@ -1358,52 +1358,80 @@ private struct SpoonPropCanvas: View {
                            style: StrokeStyle(lineWidth: max(1.2, w * 0.02), lineCap: .round))
 
             case (.towel, .wear):
-                let line = Color(hex: dim ? 0x93AFB6 : 0xC4E2E5)
+                // тюрбан из полотенца на мокрые волосы: обёрнут низко, на лбу края сходятся внахлёст
+                // перевёрнутой V (под ней виден лоб), сверху жгут уложен назад и чуть набок
+                let line = Color(hex: dim ? 0x93AFB6 : 0xBFDDE2)
                 let aqua = Color(hex: 0x85D0D1)
-                // хвостик-скрутка набок: конец полотенца, заправленный сверху
+                // жгут: низкий валик поверх намотки, не выше 0,15 высоты тела
                 var tail = Path()
-                tail.move(to: pt(0.4, -0.02))
-                tail.addCurve(to: pt(0.95, -0.17), control1: pt(0.42, -0.3), control2: pt(0.82, -0.36))
-                tail.addCurve(to: pt(0.78, 0.03), control1: pt(0.99, -0.08), control2: pt(0.9, 0.0))
-                tail.addCurve(to: pt(0.4, -0.02), control1: pt(0.66, 0.05), control2: pt(0.5, 0.05))
+                tail.move(to: pt(0.36, 0.02))
+                tail.addCurve(to: pt(0.82, -0.125), control1: pt(0.4, -0.18), control2: pt(0.66, -0.18))
+                tail.addCurve(to: pt(0.86, 0.08), control1: pt(0.94, -0.09), control2: pt(0.95, 0.02))
+                tail.addLine(to: pt(0.4, 0.08))
                 tail.closeSubpath()
                 ctx.fill(tail, with: .color(white))
+                ctx.fill(tail, with: .linearGradient(Gradient(colors: [.clear, Color(hex: 0xBFDDE2).opacity(dim ? 0.25 : 0.45)]),
+                                                     startPoint: pt(0.5, -0.15), endPoint: pt(0.8, 0.02)))
                 ctx.stroke(tail, with: .color(line), lineWidth: hair * 1.3)
-                var tailCtx = ctx
-                tailCtx.clip(to: tail)
-                var band = Path()
-                band.move(to: pt(0.76, -0.32)); band.addQuadCurve(to: pt(0.99, -0.04), control: pt(0.82, -0.14))
-                tailCtx.stroke(band, with: .color(aqua.opacity(0.9)), lineWidth: max(1.2, w * 0.026))
                 if !small {
-                    var twist = Path()
-                    twist.move(to: pt(0.5, -0.06)); twist.addQuadCurve(to: pt(0.64, -0.24), control: pt(0.52, -0.18))
-                    twist.move(to: pt(0.62, -0.03)); twist.addQuadCurve(to: pt(0.75, -0.2), control: pt(0.64, -0.14))
-                    tailCtx.stroke(twist, with: .color(line), style: StrokeStyle(lineWidth: hair, lineCap: .round))
+                    // витки жгута и аква-полоска на его конце
+                    var tailCtx = ctx
+                    tailCtx.clip(to: tail)
+                    var twists = Path()
+                    for x in [CGFloat(0.47), 0.58, 0.69] {
+                        twists.move(to: pt(x, -0.04))
+                        twists.addQuadCurve(to: pt(x + 0.07, -0.15), control: pt(x + 0.01, -0.11))
+                    }
+                    tailCtx.stroke(twists, with: .color(line), style: StrokeStyle(lineWidth: hair * 1.1, lineCap: .round))
+                    var band = Path()
+                    band.move(to: pt(0.8, -0.16)); band.addQuadCurve(to: pt(0.93, 0.03), control: pt(0.84, -0.06))
+                    tailCtx.stroke(band, with: .color(aqua.opacity(0.9)), lineWidth: max(1.2, w * 0.024))
                 }
-                // намотка вокруг макушки
+                // намотка: закрывает макушку, по бокам спускается низко; нижний край перевёрнутой V
+                let apex = pt(0.47, 0.1)
                 var wrap = Path()
-                wrap.move(to: pt(0.025, 0.28))
-                wrap.addCurve(to: pt(0.975, 0.28), control1: pt(0.05, -0.19), control2: pt(0.95, -0.19))
-                wrap.addCurve(to: pt(0.025, 0.28), control1: pt(0.74, 0.11), control2: pt(0.26, 0.11))
+                wrap.move(to: pt(0.0, 0.37))
+                wrap.addCurve(to: pt(1.0, 0.37), control1: pt(0.0, -0.18), control2: pt(1.0, -0.18))
+                wrap.addQuadCurve(to: apex, control: pt(0.72, 0.31))
+                wrap.addQuadCurve(to: pt(0.0, 0.37), control: pt(0.27, 0.31))
                 wrap.closeSubpath()
                 ctx.fill(wrap, with: .color(white))
                 ctx.fill(wrap, with: .linearGradient(Gradient(colors: [.clear, Color(hex: 0xBFDDE2).opacity(dim ? 0.2 : 0.35)]),
-                                                     startPoint: pt(0.3, 0.0), endPoint: pt(0.75, 0.25)))
-                ctx.stroke(wrap, with: .color(line), lineWidth: hair * 1.3)
+                                                     startPoint: pt(0.3, 0.0), endPoint: pt(0.8, 0.3)))
                 var wrapCtx = ctx
                 wrapCtx.clip(to: wrap)
-                // аква-полоска вдоль нижнего края
-                var stripe = Path()
-                stripe.move(to: pt(0.03, 0.235))
-                stripe.addCurve(to: pt(0.97, 0.235), control1: pt(0.27, 0.055), control2: pt(0.73, 0.055))
-                wrapCtx.stroke(stripe, with: .color(aqua.opacity(0.9)), lineWidth: max(1.2, w * 0.026))
-                // складки намотки: сходятся к хвостику
+                // аква-полоска вдоль нижнего края каждого полотнища; правое лежит поверх левого
+                let stripeWidth = max(1.3, w * 0.028)
+                var left = Path()
+                left.move(to: pt(-0.02, 0.31)); left.addQuadCurve(to: pt(0.5, 0.03), control: pt(0.27, 0.25))
+                wrapCtx.stroke(left, with: .color(aqua.opacity(0.9)), lineWidth: stripeWidth)
+                // правое полотнище: от правого бока через лоб уходит по диагонали вверх-влево (линия нахлёста)
+                var over = Path()
+                over.move(to: pt(1.0, 0.37))
+                over.addQuadCurve(to: apex, control: pt(0.72, 0.31))
+                over.addQuadCurve(to: pt(0.3, -0.02), control: pt(0.38, 0.05))
+                over.addLine(to: pt(0.5, -0.3)); over.addLine(to: pt(1.1, -0.3)); over.addLine(to: pt(1.1, 0.37))
+                over.closeSubpath()
+                var overCtx = wrapCtx
+                overCtx.clip(to: over)
+                overCtx.fill(over, with: .color(white))
+                overCtx.fill(over, with: .linearGradient(Gradient(colors: [.clear, Color(hex: 0xBFDDE2).opacity(dim ? 0.2 : 0.35)]),
+                                                         startPoint: pt(0.3, 0.0), endPoint: pt(0.8, 0.3)))
+                var right = Path()
+                right.move(to: pt(1.02, 0.31))
+                right.addQuadCurve(to: pt(0.44, 0.045), control: pt(0.72, 0.25))
+                right.addQuadCurve(to: pt(0.3, -0.07), control: pt(0.36, 0.0))
+                overCtx.stroke(right, with: .color(aqua.opacity(0.9)), lineWidth: stripeWidth)
+                var lap = Path()
+                lap.move(to: apex); lap.addQuadCurve(to: pt(0.3, -0.02), control: pt(0.38, 0.05))
+                wrapCtx.stroke(lap, with: .color(line), style: StrokeStyle(lineWidth: hair * 1.3, lineCap: .round))
                 if !small {
-                    var folds = Path()
-                    folds.move(to: pt(0.2, 0.09)); folds.addQuadCurve(to: pt(0.58, -0.035), control: pt(0.36, -0.03))
-                    folds.move(to: pt(0.44, 0.07)); folds.addQuadCurve(to: pt(0.68, 0.0), control: pt(0.56, 0.01))
-                    wrapCtx.stroke(folds, with: .color(line), style: StrokeStyle(lineWidth: hair, lineCap: .round))
+                    // мягкая складка намотки на правом полотнище
+                    var fold = Path()
+                    fold.move(to: pt(0.9, 0.2)); fold.addQuadCurve(to: pt(0.6, 0.02), control: pt(0.78, 0.07))
+                    wrapCtx.stroke(fold, with: .color(line.opacity(0.8)), style: StrokeStyle(lineWidth: hair, lineCap: .round))
                 }
+                ctx.stroke(wrap, with: .color(line), lineWidth: hair * 1.3)
 
             case (.hourglass, .front):
                 // маленькие золотистые песочные часы справа внизу, стоят на полу
@@ -1467,16 +1495,11 @@ private struct SpoonPropCanvas: View {
         .accessibilityHidden(true)
     }
 
-    /// Контур подушки: скруглённый прямоугольник с чуть оттянутыми уголками.
+    /// Контур подушки: пухлый скруглённый прямоугольник, без торчащих уголков.
     private static func pillowPath(_ pt: (CGFloat, CGFloat) -> CGPoint) -> Path {
-        var p = Path()
-        p.move(to: pt(-0.13, 0.66))
-        p.addQuadCurve(to: pt(1.13, 0.66), control: pt(0.5, 0.74))
-        p.addQuadCurve(to: pt(1.13, 1.1), control: pt(1.06, 0.88))
-        p.addQuadCurve(to: pt(-0.13, 1.1), control: pt(0.5, 1.06))
-        p.addQuadCurve(to: pt(-0.13, 0.66), control: pt(-0.06, 0.88))
-        p.closeSubpath()
-        return p
+        let a = pt(-0.13, 0.66), b = pt(1.13, 1.1)
+        let rect = CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y)
+        return Path(roundedRect: rect, cornerRadius: rect.height * 0.42, style: .continuous)
     }
 }
 
