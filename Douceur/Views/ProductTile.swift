@@ -1,0 +1,159 @@
+import SwiftUI
+
+// MARK: - Плитка средства: полка, экран категории, подборка, «Любимое»
+// Фото до краёв плитки сверху, ниже название, бренд и одна строка: статус или звёзды оценки.
+
+/// Цвета звёзд у оценки 5: пять частей прежнего градиента «Любимого», слева направо.
+enum RatingStarPalette {
+    static let five: [Color] = [
+        Color(hex: 0xC9B6FF), Color(hex: 0xE9A0D0), Color(hex: 0xFBB6CE), Color(hex: 0xFF8A8A), Color(hex: 0xF6C1B0),
+    ]
+}
+
+/// Маленькие звёзды оценки на плитке: у пятёрки цветные, у остальных серые.
+struct TileRatingStars: View {
+    var rating: Int
+    var size: CGFloat = 12
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(1...5, id: \.self) { score in
+                Image(systemName: "star.fill")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(color(score))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Оценка \(rating) из 5")
+    }
+
+    private func color(_ score: Int) -> Color {
+        if rating >= 5 { return RatingStarPalette.five[(score - 1) % RatingStarPalette.five.count] }
+        return score <= rating ? Color.bloomMuted : Color.bloomLine
+    }
+}
+
+extension Product {
+    /// Короткая строка статуса для плитки: срок, если он близко, иначе «новое» или остаток.
+    var tileStatus: String {
+        if let days = daysUntilExpiry, days <= 30 {
+            if days < 0 { return "срок вышел" }
+            if days == 0 { return "последний день" }
+            return "ещё \(days) \(BloomFormat.days(days))"
+        }
+        if isUnopened { return "новое, не вскрыто" }
+        if remainingPercent >= 100, let date = effectiveExpiry { return "до \(BloomFormat.dayMonthShort(date))" }
+        return "осталось \(remainingPercent)%"
+    }
+}
+
+struct ProductTile: View {
+    enum Footer { case none, status, rating }
+
+    let product: Product
+    var footer: Footer = .status
+    /// Сердечко в углу фото. В «Любимом» не нужно: там все любимые.
+    var showsFavorite = true
+    var badge: R24BadgeChip.Model? = nil
+    var selecting = false
+    var isSelected = false
+
+    private static let photoHeight: CGFloat = 120
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 24, style: .continuous) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            photo
+            ZStack(alignment: .topLeading) {
+                // Невидимый образец в две строки названия: плитки в ряду выходят одной высоты.
+                texts(name: " ", brand: " ", sizer: true).hidden().accessibilityHidden(true)
+                texts(name: product.displayName, brand: product.brand.isEmpty ? product.category.title : product.brand, sizer: false)
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color.bloomCard)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(isSelected && selecting ? Color.bloomInk : Color.bloomCardLine,
+                                    lineWidth: isSelected && selecting ? 1.5 : 1).allowsHitTesting(false))
+        .bloomCardShadow()
+        .contentShape(shape)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selecting && isSelected ? .isSelected : [])
+    }
+
+    private var photo: some View {
+        Color.bloomPlate
+            .frame(height: Self.photoHeight)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                if let data = product.photoData, let ui = UIImage(data: data) {
+                    Image(uiImage: ui).resizable().scaledToFill().accessibilityHidden(true)
+                } else {
+                    Image(systemName: product.category.systemImage)
+                        .font(.system(size: 28, weight: .light))
+                        .foregroundStyle(Color.bloomPlateIcon)
+                        .accessibilityHidden(true)
+                }
+            }
+            .clipped()
+            .overlay(alignment: .topTrailing) {
+                if selecting {
+                    R24SelectMark(isOn: isSelected)
+                        .background(Color.bloomCard, in: Circle())
+                        .padding(8)
+                } else if showsFavorite, product.isFavorite {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Color.heartOn)
+                        .frame(width: 26, height: 26)
+                        .background(Color.bloomCard, in: Circle())
+                        .padding(8)
+                        .accessibilityLabel("В любимом")
+                }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if let badge { R24BadgeChip(model: badge).padding(8) }
+            }
+    }
+
+    @ViewBuilder private func texts(name: String, brand: String, sizer: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(name)
+                .font(.app(size: 15, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(2, reservesSpace: sizer)
+                .multilineTextAlignment(.leading)
+            Text(brand)
+                .font(.app(size: 12.5, weight: .medium))
+                .foregroundStyle(Color.bloomMuted)
+                .lineLimit(1)
+                .padding(.top, 2)
+            switch footer {
+            case .none:
+                EmptyView()
+            case .status:
+                Text(sizer ? " " : product.tileStatus)
+                    .font(.app(size: 12, weight: statusIsUrgent ? .semibold : .regular))
+                    .foregroundStyle(statusColor)
+                    .lineLimit(1)
+                    .padding(.top, 8)
+            case .rating:
+                // Место под звёзды есть у всех плиток, сами звёзды только у средств с оценкой.
+                TileRatingStars(rating: product.rating)
+                    .padding(.top, 8)
+                    .opacity(!sizer && product.rating > 0 ? 1 : 0)
+                    .accessibilityHidden(sizer || product.rating == 0)
+            }
+        }
+    }
+
+    private var statusIsUrgent: Bool { (product.daysUntilExpiry ?? 999) <= 7 }
+    private var statusColor: Color {
+        guard let days = product.daysUntilExpiry else { return .bloomMuted }
+        if days < 0 { return .bloomExpText }
+        return days <= 7 ? .bloomInk : .bloomMuted
+    }
+}

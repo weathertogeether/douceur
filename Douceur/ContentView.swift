@@ -7,6 +7,7 @@ struct ContentView: View {
     /// Только для проверки в симуляторе: -screen card|card-makeup|section|section-makeup|section-empty|expiry|add|add-makeup|
     /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night.
     /// Подборки: -screen collections|collection-light|collection-dark|cover-light|cover-dark (открываются во вкладке «Полка»).
+    /// Экран категории «Сыворотка» на полке: -screen shelf-category.
     /// Тёмная тема для снимков: `-appearance dark` (то же значение, что хранит настройка «Оформление»).
     private let debugScreen: String? = {
         let a = ProcessInfo.processInfo.arguments
@@ -18,7 +19,7 @@ struct ContentView: View {
     @ObservedObject private var tabBar = TabBarVisibility.shared
     @State private var selectedTab: BloomTab = {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-tab-shelf") || CollectionScreenArg.opensShelfTab { return .shelf }
+        if args.contains("-tab-shelf") || CollectionScreenArg.opensShelfTab || R24Args.value("-screen") == "shelf-category" { return .shelf }
         // `-screen profile` раньше открывал профиль поверх главной; теперь профиль — вкладка.
         if args.contains("-tab-profile") || R24Args.value("-screen") == "profile" { return .profile }
         if args.contains("-tab-favorites") { return .favorites }

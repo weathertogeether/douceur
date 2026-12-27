@@ -383,7 +383,7 @@ struct R24CollectionView: View {
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(items, id: \.uid) { p in
-                        NavigationLink(value: R24Route.product(p.uid)) { CollectionProductCard(product: p) }
+                        NavigationLink(value: R24Route.product(p.uid)) { ProductTile(product: p, footer: .none, showsFavorite: false) }
                             .buttonStyle(.plain)
                             .contextMenu {
                                 Button("Убрать из подборки", systemImage: "minus.circle") {
@@ -439,42 +439,6 @@ struct CoverCircleLabel: View {
             .background(Color.white, in: Circle())
             .shadow(color: Color(hex: 0x142828, opacity: 0.08), radius: 3, y: 1)
             .contentShape(Circle())
-    }
-}
-
-/// Карточка средства в сетке подборки: фото, название, бренд. Без галочек и зачёркиваний.
-struct CollectionProductCard: View {
-    let product: Product
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Color.bloomPlate
-                .frame(height: 92)
-                .overlay {
-                    if let data = product.photoData, let ui = UIImage(data: data) {
-                        Image(uiImage: ui).resizable().scaledToFill()
-                    } else {
-                        Image(systemName: product.category.systemImage)
-                            .font(.system(size: 26, weight: .light))
-                            .foregroundStyle(Color.bloomPlateIcon)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .accessibilityHidden(true)
-            Text(product.displayName).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                .lineLimit(1)
-                .padding(.top, 10)
-            Text(product.brand.isEmpty ? product.category.title : product.brand)
-                .font(.app(size: 12.5, weight: .medium)).foregroundStyle(Color.bloomMuted)
-                .lineLimit(1)
-                .padding(.top, 2)
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .bloomCardShadow()
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -2,9 +2,11 @@ import SwiftUI
 import SwiftData
 
 // MARK: - Полка = сразу список средств
-// Сверху одна строка «Подборки» (вариант Б, без ленты плиток), сегменты «Все · Уход · Косметичка»,
-// второй ряд чипов с зонами (свои категории последними), одна кнопка «сортировка и фильтры»,
-// список по категориям в порядке этапов. В шапке две кнопки: поиск и фильтры.
+// Сверху одна строка «Подборки», переключатель «Все · Уход · Косметичка».
+// «Все»: счётчик и все средства плиткой в два столбца, без деления на категории.
+// «Уход» и «Косметичка»: строка зон текстом, лента карточек категорий, счётчик и та же плитка.
+// Средства одной категории списком видны только на экране категории (`R24CategoryView`).
+// В шапке две кнопки: поиск и «сортировка и фильтры».
 
 enum R24Segment: Hashable { case all, care, makeup }
 
@@ -70,6 +72,10 @@ struct R24Group: Identifiable {
     let id: String
     let title: String
     let order: Int
+    /// Значок категории (SF Symbol).
+    var icon: String = "drop"
+    /// «Уход» или «Косметичка» для подписи на экране категории; пусто, если раздел неизвестен.
+    var section: String = ""
     var products: [Product]
 }
 
@@ -87,19 +93,35 @@ enum R24Stage {
     static func groups(_ products: [Product], custom: [CustomCategory]) -> [R24Group] {
         var dict: [String: R24Group] = [:]
         for p in products {
-            let key: String, title: String, order: Int
+            let key: String, title: String, order: Int, icon: String, section: String
             if !p.customCategoryID.isEmpty, let c = custom.first(where: { $0.id == p.customCategoryID }) {
                 key = "custom-" + c.id; title = c.title
-                let section = TaxonomyCatalog.sections.firstIndex { $0.id == c.sectionKey } ?? 99
-                order = 1000 + section
+                let index = TaxonomyCatalog.sections.firstIndex { $0.id == c.sectionKey } ?? 99
+                order = 1000 + index
+                icon = c.symbol.isEmpty ? CategoryIcons.fallback : c.symbol
+                section = BeautyGroup.allCases.first { c.sectionKey.hasPrefix($0.rawValue) }.map(sectionTitle) ?? ""
             } else if p.hasCategory, p.category != .other {
                 key = p.category.rawValue; title = p.category.title; order = Self.order[p.category] ?? 900
+                icon = p.category.systemImage
+                section = sectionTitle(p.zoneGroup)
             } else {
-                key = "other"; title = "Другое"; order = 5000
+                // «Другое» у ухода и у косметички раздельно: на экране категории не смешиваются.
+                key = "other-" + p.zoneGroup.rawValue; title = "Другое"; order = 5000
+                icon = ProductCategory.other.systemImage
+                section = sectionTitle(p.zoneGroup)
             }
-            dict[key, default: R24Group(id: key, title: title, order: order, products: [])].products.append(p)
+            dict[key, default: R24Group(id: key, title: title, order: order, icon: icon, section: section, products: [])]
+                .products.append(p)
         }
-        return dict.values.sorted { $0.order < $1.order }
+        return dict.values.sorted { $0.order != $1.order ? $0.order < $1.order : $0.title < $1.title }
+    }
+
+    static func sectionTitle(_ group: BeautyGroup) -> String {
+        switch group {
+        case .care: "Уход"
+        case .makeup: "Косметичка"
+        default: ""
+        }
     }
 }
 
@@ -118,7 +140,7 @@ struct R24ShelfView: View {
     @State private var filters: Set<R24Filter> = []
     @State private var brandKeys: Set<String> = []
     @State private var sort: R24Sort = .stages
-    @State private var layout: R24Layout = .list
+    @State private var layout: R24Layout = .grid
     @State private var showFilters = false
     @State private var showSearch = false
     @State private var selecting = false
@@ -170,12 +192,18 @@ struct R24ShelfView: View {
         if !brandKeys.isEmpty { list = list.filter { brandKeys.contains($0.brandKey) } }
         if !badgeIDs.isEmpty { list = list.filter { !badgeIDs.isDisjoint(with: $0.customBadgeIDs) } }
         switch sort {
-        case .stages: break
+        // Порядок этапов ухода, но одним списком, без заголовков категорий.
+        case .stages: list = R24Stage.groups(list, custom: customCategories).flatMap(\.products)
         case .expiry: list.sort { ($0.daysUntilExpiry ?? 9999) < ($1.daysUntilExpiry ?? 9999) }
         case .newest: list.sort { $0.createdAt > $1.createdAt }
         case .alpha: list.sort { $0.displayName.localizedCompare($1.displayName) == .orderedAscending }
         }
         return list
+    }
+
+    /// Категории выбранного раздела и зоны, в которых есть средства (без учёта фильтров: число совпадает с экраном категории).
+    private var ribbonGroups: [R24Group] {
+        R24Stage.groups(shelf.filter { inSegment($0) && inZone($0) }, custom: customCategories)
     }
 
     private var soonCount: Int { shelf.filter { ($0.daysUntilExpiry ?? 999) <= 30 }.count }
@@ -194,9 +222,12 @@ struct R24ShelfView: View {
                                 .buttonStyle(.plain)
                                 .padding(.top, 18)
                         }
-                        segments.padding(.top, 20)
-                        zoneRow.padding(.top, 10)
-                        if activeFilterCount > 0 { activeFiltersRow.padding(.top, 10) }
+                        segments.padding(.top, 18)
+                        if segment != .all {
+                            zoneRow.padding(.top, 8)
+                            if !ribbonGroups.isEmpty { categoryRibbon.padding(.top, 6) }
+                        }
+                        if activeFilterCount > 0 { activeFiltersRow.padding(.top, 12) }
                         content.padding(.top, 14).id("list")
                         if !selecting {
                             // Закончившиеся и архив: тихие строки под списком, как на прежней полке.
@@ -223,10 +254,7 @@ struct R24ShelfView: View {
             .navigationDestination(for: R24Route.self) { route in
                 switch route {
                 case .group(let id):
-                    let groups = R24Stage.groups(shelf, custom: customCategories)
-                    if let g = groups.first(where: { $0.id == id }) {
-                        ProductListView(title: g.title, products: g.products, emptyTitle: "Пусто", emptyMessage: "")
-                    }
+                    R24CategoryView(groupID: id)
                 case .collections:
                     CollectionsListView()
                 case .collection(let uid):
@@ -273,7 +301,7 @@ struct R24ShelfView: View {
     }
 
     /// Только для снимков и тестов, один раз за запуск:
-    /// `-screen collections|collection-light|collection-dark|cover-light|cover-dark`,
+    /// `-screen collections|collection-light|collection-dark|cover-light|cover-dark|shelf-category`,
     /// `-shelf-open all|refill|archive|mine`.
     private func applyLaunchRoute() {
         guard !didApplyLaunchRoute, !Self.launchRouteApplied else { return }
@@ -289,6 +317,12 @@ struct R24ShelfView: View {
                 : activeCollections.first(where: \.isBuiltIn)
             // Ждём, пока нужная подборка появится в базе.
             if let target { done([.collections, .collection(target.uid)]) }
+            return
+        }
+        // Экран категории «Сыворотка» поверх раздела «Уход».
+        if R24Args.value("-screen") == "shelf-category" {
+            segment = .care
+            done([.group(ProductCategory.serum.rawValue)])
             return
         }
         switch R24Args.value("-shelf-open") {
@@ -381,27 +415,20 @@ struct R24ShelfView: View {
 
     // MARK: Сегменты и зоны
 
+    /// Один переключатель разделов вместо трёх кнопок-пилюль.
     private var segments: some View {
-        HStack(spacing: 10) {
-            BloomChip(title: "Все", isOn: segment == .all) { setSegment(.all) }
-            BloomChip(title: "Уход", isOn: segment == .care) { setSegment(.care) }
-            BloomChip(title: "Косметичка", isOn: segment == .makeup) { setSegment(.makeup) }
-        }
+        BloomSwitch(options: [(R24Segment.all, "Все"), (.care, "Уход"), (.makeup, "Косметичка")],
+                    selection: Binding(get: { segment }, set: { segment = $0; zone = nil }))
     }
 
-    private func setSegment(_ s: R24Segment) {
-        withAnimation(.snappy) { segment = s; zone = nil }
-    }
-
-    /// Второй ряд: лёгкие чипы без заливки, выбранный — белая капсула (как «Куплено / Подарок»).
+    /// Зоны раздела строкой текста: выбранная тёмная, остальные серые, без подложек.
     private var zoneRow: some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 2) {
-                zoneChip(id: nil, title: "Все зоны")
+            HStack(spacing: 0) {
+                zoneChip(id: nil, title: "Все средства")
                 ForEach(zoneChips, id: \.id) { chip in zoneChip(id: chip.id, title: chip.title) }
             }
-            .padding(3)
-            .padding(.horizontal, 17)
+            .padding(.horizontal, 11)
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -20)
@@ -413,13 +440,30 @@ struct R24ShelfView: View {
             Text(title)
                 .font(.app(size: 14, weight: on ? .semibold : .regular))
                 .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
-                .padding(.horizontal, 13)
-                .frame(height: 34)
-                .background(on ? Color.bloomPill : .clear, in: Capsule())
-                .shadow(color: on ? Color.bloomShadow.opacity(0.06) : .clear, radius: 4, y: 1)
+                .padding(.horizontal, 9)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Лента маленьких карточек категорий: значок, название, число и шеврон. Нажатие открывает экран категории.
+    private var categoryRibbon: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(ribbonGroups) { g in
+                    NavigationLink(value: R24Route.group(g.id)) { R24CategoryCard(group: g) }
+                        .buttonStyle(.plain)
+                        .disabled(selecting)
+                        .accessibilityLabel("\(g.title), \(BloomFormat.products(g.products.count)). Открыть категорию")
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 4)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -20)
     }
 
     private var activeFiltersRow: some View {
@@ -460,40 +504,33 @@ struct R24ShelfView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: Список
+    // MARK: Счётчик и плитка
 
     @ViewBuilder private var content: some View {
         let list = visible
         if list.isEmpty {
-            R24EmptyFilter { withAnimation(.snappy) { filters = []; brandKeys = []; zone = nil } }
-        } else if sort == .stages {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(R24Stage.groups(list, custom: customCategories)) { g in
-                    VStack(alignment: .leading, spacing: 8) {
-                        NavigationLink(value: R24Route.group(g.id)) {
-                            HStack(spacing: 6) {
-                                Text(g.title).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                Text("· \(g.products.count)").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 4)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(g.title), \(BloomFormat.products(g.products.count)). Открыть категорию")
-                        .id(g.id)
-                        items(g.products)
-                    }
-                }
-            }
+            R24EmptyFilter { withAnimation(.snappy) { filters = []; badgeIDs = []; brandKeys = []; zone = nil } }
         } else {
-            items(list)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(BloomFormat.products(list.count))
+                    .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    .padding(.leading, 2)
+                    .accessibilityIdentifier("shelf-count")
+                items(list)
+            }
         }
     }
 
     @ViewBuilder private func items(_ list: [Product]) -> some View {
         switch layout {
+        case .grid:
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                ForEach(list, id: \.uid) { p in
+                    cell(p) {
+                        ProductTile(product: p, badge: firstBadge(p), selecting: selecting, isSelected: selected.contains(p.uid))
+                    }
+                }
+            }
         case .list:
             VStack(spacing: 0) {
                 ForEach(Array(list.enumerated()), id: \.element.uid) { i, p in
@@ -503,12 +540,6 @@ struct R24ShelfView: View {
             }
             .padding(.horizontal, 12)
             .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        case .grid:
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                ForEach(list, id: \.uid) { p in
-                    cell(p) { R24ProductTile(product: p, selecting: selecting, isSelected: selected.contains(p.uid)) }
-                }
-            }
         }
     }
 
@@ -646,7 +677,7 @@ struct R24SelectMark: View {
     }
 }
 
-/// Компактная строка: 62 pt, на экран входит 9–10 средств.
+/// Компактная строка: вид «Список» на полке и выбор средств для подборки.
 struct R24ProductRow: View {
     let product: Product
     var selecting = false
@@ -685,53 +716,119 @@ struct R24ProductRow: View {
     }
 }
 
-/// Плитка сетки: три в ряд.
-struct R24ProductTile: View {
-    let product: Product
-    var selecting = false
-    var isSelected = false
+// MARK: - Карточка категории в ленте и экран категории
+
+/// Маленькая карточка категории: значок цвета аква без подложки, название, число и шеврон.
+struct R24CategoryCard: View {
+    let group: R24Group
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ProductThumb(product: product, size: CGSize(width: 96, height: 96), radius: 16)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .topLeading) {
-                    if let days = product.daysUntilExpiry, days <= 7 {
-                        R24ExpiryLabel(product: product, compact: true).padding(6)
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if selecting {
-                        R24SelectMark(isOn: isSelected).bloomSurface(Circle()).padding(6)
-                    } else if product.isFavorite {
-                        Image(systemName: "heart.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(Color.heartOn)
-                            .frame(width: 22, height: 22).bloomSurface(Circle()).padding(6)
-                    }
-                }
-            Text(product.displayName)
-                .font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                .lineLimit(2, reservesSpace: true)
-            Text(product.brand).font(.app(size: 11)).foregroundStyle(Color.bloomMuted).lineLimit(1)
-            if !product.isUnopened {
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.bloomLine)
-                    GeometryReader { g in
-                        Capsule().fill(Color.bloomInk.opacity(0.55)).frame(width: g.size.width * CGFloat(product.remainingPercent) / 100)
-                    }
-                }
-                .frame(height: 3).padding(.top, 2)
-                Text("осталось \(product.remainingPercent)%").font(.app(size: 11)).foregroundStyle(Color.bloomMuted)
-            } else {
-                Text("новое").font(.app(size: 11)).foregroundStyle(Color.bloomMuted).padding(.top, 5)
+        VStack(alignment: .leading, spacing: 0) {
+            Image(systemName: group.icon)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.bloomAquaInk)
+                .frame(height: 20, alignment: .leading)
+            Text(group.title)
+                .font(.app(size: 14, weight: .medium))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(1)
+                .padding(.top, 10)
+            HStack(spacing: 4) {
+                Text("\(group.products.count)").font(.app(size: 12))
+                Image(systemName: "chevron.right").font(.system(size: 8, weight: .bold))
             }
+            .foregroundStyle(Color.bloomMuted)
+            .padding(.top, 2)
         }
-        .padding(8)
-        .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            if selecting, isSelected {
-                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.bloomInk, lineWidth: 1.5)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .frame(minWidth: 104, alignment: .leading)
+        .bloomSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .bloomCardShadow()
+        .contentShape(Rectangle())
+    }
+}
+
+/// Экран категории: только здесь средства одной категории стоят отдельным списком.
+struct R24CategoryView: View {
+    let groupID: String
+    @Query(sort: \Product.createdAt, order: .reverse) private var products: [Product]
+    @Query private var customCategories: [CustomCategory]
+    @Query(sort: \CustomBadge.createdAt) private var badges: [CustomBadge]
+    @State private var sort: ShelfSort = .expiry
+
+    private var group: R24Group? {
+        R24Stage.groups(products.filter(\.isOnShelf), custom: customCategories).first { $0.id == groupID }
+    }
+
+    /// Название пустой категории: у встроенной известно по ключу, у своей по записи.
+    private var fallbackTitle: String {
+        if let c = customCategories.first(where: { "custom-" + $0.id == groupID }) { return c.title }
+        if let c = ProductCategory(rawValue: groupID) { return c.title }
+        return "Другое"
+    }
+
+    var body: some View {
+        let group = group
+        let items = group?.products ?? []
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 10) {
+                    ShelfBackButton()
+                    Spacer()
+                    if items.count > 1 { ShelfSortMenu(sort: $sort) }
+                }
+                .padding(.top, 4)
+
+                Text(group?.title ?? fallbackTitle)
+                    .font(.display(size: 34))
+                    .foregroundStyle(Color.bloomInk)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 14)
+                Text(subtitle(section: group?.section ?? "", count: items.count))
+                    .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("category-subtitle")
+
+                if items.isEmpty {
+                    Text("В этой категории сейчас нет средств на полке")
+                        .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                        .padding(18)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .padding(.top, 14)
+                } else {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        ForEach(sort.apply(to: items), id: \.uid) { p in
+                            NavigationLink(value: R24Route.product(p.uid)) { ProductTile(product: p, badge: badge(p)) }
+                                .buttonStyle(.plain)
+                                .productContextMenu(p)
+                        }
+                    }
+                    .padding(.top, 14)
+                }
             }
+            .padding(.horizontal, 20)
+            .padding(.bottom, BloomInsets.tabBar)
         }
+        .scrollIndicators(.hidden)
+        .background { BloomBackground() }
+        .overlay(alignment: .top) { StatusBarScrim() }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func subtitle(section: String, count: Int) -> String {
+        section.isEmpty ? BloomFormat.products(count) : "\(section) · \(BloomFormat.products(count))"
+    }
+
+    private func badge(_ p: Product) -> R24BadgeChip.Model? {
+        if let b = badges.first(where: { p.customBadgeIDs.contains($0.id) }) {
+            return .init(title: b.title, icon: b.systemImage, tint: BloomTint.stable(for: b.title))
+        }
+        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .peach) }
+        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .pink) }
+        return nil
     }
 }
 
@@ -825,7 +922,7 @@ struct R24FilterSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     title("Вид")
-                    BloomSegmented(options: [(R24Layout.list, "Список"), (.grid, "Сетка")], selection: $layout)
+                    BloomSegmented(options: [(R24Layout.grid, "Плитка"), (.list, "Список")], selection: $layout)
 
                     title("Сортировка")
                     VStack(spacing: 0) {

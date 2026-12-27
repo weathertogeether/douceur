@@ -52,20 +52,6 @@ struct FavoritesView: View {
 
     private var filtered: [FavoriteItem] { applyFilter(favorites) }
 
-    /// Лучшее на полке: выше оценка, затем чаще покупали, затем недавно пользовались.
-    private var best: FavoriteItem? {
-        filtered.max { a, b in
-            if a.product.rating != b.product.rating { return a.product.rating < b.product.rating }
-            if a.timesBought != b.timesBought { return a.timesBought < b.timesBought }
-            return (a.product.lastUsedAt ?? .distantPast) < (b.product.lastUsedAt ?? .distantPast)
-        }
-    }
-
-    private var rest: [FavoriteItem] {
-        guard let best else { return filtered }
-        return filtered.filter { $0.id != best.id }
-    }
-
     var body: some View {
         NavigationStack {
           ScrollViewReader { proxy in
@@ -80,20 +66,16 @@ struct FavoritesView: View {
                     if allFavorites.isEmpty {
                         emptyState("Нажмите на сердечко в карточке средства, и оно появится здесь")
                     } else {
-                        chips
-                        if let best {
-                            NavigationLink(destination: ProductDetailView(product: best.product)) {
-                                bestCard(best)
-                            }
-                            .buttonStyle(.plain)
-                        }
+                        BloomSwitch(options: [(FavoritesFilter.all, "Все"), (.care, "Уход"), (.makeup, "Косметичка")],
+                                    selection: $filter)
                         if filtered.isEmpty {
                             if gone.isEmpty { emptyState("Пока пусто") }
                         } else {
-                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                                ForEach(rest) { item in
+                            // Все плитки одинаковые; оценку 5 отличают только цветные звёзды.
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                                ForEach(filtered) { item in
                                     NavigationLink(destination: ProductDetailView(product: item.product)) {
-                                        gridCard(item)
+                                        ProductTile(product: item.product, footer: .rating, showsFavorite: false)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -120,66 +102,6 @@ struct FavoritesView: View {
     }
 
     // MARK: Части
-
-    private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                BloomChip(title: "Все", isOn: filter == .all) { withAnimation(.snappy) { filter = .all } }
-                BloomChip(title: "Уход", isOn: filter == .care) { withAnimation(.snappy) { filter = .care } }
-                BloomChip(title: "Косметичка", isOn: filter == .makeup) { withAnimation(.snappy) { filter = .makeup } }
-            }
-            .padding(.vertical, 3)
-        }
-        .scrollClipDisabled()
-    }
-
-    /// Единственная сочная плашка экрана: шейдер «Два пятна», белый текст.
-    private func bestCard(_ item: FavoriteItem) -> some View {
-        let product = item.product
-        return ShaderTile(shader: .warm, radius: 30, padding: 16) {
-            HStack(alignment: .center, spacing: 16) {
-                ProductThumb(product: product, size: CGSize(width: 96, height: 112), radius: 22)
-                    .background(Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(product.displayName)
-                        .font(.app(size: 17, weight: .semibold))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                    if !product.brand.isEmpty {
-                        Text(product.brand).font(.app(size: 15)).foregroundStyle(Color.bloomAuraText).lineLimit(1)
-                    }
-                    if product.rating > 0 {
-                        RatingInline(rating: Double(product.rating))
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private func gridCard(_ item: FavoriteItem) -> some View {
-        let product = item.product
-        return VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geo in
-                ProductThumb(product: product, size: CGSize(width: geo.size.width, height: geo.size.height), radius: 18)
-            }
-            .aspectRatio(1.42, contentMode: .fit)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(product.displayName)
-                    .font(.app(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1)
-                Text(product.brand.isEmpty ? " " : product.brand)
-                    .font(.app(size: 13, weight: .medium))
-                    .foregroundStyle(Color.bloomMuted)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 4)
-        }
-        .padding(8)
-        .padding(.bottom, 6)
-        .background(PastelAuraFill(cornerRadius: 26, variant: product.name.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 2))
-    }
 
     private func emptyState(_ text: String) -> some View {
         VStack(spacing: 12) {

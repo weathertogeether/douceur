@@ -32,3 +32,5 @@ shot "15-glavnaya-noch"          -appearance dark
 shot "16-polka-noch"             -appearance dark -tab-shelf
 shot "17-podborka-noch"          -appearance dark -screen collection-light
 shot "18-podborka-temnaya-noch"  -appearance dark -screen collection-dark
+# Полка: экран категории
+shot "19-polka-kategoriya"       -screen shelf-category

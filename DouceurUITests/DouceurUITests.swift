@@ -886,7 +886,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Обложка «Цветы на тёмном»"].isSelected)
     }
 
-    /// R13-1: карточка открывается с плитки средства в подборке и со строки полки, «Назад» возвращает.
+    /// R13-1: карточка открывается с плитки средства в подборке и с плитки на полке, «Назад» возвращает.
     @MainActor
     func testProductCardOpensFromCollectionAndShelf() throws {
         let app = launch(["-ui-testing", "-demo-data", "-screen", "collection-light"])
@@ -902,6 +902,97 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 30))
         row.tap()
         XCTAssertTrue(shelf.buttons["Ещё"].firstMatch.waitForExistence(timeout: 5), "Карточка открылась с полки")
+    }
+
+    // MARK: Полка плиткой (27.12)
+
+    /// «Все»: одна сетка без заголовков категорий и без строки зон, рядом средства разных категорий.
+    @MainActor
+    func testShelfAllIsFlatGridWithoutCategoryHeaders() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let cleanser = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Gentle Cleanser")).firstMatch
+        XCTAssertTrue(cleanser.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["Все"].firstMatch.isSelected, "Полка открывается на «Все»")
+        XCTAssertTrue(app.staticTexts["shelf-count"].exists, "Счётчик средств над сеткой")
+        XCTAssertTrue(app.staticTexts["shelf-count"].label.contains("средств"))
+        // Ни заголовков, ни карточек категорий, ни строки зон.
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Открыть категорию")).count, 0)
+        XCTAssertFalse(app.buttons["Все средства"].exists)
+        XCTAssertFalse(app.staticTexts["Очищение"].exists)
+        XCTAssertFalse(app.staticTexts["Сыворотка"].exists)
+        // Очищение, тонер и сыворотка стоят в одной сетке.
+        let toner = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Noni Toner")).firstMatch
+        let serum = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Hydrating Serum")).firstMatch
+        for _ in 0..<4 where !(toner.exists && serum.exists) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(toner.exists, "Средство другой категории в той же сетке")
+        XCTAssertTrue(serum.exists)
+    }
+
+    /// «Уход» → карточка категории «Сыворотка» → экран категории → средство → карточка → «Назад».
+    @MainActor
+    func testShelfCategoryCardOpensCategoryScreen() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let care = app.buttons["Уход"].firstMatch
+        XCTAssertTrue(care.waitForExistence(timeout: 30))
+        care.tap()
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", "Сыворотка, ", "Открыть категорию")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "Карточка категории в ленте")
+        // Косметички в «Уходе» нет.
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Помада, ")).firstMatch.exists)
+        card.tap()
+        let subtitle = app.staticTexts["category-subtitle"]
+        XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "Экран категории открылся")
+        XCTAssertTrue(subtitle.label.hasPrefix("Уход · "), subtitle.label)
+        XCTAssertTrue(app.staticTexts["Сыворотка"].exists)
+        // На экране категории только сыворотки.
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Gentle Cleanser")).firstMatch.exists)
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Hydrating Serum")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 5))
+        tile.tap()
+        XCTAssertTrue(app.buttons["Ещё"].firstMatch.waitForExistence(timeout: 5), "Карточка средства открылась")
+        app.buttons["Назад"].firstMatch.tap()
+        XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "«Назад» вернул на экран категории")
+        app.buttons["Назад"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Поиск по полке"].waitForExistence(timeout: 5), "«Назад» вернул на полку")
+        XCTAssertTrue(app.buttons["Уход"].firstMatch.isSelected, "Раздел остался выбранным")
+    }
+
+    /// Первый пункт строки зон называется «Все средства» и выбран по умолчанию.
+    @MainActor
+    func testShelfZoneRowStartsWithAllProducts() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let care = app.buttons["Уход"].firstMatch
+        XCTAssertTrue(care.waitForExistence(timeout: 30))
+        care.tap()
+        let all = app.buttons["Все средства"]
+        XCTAssertTrue(all.waitForExistence(timeout: 5))
+        XCTAssertTrue(all.isSelected)
+        XCTAssertFalse(app.buttons["Все зоны"].exists)
+        let face = app.buttons["Лицо"].firstMatch
+        XCTAssertTrue(face.exists)
+        face.tap()
+        XCTAssertTrue(face.waitForSelected(timeout: 3))
+        XCTAssertFalse(all.isSelected)
+        // Смена раздела сбрасывает зону.
+        app.buttons["Косметичка"].firstMatch.tap()
+        XCTAssertTrue(all.waitForSelected(timeout: 3))
+        XCTAssertFalse(app.buttons["Все зоны"].exists)
+    }
+
+    /// «Любимое»: переключатель разделов и одинаковые плитки, у оценённых средств звёзды.
+    @MainActor
+    func testFavoritesSwitchAndTiles() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-favorites"])
+        let toner = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Noni Toner")).firstMatch
+        XCTAssertTrue(toner.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["Все"].firstMatch.isSelected)
+        let blush = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Soft Pinch Blush")).firstMatch
+        app.buttons["Косметичка"].firstMatch.tap()
+        XCTAssertTrue(blush.waitForExistence(timeout: 5))
+        XCTAssertFalse(toner.exists, "В «Косметичке» нет ухода")
+        app.buttons["Уход"].firstMatch.tap()
+        XCTAssertTrue(toner.waitForExistence(timeout: 5))
+        XCTAssertFalse(blush.exists)
     }
 
     /// Без Pro: «Поездка» открыта, своя подборка и своё фото обложки ведут на лист Pro.

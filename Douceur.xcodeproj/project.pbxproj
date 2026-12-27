@@ -64,6 +64,7 @@
 		6AC959F2138810F4F3B0F59D /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F0C8914A85B0D1B8DCDE303 /* CalendarView.swift */; };
 		6CED0D1BA549C78901DC315A /* ProductBadgesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464B7069A19F2C65B03AA1C7 /* ProductBadgesView.swift */; };
 		7215F884E76A60733372AE9B /* glyph-cotton.png in Resources */ = {isa = PBXBuildFile; fileRef = 4CABDE8DA7D01A5B0EDEA88F /* glyph-cotton.png */; };
+		755873B2B8D3F4B0C3B4302B /* ProductTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2648F7DBED9A22DD8E536AB /* ProductTile.swift */; };
 		788C1A71693B7749BF96B83B /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6BC59EE030505DFF04AB39F /* Stats.swift */; };
 		78E321840A01324DFCEA8246 /* pro-bg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 12EB38D0CCA63CA1FF9E5345 /* pro-bg.jpg */; };
 		7C0F101A134DE6B5E47197EC /* R20Tiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */; };
@@ -249,6 +250,7 @@
 		BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProInfoView.swift; sourceTree = "<group>"; };
 		BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R20Tiles.swift; sourceTree = "<group>"; };
 		C0AEA6CB76D6845BD735CD66 /* AvatarCropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCropView.swift; sourceTree = "<group>"; };
+		C2648F7DBED9A22DD8E536AB /* ProductTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductTile.swift; sourceTree = "<group>"; };
 		C5A602543B9B4D17362AD879 /* ProductCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCollection.swift; sourceTree = "<group>"; };
 		C8BB1F6A2C8532D1F92911BD /* CategoryIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIcons.swift; sourceTree = "<group>"; };
 		CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoonWish.swift; sourceTree = "<group>"; };
@@ -352,6 +354,7 @@
 				B6E94F4EFF56F62D828D5B73 /* ProductMetricsView.swift */,
 				A8687A246DD2DEFBB2576F9F /* ProductPhotoPicker.swift */,
 				A21606F21AE08FFCF2BB2EF5 /* ProductReminderSheet.swift */,
+				C2648F7DBED9A22DD8E536AB /* ProductTile.swift */,
 				2C9121F98B00E09C51496DF3 /* ProfileView.swift */,
 				BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */,
 				E51B2EF6D6A88C17279E8878 /* ProPaywall.swift */,
@@ -734,6 +737,7 @@
 				B07E16DC6E6D48060A10C88A /* ProductMetricsView.swift in Sources */,
 				42EF954E2EE234DA700565B4 /* ProductPhotoPicker.swift in Sources */,
 				457A23FD6792A31011A81A42 /* ProductReminderSheet.swift in Sources */,
+				755873B2B8D3F4B0C3B4302B /* ProductTile.swift in Sources */,
 				7DA248AD13CCAE74219F6CD6 /* ProfileHeaderButton.swift in Sources */,
 				3F948F195F9227F2469CA826 /* ProfileView.swift in Sources */,
 				CE049A7E62F984229BC8986B /* R16Design.swift in Sources */,

@@ -99,7 +99,7 @@ struct CoverPickerSheet: View {
                     .buttonStyle(.plain)
                 }
 
-                toneSwitch.padding(.top, 16)
+                BloomSwitch(options: [(Tone.light, "Светлые"), (.dark, "Тёмные")], selection: $tone).padding(.top, 16)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
                     ForEach(covers) { cover in
@@ -173,32 +173,6 @@ struct CoverPickerSheet: View {
             }
         }
         .sheet(isPresented: $showsPro) { ProInfoView() }
-    }
-
-    /// Переключатель из макета: светлая подложка, выбранный сегмент белый.
-    private var toneSwitch: some View {
-        HStack(spacing: 0) {
-            toneButton(.light, "Светлые")
-            toneButton(.dark, "Тёмные")
-        }
-        .padding(3)
-        .background(Color(light: 0xEBF0F0, dark: DarkTheme.pick(0x2A292C, 0x2D2740)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private func toneButton(_ value: Tone, _ title: String) -> some View {
-        let on = tone == value
-        return Button {
-            if !on { Haptics.selection() }
-            withAnimation(.snappy) { tone = value }
-        } label: {
-            Text(title).font(.app(size: 14, weight: on ? .semibold : .medium))
-                .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
-                .frame(maxWidth: .infinity, minHeight: 38)
-                .background(on ? Color.bloomPill : .clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func choose(_ cover: CollectionCover) {

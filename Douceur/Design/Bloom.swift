@@ -47,6 +47,10 @@ extension Color {
     static let bloomShadow = Color(light: Color(hex: 0x1E1932), dark: .clear)
     /// Тонкий светлый контур плиток и стекла: в тёмной теме еле заметный.
     static let bloomHairline = Color(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.08))
+    /// Подложка светлого переключателя («Светлые / Тёмные», «Все / Уход / Косметичка»).
+    static let bloomSwitchTrack = Color(light: 0xEBF0F0, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
+    /// Тёмная аква для значков категорий на полке; в тёмной теме светлая аква.
+    static let bloomAquaInk = Color(light: 0x1F7F83, dark: 0x85D0D1)
     /// Значок на пастельном кружке и иконка заглушки.
     static let bloomPlateIcon = Color(light: 0xA9A6B2, dark: DarkTheme.pick(0x69666C, 0x70678A))
 
@@ -612,6 +616,35 @@ struct BloomSegmented<T: Hashable>: View {
         .padding(4)
         .bloomSurface(Capsule())
         .bloomCardShadow()
+    }
+}
+
+/// Светлый переключатель из макета: серая подложка со скруглением 16, выбранный сегмент белый.
+struct BloomSwitch<T: Hashable>: View {
+    var options: [(T, String)]
+    @Binding var selection: T
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.0) { value, title in
+                let on = selection == value
+                Button {
+                    if !on { Haptics.selection() }
+                    withAnimation(.snappy) { selection = value }
+                } label: {
+                    Text(title).font(.app(size: 14, weight: on ? .semibold : .medium))
+                        .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 38)
+                        .background(on ? Color.bloomPill : .clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Color.bloomSwitchTrack, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
