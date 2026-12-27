@@ -16,19 +16,26 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
 
-        // Первый шаг: название и бренд. Без названия «Дальше» недоступна.
-        let next = app.buttons["Дальше"]
-        XCTAssertTrue(next.waitForExistence(timeout: 5))
-        XCTAssertFalse(next.isEnabled)
+        // Быстрый экран: без названия «Сохранить на полку» недоступна.
+        let quickSave = app.buttons["Сохранить на полку"]
+        XCTAssertTrue(quickSave.waitForExistence(timeout: 5))
+        XCTAssertFalse(quickSave.isEnabled)
         XCTAssertTrue(app.staticTexts["Введите название"].exists)
         app.buttons["Выбрать тип"].firstMatch.tap()
 
-        // Без типа «Дальше» недоступна (BUG-05).
+        // В сетке типов без выбора «Готово» недоступна (BUG-05).
         XCTAssertTrue(app.staticTexts["Выберите тип"].waitForExistence(timeout: 5))
-        XCTAssertFalse(next.isEnabled)
+        let done = app.buttons["Готово"]
+        XCTAssertFalse(done.isEnabled)
         app.buttons["Сыворотка"].tap()
-        XCTAssertTrue(next.isEnabled)
-        next.tap()
+        XCTAssertTrue(done.isEnabled)
+        done.tap()
+
+        // Вернулись на быстрый экран: тип выбран, названия ещё нет.
+        let typeRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Тип: Сыворотка")).firstMatch
+        XCTAssertTrue(typeRow.waitForExistence(timeout: 5))
+        XCTAssertFalse(quickSave.isEnabled)
+        app.buttons["Заполнить подробно"].tap()
 
         let name = app.textFields["Название"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
@@ -393,12 +400,7 @@ final class DouceurUITests: XCTestCase {
         let plus = app.buttons["Добавить средство"].firstMatch
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
-        // Добавление начинается с названия и бренда; тип, как и раньше, выбираем в сетке.
-        let pickType = app.buttons["Выбрать тип"].firstMatch
-        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
-        pickType.tap()
-        app.buttons["Сыворотка"].tap()
-        app.buttons["Дальше"].tap()
+        pickSerumAndOpenDetails(app)
 
         XCTAssertTrue(app.staticTexts["Как называется?"].waitForExistence(timeout: 5))
         let name = app.textFields["Название"]
@@ -937,12 +939,7 @@ final class DouceurUITests: XCTestCase {
         let plus = app.buttons["Добавить средство"].firstMatch
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
-        // Добавление начинается с названия и бренда; тип, как и раньше, выбираем в сетке.
-        let pickType = app.buttons["Выбрать тип"].firstMatch
-        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
-        pickType.tap()
-        app.buttons["Сыворотка"].tap()
-        app.buttons["Дальше"].tap()
+        pickSerumAndOpenDetails(app)
         XCTAssertTrue(app.staticTexts["Как называется?"].waitForExistence(timeout: 5))
     }
 
@@ -1027,12 +1024,7 @@ final class DouceurUITests: XCTestCase {
         let plus = app.buttons["Добавить средство"].firstMatch
         XCTAssertTrue(plus.waitForExistence(timeout: 30))
         plus.tap()
-        // Добавление начинается с названия и бренда; тип, как и раньше, выбираем в сетке.
-        let pickType = app.buttons["Выбрать тип"].firstMatch
-        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
-        pickType.tap()
-        app.buttons["Сыворотка"].tap()
-        app.buttons["Дальше"].tap()
+        pickSerumAndOpenDetails(app)
         let brand = app.textFields["Бренд"]
         XCTAssertTrue(brand.waitForExistence(timeout: 5))
         brand.tap()
@@ -1042,6 +1034,117 @@ final class DouceurUITests: XCTestCase {
         let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'cos'")).allElementsBoundByIndex
             .filter { $0.isHittable && $0.frame.maxY <= keyboardTop + 1 }
         XCTAssertGreaterThanOrEqual(rows.count, 5, "Видно \(rows.count) подсказок над клавиатурой")
+    }
+
+    /// Быстрый экран → «Выбрать тип» → «Сыворотка» → «Готово» → «Заполнить подробно»: подробная форма.
+    @MainActor
+    private func pickSerumAndOpenDetails(_ app: XCUIApplication) {
+        let pickType = app.buttons["Выбрать тип"].firstMatch
+        XCTAssertTrue(pickType.waitForExistence(timeout: 5))
+        pickType.tap()
+        let serum = app.buttons["Сыворотка"]
+        XCTAssertTrue(serum.waitForExistence(timeout: 5))
+        serum.tap()
+        app.buttons["Готово"].tap()
+        let details = app.buttons["Заполнить подробно"]
+        XCTAssertTrue(details.waitForExistence(timeout: 5))
+        details.tap()
+    }
+
+    // MARK: r32: быстрое добавление и «Дополнить карточку»
+
+    /// Название → тип подсказан. Останавливается на быстром экране перед «Сохранить на полку».
+    @MainActor
+    private func quickAdd(_ app: XCUIApplication, name productName: String) {
+        let plus = app.buttons["Добавить средство"].firstMatch
+        XCTAssertTrue(plus.waitForExistence(timeout: 30))
+        plus.tap()
+        let save = app.buttons["Сохранить на полку"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertFalse(save.isEnabled)
+        let name = app.textFields["Название"]
+        name.tap()
+        name.typeText(productName)
+        // Тип подсказан по слову «Serum», выбирать его в сетке не нужно.
+        let guess = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Похоже на Сыворотка")).firstMatch
+        XCTAssertTrue(guess.waitForExistence(timeout: 5), "Тип подсказан по названию")
+        // «Готово» в поле убирает клавиатуру.
+        app.buttons["Готово"].firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(save.isEnabled)
+    }
+
+    /// Быстрое добавление: одного названия достаточно, статус меняется на том же экране, средство на полке.
+    @MainActor
+    func testQuickAddWithGuessedTypeSavesToShelf() throws {
+        let app = launch(["-ui-testing"])
+        quickAdd(app, name: "Glow Serum")
+        XCTAssertTrue(app.staticTexts["Этого достаточно. Срок, цену и магазин можно добавить позже в карточке"].exists)
+
+        let status = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Статус: Новое")).firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 3))
+        status.tap()
+        let opened = app.buttons["Открыто сегодня"]
+        XCTAssertTrue(opened.waitForExistence(timeout: 3))
+        opened.tap()
+        XCTAssertTrue(app.buttons["Статус: Открыто сегодня"].waitForExistence(timeout: 3))
+
+        app.buttons["Сохранить на полку"].tap()
+        app.buttons["Полка"].firstMatch.tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Glow Serum")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "Средство на полке")
+        card.tap()
+        XCTAssertTrue(app.buttons["Отметить сегодня"].waitForExistence(timeout: 5), "Карточка открылась")
+        // Тип из подсказки сохранился.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Сыворотка")).firstMatch.exists)
+    }
+
+    /// Карточка после быстрого добавления: блок «Дополнить карточку» считает поля, чип открывает одно поле,
+    /// крестик прячет блок.
+    @MainActor
+    func testCompletionBlockOnCard() throws {
+        let app = launch(["-ui-testing"])
+        quickAdd(app, name: "Hint Serum")
+        app.buttons["Сохранить на полку"].tap()
+        app.buttons["Полка"].firstMatch.tap()
+        let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Hint Serum")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        XCTAssertTrue(app.buttons["Отметить сегодня"].waitForExistence(timeout: 5), "Карточка открылась")
+
+        // Блок под плитками: докручиваем, пока чип не окажется над нижней кнопкой.
+        let pao = app.buttons["Добавить: Срок после вскрытия"]
+        for _ in 0..<6 where !(pao.exists && pao.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(pao.exists, "Блок «Дополнить карточку» есть")
+        XCTAssertTrue(app.staticTexts["Дополнить карточку"].exists)
+        // У сыворотки пять пунктов (оттенка нет), пока ни один не заполнен.
+        XCTAssertTrue(app.staticTexts["Заполнено 0 из 5"].exists)
+        XCTAssertFalse(app.buttons["Добавить: Оттенок"].exists)
+        XCTAssertTrue(app.buttons["Добавить: Фото"].exists)
+
+        // Срок после вскрытия выбирается прямо из чипа.
+        pao.tap()
+        let year = app.buttons["12 мес"]
+        XCTAssertTrue(year.waitForExistence(timeout: 3))
+        year.tap()
+        XCTAssertTrue(app.staticTexts["Заполнено 1 из 5"].waitForExistence(timeout: 3))
+        XCTAssertFalse(pao.exists, "Заполненный пункт исчез")
+
+        // «Объём» открывает раздел «Покупка» с курсором в поле объёма.
+        app.buttons["Добавить: Объём"].tap()
+        let volume = app.textFields["Объём"]
+        XCTAssertTrue(volume.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Поле объёма в фокусе")
+        volume.typeText("30")
+        app.buttons["Готово"].firstMatch.tap()
+        app.buttons["Главное"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Заполнено 2 из 5"].waitForExistence(timeout: 5))
+
+        // Крестик прячет блок.
+        let hide = app.buttons["Скрыть блок «Дополнить карточку»"]
+        for _ in 0..<6 where !(hide.exists && hide.isHittable) { app.swipeUp(velocity: .slow) }
+        hide.tap()
+        XCTAssertTrue(app.staticTexts["Дополнить карточку"].waitForNonExistence(timeout: 3))
     }
 
     @MainActor

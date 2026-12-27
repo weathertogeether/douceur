@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
-/// Добавление средства в два шага (макеты 05-Shelf2 и 06-AddDetails2):
-/// 1) куда положить и какой это тип, 2) название, бренд и сроки.
-/// Шаг 2 разбит на разделы: «Как называется?», «Когда открыли?», «Где купили?».
+/// Добавление средства. r32, вариант А: один экран «Что добавим?» (шаг 0) — название, бренд, подсказанный тип,
+/// фото и статус, сразу «Сохранить на полку». Остальное дополняется позже в карточке.
+/// Шаг 1 — выбор типа в сетке (по «Изменить» или «Выбрать тип»), шаг 2 — «Заполнить подробно»:
+/// разделы «Как называется?», «Когда открыли?», «Где купили?».
 struct AddProductView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -44,6 +45,11 @@ struct AddProductView: View {
 
     // Шаги и выбор раздела
     @State private var step: Int
+    /// Куда вернуться из сетки типов: на быстрый экран (0) или в подробную форму (2).
+    @State private var typeReturnStep: Int
+    /// Добавление началось с быстрого экрана (без подставленного типа): «назад» из подробной формы ведёт на него.
+    @State private var startedQuick: Bool
+    @State private var showsPhotoChoice = false
     @State private var kind: AddKind
     @State private var area: BeautyArea
     @State private var editingDate: DateRow?
@@ -81,6 +87,8 @@ struct AddProductView: View {
         let hasPrefill = prefilledCategory != nil || !prefilledCustomCategoryID.isEmpty
         // r24: добавление начинается с названия и бренда (шаг 0), тип потом.
         _step = State(initialValue: hasPrefill ? 2 : 0)
+        _typeReturnStep = State(initialValue: hasPrefill ? 2 : 0)
+        _startedQuick = State(initialValue: !hasPrefill)
         let group = prefilledCategory?.group ?? prefilledSection?.group
         _kind = State(initialValue: group == .makeup ? .makeup : .care)
         _area = State(initialValue: prefilledCategory?.area ?? prefilledSection?.area ?? .face)
@@ -121,7 +129,7 @@ struct AddProductView: View {
         .onAppear {
             syncSectionFromCustomCategory()
             // Для проверки в симуляторе: открыть первый шаг даже с подставленным типом.
-            if ProcessInfo.processInfo.arguments.contains("-add-step1") { step = 1 }
+            if ProcessInfo.processInfo.arguments.contains("-add-step1") { step = 1; typeReturnStep = 2; startedQuick = false }
             if ProcessInfo.processInfo.arguments.contains("-add-limit") { showsLimit = true }
             // Только для снимков r19: раздел второго шага, заполненная форма, открытый календарь покупки.
             let args = ProcessInfo.processInfo.arguments
@@ -147,6 +155,20 @@ struct AddProductView: View {
             DiscardConfirmSheet { dismiss() }
         }
         .interactiveDismissDisabled(isDirty)
+        // Камера и галерея общие для всех шагов.
+        .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
+        .fullScreenCover(isPresented: $showsCamera) {
+            CameraPicker { image in
+                if let prepared = ProductPhoto.prepared(image) { photoData = prepared }
+            }
+            .ignoresSafeArea()
+        }
+        .alert("Камера недоступна", isPresented: $showsNoCamera) {
+            Button("Выбрать из галереи") { showsLibrary = true }
+            Button("Отмена", role: .cancel) {}
+        } message: {
+            Text("На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи.")
+        }
         .onChange(of: photoItem) { _, item in
             Task {
                 if let data = try? await item?.loadTransferable(type: Data.self) {
@@ -172,101 +194,244 @@ struct AddProductView: View {
         }
     }
 
-    // MARK: - Шаг 0 (r24): название и бренд, подсказка типа
+    // MARK: - Шаг 0 (r32, вариант А): быстрое добавление
 
     private var guess: TypeGuess.Result? { TypeGuess.guess(name: name, existing: products) }
 
+    /// Тип есть: выбран в сетке или подсказан по названию.
+    private var quickHasType: Bool { hasSelection || guess != nil }
+
     private var stepZero: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 topBar(leading: "xmark", leadingLabel: "Закрыть") { close() } trailing: {
-                    Button { goTo(step: 1) } label: {
-                        Text("Выбрать тип").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                            .padding(.horizontal, 14).frame(height: 40)
-                            .bloomSurface(Capsule())
-                    }
-                    .buttonStyle(.plain)
+                    Color.clear.frame(width: 44, height: 44)
                 }
-                BloomTitle(title: "Что добавим?").padding(.top, 4)
-                Text("Начните с названия, тип подскажем").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                    .padding(.top, -8)
+                BloomTitle(title: "Что добавим?").padding(.top, 4).padding(.bottom, 4)
                 bloomTextField("Название, например «Snail 96 Mucin»", text: $name, field: .name)
-                    .padding(.top, 4)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .brand }
                 bloomTextField("Бренд", text: $brand, field: .brand)
-                if let guess {
-                    guessCard(guess)
-                } else if !trimmedName.isEmpty {
-                    Button { goTo(step: 1) } label: {
-                        HStack(spacing: 12) {
-                            SoftIcon(systemName: "square.grid.2x2", tint: .lavender, size: 40)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Тип не угадали").font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                Text("Выберите его в сетке типов").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
-                        }
-                        .padding(16)
-                        .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
+                    .submitLabel(.done)
+                    .onSubmit { confirmedBrand = brand; focus = nil }
+                // Подсказки брендов — только пока печатают бренд: на быстром экране они не висят постоянно.
+                if focus == .brand, showsBrandSuggestions { brandSuggestions }
+                quickTypeCard
+                HStack(spacing: 10) {
+                    quickPhotoCell
+                    quickStatusCell
                 }
+                Text("Этого достаточно. Срок, цену и магазин можно добавить позже в карточке")
+                    .font(.app(size: 13))
+                    .foregroundStyle(Color.bloomMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 4)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
         .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
-            bottomAction(title: "Дальше", showsArrow: true, isEnabled: !trimmedName.isEmpty, hint: "Введите название") {
-                if let guess, category == nil, customCategoryID.isEmpty { applyGuess(guess) } else { goTo(step: hasSelection ? 2 : 1) }
+            // Пока выбирают бренд из подсказок, кнопки не закрывают их над клавиатурой (BUG-03).
+            if !(focus == .brand && showsBrandSuggestions) {
+                VStack(spacing: 0) {
+                    bottomAction(title: "Сохранить на полку", showsArrow: false,
+                                 isEnabled: !trimmedName.isEmpty && quickHasType,
+                                 hint: trimmedName.isEmpty ? "Введите название" : "Выберите тип") {
+                        adoptGuess()
+                        save()
+                    }
+                    Button {
+                        adoptGuess()
+                        if hasSelection {
+                            goTo(step: 2)
+                        } else {
+                            // Тип обязателен: сначала сетка типов, из неё «Дальше» в подробную форму.
+                            typeReturnStep = 2
+                            goTo(step: 1)
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("Заполнить подробно").font(.app(size: 15, weight: .semibold))
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
+                        }
+                        .foregroundStyle(Color.bloomInk)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Заполнить подробно")
+                    .padding(.bottom, 4)
+                }
+                .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
         }
     }
 
-    private func applyGuess(_ g: TypeGuess.Result) {
+    /// Подсказанный тип становится выбранным: при сохранении и при переходе в подробную форму.
+    private func adoptGuess() {
+        guard !hasSelection, let g = guess else { return }
         category = g.category
         customCategoryID = ""
         kind = g.category.group == .makeup ? .makeup : .care
         if let a = g.category.area { area = a }
-        goTo(step: 2)
     }
 
-    private func guessCard(_ g: TypeGuess.Result) -> some View {
-        let group = g.category.group == .makeup ? "Косметичка" : "Уход"
-        let zone = ZoneTint.tint(group: g.category.group, area: g.category.area)
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на")
-                .font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
-            Button { applyGuess(g) } label: {
-                HStack(spacing: 12) {
-                    R20IconCircle(systemName: g.category.systemImage, tint: zone, size: 44, lightJuicy: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(group) · \(g.category.title)").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        Text("Нажмите, чтобы подтвердить").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                    }
-                    Spacer(minLength: 6)
-                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color.bloomOnAction)
-                        .frame(width: 36, height: 36)
-                        .background(Color.bloomAction, in: Circle())
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Похоже на \(group), \(g.category.title). Подтвердить")
-            Rectangle().fill(Color.bloomLine).frame(height: 1)
-            Button { goTo(step: 1) } label: {
-                HStack {
-                    Text("Выбрать другой").font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
-                }
-                .frame(height: 30).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+    private func pickType(returnTo target: Int) {
+        typeReturnStep = target
+        // Сетка откроется на зоне подсказанного типа.
+        if !hasSelection, let g = guess {
+            kind = g.category.group == .makeup ? .makeup : .care
+            if let a = g.category.area { area = a }
         }
-        .padding(16)
-        .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        goTo(step: 1)
+    }
+
+    /// Карточка типа: выбранный, подсказанный («Похоже на …», справа «Изменить») или строка «Выбрать тип».
+    @ViewBuilder private var quickTypeCard: some View {
+        if hasSelection {
+            let title = customCategoryID.isEmpty ? (category.map { Self.quickTypeTitle(for: $0) } ?? selectedTypeTitle) : selectedTypeTitle
+            quickTypeRow(caption: "Тип", title: title, accessibility: "Тип: \(title). Изменить") {
+                selectedTypeIcon
+            }
+        } else if let g = guess {
+            let title = Self.quickTypeTitle(for: g.category)
+            quickTypeRow(caption: g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на", title: title,
+                         accessibility: "Похоже на \(title). Изменить") {
+                R20IconCircle(systemName: g.category.systemImage,
+                              tint: ZoneTint.tint(group: g.category.group, area: g.category.area), size: 40, lightJuicy: true)
+            }
+        } else {
+            Button { pickType(returnTo: 0) } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Color.bloomInk)
+                        .frame(width: 40, height: 40)
+                        .background(Color.bloomCanvas, in: Circle())
+                        .accessibilityHidden(true)
+                    Text("Выбрать тип").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Spacer(minLength: 6)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                        .accessibilityHidden(true)
+                }
+                .padding(.leading, 10)
+                .padding(.trailing, 16)
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Выбрать тип")
+        }
+    }
+
+    private func quickTypeRow<Icon: View>(caption: String, title: String, accessibility: String,
+                                          @ViewBuilder icon: () -> Icon) -> some View {
+        Button { pickType(returnTo: 0) } label: {
+            HStack(spacing: 12) {
+                icon().accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(caption).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .lineLimit(2).minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 6)
+                Text("Изменить").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            }
+            .padding(.leading, 10)
+            .padding(.trailing, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibility)
+    }
+
+    /// «Фото»: камера или галерея, как на шаге выбора типа.
+    private var quickPhotoCell: some View {
+        Button {
+            focus = nil
+            showsPhotoChoice = true
+        } label: {
+            HStack(spacing: 8) {
+                if photoData != nil {
+                    photoSquare(size: 32, radius: 10)
+                } else {
+                    Image(systemName: "camera").font(.system(size: 16, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                        .accessibilityHidden(true)
+                }
+                Text("Фото").font(.app(size: 17)).foregroundStyle(photoData == nil ? Color.bloomMuted : Color.bloomInk)
+                Spacer(minLength: 0)
+                if photoData != nil {
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.bloomInk)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 16)
+            .frame(width: 132)
+            .frame(minHeight: 56)
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
+        .confirmationDialog("Фото упаковки", isPresented: $showsPhotoChoice) {
+            Button("Сфотографировать") {
+                if ProductPhoto.isCameraAvailable { showsCamera = true } else { showsNoCamera = true }
+            }
+            Button("Выбрать из галереи") { showsLibrary = true }
+            if photoData != nil {
+                Button("Удалить фото", role: .destructive) { photoData = nil }
+            }
+        }
+    }
+
+    private var quickStatusTitle: String {
+        if state == .open || (state == .closed && openingDate != nil) { return "Открыто" }
+        return state == .closed ? "Новое" : state.title
+    }
+
+    private var quickStatusDetail: String? {
+        guard let openingDate else { return nil }
+        return Calendar.current.isDateInToday(openingDate) ? "сегодня" : BloomFormat.dayMonth(openingDate)
+    }
+
+    /// Статус: «Новое» или «Открыто сегодня». Остальные статусы и другая дата вскрытия — в подробной форме.
+    private var quickStatusCell: some View {
+        Menu {
+            Button("Новое") {
+                state = .closed
+                openingDate = nil
+            }
+            Button("Открыто сегодня") {
+                openingDate = .now
+                state = .open
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(quickStatusTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                if let detail = quickStatusDetail {
+                    Text(detail).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .accessibilityLabel("Статус: " + ([quickStatusTitle] + [quickStatusDetail].compactMap { $0 }).joined(separator: " "))
     }
 
     // MARK: - Шаг 1
@@ -274,7 +439,10 @@ struct AddProductView: View {
     private var stepOne: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                topBar(leading: "xmark", leadingLabel: "Закрыть") { close() } trailing: {
+                topBar(leading: startedQuick ? "chevron.left" : "xmark", leadingLabel: startedQuick ? "Назад" : "Закрыть") {
+                    // С быстрого экрана сетка типов — вложенный шаг: «назад» возвращает туда, откуда пришли.
+                    if startedQuick { goTo(step: typeReturnStep == 2 && hasSelection ? 2 : 0) } else { close() }
+                } trailing: {
                     NavigationLink {
                         CategoryPickerView(selection: $category, customCategoryID: $customCategoryID)
                     } label: {
@@ -334,12 +502,14 @@ struct AddProductView: View {
         // Только для снимков r14: `-add-scroll-bottom` — сетка типов прокручена вниз, к своей подкатегории.
         .defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-add-scroll-bottom") ? .bottom : .top)
         .safeAreaInset(edge: .bottom) {
-            bottomAction(title: "Дальше", showsArrow: true, isEnabled: hasSelection, hint: "Выберите тип") {
+            // С быстрого экрана сетка возвращает на него («Готово»), иначе ведёт в подробную форму («Дальше»).
+            bottomAction(title: typeReturnStep == 0 ? "Готово" : "Дальше", showsArrow: typeReturnStep != 0,
+                         isEnabled: hasSelection, hint: "Выберите тип") {
                 // Тип уже выбран и в нём 5 средств — мягко предлагаем Pro до заполнения формы.
                 if hasSelection, !Lifecycle.canAdd(key: limitKey, context: modelContext) {
                     showsLimit = true
                 } else {
-                    goTo(step: 2)
+                    goTo(step: typeReturnStep == 0 ? 0 : 2)
                 }
             }
         }
@@ -492,19 +662,6 @@ struct AddProductView: View {
         .padding(14)
         .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.top, 4)
-        .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
-        .fullScreenCover(isPresented: $showsCamera) {
-            CameraPicker { image in
-                if let prepared = ProductPhoto.prepared(image) { photoData = prepared }
-            }
-            .ignoresSafeArea()
-        }
-        .alert("Камера недоступна", isPresented: $showsNoCamera) {
-            Button("Выбрать из галереи") { showsLibrary = true }
-            Button("Отмена", role: .cancel) {}
-        } message: {
-            Text("На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи.")
-        }
     }
 
     // MARK: - Шаг 2
@@ -514,7 +671,9 @@ struct AddProductView: View {
     private var stepTwo: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
-                topBar(leading: "chevron.left", leadingLabel: "Назад к типу") { goTo(step: 1) } trailing: {
+                topBar(leading: "chevron.left", leadingLabel: startedQuick ? "Назад" : "Назад к типу") {
+                    if startedQuick { goTo(step: 0) } else { typeReturnStep = 2; goTo(step: 1) }
+                } trailing: {
                     if focus != nil {
                         Button(action: save) {
                             Text("Сохранить")
@@ -840,21 +999,9 @@ struct AddProductView: View {
     }
 
     private var typeChip: some View {
-        Button { goTo(step: 1) } label: {
+        Button { typeReturnStep = 2; goTo(step: 1) } label: {
             HStack(spacing: 12) {
-                Group {
-                    if customCategoryID.isEmpty {
-                        R20IconCircle(systemName: selectedIcon,
-                                      tint: ZoneTint.tint(group: category?.group ?? currentSection.group,
-                                                          area: category?.area ?? currentSection.area), size: 40, lightJuicy: true)
-                    } else {
-                        Image(systemName: selectedIcon)
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(ZoneTint.ink)
-                            .frame(width: 40, height: 40)
-                            .background(selectedZoneColor, in: Circle())
-                    }
-                }
+                selectedTypeIcon
                 // QA X15: длинный тип («Тональное средство · лицо») — в две строки, не обрезаем.
                 Text(selectedTypeTitle)
                     .font(.app(size: 17, weight: .semibold))
@@ -875,6 +1022,35 @@ struct AddProductView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Тип: \(selectedTypeTitle). Изменить")
+    }
+
+    @ViewBuilder private var selectedTypeIcon: some View {
+        if customCategoryID.isEmpty {
+            R20IconCircle(systemName: selectedIcon,
+                          tint: ZoneTint.tint(group: category?.group ?? currentSection.group,
+                                              area: category?.area ?? currentSection.area), size: 40, lightJuicy: true)
+        } else {
+            Image(systemName: selectedIcon)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(ZoneTint.ink)
+                .frame(width: 40, height: 40)
+                .background(selectedZoneColor, in: Circle())
+        }
+    }
+
+    /// «Сыворотка · Уход, лицо»: тип и его зона.
+    private static func typeTitle(for category: ProductCategory) -> String {
+        var parts = [category.title]
+        // QA X3/X16: «Сыворотка · брови и ресницы», «Масло · уход за губами» — уход не путается с макияжем.
+        if let area = category.area { parts.append(ShelfSection(group: category.group, area: area).inlineTitle) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Быстрый экран, как в макете: «Сыворотка · Уход, лицо».
+    private static func quickTypeTitle(for category: ProductCategory) -> String {
+        let group = category.group == .makeup ? "Косметичка" : "Уход"
+        guard let area = category.area else { return "\(category.title) · \(group)" }
+        return "\(category.title) · \(group), \(area.inlineTitle)"
     }
 
     /// Оттенок предлагаем для косметички: тип макияжа или своя подкатегория в разделе макияжа.
@@ -901,19 +1077,9 @@ struct AddProductView: View {
     }
 
     private var selectedTypeTitle: String {
-        var parts: [String] = []
-        if let custom = customCategories.first(where: { $0.id == customCategoryID }) {
-            parts.append(custom.title)
-        } else if let category {
-            parts.append(category.title)
-            if let area = category.area {
-                // QA X3/X16: «Сыворотка · брови и ресницы», «Масло · уход за губами» — уход не путается с макияжем.
-                parts.append(ShelfSection(group: category.group, area: area).inlineTitle)
-            }
-        } else {
-            parts.append("Тип не выбран")
-        }
-        return parts.joined(separator: " · ")
+        if let custom = customCategories.first(where: { $0.id == customCategoryID }) { return custom.title }
+        if let category { return Self.typeTitle(for: category) }
+        return "Тип не выбран"
     }
 
     // MARK: Бренд с подсказками
@@ -1119,22 +1285,11 @@ struct AddProductView: View {
 
     private func topBar<Trailing: View>(leading: String, leadingLabel: String, leadingAction: @escaping () -> Void,
                                         @ViewBuilder trailing: () -> Trailing) -> some View {
-        VStack(spacing: 14) {
-            HStack {
-                RoundIconButton(systemName: leading, label: leadingLabel, action: leadingAction)
-                Spacer()
-                trailing()
-            }
-            // Прогресс из двух сегментов вместо подписи «Шаг N из 2».
-            HStack(spacing: 6) {
-                ForEach(0...2, id: \.self) { index in
-                    Capsule()
-                        .fill(index <= step ? Color.bloomInk : Color.bloomLine)
-                        .frame(height: 3)
-                }
-            }
-            .accessibilityElement()
-            .accessibilityLabel("Шаг \(step + 1) из 3")
+        // r32: полоски «Шаг N из 3» нет — сохранить можно сразу с первого экрана, остальные шаги необязательны.
+        HStack {
+            RoundIconButton(systemName: leading, label: leadingLabel, action: leadingAction)
+            Spacer()
+            trailing()
         }
         .padding(.top, 8)
     }

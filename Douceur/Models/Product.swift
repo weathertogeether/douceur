@@ -99,6 +99,8 @@ final class Product {
     var remainingBeforeFinish: Int? = nil
     var openingResetAt: Date? = nil
     var stateBeforeUsageOpen: String = ""
+    /// r32: блок «Дополнить карточку» скрыт крестиком для этого средства навсегда.
+    var hidesCompletionHints: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \ProductMetric.product)
     var metricRatings: [ProductMetric]? = []
