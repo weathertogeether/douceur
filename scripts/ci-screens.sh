@@ -32,5 +32,13 @@ shot "15-glavnaya-noch"          -appearance dark
 shot "16-polka-noch"             -appearance dark -tab-shelf
 shot "17-podborka-noch"          -appearance dark -screen collection-light
 shot "18-podborka-temnaya-noch"  -appearance dark -screen collection-dark
+# Примерка нейтральной тёмной темы: те же экраны с серым фоном вместо ночной лаванды.
+shot "20-glavnaya-grafit"        -appearance dark -dark-graphite
+shot "21-polka-grafit"           -appearance dark -dark-graphite -tab-shelf
+shot "22-podborka-grafit"        -appearance dark -dark-graphite -screen collection-light
+shot "23-profil-grafit"          -appearance dark -dark-graphite -tab-profile
+shot "24-profil-noch"            -appearance dark -tab-profile
+shot "25-kartochka-grafit"       -appearance dark -dark-graphite -screen card
+shot "26-kartochka-noch"         -appearance dark -screen card
 # Полка: экран категории
 shot "19-polka-kategoriya"       -screen shelf-category

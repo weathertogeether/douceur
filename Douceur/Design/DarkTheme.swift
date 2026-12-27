@@ -6,16 +6,20 @@ import UIKit
 
 enum DarkTheme {
     /// Главная кнопка и «+» ночью — «молоко 1»: не чисто белая, с каплей лаванды.
-    static let actionHex: UInt32 = 0xECE6F7
+    static var actionHex: UInt32 { graphite ? 0xF1F1EF : 0xECE6F7 }
     /// Текст и значки на главной кнопке ночью.
-    static let actionInkHex: UInt32 = 0x161321
+    static var actionInkHex: UInt32 { graphite ? 0x141315 : 0x161321 }
 
     /// Лайм в обеих темах — «мягкий» (r19): «Срочно», «Использовала», Pro.
-    static let limeHex: UInt32 = 0xE2F29A
-    static let limeTextHex: UInt32 = 0x2C3805
+    static var limeHex: UInt32 { graphite ? 0x93E2BF : 0xE2F29A }
+    static var limeTextHex: UInt32 { graphite ? 0x0F3324 : 0x2C3805 }
 
     /// Палитра «ночная лаванда» (B). Первый аргумент — прежний «графит», оставлен для истории значений.
-    static func pick(_ graphite: UInt32, _ lavender: UInt32) -> UInt32 { lavender }
+    static func pick(_ graphiteHex: UInt32, _ lavender: UInt32) -> UInt32 { graphite ? graphiteHex : lavender }
+
+    /// Примерка нейтральной тёмной темы (28.12): пока только для снимков, аргументом `-dark-graphite`.
+    /// В ней фон и карточки серые без лаванды, а лайм заменён мятой.
+    static let graphite = ProcessInfo.processInfo.arguments.contains("-dark-graphite")
 }
 
 extension UIColor {
