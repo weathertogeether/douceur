@@ -84,6 +84,20 @@ final class ExpiryReminders {
         return nil
     }
 
+    /// Все моменты, когда напомним о средстве: ближайший (`fireDate`) и, если он раньше дня окончания,
+    /// ещё и сам день окончания. Раньше второе ставилось только при следующей перепланировке, то есть
+    /// если приложение открывали между первым напоминанием и концом срока.
+    static func fireDates(for product: Product, now: Date = .now) -> [Date] {
+        guard let first = fireDate(for: product, now: now) else { return [] }
+        guard let expiry = product.effectiveExpiry else { return [first] }
+        let calendar = Calendar.current
+        let expiryDay = calendar.startOfDay(for: expiry)
+        guard first < expiryDay,
+              let last = calendar.date(bySettingHour: min(max(product.reminderHour, 0), 23), minute: 0, second: 0, of: expiryDay),
+              last > now else { return [first] }
+        return [first, last]
+    }
+
     /// Текст уведомления: «Noni Energy Ampoule: срок через 7 дней».
     static func body(for product: Product, fireDate: Date) -> String {
         let calendar = Calendar.current
@@ -117,15 +131,15 @@ final class ExpiryReminders {
 
         let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
         let now = Date.now
+        // На средство до двух напоминаний: заранее и в день окончания. Берём ближайшие по времени.
         let planned = products
-            .compactMap { product -> (Product, Date)? in
-                guard let date = Self.fireDate(for: product, now: now) else { return nil }
-                return (product, date)
+            .flatMap { product -> [(Product, Date, Bool)] in
+                Self.fireDates(for: product, now: now).enumerated().map { (product, $0.element, $0.offset > 0) }
             }
             .sorted { $0.1 < $1.1 }
             .prefix(Self.limit)
 
-        for (product, date) in planned {
+        for (product, date, isLastDay) in planned {
             if product.uid.isEmpty { product.uid = UUID().uuidString }
             let content = UNMutableNotificationContent()
             content.title = "Срок годности"
@@ -134,28 +148,43 @@ final class ExpiryReminders {
             content.userInfo = ["productUID": product.uid]
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            let request = UNNotificationRequest(identifier: Self.idPrefix + product.uid, content: content, trigger: trigger)
+            let identifier = Self.idPrefix + product.uid + (isLastDay ? "-day" : "")
+            let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
             try? await center.add(request)
         }
     }
 }
 
 extension ExpiryReminders {
-    /// Только для проверки в симуляторе: то же уведомление, что и по сроку, но через `seconds` секунд.
-    func scheduleDebug(for product: Product, after seconds: Double) async {
-        guard await requestPermissionIfNeeded() else { return }
+    /// Для проверки (симулятор и строка «Проверить напоминание» в Профиле): то же уведомление, что и по сроку,
+    /// но через `seconds` секунд. Идентификатор без `expiry-`, поэтому перепланировка при сворачивании его не снимает.
+    /// Возвращает false, если уведомления не разрешены.
+    @discardableResult
+    func scheduleDebug(for product: Product, after seconds: Double) async -> Bool {
+        guard await requestPermissionIfNeeded() else { return false }
         if product.uid.isEmpty { product.uid = UUID().uuidString }
         let content = UNMutableNotificationContent()
         content.title = "Срок годности"
         let fire = Date.now.addingTimeInterval(seconds)
-        content.body = Self.body(for: product, fireDate: product.effectiveExpiry.flatMap {
-            Calendar.current.date(byAdding: .day, value: -product.reminderLeadDays, to: $0)
-        } ?? fire)
+        // Сколько дней до срока на самом деле осталось в момент показа.
+        content.body = Self.body(for: product, fireDate: fire)
         content.sound = .default
         content.userInfo = ["productUID": product.uid]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         try? await UNUserNotificationCenter.current()
             .add(UNNotificationRequest(identifier: "debug-reminder", content: content, trigger: trigger))
+        return true
+    }
+
+    /// Средство для проверочного напоминания: на полке с ближайшим ещё не вышедшим сроком, иначе любое.
+    static func debugTarget(in products: [Product], now: Date = .now) -> Product? {
+        let shelf = products.filter(\.isOnShelf)
+        let dated = shelf.compactMap { product -> (Product, Date)? in
+            guard let expiry = product.effectiveExpiry, expiry > now else { return nil }
+            return (product, expiry)
+        }
+        if let nearest = dated.min(by: { $0.1 < $1.1 }) { return nearest.0 }
+        return shelf.first ?? products.first
     }
 }
 

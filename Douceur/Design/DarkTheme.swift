@@ -34,7 +34,8 @@ enum DarkTheme {
 
     /// Примерка нейтральной тёмной темы (28.12): пока только для снимков, аргументом `-dark-graphite`.
     /// В ней фон и карточки серые без лаванды, а лайм заменён мятой.
-    static let graphite = ProcessInfo.processInfo.arguments.contains("-dark-graphite") || soft
+    /// 28.12: нейтральная тема включена по умолчанию; прежняя «ночная лаванда» осталась только для сравнения, `-dark-lavender`.
+    static let graphite = !ProcessInfo.processInfo.arguments.contains("-dark-lavender") || soft
 }
 
 extension UIColor {

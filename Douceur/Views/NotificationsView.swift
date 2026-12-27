@@ -1,10 +1,15 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 /// Все напоминания: сроки годности и планы брендов. Открывается из Профиля и с полки.
 struct NotificationsView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var products: [Product]
+    @Environment(\.openURL) private var openURL
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var status: UNAuthorizationStatus = .authorized
 
     private var expiring: [Product] {
         products
@@ -23,6 +28,23 @@ struct NotificationsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     BloomSheetHeader(title: "Напоминания") { dismiss() }
+
+                    if ProAccess.isPro, status == .denied {
+                        permissionCard(text: "Уведомления выключены в Настройках, напоминания не придут.",
+                                       button: "Открыть Настройки") {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                        }
+                    } else if ProAccess.isPro, status == .notDetermined {
+                        permissionCard(text: "Чтобы напоминания приходили, разрешите Douceur присылать уведомления.",
+                                       button: "Разрешить напоминания") {
+                            Task {
+                                if await ExpiryReminders.shared.requestPermissionIfNeeded() {
+                                    ExpiryReminders.shared.scheduleSoon(context: modelContext)
+                                }
+                                status = await ExpiryReminders.shared.authorizationStatus()
+                            }
+                        }
+                    }
 
                     if expiring.isEmpty && scheduled.isEmpty {
                         QuietEmptyState(title: "Напоминаний нет",
@@ -73,6 +95,34 @@ struct NotificationsView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .presentationDragIndicator(.visible)
+        .task(id: scenePhase) {
+            // И при возвращении из Настроек тоже. На снимках и в UI-тестах карточку про разрешение не показываем.
+            guard !ProcessInfo.processInfo.arguments.contains("-ui-testing") else { return }
+            status = await ExpiryReminders.shared.authorizationStatus()
+            if scenePhase == .active, ProAccess.isPro { ExpiryReminders.shared.scheduleSoon(context: modelContext) }
+        }
+    }
+
+    private func permissionCard(text: String, button: String, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(text)
+                .font(.app(size: 15))
+                .foregroundStyle(Color.bloomInk)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: action) {
+                Text(button)
+                    .font(.app(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.bloomOnAction)
+                    .padding(.horizontal, 18)
+                    .frame(height: 44)
+                    .background(Color.bloomAction, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.top, 20)
     }
 
     private var divider: some View { Rectangle().fill(Color.bloomLine).frame(height: 1) }

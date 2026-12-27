@@ -61,3 +61,8 @@ shot "38-oznakomlenie-5-pro"       -show-onboarding -onboarding-page 4
 shot "39-oznakomlenie-1-noch"      -appearance dark -show-onboarding -onboarding-page 0
 shot "40-oznakomlenie-4-noch"      -appearance dark -show-onboarding -onboarding-page 3
 shot "41-oznakomlenie-5-noch"      -appearance dark -show-onboarding -onboarding-page 4
+# Прежняя «ночная лаванда», только для сравнения с нейтральной.
+shot "42-glavnaya-lavanda"       -appearance dark -dark-lavender
+shot "43-polka-lavanda"          -appearance dark -dark-lavender -tab-shelf
+shot "44-profil-lavanda"         -appearance dark -dark-lavender -tab-profile
+shot "45-kartochka-lavanda"      -appearance dark -dark-lavender -screen card

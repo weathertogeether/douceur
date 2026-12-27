@@ -1499,6 +1499,8 @@ struct AddProductView: View {
         try? modelContext.save()
         if opensCategory { SpoonMoments.shared.celebrate(.oh) }
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
+        // Есть срок, а уведомления ещё не разрешали — Спун спросит, когда форма закроется.
+        if product.effectiveExpiry != nil { ReminderPermissionPrompt.shared.offerIfNeeded() }
         dismiss()
         let total = (try? modelContext.fetchCount(FetchDescriptor<Product>())) ?? 0
         CelebrationCenter.shared.shelfGrew(to: total)

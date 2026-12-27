@@ -122,6 +122,8 @@ final class ProStore {
                     state.setEntitlement(plan: plan, expiry: plan.isSubscription ? transaction.expirationDate : nil)
                 }
                 await refreshTrialEligibility()
+                // Напоминания — главное в Pro: сразу предлагаем их разрешить.
+                ReminderPermissionPrompt.shared.offerIfNeeded()
                 return .success
             case .userCancelled:
                 return .cancelled
@@ -146,9 +148,11 @@ final class ProStore {
             return .cancelled
         } catch {
             await refreshEntitlements()
+            if state.plan != nil { ReminderPermissionPrompt.shared.offerIfNeeded() }
             return state.plan != nil ? .restored : .failed
         }
         await refreshEntitlements()
+        if state.plan != nil { ReminderPermissionPrompt.shared.offerIfNeeded() }
         return state.plan != nil ? .restored : .nothingFound
     }
 

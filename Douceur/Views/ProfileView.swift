@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import StoreKit
 import PhotosUI
+import UserNotifications
 
 /// Ссылки поддержки. Пока не заданы — строки всё равно видны, а по нажатию рядом появляется «Скоро».
 enum ProfileLinks {
@@ -31,6 +32,10 @@ struct ProfileView: View {
     private var store: ProStore { .shared }
     private var access: ProAccessState { .shared }
     @State private var showNotifications = false
+    /// Состояние системного разрешения на уведомления: для подписи у строки «Напоминания».
+    @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
+    /// Подпись под строкой «Проверить напоминание» после нажатия.
+    @State private var reminderTestNote: String?
     @State private var showOnboarding = false
     /// Строка, рядом с которой сейчас показано «Скоро».
     @State private var soonRow: String?
@@ -88,7 +93,7 @@ struct ProfileView: View {
                 // 20.12: все настройки в одном месте — напоминания, оформление, валюта, «Пора обновить».
                 sectionTitle("Настройки")
                 VStack(spacing: 0) {
-                    rowButton("bell", .gold, "Напоминания", "Когда и о каких сроках напомним") { showNotifications = true }
+                    rowButton("bell", .gold, "Напоминания", remindersSubtitle) { showNotifications = true }
                     divider
                     Menu {
                         Picker("Оформление", selection: $appearance) {
@@ -129,6 +134,8 @@ struct ProfileView: View {
                     if showsTesterRow {
                         divider
                         testerRow
+                        divider
+                        reminderTestRow
                     }
                 }
                 .bloomCard(radius: 24, padding: 16)
@@ -216,7 +223,11 @@ struct ProfileView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { cropSource = AvatarCropSource(image: demo) }
             }
         }
-        .sheet(isPresented: $showNotifications) { NotificationsView() }
+        .sheet(isPresented: $showNotifications, onDismiss: refreshNotificationStatus) { NotificationsView() }
+        .task { notificationStatus = await ExpiryReminders.shared.authorizationStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            refreshNotificationStatus()
+        }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
         }
@@ -329,6 +340,39 @@ struct ProfileView: View {
         }
         .padding(.vertical, 4)
         .accessibilityIdentifier("settings-tester-pro")
+    }
+
+    private var remindersSubtitle: String {
+        ProAccess.isPro && notificationStatus == .denied
+            ? "Уведомления выключены в Настройках"
+            : "Когда и о каких сроках напомним"
+    }
+
+    private func refreshNotificationStatus() {
+        Task { notificationStatus = await ExpiryReminders.shared.authorizationStatus() }
+    }
+
+    /// «Проверить напоминание»: настоящее уведомление о сроке через минуту. Только в тестовых сборках.
+    private var reminderTestRow: some View {
+        Button { testReminder() } label: {
+            BloomRow(icon: "bell.badge", tint: .gold, title: "Проверить напоминание",
+                     subtitle: reminderTestNote ?? "Пришлём уведомление о сроке через минуту") { EmptyView() }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings-test-reminder")
+    }
+
+    private func testReminder() {
+        guard let target = ExpiryReminders.debugTarget(in: products) else {
+            reminderTestNote = "Сначала добавьте средство"
+            return
+        }
+        Task {
+            let scheduled = await ExpiryReminders.shared.scheduleDebug(for: target, after: 60)
+            reminderTestNote = scheduled ? "Придёт через минуту. Сверните приложение" : "Уведомления выключены в Настройках"
+            notificationStatus = await ExpiryReminders.shared.authorizationStatus()
+            if scheduled { Haptics.soft() }
+        }
     }
 
     private func restorePurchases() {

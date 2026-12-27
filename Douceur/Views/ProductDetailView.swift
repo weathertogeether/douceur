@@ -331,6 +331,10 @@ struct ProductDetailView: View {
         .onChange(of: reminderSignature) { _, _ in
             ExpiryReminders.shared.scheduleSoon(context: modelContext)
         }
+        // У средства появился или поменялся срок, а уведомления ещё не разрешали — Спун спросит.
+        .onChange(of: product.effectiveExpiry) { _, expiry in
+            if expiry != nil, product.isOnShelf, product.reminderEnabled { ReminderPermissionPrompt.shared.offerIfNeeded() }
+        }
         .task(id: saveSignature) {
             // Небольшая пауза: пока печатают, не пишем на диск на каждую букву.
             try? await Task.sleep(for: .milliseconds(400))

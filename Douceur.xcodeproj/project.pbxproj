@@ -37,6 +37,7 @@
 		3F948F195F9227F2469CA826 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C9121F98B00E09C51496DF3 /* ProfileView.swift */; };
 		40DDD102A4B1B22C5A8AABC3 /* section-makeup-face.png in Resources */ = {isa = PBXBuildFile; fileRef = B32AC00302E13E6727EE34A1 /* section-makeup-face.png */; };
 		4164F38B5B0E1577045FE075 /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3249E29B581AF5E198A3DF /* ProductDetailView.swift */; };
+		4228EF486F5E1D4BBBFFEAF1 /* ReminderPermissionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 275BFCA52B797DBD1E5CF072 /* ReminderPermissionSheet.swift */; };
 		42EF954E2EE234DA700565B4 /* ProductPhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8687A246DD2DEFBB2576F9F /* ProductPhotoPicker.swift */; };
 		434F78E282444F83633897D3 /* Taxonomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EC439751957EA2A100314AE /* Taxonomy.swift */; };
 		4458EAA8CAC83FA3B73541E5 /* CategoryIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8BB1F6A2C8532D1F92911BD /* CategoryIcons.swift */; };
@@ -121,6 +122,7 @@
 		DC0C28E1DA0C980CDC225E93 /* Manrope.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 427479114B701C0B8FA54CE6 /* Manrope.ttf */; };
 		DCA567FCE1CD74B5871BEC6E /* Lifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 795EC32FF9616B457C9C5C9C /* Lifecycle.swift */; };
 		DDA0152AE5274CFD6CD038A6 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D4FC6AAA67A0F8B88532A5 /* Art.swift */; };
+		DF01097FA4D99838DBBF94E8 /* ReminderPermissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEBFF52EC48D87B05EAB813E /* ReminderPermissionTests.swift */; };
 		DF693C8A739F0D52A6ED44D2 /* glyph-palette.png in Resources */ = {isa = PBXBuildFile; fileRef = 160905541594954FF94917B9 /* glyph-palette.png */; };
 		E34350E236145E7F0A625674 /* AppDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D697C7056F1BCA8FBD120A /* AppDates.swift */; };
 		E54C7E51D0A6270000131539 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9603FC6645F2A9C67458756C /* NotificationsView.swift */; };
@@ -181,6 +183,7 @@
 		25E7FF7104FF19A9B3DCDE1E /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		26F557E74BC1466A24A2F89A /* glyph-serum.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-serum.png"; sourceTree = "<group>"; };
 		272CB1F362F44731F534B452 /* OptionalDatePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionalDatePicker.swift; sourceTree = "<group>"; };
+		275BFCA52B797DBD1E5CF072 /* ReminderPermissionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderPermissionSheet.swift; sourceTree = "<group>"; };
 		2C9121F98B00E09C51496DF3 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		2D32FD2980C49DE2E97BCE5E /* glyph-brush.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-brush.png"; sourceTree = "<group>"; };
 		2E7456E9315BC73BEC496D24 /* cover-lipstick.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-lipstick.jpg"; sourceTree = "<group>"; };
@@ -270,6 +273,7 @@
 		CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoonWish.swift; sourceTree = "<group>"; };
 		CBE99C63ECF9A529578EC51F /* section-care-body.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-care-body.png"; sourceTree = "<group>"; };
 		CE652527A9C5AF06C733E668 /* Mascots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mascots.swift; sourceTree = "<group>"; };
+		CEBFF52EC48D87B05EAB813E /* ReminderPermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderPermissionTests.swift; sourceTree = "<group>"; };
 		CEDA0483237738169FDD2C1D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CF536F81F49C4C2181E7086D /* ShareCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCardView.swift; sourceTree = "<group>"; };
 		CF5B92E43B59BAE7E7ED7097 /* ProductListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductListView.swift; sourceTree = "<group>"; };
@@ -327,6 +331,7 @@
 			children = (
 				36D7CE3DC0DFC319B2B21631 /* ProAccessTests.swift */,
 				ABB4F87424028627F5B7D967 /* ProductTests.swift */,
+				CEBFF52EC48D87B05EAB813E /* ReminderPermissionTests.swift */,
 			);
 			path = DouceurTests;
 			sourceTree = "<group>";
@@ -377,6 +382,7 @@
 				3B2497419B99EB3833A68835 /* R24Collections.swift */,
 				EFCDD063D6C7FC31300A4C23 /* R24Shelf.swift */,
 				49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */,
+				275BFCA52B797DBD1E5CF072 /* ReminderPermissionSheet.swift */,
 				E4F3EAA090FBB1812A7DB521 /* SearchDesign.swift */,
 				866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */,
 				CF536F81F49C4C2181E7086D /* ShareCardView.swift */,
@@ -696,6 +702,7 @@
 			files = (
 				C6A39118542E391C4786C793 /* ProAccessTests.swift in Sources */,
 				E973BA453B9FE40C7C6C66E3 /* ProductTests.swift in Sources */,
+				DF01097FA4D99838DBBF94E8 /* ReminderPermissionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -778,6 +785,7 @@
 				F20C2C0F3E129B47C7E430E2 /* R24Collections.swift in Sources */,
 				0C218D745F40F263AD7958DD /* R24Shelf.swift in Sources */,
 				5FD85C605EB3DFC36254F623 /* RatingsView.swift in Sources */,
+				4228EF486F5E1D4BBBFFEAF1 /* ReminderPermissionSheet.swift in Sources */,
 				ED196E36707354CA59CFCCA7 /* SearchDesign.swift in Sources */,
 				F14CB8326385DCA05CFC7B5C /* ShadePickerView.swift in Sources */,
 				8A5E23DBB11959E399E720AD /* ShareCardView.swift in Sources */,

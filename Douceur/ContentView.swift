@@ -19,6 +19,8 @@ struct ContentView: View {
     @StateObject private var celebrations = CelebrationCenter.shared
     @ObservedObject private var router = NotificationRouter.shared
     @ObservedObject private var tabBar = TabBarVisibility.shared
+    /// Лист «Можно я буду напоминать?» перед системным запросом уведомлений.
+    @Bindable private var permissionPrompt = ReminderPermissionPrompt.shared
     @State private var selectedTab: BloomTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-tab-shelf") || CollectionScreenArg.opensShelfTab || R24Args.value("-screen") == "shelf-category" { return .shelf }
@@ -107,6 +109,9 @@ struct ContentView: View {
             NavigationStack { ProductDetailView(product: product) }
         }
         .onReceive(router.$productUID) { uid in openRouted(uid) }
+        .sheet(isPresented: $permissionPrompt.isPresented) { ReminderPermissionSheet() }
+        // Pro появился или пропал (покупка, конец подписки, тестовый режим) — напоминания ставим или снимаем сразу.
+        .onChange(of: ProAccess.isPro) { _, _ in ExpiryReminders.shared.scheduleSoon(context: modelContext) }
         .tint(Color.bloomInk)
     }
 }
@@ -126,6 +131,7 @@ extension ContentView {
         router.productUID = nil
         let presented = Self.topPresentedController() != nil
         if presented {
+            permissionPrompt.isPresented = false
             showsAdd = false
             showsOnboarding = false
             routed = nil
