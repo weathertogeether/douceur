@@ -342,7 +342,7 @@ struct ProPaywallA: View {
 
                     ShaderTile(shader: .lilac, radius: 28, padding: 16) {
                         HStack(spacing: 14) {
-                            MoodOrb(mood: .day, size: 58)
+                            MoodOrb(emotion: .wink, size: 58)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("Спун").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x4B3F7A))
                                 Text("С Pro я сам напомню тебе о сроках. Ничего не пропадёт.")

@@ -95,6 +95,9 @@ struct AttentionView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, BloomInsets.tabBar)
             }
+            .onAppear { homeVisible = true }
+            .onDisappear { homeVisible = false }
+            .task(id: moments.pending) { await startPendingMoment() }
             .onAppear {
                 // Только для проверки: `-home-bottom` прокручивает к блоку «Пора обновить».
                 if ProcessInfo.processInfo.arguments.contains("-home-bottom") {
@@ -155,7 +158,8 @@ struct AttentionView: View {
                 // Пожелание Спуна — только когда на полке что-то есть: иначе «любимая маска» звучит странно.
                 // Сборка 23 (r23, вариант «в» + хвостик «а»): облачко-реплика вырастает из Спуна,
                 // чтобы было видно, что это его слова. Ночью — такое же облачко, без кружочков «мыслей».
-                SpoonWishBubble(text: mood.wish(), tailX: spoonX)
+                // r38: когда Спун волнуется из-за срока, реплика об этом, а не обычное пожелание.
+                SpoonWishBubble(text: steadyEmotion?.wish(at: mood) ?? mood.wish(), tailX: spoonX)
                     .padding(.top, 2)
             }
         }
@@ -172,13 +176,59 @@ struct AttentionView: View {
         return UIFontMetrics.default.scaledFont(for: base, maximumPointSize: size * 1.3)
     }
 
+    /// r38: эмоция Спуна поверх времени суток. Просрочка важнее (тогда nil и работает `isSad`);
+    /// если просрочки нет, а ближайший срок (тот же, что в плитке «Ближайший срок») наступает
+    /// в течение 7 дней — Спун волнуется. `-spoon <имя>` — принудительно, для снимков.
+    /// Шаг 2: короткий всплеск (восторг, влюблён, удивлён) важнее просрочки и волнения, но не `-spoon`.
+    private var spoonEmotion: SpoonEmotion? {
+        if let forced = SpoonEmotion.forced { return forced }
+        if let moment = moments.current { return moment }
+        return steadyEmotion
+    }
+
+    /// То же без всплесков: от этого зависит реплика в облачке, чтобы текст не прыгал на 6 секунд.
+    private var steadyEmotion: SpoonEmotion? {
+        if let forced = SpoonEmotion.forced { return forced }
+        if expiredCount > 0 { return nil }
+        if let days = nearest?.daysUntilExpiry, days <= 7 { return .worry }
+        return nil
+    }
+
+    @ObservedObject private var moments = SpoonMoments.shared
+    /// Корень Главной на экране (не закрыт экраном, открытым из неё, и выбрана её вкладка).
+    @State private var homeVisible = false
+
+    /// Поверх приложения открыт лист или полноэкранный экран (например, лист добавления).
+    private static var isCovered: Bool {
+        let root = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first { $0.isKeyWindow }?.rootViewController
+        guard let presented = root?.presentedViewController else { return false }
+        return !presented.isBeingDismissed
+    }
+
+    /// Ждём, пока Главную действительно видно, и только тогда запускаем 6 секунд всплеска.
+    @MainActor
+    private func startPendingMoment() async {
+        while moments.pending != nil, !Task.isCancelled {
+            if homeVisible, !Self.isCovered {
+                moments.start()
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(400))
+        }
+    }
+
     private func greetingWithOrb(_ text: String, size: CGFloat, orb: CGFloat, showsOrb: Bool) -> some View {
         HStack(spacing: 6) {
             greetingLine(text, size: size)
                 .foregroundStyle(Color.bloomInk)
                 .accessibilityAddTraits(.isHeader)
             if showsOrb {
-                MoodOrb(mood: mood, size: orb, isSad: expiredCount > 0)
+                MoodOrb(mood: mood, size: orb, isSad: expiredCount > 0, emotion: spoonEmotion,
+                        still: (SpoonEmotion.forced != nil || SpoonProp.forced != nil) && !SpoonEmotion.forcedIsLive,
+                        prop: SpoonProp.forced)
                     .reportsSpoonCenter(in: "homeHeader")
             }
         }
@@ -215,8 +265,10 @@ private struct NearestExpiryTile: View {
 
     var body: some View {
         Group {
-            if scheme == .light {
+            if scheme == .light || DarkTheme.graphite {
                 // 27.12: белая карточка с текстурой геля поверх (центр картинки, 70%), текст тёмный.
+                // 28.12, примерка нейтральной тёмной темы: та же текстура, затемнённая, текст светлый.
+                let night = scheme == .dark
                 let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
                 tileContent
                     .foregroundStyle(Color.bloomInk)
@@ -228,7 +280,8 @@ private struct NearestExpiryTile: View {
                                 .scaledToFill()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .scaleEffect(1.7)
-                                .opacity(0.7)
+                                .opacity(night ? 0.55 : 0.7)
+                            if night { Color.black.opacity(0.5) }
                         }
                         .accessibilityHidden(true)
                     }

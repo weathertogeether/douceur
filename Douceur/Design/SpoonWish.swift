@@ -102,3 +102,64 @@ struct SpoonWishBubble: View {
             .accessibilityIdentifier("spoon-wish")
     }
 }
+
+// MARK: - Фразы волнения (r38)
+
+extension SpoonEmotion {
+    /// Реплика в облачке, если она зависит от эмоции, а не от времени суток. Сейчас только у «волнуется»:
+    /// ночью одна из двух фраз (чередуются по дням), в остальное время одна. На «ты», без рода, без длинных тире.
+    func wish(at mood: OrbMood, on date: Date = .now) -> String? {
+        guard self == .worry else { return nil }
+        guard mood == .night else { return "Загляни в сроки, там кое-что скоро закончится" }
+        let night = ["Не спится. У одного средства срок совсем близко",
+                     "Я посторожу полку, но загляни в сроки, ладно?"]
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+        return night[day % night.count]
+    }
+}
+
+// MARK: - Всплески эмоций (r38)
+
+/// Короткий «всплеск»: Спун на Главной несколько секунд показывает эмоцию и возвращается к обычной.
+/// Событие может случиться не на Главной (карточка, лист добавления): тогда всплеск ждёт в `pending`,
+/// а отсчёт начинается, когда Главная оказалась на экране и вызвала `start()`.
+@MainActor
+final class SpoonMoments: ObservableObject {
+    static let shared = SpoonMoments()
+
+    /// Сколько секунд длится всплеск.
+    static let duration: Double = 6
+
+    /// Ждёт показа на Главной.
+    @Published private(set) var pending: SpoonEmotion?
+    /// Показывается прямо сейчас.
+    @Published private(set) var current: SpoonEmotion?
+    private var endTask: Task<Void, Never>?
+
+    /// Событие случилось. Новый всплеск заменяет прежний.
+    func celebrate(_ emotion: SpoonEmotion) {
+        pending = emotion
+    }
+
+    /// Событие отменили («Отменить» в плашке): всплеск этой эмоции снимается.
+    func cancel(_ emotion: SpoonEmotion) {
+        if pending == emotion { pending = nil }
+        if current == emotion {
+            endTask?.cancel()
+            current = nil
+        }
+    }
+
+    /// Главная на экране: показываем ожидающий всплеск и запускаем отсчёт.
+    func start() {
+        guard let emotion = pending else { return }
+        pending = nil
+        current = emotion
+        endTask?.cancel()
+        endTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.duration))
+            guard !Task.isCancelled else { return }
+            self?.current = nil
+        }
+    }
+}

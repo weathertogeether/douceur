@@ -15,11 +15,26 @@ enum DarkTheme {
     static var limeTextHex: UInt32 { graphite ? 0x0F3324 : 0x2C3805 }
 
     /// Палитра «ночная лаванда» (B). Первый аргумент — прежний «графит», оставлен для истории значений.
-    static func pick(_ graphiteHex: UInt32, _ lavender: UInt32) -> UInt32 { graphite ? graphiteHex : lavender }
+    static func pick(_ graphiteHex: UInt32, _ lavender: UInt32) -> UInt32 {
+        if soft { return mix(graphiteHex, lavender, 0.3) }
+        return graphite ? graphiteHex : lavender
+    }
+
+    /// Примерка 2 (28.12): нейтральная тема с лёгкой каплей лаванды, аргумент `-dark-soft`.
+    static let soft = ProcessInfo.processInfo.arguments.contains("-dark-soft")
+
+    /// Смесь двух цветов по каналам: `t` = 0 даёт первый цвет, 1 — второй.
+    private static func mix(_ a: UInt32, _ b: UInt32, _ t: Double) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let x = Double((a >> shift) & 0xFF), y = Double((b >> shift) & 0xFF)
+            return UInt32((x + (y - x) * t).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
 
     /// Примерка нейтральной тёмной темы (28.12): пока только для снимков, аргументом `-dark-graphite`.
     /// В ней фон и карточки серые без лаванды, а лайм заменён мятой.
-    static let graphite = ProcessInfo.processInfo.arguments.contains("-dark-graphite")
+    static let graphite = ProcessInfo.processInfo.arguments.contains("-dark-graphite") || soft
 }
 
 extension UIColor {

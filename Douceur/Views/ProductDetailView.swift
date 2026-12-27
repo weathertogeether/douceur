@@ -149,7 +149,16 @@ struct ProductDetailView: View {
                 .padding(.top, 24)
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity, minHeight: max(geo.size.height - photoH, 0), alignment: .top)
-                .background(Color.bloomCanvas, in: UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous))
+                // r37, вариант В: у края листа тонкая линия и мягкая тень, чтобы белое фото не сливалось с листом.
+                .background {
+                    let edge = UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous)
+                    edge.fill(Color.bloomCanvas)
+                        .shadow(color: Color.bloomShadow.opacity(0.10), radius: 14, y: -6)
+                        .overlay(alignment: .top) {
+                            edge.stroke(Color.bloomCardLine, lineWidth: 1)
+                                .mask(alignment: .top) { Rectangle().frame(height: 40) }
+                        }
+                }
                 }
                 // Фото — под содержимым: начинается от верха экрана и на 34 pt заходит под скруглённый лист.
                 .background(alignment: .top) {
@@ -1341,6 +1350,8 @@ struct ProductDetailView: View {
             .accessibilityHint("Перейти к оценке и показателям")
             RatingStars(value: product.rating, size: 15, spacing: 0, title: "Общая оценка") { value in
                 withAnimation(.snappy) { product.rating = value }
+                // r38: общая оценка 5 — Спун на Главной влюблён.
+                if value == 5 { SpoonMoments.shared.celebrate(.love) } else { SpoonMoments.shared.cancel(.love) }
             }
             .frame(height: 26)
         }

@@ -71,6 +71,8 @@ struct ProductMetricsView: View {
             VStack(alignment: .trailing, spacing: 4) {
                 RatingStars(value: product.rating, size: 26, spacing: 6, title: "Общая оценка") { value in
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { product.rating = value }
+                    // r38: общая оценка 5 — Спун на Главной влюблён.
+                    if value == 5 { SpoonMoments.shared.celebrate(.love) } else { SpoonMoments.shared.cancel(.love) }
                 }
                 // 20.12: полный сброс — только этой кнопкой, с плашкой «Отменить».
                 if product.rating > 0 {

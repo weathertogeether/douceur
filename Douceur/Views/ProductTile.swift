@@ -76,6 +76,7 @@ struct ProductTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             photo
+            ribbon
             ZStack(alignment: .topLeading) {
                 // Невидимый образец в две строки названия: плитки в ряду выходят одной высоты.
                 texts(name: " ", brand: " ", sizer: true).hidden().accessibilityHidden(true)
@@ -94,6 +95,22 @@ struct ProductTile: View {
         .contentShape(shape)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selecting && isSelected ? .isSelected : [])
+    }
+
+    /// r37, вариант 3: тонкая лента из обложки отделяет фото от названия и показывает раздел.
+    /// У ухода «Аква-гель», у косметички тёплый «Блеск для губ».
+    @ViewBuilder private var ribbon: some View {
+        if let strip = TileRibbon.strip(makeup: product.zoneGroup == .makeup) {
+            Image(uiImage: strip)
+                .resizable()
+                .scaledToFill()
+                .frame(height: 3)
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .accessibilityHidden(true)
+        } else {
+            Rectangle().fill(Color.bloomCardLine).frame(height: 1)
+        }
     }
 
     private var photo: some View {
@@ -169,5 +186,24 @@ struct ProductTile: View {
         guard product.state.isActive, let days = product.daysUntilExpiry else { return .bloomMuted }
         if days < 0 { return .bloomExpText }
         return days <= 7 ? .bloomInk : .bloomMuted
+    }
+}
+
+/// Узкие полоски из обложек для ленты на плитке. Режутся один раз: обложка большая, а плиток на полке много.
+enum TileRibbon {
+    private static let care = make("cover-aqua-gel.jpg")
+    private static let makeup = make("cover-lip-gloss.jpg")
+
+    static func strip(makeup isMakeup: Bool) -> UIImage? { isMakeup ? makeup : care }
+
+    private static func make(_ name: String) -> UIImage? {
+        guard let source = UIImage(named: name)?.cgImage else { return nil }
+        // Горизонтальная полоса из середины обложки, уменьшенная до ширины плитки.
+        let band = CGRect(x: 0, y: source.height / 2 - source.height / 24, width: source.width, height: source.height / 12)
+        guard let cut = source.cropping(to: band) else { return nil }
+        let size = CGSize(width: 360, height: 360 * CGFloat(cut.height) / CGFloat(cut.width))
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            UIImage(cgImage: cut).draw(in: CGRect(origin: .zero, size: size))
+        }
     }
 }

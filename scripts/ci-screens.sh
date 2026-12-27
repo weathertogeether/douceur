@@ -42,3 +42,13 @@ shot "25-kartochka-grafit"       -appearance dark -dark-graphite -screen card
 shot "26-kartochka-noch"         -appearance dark -screen card
 # Полка: экран категории
 shot "19-polka-kategoriya"       -screen shelf-category
+# Спун: все десять настроений
+shot "27-spun-galereya"          -screen spoon-gallery
+# Примерка 2: нейтральная тёмная тема с каплей лаванды.
+shot "28-glavnaya-soft"          -appearance dark -dark-soft
+shot "29-polka-soft"             -appearance dark -dark-soft -tab-shelf
+shot "30-profil-soft"            -appearance dark -dark-soft -tab-profile
+shot "31-kartochka-soft"         -appearance dark -dark-soft -screen card
+shot "32-glavnaya-volnuetsya"    -spoon worry
+# Спун с предметами: подушка, маски, полотенце, часы
+shot "33-spun-dekoracii"         -screen spoon-props

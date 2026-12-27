@@ -5,7 +5,9 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Product.createdAt) private var debugProducts: [Product]
     /// Только для проверки в симуляторе: -screen card|card-makeup|section|section-makeup|section-empty|expiry|add|add-makeup|
-    /// brand-picker|notifications|pro|mood-gallery|profile; -open-shade; -open-reminder; -mood morning|day|evening|night.
+    /// brand-picker|notifications|pro|mood-gallery|spoon-gallery|spoon-props|profile; -open-shade; -open-reminder; -mood morning|day|evening|night.
+    /// Эмоция Спуна на главной: -spoon joy|wow|cozy|sleep|yawn|sad|worry|oh|wink|love (с -spoon-live двигается).
+    /// Предмет у Спуна на главной: -spoon-prop none|pillow|eyemask|mask|towel|hourglass; галерея предметов: -screen spoon-props.
     /// Подборки: -screen collections|collection-light|collection-dark|cover-light|cover-dark (открываются во вкладке «Полка»).
     /// Экран категории «Сыворотка» на полке: -screen shelf-category.
     /// Тёмная тема для снимков: `-appearance dark` (то же значение, что хранит настройка «Оформление»).
@@ -198,6 +200,12 @@ extension ContentView {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.bloomCanvas)
+        case "spoon-gallery":
+            // r38: все десять настроений Спуна, только для снимков.
+            SpoonGallery()
+        case "spoon-props":
+            // r38, шаг 2: Спун с предметами (подушка, маски, полотенце, часы), только для снимков.
+            SpoonPropsGallery()
         case "add-makeup-face":
             // Первый шаг «+» в макияже лица — видна своя категория со значком.
             NavigationStack { AddProductView(prefilledSection: TaxonomyCatalog.section(id: "makeup-face")) }

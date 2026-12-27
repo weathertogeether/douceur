@@ -1490,8 +1490,14 @@ struct AddProductView: View {
             var brandsByKey = Dictionary(uniqueKeysWithValues: brands.map { ($0.key, $0) })
             AppBootstrap.ensureBrand(cleanedBrand, isCustom: true, context: modelContext, brands: &brandsByKey)
         }
+        // r38: первое активное средство в категории, где активных ещё не было, — Спун на Главной удивлён.
+        // На пустой полке (самое первое средство) не показываем.
+        let activeBefore = products.filter { $0.state.isActive }
+        let opensCategory = product.state.isActive && !activeBefore.isEmpty
+            && !activeBefore.contains { $0.limitKey == product.limitKey }
         modelContext.insert(product)
         try? modelContext.save()
+        if opensCategory { SpoonMoments.shared.celebrate(.oh) }
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
         dismiss()
         let total = (try? modelContext.fetchCount(FetchDescriptor<Product>())) ?? 0

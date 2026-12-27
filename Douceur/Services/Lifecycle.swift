@@ -506,8 +506,13 @@ extension Product {
         let snap = lifecycleSnapshot
         markFinished()
         Haptics.success()
+        // r38: средство использовано до дна — Спун на Главной в восторге; «Отменить» снимает и восторг.
+        SpoonMoments.shared.celebrate(.wow)
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в «Пора обновить»",
-                                undo: { [weak self] in self?.restore(snap) },
+                                undo: { [weak self] in
+                                    self?.restore(snap)
+                                    SpoonMoments.shared.cancel(.wow)
+                                },
                                 onExpire: onKept)
     }
 
