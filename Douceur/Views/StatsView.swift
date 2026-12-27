@@ -6,6 +6,7 @@ import SwiftData
 /// Pro: «Год» и «Чаще всего»; в бесплатной версии на их месте — мягкая заглушка с переходом на экран Pro.
 struct StatsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @Query private var products: [Product]
     @State private var period: StatsSummary.Period = {
         ProcessInfo.processInfo.arguments.contains("-stats-year") ? .year : .month
@@ -174,9 +175,9 @@ struct StatsView: View {
                         splitBar(spend).padding(.top, 20)
                         HStack {
                             // Пустую часть не показываем: «Уход · 0 ₽» только путает.
-                            if spend.care > 0 { legend(Color(hex: 0xFF6FA0), "Уход · \(money(spend.care, spend.mainCurrency))") }
+                            if spend.care > 0 { legend(scheme == .dark ? Color(hex: 0xFF6FA0) : .bloomAquaDeep, "Уход · \(money(spend.care, spend.mainCurrency))") }
                             Spacer(minLength: 8)
-                            if spend.makeup > 0 { legend(Color(hex: 0x6EE0BE), "Косметичка · \(money(spend.makeup, spend.mainCurrency))") }
+                            if spend.makeup > 0 { legend(makeupColors[0], "Косметичка · \(money(spend.makeup, spend.mainCurrency))") }
                         }
                         .padding(.top, 10)
                     }
@@ -193,13 +194,22 @@ struct StatsView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Цвета графиков. Днём палитра 27.12 (аква — уход, лаванда — косметичка), ночью прежние.
+    /// Тема берётся у экрана: внутри пастельной плитки тёмной темы окружение принудительно светлое.
+    private var careColors: [Color] {
+        scheme == .dark ? [Color(hex: 0xFF8FB0), Color(hex: 0xFF6A4D)] : [.bloomAqua, .bloomAquaDeep]
+    }
+    private var makeupColors: [Color] {
+        scheme == .dark ? [Color(hex: 0x6EE0BE), Color(hex: 0xB8F06A)] : [Color(hex: 0xA996F2), .bloomLavender]
+    }
+
     private func splitBar(_ spend: StatsSummary.Spend) -> some View {
         GeometryReader { geo in
             let total = max(spend.care + spend.makeup + spend.other, 1)
             HStack(spacing: 2) {
-                Capsule().fill(LinearGradient(colors: [Color(hex: 0xFF8FB0), Color(hex: 0xFF6A4D)], startPoint: .leading, endPoint: .trailing))
+                Capsule().fill(LinearGradient(colors: careColors, startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(geo.size.width * spend.care / total - 1, spend.care > 0 ? 6 : 0))
-                Capsule().fill(LinearGradient(colors: [Color(hex: 0x6EE0BE), Color(hex: 0xB8F06A)], startPoint: .leading, endPoint: .trailing))
+                Capsule().fill(LinearGradient(colors: makeupColors, startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(geo.size.width * spend.makeup / total - 1, spend.makeup > 0 ? 6 : 0))
                 if spend.other > 0 { Capsule().fill(Color.white.opacity(0.7)) }
             }
@@ -324,7 +334,7 @@ struct StatsView: View {
         let size: CGFloat = 26
         switch used {
         case .some(true):
-            Circle().fill(Color.bloomLime).frame(width: size, height: size)
+            Circle().fill(Color.bloomAccent).frame(width: size, height: size)
                 .overlay(Circle().stroke(Color.bloomInk, lineWidth: isToday ? 2 : 0))
         case .some(false):
             Circle().strokeBorder(Color.bloomInk.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
@@ -352,8 +362,7 @@ struct StatsView: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.bloomLine)
-                            Capsule().fill(LinearGradient(colors: i < 2 ? [Color(hex: 0xFF8FB0), Color(hex: 0xFF6A4D)]
-                                                          : [Color(hex: 0x6EE0BE), Color(hex: 0xB8F06A)],
+                            Capsule().fill(LinearGradient(colors: i < 2 ? careColors : makeupColors,
                                                           startPoint: .leading, endPoint: .trailing))
                                 .frame(width: geo.size.width * CGFloat(brand.count) / CGFloat(maxCount))
                         }
@@ -472,7 +481,7 @@ struct StatsProductList: View {
     }
 }
 
-/// Кольцо прогресса «дни с уходом»: лаймовая дуга на светлой дорожке.
+/// Кольцо прогресса «дни с уходом»: мятная дуга (ночью лаймовая) на светлой дорожке.
 struct CareRing: View {
     let value: Int
     let total: Int
@@ -483,7 +492,7 @@ struct CareRing: View {
             Circle().stroke(Color.bloomLine, lineWidth: 9)
             Circle()
                 .trim(from: 0, to: CGFloat(min(value, total)) / CGFloat(max(total, 1)))
-                .stroke(Color.bloomLime, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                .stroke(Color.bloomAccent, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(value)").font(.app(size: 20, weight: .semibold)).foregroundStyle(Color.bloomInk)
         }
@@ -494,7 +503,7 @@ struct CareRing: View {
 }
 
 
-/// Вход в статистику с главной: белая плашка с цветной иконкой и итогом месяца.
+/// Вход в статистику с главной: белая плашка с нейтральной иконкой и итогом месяца.
 struct StatsEntryRow: View {
     @Query private var products: [Product]
 
@@ -504,9 +513,9 @@ struct StatsEntryRow: View {
             HStack(spacing: 12) {
                 Image(systemName: "chart.bar.fill")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(BloomTint.lavender.ink)
+                    .foregroundStyle(BloomTint.neutral.ink)
                     .frame(width: 36, height: 36)
-                    .background(BloomTint.lavender.soft, in: Circle())
+                    .background(BloomTint.neutral.soft, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Статистика").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)

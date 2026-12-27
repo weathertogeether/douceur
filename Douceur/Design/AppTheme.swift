@@ -8,16 +8,16 @@ extension Color {
     static let appInk = Color(red: 0.105, green: 0.098, blue: 0.122)
     static let appSecondary = Color(red: 0.27, green: 0.25, blue: 0.33)
     static let appFaint = Color(red: 0.91, green: 0.90, blue: 0.925)
-    static let appAmber = Color(red: 0.74, green: 0.44, blue: 0.20)
     static let appDotEmpty = Color(red: 0.64, green: 0.61, blue: 0.72)
-    static let appWarmPink = Color(red: 242.0 / 255.0, green: 186.0 / 255.0, blue: 175.0 / 255.0)
+    /// Мягкое свечение фона старых экранов: аква (раньше тёплый розовый).
+    static let appGlow = Color(hex: 0x85D0D1)
     /// Раньше розово-лиловый; по решению основательницы — без фиолетового и ярко-розового.
     static let appOrchid = Color(red: 0.086, green: 0.082, blue: 0.11)
     /// Акцент приложения — чёрный (фиолетовый убран).
     static let appViolet = Color(red: 0.086, green: 0.082, blue: 0.11)
-    static let appBlush = Color(red: 1.0, green: 0.92, blue: 0.94)
+    /// Светлая подложка: аква (раньше розовая).
+    static let appBlush = Color(hex: 0xDDF1F1)
     static let appLavender = Color(red: 0.949, green: 0.949, blue: 0.957)
-    static let appNewGreen = Color(red: 0.20, green: 0.64, blue: 0.38)
 }
 
 /// Шрифты приложения: заголовки и крупные числа — Playfair Display, остальной текст — Manrope (оба SIL OFL, с кириллицей).
@@ -83,7 +83,7 @@ struct AppBackground: View {
         ZStack {
             Color.appCanvas
             RadialGradient(
-                colors: [Color.appWarmPink.opacity(0.12), .clear],
+                colors: [Color.appGlow.opacity(0.12), .clear],
                 center: .topTrailing,
                 startRadius: 8,
                 endRadius: 300

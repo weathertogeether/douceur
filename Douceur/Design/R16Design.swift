@@ -5,7 +5,7 @@ import SwiftData
 
 // MARK: Статус под фото
 
-/// Статус: белая дорожка, выбранный — пастельная пилюля своего цвета (не чёрная).
+/// Статус: белая дорожка, выбранный — на аква-подложке с тёмно-аквовым текстом (27.12).
 struct PhaseTrack: View {
     @Binding var selection: ShelfPhase
     var compact = false
@@ -26,10 +26,10 @@ struct PhaseTrack: View {
                             .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .padding(.horizontal, 2)
-                    .foregroundStyle(on ? phase.palette.ink : Color.bloomMuted)
+                    .foregroundStyle(on ? MarkPalette.aqua.ink : Color.bloomMuted)
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background {
-                        if on { Capsule().fill(phase.palette.soft).matchedGeometryEffect(id: "pill", in: pill) }
+                        if on { Capsule().fill(MarkPalette.aqua.soft).matchedGeometryEffect(id: "pill", in: pill) }
                     }
                     .contentShape(Capsule())
                 }

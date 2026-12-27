@@ -71,7 +71,7 @@ struct ProductListView: View {
                     if let category {
                         NavigationLink(destination: RatingsView(category: category)) {
                             ShelfCard {
-                                BloomRow(icon: "chart.bar", tint: .lime, title: "Лучшие средства") { EmptyView() }
+                                BloomRow(icon: "chart.bar", tint: .mint, title: "Лучшие средства") { EmptyView() }
                             }
                         }
                         .buttonStyle(.plain)
@@ -129,74 +129,13 @@ struct ShelfProductGrid: View {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(products) { product in
                     NavigationLink(destination: ProductDetailView(product: product)) {
-                        ShelfProductCard(product: product)
+                        // 27.12: общая плитка с фото до края, как на полке и в «Любимом».
+                        ProductTile(product: product)
                     }
                     .buttonStyle(.plain)
+                    .productContextMenu(product)
                 }
             }
         }
-    }
-}
-
-/// Карточка средства: фото на цветной подложке, название, бренд, срок внизу.
-struct ShelfProductCard: View {
-    @Environment(\.modelContext) private var modelContext
-    let product: Product
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            GeometryReader { geo in
-                ProductThumb(product: product, tint: product.tint, size: geo.size, radius: 16)
-            }
-            .frame(height: 122)
-            // r14: статус и значки видны прямо на плитке (A — на фото, B — строкой под брендом).
-            .overlay { GridMarksOverlayA(product: product) }
-            // Ревью r10: «65%» — тонкой полосой под фото, а не поверх флакона.
-            // Место под полосу есть у всех плиток — чтобы карточки в ряду были одной высоты.
-            let showsRemaining = product.isOnShelf && product.isOpened && product.remainingPercent < 100
-            RemainingLine(percent: product.remainingPercent)
-                .padding(.horizontal, 6)
-                .padding(.top, 8)
-                .opacity(showsRemaining ? 1 : 0)
-                .accessibilityHidden(!showsRemaining)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(product.displayName)
-                    .font(.app(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.bloomInk)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !product.brand.isEmpty {
-                    HStack(spacing: 6) {
-                        if product.supportsShade, !product.shadeHex.isEmpty {
-                            ShadeSwatch(hex: product.shadeHex, size: 12)
-                        }
-                        Text(product.brand)
-                            .font(.app(size: 15))
-                            .foregroundStyle(Color.bloomMuted)
-                            .lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 8)
-                if product.state.isActive {
-                    // Чип только если есть срок: «Без срока» / «Не вскрыто» не показываем.
-                    if product.daysUntilExpiry != nil {
-                        ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
-                    }
-                } else {
-                    ExpiryChip(tone: .neutral, text: product.state.title)
-                }
-            }
-            .padding(.horizontal, 6)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
-            .frame(height: 118, alignment: .top)
-        }
-        .padding(8)
-        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .bloomCardShadow()
-        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .productContextMenu(product)
     }
 }

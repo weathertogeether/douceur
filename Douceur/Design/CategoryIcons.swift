@@ -16,7 +16,7 @@ struct CategoryIcon: Identifiable, Hashable {
 }
 
 enum CategoryIcons {
-    static let palettes: [MarkPalette] = [.lavender, .pink, .peach, .mint, .sky, .violet, .gold, .blue]
+    static let palettes: [MarkPalette] = [.lavender, .aqua, .gold, .mint, .aqua, .lavender, .gold, .mint]
 
     /// 16 простых значков: уход, макияж, сезоны, поводы. Цвет у каждого свой и постоянный.
     static let all: [CategoryIcon] = [

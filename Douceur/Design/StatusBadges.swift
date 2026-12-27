@@ -17,16 +17,14 @@ struct MarkPalette {
     var soft: Color
     var ink: Color
 
-    static let mint = MarkPalette(soft: Color(light: 0xE3F6EA, dark: 0x234032), ink: Color(light: 0x2F8A55, dark: 0x8FD9AC))
-    static let peach = MarkPalette(soft: Color(light: 0xFFE9E2, dark: 0x4A302D), ink: Color(light: 0xD0573F, dark: 0xF6A493))
+    // Палитра 27.12: аква, мята, лаванда, золото. Серый — «Закончилось», красный — «Любимое», синий — «Обзор».
+    static let aqua = MarkPalette(soft: .bloomAquaSoft, ink: .bloomAquaInk)
+    static let mint = MarkPalette(soft: .bloomMintSoft, ink: .bloomMintInk)
+    static let lavender = MarkPalette(soft: .bloomLavenderSoft, ink: .bloomLavenderInk)
+    static let gold = MarkPalette(soft: .bloomGoldSoft, ink: .bloomGoldInk)
     static let grey = MarkPalette(soft: Color(light: 0xEEEDF2, dark: 0x302C3C), ink: Color(light: 0x6E6A78, dark: 0xB4AFC2))
     static let rose = MarkPalette(soft: Color(light: 0xFFE4E8, dark: 0x4A2A3A), ink: Color.heartOn)
-    static let violet = MarkPalette(soft: Color(light: 0xEDE4FF, dark: 0x3D2C60), ink: Color(light: 0x7F52D9, dark: 0xC6A4FF))
     static let blue = MarkPalette(soft: Color(light: 0xE3EBFF, dark: 0x27355C), ink: Color(light: 0x4A6FD8, dark: 0x9DB6FF))
-    static let sky = MarkPalette(soft: Color(light: 0xDFF2FF, dark: 0x1F3A4E), ink: Color(light: 0x2C8BC9, dark: 0x8CCBF2))
-    static let gold = MarkPalette(soft: Color(light: 0xFFF1D6, dark: 0x4A3C1C), ink: Color(light: 0xC98A1B, dark: 0xF1C46A))
-    static let lavender = MarkPalette(soft: Color(light: 0xEFEAFF, dark: 0x3A2F5C), ink: Color(light: 0x6A4FD6, dark: 0xB9A6FF))
-    static let pink = MarkPalette(soft: Color(light: 0xFFE4EE, dark: 0x4A2A40), ink: Color(light: 0xD04A86, dark: 0xF59AC0))
 }
 
 // MARK: Статус: Новое · Открыто · Закончилось
@@ -60,7 +58,7 @@ enum ShelfPhase: CaseIterable, Hashable {
     var palette: MarkPalette {
         switch self {
         case .new: .mint
-        case .open: .peach
+        case .open: .aqua
         case .finished: .grey
         }
     }
@@ -106,7 +104,7 @@ enum ProductMark: CaseIterable, Identifiable {
         switch self {
         case .favorite: .rose
         case .permanent: .gold
-        case .gift: .violet
+        case .gift: .lavender
         case .review: .blue
         }
     }

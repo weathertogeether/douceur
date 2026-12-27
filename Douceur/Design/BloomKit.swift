@@ -248,22 +248,29 @@ enum BloomInsets {
     static let tabBar: CGFloat = 120
 }
 
-/// Ревью r10: белая плитка рядом с цветной — с очень лёгкой пастельной аурой, а не плоский белый.
+/// Белая плитка карточки средства («Сегодня», оценка). Днём просто белая с тонкой линией (27.12),
+/// ночью прежняя очень лёгкая пастельная аура.
 struct PastelAuraFill: View {
     var cornerRadius: CGFloat = 24
-    /// Сдвиг цветов, чтобы соседние плитки не были одинаковыми.
+    /// Сдвиг цветов, чтобы соседние плитки не были одинаковыми (тёмная тема).
     var variant = 0
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        let a = variant % 2 == 0 ? Color(hex: 0xFFD9CC) : Color(hex: 0xE6DDFF)
-        let b = variant % 2 == 0 ? Color(hex: 0xEADFFF) : Color(hex: 0xFFDDE9)
-        ZStack {
-            Color.bloomCard
-            RadialGradient(colors: [a.opacity(0.55), a.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 160)
-            RadialGradient(colors: [b.opacity(0.5), b.opacity(0)], center: .bottomTrailing, startRadius: 0, endRadius: 170)
+        if scheme == .light {
+            shape.fill(Color.bloomCard)
+                .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1))
+        } else {
+            let a = variant % 2 == 0 ? Color(hex: 0xFFD9CC) : Color(hex: 0xE6DDFF)
+            let b = variant % 2 == 0 ? Color(hex: 0xEADFFF) : Color(hex: 0xFFDDE9)
+            ZStack {
+                Color.bloomCard
+                RadialGradient(colors: [a.opacity(0.55), a.opacity(0)], center: .topLeading, startRadius: 0, endRadius: 160)
+                RadialGradient(colors: [b.opacity(0.5), b.opacity(0)], center: .bottomTrailing, startRadius: 0, endRadius: 170)
+            }
+            .clipShape(shape)
         }
-        .clipShape(shape)
     }
 }
 

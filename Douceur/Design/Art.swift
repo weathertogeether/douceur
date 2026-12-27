@@ -41,9 +41,9 @@ struct SoftBlobs: View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             ZStack {
-                Circle().fill(Color(red: 0.98, green: 0.78, blue: 0.80)).frame(width: w * 0.7).offset(x: -w * 0.28, y: -h * 0.18)
-                Circle().fill(Color(red: 0.80, green: 0.74, blue: 0.96)).frame(width: w * 0.8).offset(x: w * 0.30, y: h * 0.10)
-                Circle().fill(Color(red: 1.0, green: 0.86, blue: 0.78)).frame(width: w * 0.5).offset(x: w * 0.05, y: h * 0.40)
+                Circle().fill(Color(hex: 0x85D0D1)).frame(width: w * 0.7).offset(x: -w * 0.28, y: -h * 0.18)
+                Circle().fill(Color(hex: 0xC9B6FF)).frame(width: w * 0.8).offset(x: w * 0.30, y: h * 0.10)
+                Circle().fill(Color(hex: 0x93E2BF)).frame(width: w * 0.5).offset(x: w * 0.05, y: h * 0.40)
             }
             .frame(width: w, height: h)
             .blur(radius: 34)

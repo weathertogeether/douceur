@@ -8,7 +8,7 @@ struct ShareCardView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.99, green: 0.95, blue: 0.96), Color(red: 0.94, green: 0.92, blue: 0.99)],
+            LinearGradient(colors: [Color(hex: 0xEEF8F8), Color(hex: 0xEFEBFC)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             GrainOverlay(opacity: 0.06)
             if UIImage(named: "share-frame") != nil {

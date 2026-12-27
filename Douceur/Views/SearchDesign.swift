@@ -250,7 +250,7 @@ struct SearchScreen: View {
             label("Раздел")
             FlowChips(spacing: 8) {
                 ForEach(SearchArea.allCases, id: \.self) { a in
-                    filterChip(a.rawValue, icon: nil, palette: a == .care ? .peach : a == .makeup ? .mint : .lavender,
+                    filterChip(a.rawValue, icon: nil, palette: a == .care ? .aqua : a == .makeup ? .lavender : .mint,
                                isOn: area == a) { area = area == a ? nil : a }
                 }
             }
@@ -333,7 +333,7 @@ struct SearchScreen: View {
                 }
                 ForEach(SearchArea.allCases, id: \.self) { a in
                     if area == a || area == nil {
-                        filterChip(a.rawValue, icon: nil, palette: a == .care ? .peach : a == .makeup ? .mint : .lavender,
+                        filterChip(a.rawValue, icon: nil, palette: a == .care ? .aqua : a == .makeup ? .lavender : .mint,
                                    isOn: area == a) { area = area == a ? nil : a }
                     }
                 }

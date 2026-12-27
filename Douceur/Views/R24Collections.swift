@@ -343,9 +343,9 @@ struct R24CollectionView: View {
                     Spacer(minLength: 8)
                     if let chip {
                         Text(chip).font(.app(size: 13.5, weight: .semibold))
-                            .foregroundStyle(Color.bloomLimeText)
+                            .foregroundStyle(Color.bloomAccentText)
                             .padding(.horizontal, 11).frame(height: 28)
-                            .background(Color.bloomLime, in: Capsule())
+                            .background(Color.bloomAccent, in: Capsule())
                     }
                 }
                 .frame(minHeight: 28)
@@ -362,9 +362,10 @@ struct R24CollectionView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
-                .foregroundStyle(Color.bloomLimeText)
+                .foregroundStyle(Color.bloomAccentText)
                 .padding(14)
-                .background(Color.bloomLime, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                // Предупреждение: днём светлое золото, ночью прежний лайм.
+                .background(Color(light: 0xF5EBC8, dark: DarkTheme.limeHex), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .padding(.top, 14)
             }
 

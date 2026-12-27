@@ -5,17 +5,36 @@ import SwiftUI
 
 /// Цвета звёзд у оценки 5: пять частей прежнего градиента «Любимого», слева направо.
 enum RatingStarPalette {
+    /// Прежняя градиентная плашка «лучшего» в «Любимом»: лаванда, розовый, коралл. Звёзды пятёрки вырезаны из неё.
     static let five: [Color] = [
-        Color(hex: 0xC9B6FF), Color(hex: 0xE9A0D0), Color(hex: 0xFBB6CE), Color(hex: 0xFF8A8A), Color(hex: 0xF6C1B0),
+        Color(hex: 0xB9A4FF), Color(hex: 0xF39AC4), Color(hex: 0xFF7E7E), Color(hex: 0xE79AD6),
     ]
 }
 
-/// Маленькие звёзды оценки на плитке: у пятёрки цветные, у остальных серые.
+/// Маленькие звёзды оценки на плитке: у пятёрки вырезаны из одного градиента, у остальных серые.
 struct TileRatingStars: View {
     var rating: Int
     var size: CGFloat = 12
 
     var body: some View {
+        Group {
+            if rating >= 5 {
+                // Градиент один на весь ряд: звёзды работают как трафарет.
+                row { _ in Color.black }
+                    .hidden()
+                    .overlay {
+                        LinearGradient(colors: RatingStarPalette.five, startPoint: .leading, endPoint: .trailing)
+                            .mask { row { _ in Color.black } }
+                    }
+            } else {
+                row { score in score <= rating ? Color.bloomMuted : Color.bloomLine }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Оценка \(rating) из 5")
+    }
+
+    private func row(_ color: @escaping (Int) -> Color) -> some View {
         HStack(spacing: 2) {
             ForEach(1...5, id: \.self) { score in
                 Image(systemName: "star.fill")
@@ -23,13 +42,6 @@ struct TileRatingStars: View {
                     .foregroundStyle(color(score))
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Оценка \(rating) из 5")
-    }
-
-    private func color(_ score: Int) -> Color {
-        if rating >= 5 { return RatingStarPalette.five[(score - 1) % RatingStarPalette.five.count] }
-        return score <= rating ? Color.bloomMuted : Color.bloomLine
     }
 }
 
@@ -135,7 +147,7 @@ struct ProductTile: View {
             case .none:
                 EmptyView()
             case .status:
-                Text(sizer ? " " : product.tileStatus)
+                Text(sizer ? " " : statusText)
                     .font(.app(size: 12, weight: statusIsUrgent ? .semibold : .regular))
                     .foregroundStyle(statusColor)
                     .lineLimit(1)
@@ -150,9 +162,11 @@ struct ProductTile: View {
         }
     }
 
-    private var statusIsUrgent: Bool { (product.daysUntilExpiry ?? 999) <= 7 }
+    /// В архиве и «Пора обновить» вместо срока — состояние («Закончилось»).
+    private var statusText: String { product.state.isActive ? product.tileStatus : product.state.title }
+    private var statusIsUrgent: Bool { product.state.isActive && (product.daysUntilExpiry ?? 999) <= 7 }
     private var statusColor: Color {
-        guard let days = product.daysUntilExpiry else { return .bloomMuted }
+        guard product.state.isActive, let days = product.daysUntilExpiry else { return .bloomMuted }
         if days < 0 { return .bloomExpText }
         return days <= 7 ? .bloomInk : .bloomMuted
     }

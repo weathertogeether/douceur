@@ -444,7 +444,7 @@ struct ShelfSectionView: View {
                     if let category = selectedCategory {
                         NavigationLink(destination: RatingsView(category: category)) {
                             ShelfCard {
-                                BloomRow(icon: "chart.bar", tint: .lime, title: "Лучшие средства") { EmptyView() }
+                                BloomRow(icon: "chart.bar", tint: .mint, title: "Лучшие средства") { EmptyView() }
                             }
                         }
                         .buttonStyle(.plain)

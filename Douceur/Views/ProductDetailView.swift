@@ -25,6 +25,7 @@ struct ProductDetailView: View {
     @State private var showsSpareConfirmation = false
     @State private var showsPacks = false
     @State private var showsEdit = false
+    @Environment(\.colorScheme) private var scheme
     /// «В подборку» из карточки.
     @State private var showsCollections = false
     @Query(sort: \ProductCollection.createdAt) private var r24Collections: [ProductCollection]
@@ -772,7 +773,7 @@ struct ProductDetailView: View {
                 Capsule().fill(Color.bloomLine).frame(height: 3)
                     .overlay(alignment: .leading) {
                         GeometryReader { g in
-                            Capsule().fill(Color(hex: 0x62C8CB))
+                            Capsule().fill(Color.bloomAquaLine)
                                 .frame(width: g.size.width * CGFloat(done) / CGFloat(max(items.count, 1)))
                         }
                     }
@@ -1258,6 +1259,15 @@ struct ProductDetailView: View {
             whiteTile { expiryTileContent }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(expiryAccessibility)
+        } else if scheme == .light {
+            // 27.12: днём плитка срока белая, шкала аква.
+            expiryTileContent
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .bloomCardShadow()
+                .frame(maxHeight: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(expiryAccessibility)
         } else {
             ShaderTile(shader: .compact, radius: 30, padding: 0, neon: true) { expiryTileContent }
                 .frame(maxHeight: .infinity)
@@ -1272,7 +1282,7 @@ struct ProductDetailView: View {
         return VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
                     Text(days.map { $0 < 0 } == true ? "Срок вышел" : "До конца срока")
-                        .font(.app(size: 13, weight: .medium)).foregroundStyle(neutral ? Color.bloomMuted : Color.bloomAuraText)
+                        .font(.app(size: 13, weight: .medium)).foregroundStyle(neutral || scheme == .light ? Color.bloomMuted : Color.bloomAuraText)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                     if let days, days >= 0, days <= 7 { ExpiryChip(tone: .soon, text: "Срочно") }
@@ -1296,7 +1306,7 @@ struct ProductDetailView: View {
                 }
                 Spacer(minLength: 4)
                 if !neutral {
-                    TickRuler(mark: days.map { 1 - min(max(Double($0), 0) / 30, 1) } ?? 0, gap: 3.5)
+                    TickRuler(mark: days.map { 1 - min(max(Double($0), 0) / 30, 1) } ?? 0, gap: 3.5, onCard: true)
                 }
             }
             .padding(.horizontal, neutral ? 0 : 16)
@@ -1624,7 +1634,7 @@ struct ProductDetailView: View {
             }
         } label: {
             HStack(spacing: 8) {
-                // Ревью r10: галочка «Использовала» — лаймовая.
+                // Галочка «Использовано»: мята (ночью оливка на молочной кнопке).
                 Image(systemName: "checkmark").foregroundStyle(Color.bloomActionAccent)
                 Text(product.usedToday ? "Отмечено сегодня" : "Отметить сегодня")
             }

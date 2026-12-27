@@ -13,7 +13,7 @@ struct HeroPlaceholder: View {
     var body: some View {
         ZStack {
             Color.bloomCard
-            RadialGradient(colors: [Color(light: Color(hex: 0xFFE3EC).opacity(0.7), dark: Color(hex: 0xC27A98).opacity(0.20)), .clear], center: .topLeading,
+            RadialGradient(colors: [Color(light: Color(hex: 0xDDF1F1).opacity(0.8), dark: Color(hex: 0xC27A98).opacity(0.20)), .clear], center: .topLeading,
                            startRadius: 0, endRadius: 320)
             RadialGradient(colors: [Color(light: Color(hex: 0xE6DEFF).opacity(0.75), dark: Color(hex: 0x8D7AD6).opacity(0.24)), .clear], center: .bottomTrailing,
                            startRadius: 0, endRadius: 340)

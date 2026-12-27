@@ -5,12 +5,13 @@ import SwiftData
 
 // MARK: - Сколько осталось
 
-/// Яркий ползунок 0–100 % с шагом 5: заливка — градиент ауры (коралл → розовый → сирень), белая ручка.
+/// Ползунок 0–100 % с шагом 5: днём заливка аквой, ночью прежний градиент ауры; белая ручка.
 struct RemainingSlider: View {
     @Binding var value: Int
     var onRelease: (Int) -> Void = { _ in }
 
-    static let gradient = LinearGradient(colors: [Color(hex: 0xFF6A4D), Color(hex: 0xFF6FA0), Color(hex: 0xAA82FF)],
+    static let gradient = LinearGradient(colors: [Color(light: 0x85D0D1, dark: 0xFF6A4D), Color(light: 0x62C8CB, dark: 0xFF6FA0),
+                                                  Color(light: 0x2FA9AD, dark: 0xAA82FF)],
                                          startPoint: .leading, endPoint: .trailing)
 
     private let knob: CGFloat = 28
@@ -27,7 +28,7 @@ struct RemainingSlider: View {
                 Capsule().fill(Color.bloomInk.opacity(0.07)).frame(height: 12)
                 Capsule().fill(Self.gradient)
                     .frame(width: max(x + knob / 2, 12), height: 12)
-                    .shadow(color: Color(hex: 0xFF6FA0).opacity(0.35), radius: 6, y: 2)
+                    .shadow(color: Color(light: 0x2FA9AD, dark: 0xFF6FA0).opacity(0.3), radius: 6, y: 2)
                 Circle().fill(Color.bloomCard)
                     .frame(width: knob, height: knob)
                     .shadow(color: Color.bloomShadow.opacity(0.18), radius: 5, y: 2)
@@ -572,7 +573,7 @@ struct UndoToast: View {
                     Image(systemName: item.isInfo ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
                         .font(.system(size: 20))
                         // QA run 9, B8: в тёмной теме — светлая стрелка на тёмно-лавандовом кружке.
-                        .foregroundStyle(Color(light: DarkTheme.limeHex, dark: 0xF4F0FA),
+                        .foregroundStyle(Color(light: 0x93E2BF, dark: 0xF4F0FA),
                                          Color(light: 0x16151C, dark: 0x3A2F5C))
                         .accessibilityHidden(true)
                     Text(item.message).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
@@ -583,12 +584,12 @@ struct UndoToast: View {
                     if !item.isInfo {
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
                         // QA X10: «Отменить» не сжимается — сокращается сообщение.
-                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomLimeText)
+                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomAccentText)
                             .lineLimit(1)
                             .fixedSize()
                             .padding(.horizontal, 14)
                             .frame(height: 34)
-                            .background(Color.bloomLime, in: Capsule())
+                            .background(Color.bloomAccent, in: Capsule())
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }

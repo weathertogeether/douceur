@@ -196,8 +196,8 @@ struct AttentionView: View {
     private var quickActions: some View {
         // Вариант A: три одинаковые компактные кнопки, вход в календарь — третьей.
         HStack(spacing: 10) {
-            QuickActionButton(title: "Отметить", icon: "checkmark", tint: .lime, compact: true) { picker = .used }
-            QuickActionButton(title: "Заметка", icon: "square.and.pencil", tint: .mint, compact: true) { showAddNote = true }
+            QuickActionButton(title: "Отметить", icon: "checkmark", tint: .mint, compact: true) { picker = .used }
+            QuickActionButton(title: "Заметка", icon: "square.and.pencil", tint: .aqua, compact: true) { showAddNote = true }
             QuickActionButton(title: "Календарь", icon: "calendar", tint: .lavender, compact: true) { showCalendar = true }
         }
         // QA M9: три равные кнопки и при AX5 — потолок размера вместо кнопки во всю ширину.
@@ -211,81 +211,110 @@ private struct NearestExpiryTile: View {
     let product: Product?
     var expiredCount = 0
 
-    var body: some View {
-        // 27.12: в светлой теме большая плитка «Вода», в тёмной прежняя.
-        ShaderTile(shader: .water, radius: 30, padding: 0, neon: true) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center) {
-                    Text(product.map { ($0.daysUntilExpiry ?? 0) < 0 } == true ? "Просрочено" : "Ближайший срок").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
-                    Spacer()
-                    if let days = product?.daysUntilExpiry, days < 0 {
-                        ExpiryChip(tone: .expired, text: "Срок вышел")
-                    } else if let days = product?.daysUntilExpiry, days <= 7 {
-                        ExpiryChip(tone: .soon, text: days == 0 ? "Сегодня" : "Срочно")
-                    }
-                }
-                .frame(height: 28)
+    @Environment(\.colorScheme) private var scheme
 
-                if let product, let days = product.daysUntilExpiry, days < 0 {
-                    // Просрочено: сколько дней назад вышел срок и что это за средство.
-                    HStack(alignment: .bottom, spacing: 10) {
-                        DotNumber(text: "\(-days)", size: -days > 99 ? 54 : 70)
-                        Text("\(BloomFormat.days(-days)) назад")
-                            .font(.app(size: 17, weight: .semibold))
-                            .padding(.bottom, -3)
+    var body: some View {
+        Group {
+            if scheme == .light {
+                // 27.12: белая карточка с текстурой геля поверх (центр картинки, 70%), текст тёмный.
+                let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+                tileContent
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        ZStack {
+                            Color.bloomCard
+                            ArtImage(name: "cover-aqua-gel.jpg")
+                                .scaledToFill()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .scaleEffect(1.7)
+                                .opacity(0.7)
+                        }
+                        .accessibilityHidden(true)
                     }
-                    .padding(.top, 14)
-                    (Text(product.displayName).font(.app(size: 17, weight: .semibold))
-                     + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
-                        .foregroundColor(Color.bloomAuraText))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .padding(.top, 18)
-                    Spacer(minLength: 12)
-                    TickRuler(mark: 1)
-                } else if let product, let days = product.daysUntilExpiry {
-                    HStack(alignment: .bottom, spacing: 10) {
-                        DotNumber(text: "\(days)", size: days > 99 ? 54 : 70)
-                        Text(days == 0 ? "сегодня" : BloomFormat.days(days))
-                            .font(.app(size: 17, weight: .semibold))
-                            .padding(.bottom, -3)
-                    }
-                    .padding(.top, 14)
-                    (Text(product.displayName).font(.app(size: 17, weight: .semibold))
-                     + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
-                        .foregroundColor(Color.bloomAuraText))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .padding(.top, 18)
-                    Spacer(minLength: 12)
-                    TickRuler(mark: 1 - min(Double(days) / 30, 1))
-                } else if expiredCount > 0 {
-                    // Впереди сроков нет, но есть вышедшие — так и говорим.
-                    HStack(alignment: .bottom, spacing: 10) {
-                        DotNumber(text: "\(expiredCount)", size: 70)
-                        Text("срок вышел").font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
-                    }
-                    .padding(.top, 14)
-                    Text("Пора разобрать").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
-                        .padding(.top, 18)
-                    Spacer(minLength: 12)
-                    TickRuler(mark: 1)
-                } else {
-                    Text("Сроков рядом нет")
-                        .font(.app(size: 17, weight: .semibold))
-                        .padding(.top, 20)
-                    Spacer(minLength: 12)
-                    TickRuler(mark: 0)
-                }
+                    .clipShape(shape)
+                    .contentShape(shape)
+                    .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1).allowsHitTesting(false))
+                    .bloomCardShadow()
+            } else {
+                // Тёмная тема: прежняя тёплая плитка без изменений.
+                ShaderTile(shader: .warm, radius: 30, padding: 0, neon: true) { tileContent }
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 16)
-            .padding(.bottom, 18)
-            .frame(height: 224, alignment: .top)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
         .accessibilityHint("Открыть все сроки")
+    }
+
+    private var tileContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center) {
+                Text(product.map { ($0.daysUntilExpiry ?? 0) < 0 } == true ? "Просрочено" : "Ближайший срок").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                Spacer()
+                if let days = product?.daysUntilExpiry, days < 0 {
+                    ExpiryChip(tone: .expired, text: "Срок вышел")
+                } else if let days = product?.daysUntilExpiry, days <= 7 {
+                    ExpiryChip(tone: .soon, text: days == 0 ? "Сегодня" : "Срочно")
+                }
+            }
+            .frame(height: 28)
+
+            if let product, let days = product.daysUntilExpiry, days < 0 {
+                // Просрочено: сколько дней назад вышел срок и что это за средство.
+                HStack(alignment: .bottom, spacing: 10) {
+                    DotNumber(text: "\(-days)", size: -days > 99 ? 54 : 70)
+                    Text("\(BloomFormat.days(-days)) назад")
+                        .font(.app(size: 17, weight: .semibold))
+                        .padding(.bottom, -3)
+                }
+                .padding(.top, 14)
+                (Text(product.displayName).font(.app(size: 17, weight: .semibold))
+                 + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
+                    .foregroundColor(Color.bloomAuraText))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 18)
+                Spacer(minLength: 12)
+                TickRuler(mark: 1)
+            } else if let product, let days = product.daysUntilExpiry {
+                HStack(alignment: .bottom, spacing: 10) {
+                    DotNumber(text: "\(days)", size: days > 99 ? 54 : 70)
+                    Text(days == 0 ? "сегодня" : BloomFormat.days(days))
+                        .font(.app(size: 17, weight: .semibold))
+                        .padding(.bottom, -3)
+                }
+                .padding(.top, 14)
+                (Text(product.displayName).font(.app(size: 17, weight: .semibold))
+                 + Text(product.brand.isEmpty ? "" : " · \(product.brand)").font(.app(size: 15))
+                    .foregroundColor(Color.bloomAuraText))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 18)
+                Spacer(minLength: 12)
+                TickRuler(mark: 1 - min(Double(days) / 30, 1))
+            } else if expiredCount > 0 {
+                // Впереди сроков нет, но есть вышедшие — так и говорим.
+                HStack(alignment: .bottom, spacing: 10) {
+                    DotNumber(text: "\(expiredCount)", size: 70)
+                    Text("срок вышел").font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
+                }
+                .padding(.top, 14)
+                Text("Пора разобрать").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                    .padding(.top, 18)
+                Spacer(minLength: 12)
+                TickRuler(mark: 1)
+            } else {
+                Text("Сроков рядом нет")
+                    .font(.app(size: 17, weight: .semibold))
+                    .padding(.top, 20)
+                Spacer(minLength: 12)
+                TickRuler(mark: 0)
+            }
+        }
+        .padding(.horizontal, 22)
+        .padding(.top, 16)
+        .padding(.bottom, 18)
+        .frame(height: 224, alignment: .top)
     }
 
     private var accessibilityText: String {
@@ -436,11 +465,11 @@ private struct AttentionSummaryCard: View {
             Button { showsList = true } label: {
                 HStack(spacing: 14) {
                     ZStack {
-                        // Лайм — только когда есть срочное (≤7 дн или вышло), иначе нейтрально.
-                        Circle().fill(urgent > 0 ? Color.bloomLime : Color.bloomLine).frame(width: 44, height: 44)
+                        // Мята — только когда есть срочное (≤7 дн или вышло), иначе нейтрально.
+                        Circle().fill(urgent > 0 ? Color.bloomMintSoft : Color.bloomLine).frame(width: 44, height: 44)
                         Text("\(products.count)")
                             .font(.app(size: 17, weight: .semibold))
-                            .foregroundStyle(urgent > 0 ? Color.bloomLimeText : Color.bloomInk)
+                            .foregroundStyle(urgent > 0 ? Color.bloomMintInk : Color.bloomInk)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AttentionSummary.title(products.count))
@@ -594,11 +623,11 @@ private struct ProductPickSheet: View {
                                     .lineLimit(1)
                                 Spacer(minLength: 8)
                                 if kind == .used, p.usedToday {
-                                    // Ревью r10: галочка «Использовала» — лайм.
+                                    // Галочка «Использовано» — мята (ночью лайм).
                                     Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
-                                        .foregroundStyle(Color.bloomLimeText)
+                                        .foregroundStyle(Color.bloomAccentText)
                                         .frame(width: 28, height: 28)
-                                        .background(Color.bloomLime, in: Circle())
+                                        .background(Color.bloomAccent, in: Circle())
                                 }
                             }
                             .padding(.vertical, 10)

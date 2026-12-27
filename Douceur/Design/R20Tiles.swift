@@ -9,7 +9,7 @@ enum R20 {
     static func uses(_ s: BloomShader) -> Bool {
         switch s {
         case .tall, .cool, .sky: return true
-        case .warm, .compact, .lilac, .water: return false
+        case .warm, .compact, .lilac: return false
         }
     }
 }
@@ -29,7 +29,7 @@ extension BloomShader {
             [0xF8D0E4, 0xF3B4DC, 0xDDA6F2,
              0xF2A8D8, 0xE096E6, 0xB582F2,
              0xD3A8F2, 0xB07EF1, 0x9558EE]
-        case .warm, .water:      // розово-лавандовая широкая
+        case .warm:      // розово-лавандовая широкая
             [0xD8C4EF, 0xF590C8, 0xC4AAF3,
              0xC2AFEF, 0xE8B2DD, 0xA28CF3,
              0xB3A2F1, 0xC6B6EF, 0x9C86F1]
@@ -102,65 +102,37 @@ struct R20Rim<S: InsettableShape>: View {
     }
 }
 
-// MARK: - Сочные значки
+// MARK: - Значки на кружках
 
-extension BloomTint {
-    /// «Сочнее» (r20): пастель насыщеннее; ночью — глубже и темнее.
-    var juicy: Color {
-        switch self {
-        case .lavender: Color(light: 0xDCD0FF, dark: 0x4A3B86)
-        case .pink: Color(light: 0xFFCFE2, dark: 0x6E3157)
-        case .peach: Color(light: 0xFFD6C8, dark: 0x6E3B33)
-        case .mint: Color(light: 0xC8F0D8, dark: 0x22584A)
-        case .violet: Color(light: 0xE0CCFF, dark: 0x543A8C)
-        case .blue: Color(light: 0xCCDBFF, dark: 0x2F4687)
-        case .lime: Color(light: 0xE4F6A6, dark: 0x4A5A1C)
-        }
-    }
-
-    var juicyInk: Color {
-        switch self {
-        case .lavender: Color(light: 0x5A3FCF, dark: 0xD9CEFF)
-        case .pink: Color(light: 0xC0306A, dark: 0xFFC6DD)
-        case .peach: Color(light: 0xC0432C, dark: 0xFFCDBE)
-        case .mint: Color(light: 0x23845A, dark: 0xBDF1D6)
-        case .violet: Color(light: 0x7139D0, dark: 0xE0CCFF)
-        case .blue: Color(light: 0x3159C4, dark: 0xC9D8FF)
-        case .lime: Color(light: 0x4C6800, dark: 0xE4F6A6)
-        }
-    }
-}
-
-/// Значок на кружке «сочнее» (r20/r22): пастель насыщеннее, символ цветной.
+/// Значок на кружке: подложка и символ из палитры 27.12 (`BloomTint`).
 struct R20IconCircle: View {
     var systemName: String
     var tint: BloomTint
     var size: CGFloat
     var weight: Font.Weight = .medium
-    /// r22 (решение основательницы): в сетке выбора типа при создании (как r21) — днём картинка тёмная,
-    /// розовый фон чуть светлее; везде остальное — цветная картинка.
+    /// В сетке выбора типа при создании днём символ тёмный, а не цветной.
     var lightJuicy = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Image(systemName: systemName).font(.system(size: size * 0.44, weight: weight))
-            .foregroundStyle(lightJuicy && scheme == .light ? Color(hex: 0x2A2530) : tint.juicyInk)
+            .foregroundStyle(lightJuicy && scheme == .light ? ZoneTint.ink : tint.ink)
             .frame(width: size, height: size)
-            .background(lightJuicy && tint == .pink && scheme == .light ? Color(hex: 0xFFDCEA) : tint.juicy, in: Circle())
+            .background(tint.soft, in: Circle())
     }
 }
 
 extension ZoneTint {
-    /// Зона → оттенок значка r20 (цвета зон те же семьи, что и раньше).
+    /// Зона → оттенок значка: уход в акве, косметичка в лаванде, тело и волосы в мяте и золоте.
     static func tint(group: BeautyGroup, area: BeautyArea?) -> BloomTint {
         switch area {
-        case .face: group == .care ? .pink : .peach
+        case .face: group == .care ? .aqua : .lavender
         case .eyes: .lavender
-        case .lips: .pink
-        case .brows: .peach
+        case .lips: .lavender
+        case .brows: .gold
         case .body, .extra: .mint
-        case .hair: .peach
-        case nil: .lavender
+        case .hair: .gold
+        case nil: .aqua
         }
     }
 }

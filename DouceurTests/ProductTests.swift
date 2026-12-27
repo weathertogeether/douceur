@@ -772,7 +772,7 @@ final class ProductTests: XCTestCase {
             XCTAssertLessThan(brightness(tint.soft, dark), 0.45, "\(tint) тёмная подложка")
             XCTAssertGreaterThan(brightness(tint.ink, dark), 0.6, "\(tint) значок читается в тёмной")
         }
-        for palette in [MarkPalette.mint, .peach, .grey, .rose, .violet, .blue, .sky, .gold, .lavender, .pink] {
+        for palette in [MarkPalette.mint, .aqua, .grey, .rose, .blue, .gold, .lavender] {
             XCTAssertLessThan(brightness(palette.soft, dark), 0.45)
         }
     }

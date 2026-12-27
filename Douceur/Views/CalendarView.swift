@@ -18,7 +18,7 @@ struct CalendarView: View {
     /// Заметка, которую просят удалить (с подтверждением).
     @State private var noteToDelete: DayNote?
 
-    private static let lilac = Color(hex: 0xA98BFF)
+    private static let lilac = Color(light: 0xC9B6FF, dark: 0xA98BFF)
 
     init(initialDate: Date = .now) {
         var start = initialDate
@@ -214,7 +214,7 @@ struct CalendarView: View {
                         }
                     }
                 HStack(spacing: 3) {
-                    if wasUsed { Circle().fill(Color(hex: 0xB8DA2A)).frame(width: 6, height: 6) }
+                    if wasUsed { Circle().fill(Color(light: 0x93E2BF, dark: 0xB8DA2A)).frame(width: 6, height: 6) }
                     if hasNote {
                         Image(systemName: "pencil")
                             .font(.system(size: 7, weight: .bold))
@@ -248,7 +248,7 @@ struct CalendarView: View {
                 Text("срок")
             }
             HStack(spacing: 5) {
-                Circle().fill(Color(hex: 0xB8DA2A)).frame(width: 7, height: 7)
+                Circle().fill(Color(light: 0x93E2BF, dark: 0xB8DA2A)).frame(width: 7, height: 7)
                 Text("использовали")
             }
             HStack(spacing: 4) {
@@ -305,7 +305,7 @@ struct CalendarView: View {
                             NavigationLink { ProductDetailView(product: p) } label: {
                                 productRow(p) {
                                     Text("срок").font(.app(size: 13, weight: .medium))
-                                        .foregroundStyle(Color(hex: 0x5A43C2))
+                                        .foregroundStyle(Color.bloomLavenderInk)
                                         .padding(.horizontal, 10).frame(height: 26)
                                         .background(BloomTint.lavender.soft, in: Capsule())
                                 }
@@ -331,9 +331,9 @@ struct CalendarView: View {
                                 } label: {
                                     Image(systemName: "checkmark")
                                         .font(.system(size: 13, weight: .bold))
-                                        .foregroundStyle(Color.bloomLimeText)
+                                        .foregroundStyle(Color.bloomAccentText)
                                         .frame(width: 30, height: 30)
-                                        .background(Color.bloomLime, in: Circle())
+                                        .background(Color.bloomAccent, in: Circle())
                                         .frame(width: 44, height: 44)
                                         .contentShape(Rectangle())
                                 }
@@ -351,7 +351,7 @@ struct CalendarView: View {
                                 // Нажатие — правка заметки.
                                 Button { editingNote = note } label: {
                                     HStack(alignment: .top, spacing: 12) {
-                                        SoftIcon(systemName: "square.and.pencil", tint: .mint, size: 36)
+                                        SoftIcon(systemName: "square.and.pencil", tint: .aqua, size: 36)
                                         Text(note.text)
                                             .font(.app(size: 15))
                                             .foregroundStyle(Color.bloomInk)

@@ -130,25 +130,24 @@ extension MetricDefinition {
 
     var tint: BloomTint {
         switch key {
-        case "hydration", "protection": .blue
-        case "nourishment", "longevity": .peach
-        case "comfort", "pigmentation", "sillage": .pink
+        case "hydration", "protection": .aqua
+        case "nourishment", "longevity": .gold
+        case "comfort", "pigmentation", "sillage": .lavender
         case "cleansing", "softness": .mint
         case "tightness", "whiteCast", "irritation", "oiliness": .lavender
-        case "coverage", "density", "blending": .violet
+        case "coverage", "density", "blending": .aqua
         default: .lavender
         }
     }
 
-    /// Мягкий градиент дорожки из палитры аур r6 (светлый край → насыщенный).
+    /// Мягкий градиент дорожки из палитры 27.12 (светлый край → насыщенный).
     var gradient: [Color] {
         switch tint {
-        case .blue: [Color(hex: 0xCFDCFF), Color(hex: 0x86A6FF)]
-        case .peach: [Color(hex: 0xFFE0CC), Color(hex: 0xFFAE8A)]
-        case .pink: [Color(hex: 0xFFD3E2), Color(hex: 0xFF8DB5)]
-        case .mint: [Color(hex: 0xC8F2E2), Color(hex: 0x6EDDB9)]
-        case .violet: [Color(hex: 0xE4D8FF), Color(hex: 0xAA8BFF)]
-        case .lavender, .lime: [Color(hex: 0xE2DCFF), Color(hex: 0xA798FF)]
+        case .aqua: [Color(hex: 0xDDF1F1), .bloomAquaLine]
+        case .mint: [Color(hex: 0xDCF5EA), .bloomMint]
+        case .lavender: [Color(hex: 0xECE6FD), .bloomLavender]
+        case .gold: [Color(hex: 0xFBF5DF), Color(hex: 0xE3CF8A)]
+        case .neutral: [Color.bloomLine, Color.bloomChevron]
         }
     }
 }

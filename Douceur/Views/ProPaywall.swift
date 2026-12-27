@@ -49,24 +49,24 @@ struct ProFeature: Identifiable {
     static let all: [ProFeature] = ready + upcoming
 
     static let ready: [ProFeature] = [
-        ProFeature(icon: "bell.badge", palette: .peach, title: "Напоминания о сроках",
+        ProFeature(icon: "bell.badge", palette: .aqua, title: "Напоминания о сроках",
                    text: "Пуш в день окончания или за 3, 7, 14, 30 дней, в удобное время"),
-        ProFeature(icon: "infinity", palette: .violet, title: "Без ограничений",
+        ProFeature(icon: "infinity", palette: .lavender, title: "Без ограничений",
                    text: "Сколько угодно средств, разделов и своих категорий"),
-        ProFeature(icon: "square.stack.3d.up", palette: .sky, title: "Свои подборки",
+        ProFeature(icon: "square.stack.3d.up", palette: .mint, title: "Свои подборки",
                    text: "Под образ, событие или спа-вечер, со своей обложкой. «Поездка» бесплатна всегда"),
-        ProFeature(icon: "chart.pie", palette: .mint, title: "Статистика",
+        ProFeature(icon: "chart.pie", palette: .gold, title: "Статистика",
                    text: "Итоги года и что вы используете чаще всего"),
-        ProFeature(icon: "clock.arrow.circlepath", palette: .lavender, title: "История упаковок",
+        ProFeature(icon: "clock.arrow.circlepath", palette: .aqua, title: "История упаковок",
                    text: "Какая по счёту и на сколько хватило"),
-        ProFeature(icon: "tag", palette: .pink, title: "Свои значки",
+        ProFeature(icon: "tag", palette: .lavender, title: "Свои значки",
                    text: "До \(R24NewBadgeSheet.limit) личных меток на карточках средств"),
     ]
 
     static let upcoming: [ProFeature] = [
-        ProFeature(icon: "apps.iphone", palette: .sky, title: "Виджеты со Спуном",
+        ProFeature(icon: "apps.iphone", palette: .lavender, title: "Виджеты со Спуном",
                    text: "Сроки и любимое прямо на экране «Домой»", soon: true),
-        ProFeature(icon: "icloud", palette: .blue, title: "iCloud и общая полка",
+        ProFeature(icon: "icloud", palette: .aqua, title: "iCloud и общая полка",
                    text: "На всех ваших устройствах и с близкими", soon: true),
     ]
 }
@@ -203,15 +203,15 @@ private struct ProPurchaseBar: View {
     }
 }
 
-private struct LimeTag: View {
+private struct AccentTag: View {
     var text: String
     var body: some View {
         Text(text)
             .font(.app(size: 11, weight: .bold))
-            .foregroundStyle(Color.bloomLimeText)
+            .foregroundStyle(Color.bloomAccentText)
             .padding(.horizontal, 8)
             .frame(height: 20)
-            .background(Color.bloomLime, in: Capsule())
+            .background(Color.bloomAccent, in: Capsule())
     }
 }
 
@@ -230,6 +230,7 @@ private struct SoonTag: View {
 
 struct ProPaywallA: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @State private var plan: ProPlan = .year
     @State private var notice: String?
     @State private var noticeID = 0
@@ -447,13 +448,20 @@ struct ProPaywallA: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: p == .year ? 136 : 118)
             .background {
-                if p == .year { AuraBackground(style: .lilac).clipShape(shape) } else { shape.fill(Color.bloomCard) }
+                if p != .year {
+                    shape.fill(Color.bloomCard)
+                } else if scheme == .light {
+                    // 27.12: днём мягкий лавандовый градиент палитры, ночью прежняя аура.
+                    LinearGradient(colors: BloomShader.lilac.lightGradient, startPoint: .topLeading, endPoint: .bottomTrailing)
+                } else {
+                    AuraBackground(style: .lilac).clipShape(shape)
+                }
             }
             .clipShape(shape)
             .overlay(shape.strokeBorder(on ? Color.bloomInk : Color.white.opacity(0.8), lineWidth: on ? 1.5 : 1))
             .overlay(alignment: .top) {
                 if p == .year, let discountTag {
-                    LimeTag(text: discountTag).offset(y: -10)
+                    AccentTag(text: discountTag).offset(y: -10)
                 }
             }
             .bloomCardShadow()

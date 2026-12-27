@@ -548,8 +548,8 @@ struct R24ShelfView: View {
         if let b = badges.first(where: { p.customBadgeIDs.contains($0.id) }) {
             return .init(title: b.title, icon: b.systemImage, tint: BloomTint.stable(for: b.title))
         }
-        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .peach) }
-        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .pink) }
+        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .aqua) }
+        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .lavender) }
         return nil
     }
 
@@ -604,23 +604,24 @@ struct R24ShelfView: View {
 
 // MARK: - Чип Pro
 
-/// Лаймовый «Pro» (лайм только на «Отметить», «Pro» и «Внимание»).
+/// Чип «Pro»: днём лавандовый (цвет Pro в палитре 27.12), ночью прежний лаймовый.
 struct R24ProChip: View {
     var body: some View {
         Text("Pro").font(.app(size: 11, weight: .bold))
-            .foregroundStyle(Color(hex: DarkTheme.limeTextHex))
+            .foregroundStyle(Color(light: 0x16141C, dark: DarkTheme.limeTextHex))
             .padding(.horizontal, 8).frame(height: 22)
-            .background(Color(hex: DarkTheme.limeHex), in: Capsule())
+            .background(Color(light: 0xC9B6FF, dark: DarkTheme.limeHex), in: Capsule())
             .accessibilityLabel("Функция Pro")
     }
 }
 
 // MARK: - Строка и плитка средства
 
-/// Срок словами: лайм только когда горит (≤7 дней), вышел — мягкий красный, иначе серым.
+/// Срок словами: тёмный чип, когда горит (≤7 дней; ночью лаймовый), вышел — красный текст, иначе серым.
 struct R24ExpiryLabel: View {
     let product: Product
     var compact = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         if let days = product.daysUntilExpiry {
@@ -632,7 +633,8 @@ struct R24ExpiryLabel: View {
                 if let d = product.effectiveExpiry { return "до \(BloomFormat.dayMonthShort(d))" }
                 return ""
             }()
-            let filled = tone == .soon || tone == .expired
+            // Срок вышел: днём только красный текст, подложка осталась в тёмной теме.
+            let filled = tone == .soon || (tone == .expired && scheme == .dark)
             Text(text)
                 .font(.app(size: compact ? 11 : 12, weight: .semibold))
                 .foregroundStyle(tone.foreground)
@@ -826,8 +828,8 @@ struct R24CategoryView: View {
         if let b = badges.first(where: { p.customBadgeIDs.contains($0.id) }) {
             return .init(title: b.title, icon: b.systemImage, tint: BloomTint.stable(for: b.title))
         }
-        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .peach) }
-        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .pink) }
+        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .aqua) }
+        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .lavender) }
         return nil
     }
 }
@@ -955,7 +957,7 @@ struct R24FilterSheet: View {
                     title("Значки")
                     R24Flow(spacing: 8) {
                         ForEach([R24Filter.gift, .review], id: \.self) { f in
-                            badgeChip(f == .gift ? "gift" : "video", f.title, f == .gift ? .pink : .peach, filters.contains(f)) {
+                            badgeChip(f == .gift ? "gift" : "video", f.title, f == .gift ? .lavender : .aqua, filters.contains(f)) {
                                 if filters.contains(f) { filters.remove(f) } else { filters.insert(f) }
                             }
                         }

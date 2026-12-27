@@ -72,20 +72,20 @@ enum TaxonomyCatalog {
 enum ZoneTint {
     static func background(_ area: BeautyArea?) -> Color {
         switch area {
-        case .face: Color(hex: 0xFFE3D6)
-        case .eyes: Color(hex: 0xECE6FF)
-        case .lips: Color(hex: 0xFFE0E8)
-        case .brows: Color(hex: 0xF3E6D3)
-        case .extra: Color(hex: 0xE4F2EA)
-        case .body: Color(hex: 0xE4F2EA)
-        case .hair: Color(hex: 0xFFEBD9)
+        case .face: Color(hex: 0xECE6FD)
+        case .eyes: Color(hex: 0xECE6FD)
+        case .lips: Color(hex: 0xECE6FD)
+        case .brows: Color(hex: 0xFBF5DF)
+        case .extra: Color(hex: 0xDCF5EA)
+        case .body: Color(hex: 0xDCF5EA)
+        case .hair: Color(hex: 0xFBF5DF)
         case nil: Color(hex: 0xEFEEF2)
         }
     }
 
     static func background(group: BeautyGroup, area: BeautyArea) -> Color {
-        // У ухода лицо — розоватое, чтобы не путать с персиковым «Лицом» косметички.
-        if group == .care, area == .face { return Color(hex: 0xFFE4EE) }
+        // У ухода лицо — аква, у косметички — лаванда.
+        if group == .care, area == .face { return Color(hex: 0xDDF1F1) }
         return background(area)
     }
 

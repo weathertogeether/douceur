@@ -69,17 +69,17 @@ struct ProfileView: View {
                 sectionTitle("Разделы")
                 VStack(spacing: 0) {
                     NavigationLink { BrandsDirectoryView(embedded: true) } label: {
-                        BloomRow(icon: "rosette", tint: .pink, title: "Мои бренды", subtitle: myBrandsSubtitle) { EmptyView() }
+                        BloomRow(icon: "rosette", tint: .aqua, title: "Мои бренды", subtitle: myBrandsSubtitle) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     divider
                     NavigationLink { StatsView() } label: {
-                        BloomRow(icon: "chart.bar", tint: .peach, title: "Статистика", subtitle: "Траты, пустые баночки, серия дней") { EmptyView() }
+                        BloomRow(icon: "chart.bar", tint: .aqua, title: "Статистика", subtitle: "Траты, пустые баночки, серия дней") { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     divider
                     NavigationLink { CalendarView() } label: {
-                        BloomRow(icon: "calendar", tint: .blue, title: "Календарь", subtitle: "Заметки и использование") { EmptyView() }
+                        BloomRow(icon: "calendar", tint: .aqua, title: "Календарь", subtitle: "Заметки и использование") { EmptyView() }
                     }
                     .buttonStyle(.plain)
                 }
@@ -88,14 +88,14 @@ struct ProfileView: View {
                 // 20.12: все настройки в одном месте — напоминания, оформление, валюта, «Пора обновить».
                 sectionTitle("Настройки")
                 VStack(spacing: 0) {
-                    rowButton("bell", .lavender, "Напоминания", "Когда и о каких сроках напомним") { showNotifications = true }
+                    rowButton("bell", .gold, "Напоминания", "Когда и о каких сроках напомним") { showNotifications = true }
                     divider
                     Menu {
                         Picker("Оформление", selection: $appearance) {
                             ForEach(AppAppearance.allCases) { Text($0.title).tag($0.rawValue) }
                         }
                     } label: {
-                        BloomRow(icon: "circle.lefthalf.filled", tint: .violet, title: "Оформление",
+                        BloomRow(icon: "circle.lefthalf.filled", tint: .gold, title: "Оформление",
                                  subtitle: (AppAppearance(rawValue: appearance) ?? .system).title) { EmptyView() }
                     }
                     .buttonStyle(.plain)
@@ -107,7 +107,7 @@ struct ProfileView: View {
                             ForEach(Lifecycle.currencyOptions, id: \.code) { Text($0.title).tag($0.code) }
                         }
                     } label: {
-                        BloomRow(icon: "banknote", tint: .lime, title: "Валюта по умолчанию", subtitle: currencySubtitle) { EmptyView() }
+                        BloomRow(icon: "banknote", tint: .gold, title: "Валюта по умолчанию", subtitle: currencySubtitle) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-currency")
@@ -117,7 +117,7 @@ struct ProfileView: View {
                             ForEach(Lifecycle.refillOptions, id: \.self) { Text(Lifecycle.refillTitle($0)).tag($0) }
                         }
                     } label: {
-                        BloomRow(icon: "arrow.triangle.2.circlepath", tint: .mint, title: "«Пора обновить»",
+                        BloomRow(icon: "arrow.triangle.2.circlepath", tint: .gold, title: "«Пора обновить»",
                                  subtitle: refillSubtitle) {
                             if !ProAccess.isPro { ProTag() }
                         }
@@ -125,7 +125,7 @@ struct ProfileView: View {
                     .buttonStyle(.plain)
                     .disabled(!ProAccess.isPro)
                     divider
-                    rowButton("sparkles", .pink, "Экраны знакомства", "Показать снова") { showOnboarding = true }
+                    rowButton("sparkles", .gold, "Экраны знакомства", "Показать снова") { showOnboarding = true }
                     if showsTesterRow {
                         divider
                         testerRow
@@ -138,19 +138,19 @@ struct ProfileView: View {
 
                 sectionTitle("Поддержка")
                 VStack(spacing: 0) {
-                    rowButton("star", .peach, "Оценить Douceur", "Это нам очень поможет") { rate() }
+                    rowButton("star", .aqua, "Оценить Douceur", "Это нам очень поможет") { rate() }
                     divider
-                    linkRow("envelope", .mint, "Написать нам", "Идеи, ошибки, пожелания",
+                    linkRow("envelope", .aqua, "Написать нам", "Идеи, ошибки, пожелания",
                             url: ProfileLinks.feedbackEmail.flatMap(mailURL))
                     divider
                     if access.plan?.isSubscription == true {
-                        rowButton("creditcard", .lime, "Управлять подпиской", "Сменить план или отменить") {
+                        rowButton("creditcard", .aqua, "Управлять подпиской", "Сменить план или отменить") {
                             showManageSubscription = true
                         }
                         divider
                     }
                     Button { restorePurchases() } label: {
-                        BloomRow(icon: "arrow.clockwise", tint: .blue, title: "Восстановить покупки",
+                        BloomRow(icon: "arrow.clockwise", tint: .aqua, title: "Восстановить покупки",
                                  subtitle: "Если Pro уже был куплен") {
                             if store.isRestoring { ProgressView().controlSize(.small) }
                         }
@@ -158,9 +158,9 @@ struct ProfileView: View {
                     .buttonStyle(.plain)
                     .disabled(store.isBusy)
                     divider
-                    linkRow("lock", .lavender, "Политика конфиденциальности", nil, url: ProfileLinks.privacyPolicy)
+                    linkRow("lock", .aqua, "Политика конфиденциальности", nil, url: ProfileLinks.privacyPolicy)
                     divider
-                    linkRow("doc.text", .peach, "Условия использования", nil, url: ProfileLinks.terms)
+                    linkRow("doc.text", .aqua, "Условия использования", nil, url: ProfileLinks.terms)
                 }
                 .bloomCard(radius: 24, padding: 16)
 
@@ -319,7 +319,7 @@ struct ProfileView: View {
     private var testerRow: some View {
         Toggle(isOn: Binding(get: { access.testerOn }, set: { access.setTester($0) })) {
             HStack(spacing: 12) {
-                SoftIcon(systemName: "flask", tint: .lime, size: 36)
+                SoftIcon(systemName: "flask", tint: .gold, size: 36)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Тестовый режим Pro").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Text("Видно только в тестовых сборках").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
@@ -409,7 +409,8 @@ struct ProfileView: View {
     }
 
     private var lightProTile: some View {
-        ShaderTile(shader: .lilac, radius: 28, padding: 20, neon: true) {
+        // 27.12 (Б2): мягкий градиент «вода» #DDF1F1 → #E4E9FB, без лавандово-розового.
+        ShaderTile(shader: .warm, radius: 28, padding: 20) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("Douceur Pro").font(.app(size: 22, weight: .bold))
@@ -417,10 +418,10 @@ struct ProfileView: View {
                     if let proStatus {
                         Text(proStatus)
                             .font(.app(size: 13, weight: .medium))
-                            .foregroundStyle(Color.bloomLimeText)
+                            .foregroundStyle(Color.bloomAccentText)
                             .padding(.horizontal, 11)
                             .frame(height: 28)
-                            .background(Color.bloomLime, in: Capsule())
+                            .background(Color.bloomAccent, in: Capsule())
                     }
                 }
                 if let proPlanLine {

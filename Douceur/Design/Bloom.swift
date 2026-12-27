@@ -2,7 +2,7 @@ import SwiftUI
 
 // Визуальный язык Douceur «Гибрид»: фон #F8FAFA (с 27.12), белые карточки с тонкой линией, одна аура-плитка
 // (размытое многоцветное свечение кодом) с тёмным текстом, точечные цифры,
-// тёмная штрих-шкала, лаймовый чип срочного, чёрные кнопки, Playfair + Manrope.
+// штрих-шкала, чёрные кнопки, Playfair + Manrope. Палитра с 27.12: аква, мята, лаванда, светлое золото, чернила.
 // Эталон — макеты TH (THHome / THShelf / THCard).
 
 extension Color {
@@ -16,14 +16,46 @@ extension Color {
     static let bloomLine = Color(light: 0xEFEEF2, dark: DarkTheme.pick(0x2E2D30, 0x342D47))
     /// Подпись на ауре (чуть теплее чёрного). Аура и в тёмной теме светлая — цвет тот же.
     static let bloomAuraText = Color(hex: 0x3A2A33)
-    /// ≤7 дней — лайм с тёмным текстом.
-    static let bloomLime = Color(hex: DarkTheme.limeHex)
-    static let bloomLimeText = Color(hex: DarkTheme.limeTextHex)
-    /// Значок на главной кнопке (галочка «Использовала сегодня»): лайм на чёрной днём,
-    /// ночью на молочной кнопке лайм не виден — тёмная оливка (контраст ~4:1).
-    static let bloomActionAccent = Color(light: DarkTheme.limeHex, dark: 0x4F6A00)
-    /// Срок вышел.
-    static let bloomExpBG = Color(light: 0xFFE6E1, dark: 0x3B2022)
+    // MARK: Палитра 27.12 (утверждена): аква, мята, лаванда, светлое золото, чернила.
+    // Менять цвета интерфейса здесь. В тёмной теме подложка кружка — тот же тон примерно на 20%
+    // поверх тёмной карточки #231E33 (записан уже смешанным, непрозрачным), значок — светлый тон.
+
+    /// Аква, основной.
+    static let bloomAqua = Color(hex: 0x85D0D1)
+    /// Аква насыщеннее: линии графиков, дорожки.
+    static let bloomAquaLine = Color(hex: 0x62C8CB)
+    /// Самая насыщенная аква: пройденная часть шкалы срока.
+    static let bloomAquaDeep = Color(hex: 0x2FA9AD)
+    static let bloomAquaSoft = Color(light: 0xDDF1F1, dark: 0x374253)
+    /// Мята: акценты вместо лайма (счётчики, «готово»).
+    static let bloomMint = Color(hex: 0x93E2BF)
+    static let bloomMintSoft = Color(light: 0xDCF5EA, dark: 0x39454F)
+    static let bloomMintInk = Color(light: 0x1F8A5B, dark: 0x93E2BF)
+    /// Лаванда: Спун, Pro, часть кнопок.
+    static let bloomLavender = Color(hex: 0xC9B6FF)
+    static let bloomLavenderSoft = Color(light: 0xECE6FD, dark: 0x483F60)
+    static let bloomLavenderInk = Color(light: 0x6A4FD0, dark: 0xC9B6FF)
+    /// Светлое золото: второй цвет в профиле.
+    static let bloomGold = Color(hex: 0xF5EBC8)
+    static let bloomGoldSoft = Color(light: 0xFBF5DF, dark: 0x49434E)
+    static let bloomGoldInk = Color(light: 0xB59A45, dark: 0xF5EBC8)
+    /// Чернила палитры (текст на светлых плитках, метка «Срочно»). Не переключаются с темой.
+    static let bloomPaletteInk = Color(hex: 0x16141C)
+    /// Концы мягкого градиента «вода» (плашка Pro, цветные плитки светлой темы).
+    static let bloomWaterStart = Color(hex: 0xDDF1F1)
+    static let bloomWaterEnd = Color(hex: 0xE4E9FB)
+
+    /// Акцент «готово» (галочка «Использовано», «Отменить», скидка): днём мята, ночью прежний лайм.
+    static let bloomAccent = Color(light: 0x93E2BF, dark: DarkTheme.limeHex)
+    static let bloomAccentText = Color(light: 0x16141C, dark: DarkTheme.limeTextHex)
+    /// ≤7 дней, метка «Срочно»: днём чернила с белым текстом, ночью прежний лайм.
+    static let bloomUrgent = Color(light: 0x16141C, dark: DarkTheme.limeHex)
+    static let bloomUrgentText = Color(light: 0xFFFFFF, dark: DarkTheme.limeTextHex)
+    /// Значок на главной кнопке (галочка «Использовано сегодня»): мята на чёрной днём,
+    /// ночью на молочной кнопке — тёмная оливка (контраст ~4:1).
+    static let bloomActionAccent = Color(light: 0x93E2BF, dark: 0x4F6A00)
+    /// Срок вышел: днём только красный текст, подложка осталась лишь в тёмной теме.
+    static let bloomExpBG = Color(light: Color.clear, dark: Color(hex: 0x3B2022))
     static let bloomExpText = Color(light: 0xB3261E, dark: 0xFF8E84)
     /// Заглушка под фото.
     static let bloomPlate = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
@@ -33,8 +65,8 @@ extension Color {
     static let heartOff = Color(light: 0xC7C7CC, dark: DarkTheme.pick(0x56545A, 0x5C5374))
     /// Пустая точка оценки.
     static let dotEmpty = Color(light: 0xE5E5EA, dark: DarkTheme.pick(0x39373C, 0x3D3554))
-    /// Коралл — только «срочно».
-    static let bloomCoral = Color(hex: 0xFF6A4D)
+    /// Точка «есть новое» на круглой кнопке: днём насыщенная аква, ночью прежний коралл.
+    static let bloomDot = Color(light: 0x2FA9AD, dark: 0xFF6A4D)
     /// Текст и значки на bloomInk (выбранный чип, сегмент): белый / почти чёрный.
     static let bloomOnInk = Color(light: 0xFFFFFF, dark: DarkTheme.pick(0x141315, 0x161321))
     /// Главная кнопка и «+»: чёрные в светлой теме; в тёмной — светлая инверсия или лайм.
@@ -63,38 +95,36 @@ extension Color {
     }
 }
 
-// MARK: - Пастельные оттенки для иконок
+// MARK: - Оттенки кружков со значками
 
+/// Палитра 27.12: кружок со значком бывает аква, мятный, лавандовый, золотой или нейтральный.
 enum BloomTint: CaseIterable {
-    case lavender, pink, peach, mint, violet, blue, lime
+    case aqua, mint, lavender, gold, neutral
 
+    /// Подложка кружка.
     var soft: Color {
         switch self {
-        // QA run 9, B5/B9: в тёмной теме — глубокие тона «ночной лаванды» вместо белых пятен.
-        case .lavender: Color(light: 0xEFEAFF, dark: 0x3A2F5C)
-        case .pink: Color(light: 0xFFE4EE, dark: 0x4A2A40)
-        case .peach: Color(light: 0xFFE9E4, dark: 0x4A302D)
-        case .mint: Color(light: 0xE6F6EC, dark: 0x234032)
-        case .violet: Color(light: 0xEDE2FF, dark: 0x3D2C60)
-        case .blue: Color(light: 0xE3EBFF, dark: 0x27355C)
-        case .lime: Color(light: 0xF0FBC8, dark: 0x3A4519)
+        case .aqua: .bloomAquaSoft
+        case .mint: .bloomMintSoft
+        case .lavender: .bloomLavenderSoft
+        case .gold: .bloomGoldSoft
+        case .neutral: .bloomLine
         }
     }
 
+    /// Значок на кружке.
     var ink: Color {
         switch self {
-        case .lavender: Color(light: 0x6A4FD6, dark: 0xB9A6FF)
-        case .pink: Color(light: 0xC93B72, dark: 0xF59AC0)
-        case .peach: Color(light: 0xC2412F, dark: 0xF6A493)
-        case .mint: Color(light: 0x2F8A55, dark: 0x8FD9AC)
-        case .violet: Color(light: 0x7F45D6, dark: 0xC6A4FF)
-        case .blue: Color(light: 0x3F67C9, dark: 0x9DB6FF)
-        case .lime: Color(light: 0x5C7700, dark: 0xD3EC6E)
+        case .aqua: .bloomAquaInk
+        case .mint: .bloomMintInk
+        case .lavender: .bloomLavenderInk
+        case .gold: .bloomGoldInk
+        case .neutral: .bloomInk
         }
     }
 
     static func stable(for key: String) -> BloomTint {
-        let all = BloomTint.allCases.filter { $0 != .lime }
+        let all: [BloomTint] = [.aqua, .mint, .lavender, .gold]
         let sum = key.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
         return all[abs(sum) % all.count]
     }
@@ -150,9 +180,6 @@ enum BloomShader {
     case lilac
     /// «Все средства» (r9): мягкий голубой с каплей сирени — из той же семьи, что голубые пятна других аур.
     case sky
-    /// 27.12, главная: «Вода» (аква + перивинкл + мята) с тёмным текстом. Только в светлой теме,
-    /// в тёмной плитка остаётся прежней тёплой.
-    case water
 }
 
 private struct AuraSpot {
@@ -201,9 +228,6 @@ struct AuraBackground: View {
              AuraSpot(x: 0.96, y: 0.96, rx: 0.58, ry: 0.70, color: Color(hex: 0xA98BFF, opacity: 0.85)),
              AuraSpot(x: 0.70, y: 0.36, rx: 0.42, ry: 0.55, color: Color(hex: 0xD4C2FF, opacity: 0.9)),
              AuraSpot(x: 0.28, y: 0.92, rx: 0.40, ry: 0.50, color: Color(hex: 0xB9D2FF, opacity: 0.7))]
-        case .water:
-            // «Вода» рисуется отдельным фоном (WaterBackground), пятен ауры у неё нет.
-            []
         case .sky:
             [AuraSpot(x: 0.02, y: 0.04, rx: 0.46, ry: 0.70, color: Color(hex: 0xA9E4FF, opacity: 0.75)),
              AuraSpot(x: 0.72, y: 0.62, rx: 0.56, ry: 0.70, color: Color(hex: 0x7FA2FF, opacity: 0.85)),
@@ -238,48 +262,50 @@ struct AuraBackground: View {
     }
 }
 
-/// Фон плитки «Вода» (r29, вариант 1): основа #E2F5F4 и три размытых пятна, как в макете.
-struct WaterBackground: View {
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
-            ZStack {
-                Color(hex: 0xE2F5F4)
-                Ellipse().fill(Color(hex: 0x62C8CB))
-                    .frame(width: w * 0.70, height: h * 0.95).position(x: w * 0.73, y: h * 0.425)
-                Ellipse().fill(Color(hex: 0x9DB1F0))
-                    .frame(width: w * 0.60, height: h * 0.85).position(x: w * 0.15, y: h * 0.075)
-                Ellipse().fill(Color(hex: 0x93E2BF))
-                    .frame(width: w * 0.55, height: h * 0.80).position(x: w * 0.175, y: h * 0.95)
-            }
-            .frame(width: w, height: h)
-            .blur(radius: 34 * w / 352)
-            .background(Color(hex: 0xE2F5F4))
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+/// Внутри прежней пастельной плитки тёмной темы: её содержимое рисуется как раньше
+/// (лаймовая метка, тёмная шкала), хотя окружение у него принудительно светлое.
+private struct LegacyTileKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var bloomLegacyTile: Bool {
+        get { self[LegacyTileKey.self] }
+        set { self[LegacyTileKey.self] = newValue }
     }
 }
 
-/// Плитка с аурой и тёмным текстом. Неоновый контур — только у героя экрана.
+extension BloomShader {
+    /// Светлая тема (27.12): вместо цветных аур — мягкий двухцветный градиент из палитры.
+    var lightGradient: [Color] {
+        switch self {
+        case .warm, .compact, .sky: [.bloomWaterStart, .bloomWaterEnd]
+        case .cool: [Color(hex: 0xDCF5EA), .bloomWaterStart]
+        case .lilac, .tall: [Color(hex: 0xECE6FD), .bloomWaterEnd]
+        }
+    }
+}
+
+/// Цветная плитка. Светлая тема: мягкий градиент палитры и тёмный текст. Тёмная тема: прежние ауры.
 struct ShaderTile<Content: View>: View {
     var shader: BloomShader = .warm
     var radius: CGFloat = 30
     var padding: CGFloat = 18
     var neon = false
-    /// r20: принудительно новая (true) или прежняя (false) плитка; nil — по правилу `R20.uses`.
+    /// r20: принудительно новая (true) или прежняя (false) плитка; nil — по правилу `R20.uses`. Только тёмная тема.
     var r20: Bool? = nil
     @ViewBuilder var content: () -> Content
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if shader == .water, scheme == .light { waterBody(shape) }
+        if scheme == .light { lightBody(shape) }
         else if !(r20 ?? R20.uses(shader)) { oldBody(shape) } else {
             // r20: цвета плиток основательницы, светлый ободок изнутри по краю, без цветных теней снаружи.
             content()
                 .foregroundStyle(Color.bloomInk)
                 .environment(\.colorScheme, shader.r20LightText ? .dark : .light)
+                .environment(\.bloomLegacyTile, true)
                 .padding(padding)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(R20TileBackground(style: shader))
@@ -290,27 +316,25 @@ struct ShaderTile<Content: View>: View {
         }
     }
 
-    /// «Вода»: мягкое размытое смешение аквы, перивинкла и мяты, тёмный текст, без цветного свечения.
-    private func waterBody(_ shape: RoundedRectangle) -> some View {
+    private func lightBody(_ shape: RoundedRectangle) -> some View {
         content()
             .foregroundStyle(Color.bloomInk)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { WaterBackground() }
+            .background(LinearGradient(colors: shader.lightGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
             .clipShape(shape)
             .contentShape(shape)
-            .overlay(shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1.5))
-            .shadow(color: Color.bloomShadow.opacity(0.06), radius: 10, y: 5)
+            .overlay(shape.strokeBorder(Color.white.opacity(0.7), lineWidth: 1))
+            .bloomCardShadow()
     }
 
     @ViewBuilder private func oldBody(_ shape: RoundedRectangle) -> some View {
         let dark = scheme == .dark
-        // «Вода» в тёмной теме: прежняя тёплая плитка без изменений.
-        let shader: BloomShader = self.shader == .water ? .warm : self.shader
         content()
             .foregroundStyle(Color.bloomInk)
             // Тёмная тема: плитка — пастельный островок, текст внутри тёмный, как днём.
             .environment(\.colorScheme, .light)
+            .environment(\.bloomLegacyTile, true)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -338,11 +362,21 @@ struct ShaderTile<Content: View>: View {
     }
 }
 
-/// Штрих-шкала: прошедшее — тёмные штрихи, метка — чёрная, остаток — светлые.
+/// Штрих-шкала: прошедшее — насыщенная аква, метка — чернила, остаток — светлые штрихи.
+/// На цветной плитке остаток белый, на белой карточке (`onCard`) — светло-серый.
 struct TickRuler: View {
     /// 0...1 — где стоит метка.
     var mark: Double
     var gap: CGFloat = 5
+    /// Шкала лежит на белой карточке: белые штрихи остатка были бы не видны.
+    var onCard = false
+    @Environment(\.bloomLegacyTile) private var legacy
+
+    private var past: Color { legacy ? Color.bloomInk.opacity(0.35) : Color.bloomAquaDeep }
+    private var rest: Color {
+        if legacy { return Color.white.opacity(0.75) }
+        return onCard ? Color(light: 0xDDE3E3, dark: 0x4A4460) : Color.white.opacity(0.9)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -355,7 +389,7 @@ struct TickRuler: View {
                         RoundedRectangle(cornerRadius: 1).fill(Color.bloomInk).frame(width: 2, height: 22)
                     } else {
                         RoundedRectangle(cornerRadius: 1)
-                            .fill(i < markIndex ? Color.bloomInk.opacity(0.35) : Color.white.opacity(0.75))
+                            .fill(i < markIndex ? past : rest)
                             .frame(width: 1.5, height: 14)
                     }
                 }
@@ -428,7 +462,7 @@ struct DotNumber: View {
 enum ExpiryTone {
     case soon, month, expired, neutral
 
-    /// ≤7 дней — лаймовый чип, 8–30 — нейтральный текст, вышел — красный чип.
+    /// ≤7 дней — тёмный чип (ночью лаймовый), 8–30 — нейтральный текст, вышел — красный текст.
     init(days: Int?) {
         guard let days else { self = .neutral; return }
         if days < 0 { self = .expired }
@@ -439,7 +473,7 @@ enum ExpiryTone {
 
     var background: Color {
         switch self {
-        case .soon: .bloomLime
+        case .soon: .bloomUrgent
         case .expired: .bloomExpBG
         case .month, .neutral: .clear
         }
@@ -447,7 +481,7 @@ enum ExpiryTone {
 
     var foreground: Color {
         switch self {
-        case .soon: .bloomLimeText
+        case .soon: .bloomUrgentText
         case .expired: .bloomExpText
         case .month, .neutral: .bloomMuted
         }
@@ -530,19 +564,37 @@ enum BloomFormat {
     }
 }
 
-/// Чип срока: лайм «5 дн», нейтральный текст «12 дн», красный «Срок вышел».
+/// Чип срока: тёмный «5 дн» (ночью лаймовый), нейтральный текст «12 дн», красный текст «Срок вышел».
 struct ExpiryChip: View {
     var tone: ExpiryTone
     var text: String
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.bloomLegacyTile) private var legacy
+
     var body: some View {
-        let filled = tone == .soon || tone == .expired
+        // Срок вышел: днём только красный текст; подложка осталась в тёмной теме и на её пастельных плитках.
+        let filled = tone == .soon || (tone == .expired && (scheme == .dark || legacy))
         Text(text)
             .font(.app(size: 13, weight: .medium))
-            .foregroundStyle(tone.foreground)
+            .foregroundStyle(foreground)
             .lineLimit(1)
             .padding(.horizontal, filled ? 11 : 2)
             .frame(height: 28)
-            .background(tone.background, in: Capsule())
+            .background(filled ? background : Color.clear, in: Capsule())
+    }
+
+    private var background: Color {
+        guard legacy else { return tone.background }
+        switch tone {
+        case .soon: return Color(hex: DarkTheme.limeHex)
+        case .expired: return Color(hex: 0xFFE6E1)
+        default: return .clear
+        }
+    }
+
+    private var foreground: Color {
+        guard legacy, tone == .soon else { return tone.foreground }
+        return Color(hex: DarkTheme.limeTextHex)
     }
 }
 
@@ -690,7 +742,7 @@ struct RoundIconLabel: View {
             .modifier(GlassCircleBackground(enabled: glass))
             .overlay(alignment: .topTrailing) {
                 if showsDot {
-                    Circle().fill(Color.bloomCoral)
+                    Circle().fill(Color.bloomDot)
                         .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1.5))
                         .frame(width: 9, height: 9).offset(x: -9, y: 9)
                 }
