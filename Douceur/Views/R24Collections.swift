@@ -555,6 +555,10 @@ struct CollectionEditSheet: View {
     @State private var name: String
     @State private var hasDate: Bool
     @State private var date: Date
+    /// Обложка новой подборки; пока не выбрана, берётся следующая светлая по кругу.
+    @State private var pickedCoverID: String?
+
+    private var coverID: String { pickedCoverID ?? CollectionCover.next(existingCount: collections.count).id }
 
     private static let presets = ["Отпуск", "Праздник", "Съёмка", "Посылка от бренда"]
 
@@ -591,6 +595,8 @@ struct CollectionEditSheet: View {
                         .scrollIndicators(.hidden)
                         .padding(.horizontal, -20)
                     }
+
+                    if editing == nil { coverRow }
 
                     VStack(spacing: 0) {
                         Toggle(isOn: $hasDate.animation(.snappy)) {
@@ -658,6 +664,48 @@ struct CollectionEditSheet: View {
         }
     }
 
+    /// Обложку выбирают сразу при создании: лента из всех готовых, сначала светлые.
+    private var coverRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Обложка").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    HStack(spacing: 12) {
+                        ForEach(CollectionCover.all) { cover in
+                            let selected = coverID == cover.id
+                            Button {
+                                Haptics.selection()
+                                withAnimation(.snappy) { pickedCoverID = cover.id }
+                            } label: {
+                                CollectionCoverImage(image: cover.image)
+                                    .frame(width: 104, height: 70)
+                                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .padding(5)
+                                    .overlay {
+                                        if selected {
+                                            RoundedRectangle(cornerRadius: 23, style: .continuous).strokeBorder(Color.bloomInk, lineWidth: 2)
+                                        }
+                                    }
+                                    .padding(-5)
+                            }
+                            .buttonStyle(.plain)
+                            .id(cover.id)
+                            .accessibilityLabel("Обложка «\(cover.title)»")
+                            .accessibilityAddTraits(selected ? .isSelected : [])
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 6)
+                }
+                .scrollIndicators(.hidden)
+                .padding(.horizontal, -20)
+                .onAppear { proxy.scrollTo(coverID, anchor: .center) }
+            }
+            Text("Своё фото можно поставить позже, в самой подборке")
+                .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+        }
+    }
+
     private func save() {
         guard !cleanName.isEmpty else { return }
         if let editing {
@@ -665,7 +713,7 @@ struct CollectionEditSheet: View {
             editing.eventDate = hasDate ? date : nil
         } else {
             let created = ProductCollection(name: cleanName, eventDate: hasDate ? date : nil,
-                                            coverID: CollectionCover.next(existingCount: collections.count).id)
+                                            coverID: coverID)
             created.add(productUIDs)
             modelContext.insert(created)
             onCreated(created)

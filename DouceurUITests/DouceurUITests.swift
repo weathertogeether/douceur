@@ -858,6 +858,32 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Готово"].firstMatch.tap()
     }
 
+    /// Обложку выбирают уже при создании подборки, и она сохраняется.
+    @MainActor
+    func testNewCollectionCoverIsChosenOnCreate() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "collections"])
+        let new = app.buttons["Новая подборка"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 30))
+        new.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Свадьба\n")
+        let cover = app.buttons["Обложка «Цветы на тёмном»"]
+        XCTAssertTrue(cover.waitForExistence(timeout: 5))
+        cover.tap()
+        XCTAssertTrue(cover.isSelected)
+        app.buttons["Создать"].firstMatch.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Подборка Свадьба")).firstMatch
+        if row.waitForExistence(timeout: 5) { row.tap() }
+        app.buttons["Ещё: добавить средства, обложка, завершить"].firstMatch.tap()
+        let coverItem = app.buttons["Обложка"].firstMatch
+        XCTAssertTrue(coverItem.waitForExistence(timeout: 5))
+        coverItem.tap()
+        XCTAssertTrue(app.buttons["Обложка «Цветы на тёмном»"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Обложка «Цветы на тёмном»"].isSelected)
+    }
+
     /// R13-1: карточка открывается с плитки средства в подборке и со строки полки, «Назад» возвращает.
     @MainActor
     func testProductCardOpensFromCollectionAndShelf() throws {
