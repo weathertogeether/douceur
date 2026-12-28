@@ -383,13 +383,17 @@ enum Lifecycle {
         }.count
     }
 
-    /// Своих подкатегорий бесплатно — одна; дальше Pro.
-    static let freeSubcategories = 1
-
+    /// Типы, в которых бесплатные места заняты: в выборе типа они неактивны. С Pro пусто.
     @MainActor
-    static func canCreateSubcategory(context: ModelContext) -> Bool {
-        guard !ProAccess.isPro else { return true }
-        return ((try? context.fetchCount(FetchDescriptor<CustomCategory>())) ?? 0) < freeSubcategories
+    static func fullKeys(_ products: [Product]) -> Set<String> {
+        guard !ProAccess.isPro else { return [] }
+        return fullKeys(products, limit: freeLimit)
+    }
+
+    static func fullKeys(_ products: [Product], limit: Int) -> Set<String> {
+        var counts: [String: Int] = [:]
+        for p in products where p.isOnShelf { counts[p.limitKey, default: 0] += 1 }
+        return Set(counts.filter { $0.value >= limit }.keys)
     }
 
     /// «Допользовала»: упаковки, которые закончились (не выброшенные). Старые архивные без истории — по одной.

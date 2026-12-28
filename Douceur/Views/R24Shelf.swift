@@ -150,6 +150,9 @@ struct R24ShelfView: View {
     @State private var showAddToCollection = false
     @State private var showAddProduct = false
     @State private var showNewZoneCategory = false
+    /// Зона, внутри которой создаётся своя категория.
+    @State private var nestedCreation: NestedCreation?
+    private struct NestedCreation: Identifiable { let id: String }
     @State private var showZonePro = false
     @State private var zoneCategoryToEdit: CustomCategory?
     @State private var didApplyLaunchRoute = false
@@ -162,9 +165,27 @@ struct R24ShelfView: View {
     private func inSegment(_ p: Product) -> Bool {
         switch segment {
         case .all: true
-        case .care: p.zoneGroup == .care
-        case .makeup: p.zoneGroup == .makeup
+        case .care: group(of: p) == .care
+        case .makeup: group(of: p) == .makeup
         }
+    }
+
+    /// Раздел средства. У своей категории он записан в ней самой, тип такого средства раздела не знает.
+    private func group(of p: Product) -> BeautyGroup {
+        guard let c = customCategories.first(where: { $0.id == p.customCategoryID }) else { return p.zoneGroup }
+        return BeautyGroup.allCases.first { c.sectionKey.hasPrefix($0.rawValue + "-") } ?? p.zoneGroup
+    }
+
+    /// Ключ открытой зоны («care-face»), если выбрана именно зона, а не «Все средства» и не своя категория.
+    private var openZoneKey: String? {
+        guard let group = segmentGroup, let area = zone.flatMap({ BeautyArea(rawValue: $0) }) else { return nil }
+        return ShelfSection(group: group, area: area).id
+    }
+
+    /// Свои категории внутри открытой зоны.
+    private var nestedCustom: [CustomCategory] {
+        guard let key = openZoneKey else { return [] }
+        return customCategories.filter { $0.insideZone && $0.sectionKey == key }
     }
 
     private var segmentGroup: BeautyGroup? { segment == .care ? .care : segment == .makeup ? .makeup : nil }
@@ -178,6 +199,8 @@ struct R24ShelfView: View {
             (id: area.rawValue, title: segmentGroup.map { ShelfSection(group: $0, area: area).shortTitle } ?? area.title)
         }
         let custom = customCategories.filter { c in
+            // Категории внутри зон стоят в ленте своей зоны, а не в одном ряду с зонами.
+            guard !c.insideZone else { return false }
             guard let g = segmentGroup else { return true }
             return c.sectionKey.hasPrefix(g.rawValue)
         }
@@ -188,6 +211,7 @@ struct R24ShelfView: View {
     private func inZone(_ p: Product) -> Bool {
         guard let zone else { return true }
         if zone.hasPrefix("custom-") { return "custom-" + p.customCategoryID == zone }
+        if nestedCustom.contains(where: { $0.id == p.customCategoryID }) { return true }
         return p.category.area?.rawValue == zone
     }
 
@@ -208,7 +232,13 @@ struct R24ShelfView: View {
 
     /// Категории выбранного раздела и зоны, в которых есть средства (без учёта фильтров: число совпадает с экраном категории).
     private var ribbonGroups: [R24Group] {
-        R24Stage.groups(shelf.filter { inSegment($0) && inZone($0) }, custom: customCategories)
+        let filled = R24Stage.groups(shelf.filter { inSegment($0) && inZone($0) }, custom: customCategories)
+        // Своя категория видна в зоне сразу после создания, ещё пустая.
+        let empty = nestedCustom.filter { c in !filled.contains { $0.id == "custom-" + c.id } }.map { c in
+            R24Group(id: "custom-" + c.id, title: c.title, order: 1000,
+                     icon: c.symbol.isEmpty ? CategoryIcons.fallback : c.symbol, products: [])
+        }
+        return filled + empty
     }
 
     private var soonCount: Int { shelf.filter { ($0.daysUntilExpiry ?? 999) <= 30 }.count }
@@ -230,7 +260,7 @@ struct R24ShelfView: View {
                         segments.padding(.top, 18)
                         if segment != .all {
                             zoneRow.padding(.top, 8)
-                            if !ribbonGroups.isEmpty { categoryRibbon.padding(.top, 6) }
+                            if !ribbonGroups.isEmpty || openZoneKey != nil { categoryRibbon.padding(.top, 6) }
                         }
                         if activeFilterCount > 0 { activeFiltersRow.padding(.top, 12) }
                         content.padding(.top, 14).id("list")
@@ -297,6 +327,9 @@ struct R24ShelfView: View {
                     withAnimation(.snappy) { zone = "custom-" + created.id }
                 }
             }
+            .sheet(item: $nestedCreation) { target in
+                SubcategoryEditorSheet(mode: .create(sectionKey: target.id, insideZone: true))
+            }
             .sheet(item: $zoneCategoryToEdit) { custom in
                 SubcategoryEditorSheet(mode: .edit(custom), onDelete: { category in
                     if zone == "custom-" + category.id { zone = nil }
@@ -304,9 +337,7 @@ struct R24ShelfView: View {
                 })
             }
             .sheet(isPresented: $showZonePro) {
-                ProLimitSheet(typeTitle: "", limit: 0,
-                              headline: "Свои категории в Pro",
-                              message: "Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами.")
+                ProLimitSheet.customCategories
             }
             .sheet(isPresented: $showAddProduct) { NavigationStack { AddProductView() } }
             .fullScreenCover(isPresented: $showSearch) { NavigationStack { SearchScreen() } }
@@ -453,10 +484,7 @@ struct R24ShelfView: View {
                         zoneChip(id: chip.id, title: chip.title)
                             .contextMenu {
                                 Button("Изменить", systemImage: "pencil") { zoneCategoryToEdit = custom }
-                                Button("Удалить", systemImage: "trash", role: .destructive) {
-                                    if zone == "custom-" + custom.id { zone = nil }
-                                    CustomTaxonomy.deleteWithUndo(category: custom, products: products, context: modelContext)
-                                }
+                                Button("Удалить", systemImage: "trash", role: .destructive) { deleteCustom(custom) }
                             }
                     } else {
                         zoneChip(id: chip.id, title: chip.title)
@@ -510,6 +538,30 @@ struct R24ShelfView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    private func deleteCustom(_ custom: CustomCategory) {
+        if zone == "custom-" + custom.id { zone = nil }
+        CustomTaxonomy.deleteWithUndo(category: custom, products: products, context: modelContext)
+    }
+
+    /// «+ Новое» в конце ленты зоны: своя категория рядом с типами («Сыворотка», «Крем»).
+    private var newNestedCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                if !ProAccess.isPro { ProTag() }
+            }
+            .frame(height: 20, alignment: .leading)
+            Spacer(minLength: 10)
+            Text("Новое").font(.app(size: 14, weight: .medium)).lineLimit(1)
+        }
+        .foregroundStyle(Color.bloomInk)
+        .padding(12)
+        .frame(minWidth: 92, minHeight: 88, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(Color.bloomChevron, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+        .contentShape(Rectangle())
+    }
+
     /// Лента маленьких карточек категорий: значок, название, число и шеврон. Нажатие открывает экран категории.
     private var categoryRibbon: some View {
         ScrollView(.horizontal) {
@@ -519,6 +571,16 @@ struct R24ShelfView: View {
                         .buttonStyle(.plain)
                         .disabled(selecting)
                         .accessibilityLabel("\(g.title), \(BloomFormat.products(g.products.count)). Открыть категорию")
+                        .modifier(CustomCategoryMenu(category: customCategories.first { "custom-" + $0.id == g.id && $0.insideZone },
+                                                     edit: { zoneCategoryToEdit = $0 }, delete: deleteCustom))
+                }
+                if let key = openZoneKey {
+                    Button {
+                        if ProAccess.isPro { nestedCreation = NestedCreation(id: key) } else { showZonePro = true }
+                    } label: { newNestedCard }
+                        .buttonStyle(.plain)
+                        .disabled(selecting)
+                        .accessibilityLabel(ProAccess.isPro ? "Новая категория в этой зоне" : "Новая категория в этой зоне, функция Pro")
                 }
             }
             .padding(.horizontal, 20)
@@ -836,6 +898,24 @@ struct R24CategoryCard: View {
     }
 }
 
+/// Меню долгого нажатия у своей категории; у встроенных его нет.
+private struct CustomCategoryMenu: ViewModifier {
+    let category: CustomCategory?
+    let edit: (CustomCategory) -> Void
+    let delete: (CustomCategory) -> Void
+
+    func body(content: Content) -> some View {
+        if let category {
+            content.contextMenu {
+                Button("Изменить", systemImage: "pencil") { edit(category) }
+                Button("Удалить", systemImage: "trash", role: .destructive) { delete(category) }
+            }
+        } else {
+            content
+        }
+    }
+}
+
 /// Экран категории: только здесь средства одной категории стоят отдельным списком.
 struct R24CategoryView: View {
     let groupID: String
@@ -843,6 +923,7 @@ struct R24CategoryView: View {
     @Query private var customCategories: [CustomCategory]
     @Query(sort: \CustomBadge.createdAt) private var badges: [CustomBadge]
     @State private var sort: ShelfSort = .expiry
+    @State private var showsAdd = false
 
     private var group: R24Group? {
         R24Stage.groups(products.filter(\.isOnShelf), custom: customCategories).first { $0.id == groupID }
@@ -885,6 +966,14 @@ struct R24CategoryView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .padding(.top, 14)
+                    if let custom = customCategories.first(where: { "custom-" + $0.id == groupID }) {
+                        Button("Добавить средство") { showsAdd = true }
+                            .buttonStyle(BloomPrimaryButtonStyle())
+                            .padding(.top, 14)
+                            .sheet(isPresented: $showsAdd) {
+                                NavigationStack { AddProductView(prefilledCustomCategoryID: custom.id) }
+                            }
+                    }
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         ForEach(sort.apply(to: items), id: \.uid) { p in

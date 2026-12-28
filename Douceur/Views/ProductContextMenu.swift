@@ -9,6 +9,7 @@ struct ProductContextMenu: ViewModifier {
     @State private var resetTarget: ProductState?
     @State private var askOpenAndMark = false
     @State private var asksDiscard = false
+    @State private var showsLimit = false
 
     func body(content: Content) -> some View {
         content
@@ -33,7 +34,14 @@ struct ProductContextMenu: ViewModifier {
                 if product.canReturnToShelf {
                     Button("Вернуть на полку", systemImage: "arrow.uturn.backward") {
                         let target = product
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { target.returnToShelfWithUndo() }
+                        let context = modelContext
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            if Lifecycle.canAdd(key: target.limitKey, context: context, excluding: target) {
+                                target.returnToShelfWithUndo()
+                            } else {
+                                showsLimit = true
+                            }
+                        }
                     }
                 }
                 Button(product.isFavorite ? "Убрать из любимого" : "Любимое",
@@ -78,6 +86,7 @@ struct ProductContextMenu: ViewModifier {
                 ProductMenuPreview(product: product)
             }
             .sensoryFeedback(.selection, trigger: feedback)
+            .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: product.category.title) }
             .modifier(ResetOpeningQuestion(target: $resetTarget, product: product) { state in
                 product.changeStateWithUndo(to: state)
                 save()

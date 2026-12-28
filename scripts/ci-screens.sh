@@ -60,3 +60,6 @@ shot "47-kalendar-noch"          -appearance dark -open-calendar
 # Напоминания без Pro: замок и кнопка
 shot "48-napominaniya-bez-pro"      -free -screen notifications
 shot "49-napominaniya-bez-pro-noch" -appearance dark -free -screen notifications
+# Без Pro: типы, где уже 5 средств, неактивны
+shot "54-vybor-tipa-bez-pro"        -free -screen add-serum
+shot "55-vybor-tipa-bez-pro-noch"   -appearance dark -free -screen add-serum

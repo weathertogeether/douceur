@@ -252,20 +252,40 @@ final class DouceurUITests: XCTestCase {
 
     // MARK: Лимит бесплатной версии
 
+    /// Без Pro тип, где уже 5 средств, выбрать нельзя: форма открывается на выборе типа, рядом объяснение и Pro.
     @MainActor
-    func testFreeLimitShowsProSheet() throws {
+    func testFreeFullTypeIsDisabled() throws {
         let app = launch(["-ui-testing", "-demo-data", "-free", "-screen", "add-serum"])
-        let name = app.textFields["Название"]
-        XCTAssertTrue(name.waitForExistence(timeout: 30))
-        name.tap()
-        name.typeText("Шестая сыворотка\n")
-        // Фокус переходит на бренд — «Готово» на клавиатуре снимает его, появляется кнопка сохранения.
-        app.textFields["Бренд"].typeText("\n")
-        let save = app.buttons["Сохранить на полку"]
-        XCTAssertTrue(save.waitForExistence(timeout: 3))
-        save.tap()
-        XCTAssertTrue(app.buttons["Подробнее о Pro"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Не сейчас"].exists)
+        let serum = app.buttons["Сыворотка"].firstMatch
+        XCTAssertTrue(serum.waitForExistence(timeout: 30))
+        XCTAssertFalse(serum.isEnabled, "В «Сыворотке» уже 5 средств")
+        XCTAssertFalse(app.textFields["Название"].exists, "Вводить впустую не даём")
+        let pro = app.buttons["Подробнее о Pro"].firstMatch
+        for _ in 0..<4 where !(pro.exists && pro.isHittable) { app.swipeUp() }
+        pro.tap()
+        XCTAssertTrue(app.staticTexts["Что даёт Pro"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    /// Pro: «+ Новое» внутри зоны «Лицо» создаёт категорию в ленте этой зоны.
+    @MainActor
+    func testNewCategoryInsideZone() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let care = app.buttons["Уход"].firstMatch
+        XCTAssertTrue(care.waitForExistence(timeout: 30))
+        care.tap()
+        app.buttons["Лицо"].firstMatch.tap()
+        let new = app.buttons["Новая категория в этой зоне"].firstMatch
+        XCTAssertTrue(new.waitForExistence(timeout: 5))
+        for _ in 0..<8 where !new.isHittable {
+            app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Открыть категорию")).firstMatch.swipeLeft()
+        }
+        new.tap()
+        let field = app.textFields["Например, Кушоны"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Пэды")
+        app.buttons["Создать"].tap()
+        XCTAssertTrue(app.buttons["Пэды, 0 средств. Открыть категорию"].waitForExistence(timeout: 5))
     }
 
     // MARK: Свой раздел без Pro — лист Pro (QA run-3 S4)

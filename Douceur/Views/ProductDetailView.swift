@@ -280,7 +280,7 @@ struct ProductDetailView: View {
                       // Срока ещё нет: в колесе стоит дата через год, а не сегодня, чтобы «Готово» не делало средство срочным (R14-1).
                       selection: Binding(get: { product.expiryDate ?? Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now },
                                          set: { product.expiryDate = $0 }),
-                      range: nil, upTo: nil)
+                      range: nil, upTo: nil, requiresPick: product.expiryDate == nil)
         }
         // Плашка «Отменить» на карточке — сверху: внизу кнопки «Купила снова / Выбросила» и «Использовала сегодня».
         .onAppear { UndoCenter.shared.topPlacementScreens += 1 }
@@ -529,7 +529,7 @@ struct ProductDetailView: View {
                 }
                 if product.canReturnToShelf {
                     Button {
-                        withAnimation(.snappy) { product.returnToShelfWithUndo() }
+                        returnToShelf()
                     } label: {
                         Label("Вернуть на полку", systemImage: "arrow.uturn.backward")
                     }
@@ -981,7 +981,7 @@ struct ProductDetailView: View {
             // 20.12: нажала «Закончилось» случайно — вернуть как было, без новой упаковки.
             if product.canReturnToShelf {
                 Button {
-                    withAnimation(.snappy) { product.returnToShelfWithUndo() }
+                    returnToShelf()
                 } label: {
                     Label("Вернуть на полку", systemImage: "arrow.uturn.backward")
                         .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -1630,7 +1630,8 @@ struct ProductDetailView: View {
                     BloomCompactDatePicker(title: title,
                                            selection: Binding(get: { date.wrappedValue ?? (field == .expiry ? (Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now) : .now) }, set: { date.wrappedValue = $0 }),
                                            upTo: field == .expiry ? nil : .now,
-                                           emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil)
+                                           emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil,
+                                           requiresPick: field == .expiry && date.wrappedValue == nil)
                     Spacer()
                     if date.wrappedValue != nil {
                     Button {
@@ -1691,6 +1692,15 @@ struct ProductDetailView: View {
     }
 
     // MARK: - Действия
+
+    /// «Вернуть на полку»: без Pro не больше 5 в типе. «Отменить» сразу после «Закончилось» лимит не проверяет.
+    private func returnToShelf() {
+        guard Lifecycle.canAdd(key: product.limitKey, context: modelContext, excluding: product) else {
+            showsLimit = true
+            return
+        }
+        withAnimation(.snappy) { product.returnToShelfWithUndo() }
+    }
 
     /// «Ещё одна такая»: закрытая копия с теми же данными, кроме дат (без Pro — с учётом лимита типа).
     private func addSpare() {

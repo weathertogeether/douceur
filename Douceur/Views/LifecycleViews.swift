@@ -193,7 +193,7 @@ struct BuyAgainSheet: View {
                         BloomCompactDatePicker(title: "Годен до",
                                                selection: Binding(get: { Calendar.current.date(byAdding: .year, value: 1, to: purchaseDate) ?? purchaseDate },
                                                                   set: { expiry = $0 }),
-                                               emptyTitle: "Указать")
+                                               emptyTitle: "Указать", requiresPick: true)
                     }
                 }
                 .frame(minHeight: 54)
@@ -449,6 +449,12 @@ struct RefillHomeBlock: View {
 
 /// Мягкий лист «В этом типе уже 5 средств»: что даёт Pro, чёрная кнопка и «Не сейчас». Ничего не блокирует.
 struct ProLimitSheet: View {
+    static var customCategories: ProLimitSheet {
+        ProLimitSheet(typeTitle: "", limit: 0,
+                      headline: "Свои категории в Pro",
+                      message: "Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами.")
+    }
+
     var typeTitle: String
     /// Для других лимитов (своя подкатегория): своё число, заголовок и пояснение.
     var limit: Int = Lifecycle.freeLimit
@@ -472,7 +478,7 @@ struct ProLimitSheet: View {
                     Text(headline ?? "В «\(typeTitle)» уже \(Lifecycle.freeLimit) средств")
                         .font(.display(size: 24))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(message ?? "Бесплатно в одном типе до \(Lifecycle.freeLimit) средств. С Pro полка без ограничений. Всё, что уже есть, остаётся с вами.")
+                    Text(message ?? "Бесплатно в одном типе до \(Lifecycle.freeLimit) средств. Место освободится, когда отметите средство «Закончилось». С Pro полка без ограничений.")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -686,12 +692,11 @@ struct BadgeChip: View {
 // MARK: - Своя категория
 
 /// «+ Своя категория»: живёт на уровне типов зоны (рядом с «Хайлайтер», «Тон», «Румяна»).
-/// Одна — бесплатно, дальше — мягкий лист Pro.
+/// Функция Pro: без него открывается лист о Pro (решение 28.12).
 struct NewSubcategoryFlow: ViewModifier {
     @Binding var isPresented: Bool
     var sectionKey: String
     var onCreated: (CustomCategory) -> Void = { _ in }
-    @Environment(\.modelContext) private var modelContext
     @State private var showsAlert = false
     @State private var showsLimit = false
     @State private var title = ""
@@ -701,7 +706,7 @@ struct NewSubcategoryFlow: ViewModifier {
             .onChange(of: isPresented) { _, open in
                 guard open else { return }
                 isPresented = false
-                if Lifecycle.canCreateSubcategory(context: modelContext) {
+                if ProAccess.isPro {
                     title = ""
                     showsAlert = true
                 } else {
@@ -710,15 +715,13 @@ struct NewSubcategoryFlow: ViewModifier {
             }
             // r14: вместо системного алерта — лист с названием и выбором значка.
             .sheet(isPresented: $showsAlert) {
-                SubcategoryEditorSheet(mode: .create(sectionKey: sectionKey),
+                SubcategoryEditorSheet(mode: .create(sectionKey: sectionKey, insideZone: true),
                                        prefillTitle: DebugArgs.value("-category-title") ?? "", prefillSymbol: nil) { custom in
                     onCreated(custom)
                 }
             }
             .sheet(isPresented: $showsLimit) {
-                ProLimitSheet(typeTitle: "", limit: Lifecycle.freeSubcategories,
-                              headline: "Своя категория уже есть",
-                              message: "Бесплатно можно завести одну свою категорию, с Pro сколько угодно. Всё, что уже есть, остаётся с вами.")
+                ProLimitSheet.customCategories
             }
     }
 }

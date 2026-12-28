@@ -83,6 +83,8 @@ struct BloomCompactDatePicker: View {
     var upTo: Date? = nil
     /// Дата ещё не выбрана: вместо неё — эта подпись («Выбрать дату»), дату ставит только «Готово» в календаре.
     var emptyTitle: String? = nil
+    /// «Готово» неактивно, пока день не выбран: срок годности сами не подставляем.
+    var requiresPick = false
     @State private var showsCalendar = false
 
     var body: some View {
@@ -101,7 +103,7 @@ struct BloomCompactDatePicker: View {
         .accessibilityHint("Открывает календарь")
         .accessibilityIdentifier("date-capsule")
         .sheet(isPresented: $showsCalendar) {
-            DateSheet(title: title, selection: $selection, range: range, upTo: upTo)
+            DateSheet(title: title, selection: $selection, range: range, upTo: upTo, requiresPick: requiresPick)
         }
     }
 }
@@ -112,8 +114,13 @@ struct DateSheet: View {
     @Binding var selection: Date
     var range: ClosedRange<Date>?
     var upTo: Date?
+    var requiresPick = false
     @Environment(\.dismiss) private var dismiss
     @State private var draft = Date()
+    @State private var isReady = false
+    @State private var picked = false
+
+    private var canFinish: Bool { !requiresPick || picked }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -142,8 +149,10 @@ struct DateSheet: View {
                     dismiss()
                 }
                 .font(.app(size: 17, weight: .semibold))
-                .foregroundStyle(Color.bloomInk)
+                .foregroundStyle(canFinish ? Color.bloomInk : Color.bloomChevron)
                 .frame(minHeight: 44)
+                .disabled(!canFinish)
+                .accessibilityHint(canFinish ? "" : "Сначала выберите день")
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -155,7 +164,12 @@ struct DateSheet: View {
                 .padding(.horizontal, 12)
             Spacer(minLength: 0)
         }
-        .onAppear { draft = selection }
+        .onAppear {
+            draft = selection
+            // Первая подстановка даты выбором не считается.
+            DispatchQueue.main.async { isReady = true }
+        }
+        .onChange(of: draft) { _, _ in if isReady { picked = true } }
         .presentationDetents([.height(470), .large])
         .presentationDragIndicator(.visible)
     }

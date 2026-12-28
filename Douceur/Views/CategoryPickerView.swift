@@ -4,6 +4,8 @@ import SwiftData
 struct CategoryPickerView: View {
     @Binding var selection: ProductCategory?
     @Binding var customCategoryID: String
+    /// Типы, где без Pro мест больше нет: неактивны (`Lifecycle.fullKeys`).
+    var fullKeys: Set<String> = []
     @Query(sort: \CustomCategory.createdAt) private var customCategories: [CustomCategory]
     @Query(sort: \CustomSection.createdAt) private var customSections: [CustomSection]
     @Environment(\.dismiss) private var dismiss
@@ -55,7 +57,8 @@ struct CategoryPickerView: View {
     }
 
     private func categoryRow(_ category: ProductCategory) -> some View {
-        Button {
+        let full = fullKeys.contains(Lifecycle.limitKey(category: category, customCategoryID: ""))
+        return Button {
             selection = category
             customCategoryID = ""
             dismiss()
@@ -63,17 +66,20 @@ struct CategoryPickerView: View {
             HStack {
                 Text(category.title)
                 Spacer()
+                if full { Text("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)") }
                 if selection == category && customCategoryID.isEmpty {
                     Image(systemName: "checkmark").accessibilityLabel("Выбрано")
                         .foregroundStyle(Color.appViolet)
                 }
             }
         }
-        .foregroundStyle(Color.appInk)
+        .foregroundStyle(full ? Color.bloomChevron : Color.appInk)
+        .disabled(full)
     }
 
     private func customRow(_ custom: CustomCategory) -> some View {
-        Button {
+        let full = fullKeys.contains(Lifecycle.limitKey(category: nil, customCategoryID: custom.id))
+        return Button {
             selection = nil
             customCategoryID = custom.id
             dismiss()
@@ -81,12 +87,14 @@ struct CategoryPickerView: View {
             HStack {
                 Text(custom.title)
                 Spacer()
+                if full { Text("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)") }
                 if customCategoryID == custom.id {
                     Image(systemName: "checkmark").accessibilityLabel("Выбрано")
                         .foregroundStyle(Color.appViolet)
                 }
             }
         }
-        .foregroundStyle(Color.appInk)
+        .foregroundStyle(full ? Color.bloomChevron : Color.appInk)
+        .disabled(full)
     }
 }

@@ -41,6 +41,7 @@ struct AddProductView: View {
     @State private var volumeText = ""
     @State private var volumeUnit = VolumeUnit.ml.rawValue
     @State private var showsLimit = false
+    @State private var showsProInfo = false
     @State private var showsDiscard = false
 
     // Шаги и выбор раздела
@@ -128,6 +129,13 @@ struct AddProductView: View {
         }
         .onAppear {
             syncSectionFromCustomCategory()
+            // Форму открыли сразу с типом, в котором мест нет: сначала выбор другого типа.
+            if hasSelection, isFull(category, custom: customCategoryID) {
+                category = nil
+                customCategoryID = ""
+                typeReturnStep = 2
+                step = 1
+            }
             // Для проверки в симуляторе: открыть первый шаг даже с подставленным типом.
             if ProcessInfo.processInfo.arguments.contains("-add-step1") { step = 1; typeReturnStep = 2; startedQuick = false }
             if ProcessInfo.processInfo.arguments.contains("-add-limit") { showsLimit = true }
@@ -145,6 +153,7 @@ struct AddProductView: View {
             if args.contains("-add-open-date") { showsPurchaseDate = true }
         }
         .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: limitTypeTitle) }
+        .sheet(isPresented: $showsProInfo) { ProInfoView() }
         .sheet(isPresented: $showsPurchaseDate) {
             DateSheet(title: isBrandGift ? "Дата получения" : "Дата покупки",
                       selection: Binding(get: { purchaseDate ?? Calendar.current.startOfDay(for: .now) },
@@ -252,7 +261,7 @@ struct AddProductView: View {
                 VStack(spacing: 0) {
                     bottomAction(title: "Сохранить на полку", showsArrow: false,
                                  isEnabled: !trimmedName.isEmpty && quickHasType,
-                                 hint: trimmedName.isEmpty ? "Введите название" : (guess != nil ? "Подтвердите тип" : "Выберите тип")) {
+                                 hint: trimmedName.isEmpty ? "Введите название" : (guess.map { !isFull($0.category) } == true ? "Подтвердите тип" : "Выберите тип")) {
                         save()
                     }
                     Button {
@@ -283,7 +292,7 @@ struct AddProductView: View {
 
     /// Подсказанный тип становится выбранным: при сохранении и при переходе в подробную форму.
     private func adoptGuess() {
-        guard !hasSelection, let g = guess else { return }
+        guard !hasSelection, let g = guess, !isFull(g.category) else { return }
         category = g.category
         customCategoryID = ""
         kind = g.category.group == .makeup ? .makeup : .care
@@ -310,12 +319,13 @@ struct AddProductView: View {
         } else if let g = guess {
             // Подсказку нужно подтвердить: «Верно» ставит тип, «Другой» открывает сетку.
             let title = Self.quickTypeTitle(for: g.category)
+            let guessFull = isFull(g.category)
             HStack(spacing: 10) {
                 R20IconCircle(systemName: g.category.systemImage,
                               tint: ZoneTint.tint(group: g.category.group, area: g.category.area), size: 40, lightJuicy: true)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    Text(guessFull ? "Уже \(Lifecycle.freeLimit) из \(Lifecycle.freeLimit), максимум без Pro" : g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Text(title).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .lineLimit(2).minimumScaleFactor(0.85)
@@ -329,14 +339,14 @@ struct AddProductView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Выбрать другой тип")
-                Button { Haptics.selection(); adoptGuess() } label: {
-                    Text("Верно").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
+                Button { if guessFull { focus = nil; showsProInfo = true } else { Haptics.selection(); adoptGuess() } } label: {
+                    Text(guessFull ? "Pro" : "Верно").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
                         .padding(.horizontal, 14).frame(minHeight: 36)
                         .background(Color.bloomAction, in: Capsule())
                         .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Верно, это \(title)")
+                .accessibilityLabel(guessFull ? "Подробнее о Pro" : "Верно, это \(title)")
             }
             .padding(.leading, 10)
             .padding(.trailing, 10)
@@ -484,7 +494,7 @@ struct AddProductView: View {
                     if startedQuick { goTo(step: typeReturnStep == 2 && hasSelection ? 2 : 0) } else { close() }
                 } trailing: {
                     NavigationLink {
-                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID)
+                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys)
                     } label: {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 16, weight: .semibold))
@@ -522,6 +532,21 @@ struct AddProductView: View {
                 .padding(.horizontal, -24)
 
                 typeGrid
+
+                if hasFullTypeInGrid {
+                    // Почему часть типов неактивна и что с этим делать.
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("В бледных типах уже по \(Lifecycle.freeLimit) средств, это максимум без Pro. Место освободится, когда отметите средство «Закончилось».")
+                            .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button { showsProInfo = true } label: {
+                            Text("Подробнее о Pro").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                .frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 4)
+                }
 
                 if let outside = selectionOutsideGrid {
                     HStack(spacing: 8) {
@@ -568,6 +593,14 @@ struct AddProductView: View {
         customCategories.filter { $0.sectionKey == currentSection.id }
     }
 
+    private var hasFullTypeInGrid: Bool {
+        let full = fullKeys
+        guard !full.isEmpty else { return false }
+        let keys = (gridCategories + [.other]).map { Lifecycle.limitKey(category: $0, customCategoryID: "") }
+            + gridCustom.map { Lifecycle.limitKey(category: nil, customCategoryID: $0.id) }
+        return keys.contains(where: full.contains)
+    }
+
     private var selectionOutsideGrid: String? {
         if !customCategoryID.isEmpty {
             guard !gridCustom.contains(where: { $0.id == customCategoryID }) else { return nil }
@@ -584,7 +617,7 @@ struct AddProductView: View {
         return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(gridCategories) { item in
                 typeTile(title: item.title, icon: item.systemImage, background: zone, zoneIcon: true,
-                         isOn: customCategoryID.isEmpty && category == item) {
+                         isOn: customCategoryID.isEmpty && category == item, isFull: isFull(item)) {
                     category = item
                     customCategoryID = ""
                 }
@@ -593,18 +626,18 @@ struct AddProductView: View {
                 // r14: свой значок подкатегории на его пастельной плашке (вместо папки).
                 let icon = CategoryIcons.icon(for: custom.symbol)
                 typeTile(title: custom.title, icon: icon.symbol, background: icon.palette.soft, ink: icon.palette.ink,
-                         isOn: customCategoryID == custom.id) {
+                         isOn: customCategoryID == custom.id, isFull: isFull(nil, custom: custom.id)) {
                     category = nil
                     customCategoryID = custom.id
                 }
             }
             typeTile(title: ProductCategory.other.title, icon: "square.dashed", background: Color.bloomCanvas,
-                     isOn: customCategoryID.isEmpty && category == .other) {
+                     isOn: customCategoryID.isEmpty && category == .other, isFull: isFull(.other)) {
                 category = .other
                 customCategoryID = ""
             }
             // Своя подкатегория — на уровне типов этой зоны; создаём и сразу выбираем.
-            typeTile(title: "Своя категория", icon: "plus", background: Color.bloomCanvas, isOn: false) {
+            typeTile(title: "Своя категория", icon: "plus", background: Color.bloomCanvas, isOn: false, isPro: !ProAccess.isPro) {
                 showsNewSubcategory = true
             }
         }
@@ -615,6 +648,7 @@ struct AddProductView: View {
     }
 
     private func typeTile(title: String, icon: String, background: Color, ink: Color = ZoneTint.ink, zoneIcon: Bool = false, isOn: Bool,
+                          isFull: Bool = false, isPro: Bool = false,
                           action: @escaping () -> Void) -> some View {
         Button {
             withAnimation(.snappy) { action() }
@@ -661,12 +695,17 @@ struct AddProductView: View {
                         .frame(width: 20, height: 20)
                         .background(Color.bloomInk, in: Circle())
                         .padding(8)
+                } else if isPro {
+                    ProTag().padding(8)
                 }
             }
+            .opacity(isFull ? 0.4 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
+        .disabled(isFull)
+        .accessibilityLabel(isPro ? "\(title), функция Pro" : title)
+        .accessibilityValue(isFull ? "Уже \(Lifecycle.freeLimit) средств" : "")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -1309,7 +1348,8 @@ struct AddProductView: View {
             BloomCompactDatePicker(title: editingDate == .opened ? "Дата вскрытия" : "Годен до",
                                    selection: Binding(get: { date.wrappedValue ?? (editingDate == .opened ? .now : (Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now)) }, set: { date.wrappedValue = $0 }),
                                    upTo: editingDate == .opened ? .now : nil,
-                                   emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil)
+                                   emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil,
+                                   requiresPick: editingDate == .expiry && date.wrappedValue == nil)
             Spacer()
             if date.wrappedValue != nil {
             Button {
@@ -1460,6 +1500,13 @@ struct AddProductView: View {
               let section = TaxonomyCatalog.sections.first(where: { $0.id == custom.sectionKey }) else { return }
         area = section.area
         kind = section.group == .makeup ? .makeup : .care
+    }
+
+    /// Без Pro: типы, где уже 5 средств. Выбрать их нельзя, поэтому и вводить впустую нечего.
+    private var fullKeys: Set<String> { Lifecycle.fullKeys(products) }
+
+    private func isFull(_ category: ProductCategory?, custom: String = "") -> Bool {
+        fullKeys.contains(Lifecycle.limitKey(category: category, customCategoryID: custom))
     }
 
     private var limitKey: String { Lifecycle.limitKey(category: category, customCategoryID: customCategoryID) }

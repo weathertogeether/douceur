@@ -113,6 +113,17 @@ final class ProductTests: XCTestCase {
         XCTAssertTrue(calendar.isDate(fire!, inSameDayAs: tomorrow))
     }
 
+    /// Без Pro тип закрывается на пятом средстве; закончившиеся места не занимают.
+    func testFullKeysCountOnlyShelf() {
+        let serums = (0..<5).map { i -> Product in
+            let p = Product(name: "С\(i)"); p.category = .serum; p.hasCategory = true; return p
+        }
+        let key = Lifecycle.limitKey(category: .serum, customCategoryID: "")
+        XCTAssertEqual(Lifecycle.fullKeys(serums, limit: 5), [key])
+        serums[0].changeState(to: .finished)
+        XCTAssertTrue(Lifecycle.fullKeys(serums, limit: 5).isEmpty)
+    }
+
     /// Сборка 26 хранила у «Поездки» обложку «по теме»: теперь одна, ночное небо. Выбранную вручную не трогаем.
     @MainActor
     func testTripCoverBecomesNightSky() throws {

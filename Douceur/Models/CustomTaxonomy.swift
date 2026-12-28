@@ -25,10 +25,13 @@ final class CustomCategory {
     /// r14: значок своей категории из набора `CategoryIcons` (пусто — «sparkles»; папки больше нет).
     var symbol: String = ""
     var createdAt: Date = Date.now
+    /// Живёт внутри зоны («Лицо», «Волосы») рядом с типами. `false`: стоит на полке в одном ряду с зонами.
+    var insideZone: Bool = false
 
-    init(title: String, sectionKey: String) {
+    init(title: String, sectionKey: String, insideZone: Bool = false) {
         self.title = title
         self.sectionKey = sectionKey
+        self.insideZone = insideZone
     }
 }
 
@@ -84,10 +87,10 @@ enum CustomTaxonomy {
         let moved = products.filter { $0.customCategoryID == category.id }
             .map { Moved(product: $0, category: $0.category, hasCategory: $0.hasCategory, otherKey: $0.otherSectionKey) }
         let id = category.id, title = category.title, section = category.sectionKey
-        let symbol = category.symbol, created = category.createdAt
+        let symbol = category.symbol, created = category.createdAt, inside = category.insideZone
         delete(category: category, products: products, context: context)
         UndoCenter.shared.offer("Категория «\(title)» удалена") {
-            let restored = CustomCategory(title: title, sectionKey: section)
+            let restored = CustomCategory(title: title, sectionKey: section, insideZone: inside)
             restored.id = id
             restored.symbol = symbol
             restored.createdAt = created

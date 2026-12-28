@@ -99,7 +99,7 @@ struct CustomCategoryChip: View {
 /// Создание и редактирование своей подкатегории: название + выбор значка из 16.
 struct SubcategoryEditorSheet: View {
     enum Mode {
-        case create(sectionKey: String)
+        case create(sectionKey: String, insideZone: Bool = false)
         case edit(CustomCategory)
     }
 
@@ -139,13 +139,23 @@ struct SubcategoryEditorSheet: View {
     private var clean: String { CustomTaxonomy.clean(title) }
     private var sectionKey: String {
         switch mode {
-        case .create(let key): key
+        case .create(let key, _): key
         case .edit(let c): c.sectionKey
         }
     }
     private var editing: CustomCategory? { if case .edit(let c) = mode { c } else { nil } }
     private var isDuplicate: Bool {
         CustomTaxonomy.isDuplicate(clean, sectionKey: sectionKey, categories: allCategories, excluding: editing)
+    }
+    private var placeHint: String {
+        let inside: Bool
+        switch mode {
+        case .create(_, let value): inside = value
+        case .edit(let c): inside = c.insideZone
+        }
+        guard inside else { return "Появится на полке рядом с зонами раздела." }
+        let zone = TaxonomyCatalog.section(id: sectionKey)?.title
+        return zone.map { "Появится внутри зоны «\($0)»." } ?? "Появится рядом с типами этой зоны."
     }
     private var canSave: Bool { !clean.isEmpty && !isDuplicate && clean.count <= CustomTaxonomy.maxTitleLength }
 
@@ -186,7 +196,7 @@ struct SubcategoryEditorSheet: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(isDuplicate ? "Такая категория уже есть"
                              : hitLimit ? "Не больше \(CustomTaxonomy.maxTitleLength) знаков"
-                             : "Появится рядом с типами этой зоны.")
+                             : placeHint)
                             .font(.app(size: 13, weight: isDuplicate || hitLimit ? .semibold : .regular))
                             .foregroundStyle(isDuplicate || hitLimit ? Color.bloomExpText : Color.bloomMuted)
                         Spacer(minLength: 8)
@@ -273,8 +283,8 @@ struct SubcategoryEditorSheet: View {
     private func save() {
         guard canSave else { focused = true; return }
         switch mode {
-        case .create(let key):
-            let custom = CustomCategory(title: clean, sectionKey: key)
+        case .create(let key, let insideZone):
+            let custom = CustomCategory(title: clean, sectionKey: key, insideZone: insideZone)
             custom.symbol = symbol
             modelContext.insert(custom)
             try? modelContext.save()
