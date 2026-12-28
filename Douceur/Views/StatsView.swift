@@ -230,7 +230,7 @@ struct StatsView: View {
     private func finishedTile(_ s: StatsSummary) -> some View {
         ShaderTile(shader: .cool, radius: 30, padding: 18) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("До дна").font(.app(size: 15)).foregroundStyle(Color(hex: 0x2E3B33))
+                Text("До дна").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                 Spacer(minLength: 8)
                 HStack(alignment: .bottom, spacing: 8) {
                     DotNumber(text: "\(s.finished)", size: 44)
@@ -238,7 +238,7 @@ struct StatsView: View {
                         .font(.app(size: 15, weight: .medium)).padding(.bottom, -2)
                 }
                 Text(comparison(s))
-                    .font(.app(size: 13)).foregroundStyle(Color(hex: 0x2E3B33))
+                    .font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }

@@ -64,7 +64,7 @@ struct ProductMetricsView: View {
                     DotNumber(text: "\(product.rating),0", size: 28)
                         .padding(.top, 6)
                 } else {
-                    Text("—").font(.app(size: 22, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                    Text("–").font(.app(size: 22, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                 }
             }
             Spacer(minLength: 8)

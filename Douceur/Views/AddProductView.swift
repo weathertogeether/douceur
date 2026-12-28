@@ -1286,7 +1286,7 @@ struct AddProductView: View {
     private func dateEditor(date: Binding<Date?>, clearTitle: String) -> some View {
         HStack {
             BloomCompactDatePicker(title: editingDate == .opened ? "Дата вскрытия" : "Годен до",
-                                   selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
+                                   selection: Binding(get: { date.wrappedValue ?? (editingDate == .opened ? .now : (Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now)) }, set: { date.wrappedValue = $0 }),
                                    upTo: editingDate == .opened ? .now : nil,
                                    emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil)
             Spacer()

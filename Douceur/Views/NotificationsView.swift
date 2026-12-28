@@ -19,7 +19,9 @@ struct NotificationsView: View {
 
     /// Средства со включённым напоминанием, которое ещё сработает.
     private var scheduled: [(Product, Date)] {
-        products.compactMap { p in ExpiryReminders.fireDate(for: p).map { (p, $0) } }
+        // Без Pro система ничего не планирует: список был бы неправдой (R15-3).
+        guard ProAccess.isPro else { return [] }
+        return products.compactMap { p in ExpiryReminders.fireDate(for: p).map { (p, $0) } }
             .sorted { $0.1 < $1.1 }
     }
 

@@ -50,7 +50,7 @@ struct ProFeature: Identifiable {
 
     static let ready: [ProFeature] = [
         ProFeature(icon: "bell.badge", palette: .aqua, title: "Напоминания о сроках",
-                   text: "Пуш в день окончания или за 3, 7, 14, 30 дней, в удобное время"),
+                   text: "Уведомление в день окончания или за 3, 7, 14, 30 дней, в удобное время"),
         ProFeature(icon: "infinity", palette: .lavender, title: "Без ограничений",
                    text: "Сколько угодно средств, разделов и своих категорий"),
         ProFeature(icon: "square.stack.3d.up", palette: .mint, title: "Свои подборки",

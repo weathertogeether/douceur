@@ -1344,7 +1344,7 @@ struct ProductDetailView: View {
                 scrollToMetrics += 1
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    tileValue(product.rating > 0 ? "\(product.rating),0" : "—")
+                    tileValue(product.rating > 0 ? "\(product.rating),0" : "–")
                     tileLabel(product.rating > 0 ? "оценка" : "оценить")
                     Spacer(minLength: 0)
                 }
@@ -1611,7 +1611,7 @@ struct ProductDetailView: View {
             if editingDate == field {
                 HStack {
                     BloomCompactDatePicker(title: title,
-                                           selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }),
+                                           selection: Binding(get: { date.wrappedValue ?? (field == .expiry ? (Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now) : .now) }, set: { date.wrappedValue = $0 }),
                                            upTo: field == .expiry ? nil : .now,
                                            emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil)
                     Spacer()

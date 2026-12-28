@@ -453,7 +453,10 @@ struct R24ShelfView: View {
                         zoneChip(id: chip.id, title: chip.title)
                             .contextMenu {
                                 Button("Изменить", systemImage: "pencil") { zoneCategoryToEdit = custom }
-                                Button("Удалить", systemImage: "trash", role: .destructive) { zoneCategoryToEdit = custom }
+                                Button("Удалить", systemImage: "trash", role: .destructive) {
+                                    if zone == "custom-" + custom.id { zone = nil }
+                                    CustomTaxonomy.deleteWithUndo(category: custom, products: products, context: modelContext)
+                                }
                             }
                     } else {
                         zoneChip(id: chip.id, title: chip.title)
