@@ -323,8 +323,12 @@ final class DouceurUITests: XCTestCase {
         app.buttons["Лицо"].firstMatch.tap()
         let new = app.buttons["Новая категория в этой зоне"].firstMatch
         XCTAssertTrue(new.waitForExistence(timeout: 5))
-        for _ in 0..<8 where !new.isHittable {
-            app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Открыть категорию")).firstMatch.swipeLeft()
+        // Кнопка стоит в конце ленты, за правым краем: `isHittable` там падает с ошибкой, поэтому смотрим на рамку.
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<10 where new.frame.maxX > window.maxX {
+            let y = new.frame.midY / window.height
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: y))
+                .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: y)))
         }
         new.tap()
         let field = app.textFields["Например, Кушоны"]
