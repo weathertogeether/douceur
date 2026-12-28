@@ -19,7 +19,7 @@ struct CategoryPickerView: View {
                     Text("Выбрать позже")
                     Spacer()
                     if selection == nil && customCategoryID.isEmpty {
-                        Image(systemName: "checkmark")
+                        Image(systemName: "checkmark").accessibilityLabel("Выбрано")
                             .foregroundStyle(Color.appViolet)
                     }
                 }
@@ -64,7 +64,7 @@ struct CategoryPickerView: View {
                 Text(category.title)
                 Spacer()
                 if selection == category && customCategoryID.isEmpty {
-                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark").accessibilityLabel("Выбрано")
                         .foregroundStyle(Color.appViolet)
                 }
             }
@@ -82,7 +82,7 @@ struct CategoryPickerView: View {
                 Text(custom.title)
                 Spacer()
                 if customCategoryID == custom.id {
-                    Image(systemName: "checkmark")
+                    Image(systemName: "checkmark").accessibilityLabel("Выбрано")
                         .foregroundStyle(Color.appViolet)
                 }
             }

@@ -58,7 +58,7 @@ struct BrandPickerView: View {
                 VStack(spacing: 0) {
                     Button { select("") } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "minus")
+                            Image(systemName: "minus").accessibilityHidden(true)
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.bloomInk)
                                 .frame(width: 32, height: 32)
@@ -116,7 +116,7 @@ struct BrandPickerView: View {
 
     private var searchField: some View {
         HStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
+            Image(systemName: "magnifyingglass").accessibilityHidden(true)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
             TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
@@ -141,7 +141,7 @@ struct BrandPickerView: View {
     private var divider: some View { Rectangle().fill(Color.bloomLine).frame(height: 1) }
 
     private var checkmark: some View {
-        Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
+        Image(systemName: "checkmark").accessibilityLabel("Выбрано").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
     }
 
     private func row(_ brand: Brand) -> some View {
@@ -167,14 +167,14 @@ struct BrandPickerView: View {
             showsAddBrand = true
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "plus")
+                Image(systemName: "plus").accessibilityHidden(true)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 32, height: 32)
                     .background(Color.bloomCanvas, in: Circle())
                 Text("Свой бренд").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer()
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
             }
             .frame(minHeight: 56)
             .contentShape(Rectangle())

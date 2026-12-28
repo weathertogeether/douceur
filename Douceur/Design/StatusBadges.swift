@@ -327,7 +327,7 @@ struct CardMarksB: View {
                 }
                 NavigationLink(destination: CustomBadgesView(product: product)) {
                     HStack(spacing: 6) {
-                        Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                        Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 12, weight: .bold))
                         Text("Свой").font(.app(size: 15, weight: .medium))
                         if !ProAccess.isPro { ProTag() }
                     }

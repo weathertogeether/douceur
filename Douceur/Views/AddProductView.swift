@@ -215,7 +215,7 @@ struct AddProductView: View {
                     .submitLabel(.done)
                     .onSubmit { confirmedBrand = brand; focus = nil }
                 // Подсказки брендов — только пока печатают бренд: на быстром экране они не висят постоянно.
-                if focus == .brand, showsBrandSuggestions { brandSuggestions }
+                if focus == .brand, showsBrandSuggestions, !matchingBrands.isEmpty { brandSuggestions(addsOwn: false) }
                 quickTypeCard
                 HStack(spacing: 10) {
                     quickPhotoCell
@@ -235,7 +235,20 @@ struct AddProductView: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             // Пока выбирают бренд из подсказок, кнопки не закрывают их над клавиатурой (BUG-03).
-            if !(focus == .brand && showsBrandSuggestions) {
+            // Вместо них закреплена строка «Добавить свой бренд»: в конце списка её прятала клавиатура (R14-5).
+            if focus == .brand && showsBrandSuggestions {
+                if canAddOwnBrand {
+                    addOwnBrandRow
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 4)
+                        .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 8)
+                        .background(Color.bloomCanvas)
+                }
+            } else if !(focus != nil && !quickHasType && guess != nil) {
+                // Пока печатают, а тип только подсказан, сохранить всё равно нельзя: кнопки не закрывают
+                // «Верно / Другой» и возвращаются после подтверждения или когда клавиатуру убрали (R15-10).
                 VStack(spacing: 0) {
                     bottomAction(title: "Сохранить на полку", showsArrow: false,
                                  isEnabled: !trimmedName.isEmpty && quickHasType,
@@ -512,7 +525,7 @@ struct AddProductView: View {
 
                 if let outside = selectionOutsideGrid {
                     HStack(spacing: 8) {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.bloomInk)
+                        Image(systemName: "checkmark.circle.fill").accessibilityHidden(true).foregroundStyle(Color.bloomInk)
                         Text("Выбрано: \(outside)")
                             .font(.app(size: 13, weight: .medium))
                             .foregroundStyle(Color.bloomInk)
@@ -800,7 +813,7 @@ struct AddProductView: View {
                 .submitLabel(.done)
                 .onSubmit { confirmedBrand = brand; focus = nil }
             if showsBrandSuggestions {
-                brandSuggestions
+                brandSuggestions()
             } else if !favoriteBrands.isEmpty {
                 favoriteBrandChips
             }
@@ -1139,7 +1152,7 @@ struct AddProductView: View {
     private var favoriteBrandChips: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
-                Image(systemName: "heart.fill").font(.system(size: 10, weight: .semibold))
+                Image(systemName: "heart.fill").accessibilityHidden(true).font(.system(size: 10, weight: .semibold))
                 Text("Любимые").font(.app(size: 13, weight: .medium))
             }
             .foregroundStyle(Color.bloomMuted)
@@ -1163,9 +1176,10 @@ struct AddProductView: View {
         .padding(.top, 2)
     }
 
-    private var brandSuggestions: some View {
+    /// `addsOwn: false` — без строки «Добавить свой бренд»: на быстром экране она закреплена над клавиатурой.
+    private func brandSuggestions(addsOwn: Bool = true) -> some View {
         let hits = matchingBrands
-        let hasExact = hits.contains { $0.key == Brand.key(for: trimmedBrand) }
+        let showsAdd = addsOwn && canAddOwnBrand
         return VStack(spacing: 0) {
             ForEach(Array(hits.enumerated()), id: \.element.key) { index, item in
                 Button {
@@ -1187,30 +1201,37 @@ struct AddProductView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                if index < hits.count - 1 || !hasExact { Divider().overlay(Color.bloomLine) }
+                if index < hits.count - 1 || showsAdd { Divider().overlay(Color.bloomLine) }
             }
-            if !hasExact {
-                Button {
-                    confirmedBrand = brand
-                    focus = nil
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "plus").font(.system(size: 14, weight: .semibold))
-                        Text("Добавить свой бренд «\(trimmedBrand)»")
-                            .font(.app(size: 15, weight: .semibold))
-                            .lineLimit(1)
-                        Spacer()
-                    }
-                    .foregroundStyle(Color.bloomInk)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
+            if showsAdd { addOwnBrandRow }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
         .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// В справочнике нет бренда точно с таким названием: можно добавить свой.
+    private var canAddOwnBrand: Bool {
+        !matchingBrands.contains { $0.key == Brand.key(for: trimmedBrand) }
+    }
+
+    private var addOwnBrandRow: some View {
+        Button {
+            confirmedBrand = brand
+            focus = nil
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 14, weight: .semibold))
+                Text("Добавить свой бренд «\(trimmedBrand)»")
+                    .font(.app(size: 15, weight: .semibold))
+                    .lineLimit(1)
+                Spacer()
+            }
+            .foregroundStyle(Color.bloomInk)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Совпадение с запросом — жирным, как в макете.
@@ -1271,7 +1292,7 @@ struct AddProductView: View {
                     Text(subtitle).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 }
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.right").accessibilityHidden(true)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.bloomChevron)
                     .rotationEffect(.degrees(editingDate == row ? 90 : 0))
@@ -1327,7 +1348,7 @@ struct AddProductView: View {
             Button(action: action) {
                 HStack(spacing: 10) {
                     Text(title)
-                    if showsArrow { Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)) }
+                    if showsArrow { Image(systemName: "arrow.right").accessibilityHidden(true).font(.system(size: 15, weight: .bold)) }
                 }
             }
             .buttonStyle(BloomPrimaryButtonStyle())

@@ -443,7 +443,7 @@ struct ProfileView: View {
 
     private func darkProPoint(_ text: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark")
+            Image(systemName: "checkmark").accessibilityHidden(true)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color(hex: 0xD6CCFF))
                 .frame(width: 22, height: 22)
@@ -489,7 +489,7 @@ struct ProfileView: View {
 
     private func proPoint(_ text: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark")
+            Image(systemName: "checkmark").accessibilityHidden(true)
                 .font(.system(size: 12, weight: .bold))
                 .frame(width: 22, height: 22)
                 .background(Color.white.opacity(0.7), in: Circle())

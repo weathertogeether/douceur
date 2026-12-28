@@ -710,7 +710,7 @@ struct SoftDateWarning: View {
     let text: String
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "exclamationmark.circle")
+            Image(systemName: "exclamationmark.circle").accessibilityHidden(true)
                 .font(.system(size: 13, weight: .medium))
             Text(text)
                 .font(.app(size: 13))

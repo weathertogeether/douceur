@@ -364,7 +364,7 @@ struct R24CollectionView: View {
 
             if let late = expiresBeforeEvent.first {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "exclamationmark.circle.fill").font(.system(size: 17))
+                    Image(systemName: "exclamationmark.circle.fill").accessibilityHidden(true).font(.system(size: 17))
                     Text(expiresBeforeEvent.count == 1
                          ? "У «\(late.displayName)» срок закончится раньше события"
                          : "У \(BloomFormat.plural(expiresBeforeEvent.count, "\(expiresBeforeEvent.count) средства", "\(expiresBeforeEvent.count) средств", "\(expiresBeforeEvent.count) средств")) срок закончится раньше события")
@@ -410,7 +410,7 @@ struct R24CollectionView: View {
             if !collection.isArchived {
                 Button { if canEdit { showAdd = true } else { showPro = true } } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
+                        Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 15, weight: .semibold))
                         Text("Добавить средства").font(.app(size: 15, weight: .semibold))
                     }
                     .foregroundStyle(Color.bloomInk)
@@ -532,6 +532,7 @@ struct CollectionEditSheet: View {
     @State private var date: Date
     /// Обложка новой подборки; пока не выбрана, берётся следующая светлая по кругу.
     @State private var pickedCoverID: String?
+    @FocusState private var nameFocused: Bool
 
     private var coverID: String { pickedCoverID ?? CollectionCover.next(existingCount: collections.count).id }
 
@@ -553,6 +554,7 @@ struct CollectionEditSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     TextField("Название, например «Поездка в Сочи»", text: $name)
+                        .focused($nameFocused)
                         .font(.app(size: 17))
                         .padding(.horizontal, 16).frame(height: 54)
                         .bloomSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -595,7 +597,7 @@ struct CollectionEditSheet: View {
                     if editing == nil {
                         // Подсказка: подборка и значок решают разные задачи.
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "tag").font(.system(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
+                            Image(systemName: "tag").accessibilityHidden(true).font(.system(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                                 .frame(width: 34, height: 34).background(Color.bloomPlate, in: Circle())
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("Хотите просто пометить средство?").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -636,6 +638,13 @@ struct CollectionEditSheet: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
+        }
+        // Новая подборка начинается с названия: клавиатура открывается сразу, как лист встал на место (R15-14).
+        .task {
+            guard editing == nil else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            nameFocused = true
         }
     }
 
@@ -939,7 +948,7 @@ struct R24NewBadgeSheet: View {
                             let tint = BloomTint.stable(for: title)
                             Button { name = title; icon = symbol } label: {
                                 HStack(spacing: 5) {
-                                    Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
+                                    Image(systemName: symbol).accessibilityHidden(true).font(.system(size: 12, weight: .semibold))
                                     Text(title).font(.app(size: 14, weight: .medium))
                                 }
                                 .foregroundStyle(tint.ink)
@@ -968,7 +977,7 @@ struct R24NewBadgeSheet: View {
 
                     // Подсказка: значок и подборка решают разные задачи.
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: "square.stack.3d.up").font(.system(size: 16, weight: .medium)).foregroundStyle(Color.bloomInk)
+                        Image(systemName: "square.stack.3d.up").accessibilityHidden(true).font(.system(size: 16, weight: .medium)).foregroundStyle(Color.bloomInk)
                             .frame(width: 34, height: 34).background(Color.bloomPlate, in: Circle())
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Собираете набор к событию?").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)

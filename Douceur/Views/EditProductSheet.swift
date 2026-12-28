@@ -38,7 +38,7 @@ struct EditProductSheet: View {
                             Text(typeTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                             Spacer()
                             Text("Изменить").font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                            Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.bloomChevron)
                         }
                         .padding(.horizontal, 18)

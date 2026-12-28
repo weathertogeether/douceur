@@ -130,7 +130,7 @@ struct BrandsDirectoryView: View {
 
     private var searchField: some View {
         HStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
+            Image(systemName: "magnifyingglass").accessibilityHidden(true)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
             TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
@@ -340,7 +340,7 @@ struct BrandsDirectoryView: View {
             showsAddBrand = true
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: "plus")
+                Image(systemName: "plus").accessibilityHidden(true)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 32, height: 32)
@@ -349,7 +349,7 @@ struct BrandsDirectoryView: View {
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                 Spacer()
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.right").accessibilityHidden(true)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.bloomChevron)
             }
@@ -518,7 +518,7 @@ struct BrandDetailView: View {
                 }
             }
             Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.right").accessibilityHidden(true)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Color.bloomChevron)
         }

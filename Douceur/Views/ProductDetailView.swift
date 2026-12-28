@@ -43,6 +43,9 @@ struct ProductDetailView: View {
     @State private var scrollY: CGFloat = 0
     @State private var scrollBaseline: CGFloat?
     @State private var heroHeight: CGFloat = 420
+    /// Раздел сменили на прокрученной карточке: короткому разделу оставляем высоту экрана,
+    /// иначе прокрутка упирается в конец и страницу отбрасывает к фото (R14-7).
+    @State private var keepsSectionHeight = false
     private let debugPull = CGFloat(Double(DebugArgs.value("-card-pull") ?? "") ?? 0)
     /// Двойной тап по фото — «Любимое» и короткая вспышка сердца.
     @State private var heartBurst = ProcessInfo.processInfo.arguments.contains("-card-heart-burst")
@@ -135,7 +138,9 @@ struct ProductDetailView: View {
                         }
                     } else { lifecycleCard }
                     Section {
+                        // 120 pt: переключатель с полями (60), отступы вокруг раздела (33) и низ листа (32), запас 5.
                         sectionPages
+                            .frame(minHeight: keepsSectionHeight ? max(geo.size.height - 120, 0) : 0, alignment: .top)
                     } header: {
                         CardSectionBar(selection: sectionBinding)
                             .padding(.vertical, 8)
@@ -182,6 +187,10 @@ struct ProductDetailView: View {
                     .opacity(headerMaterialProgress)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+            }
+            // Вернулись к самому верху: запас по высоте больше не нужен, под коротким разделом не остаётся пустоты.
+            .onChange(of: scrollY <= 0.5) { _, atTop in
+                if atTop { keepsSectionHeight = false }
             }
             .onAppear { heroHeight = photoH }
             .onChange(of: photoH) { _, h in heroHeight = h }
@@ -368,6 +377,7 @@ struct ProductDetailView: View {
 
     private func go(to target: CardSection) {
         guard target != section else { return }
+        if scrollY > 0.5 { keepsSectionHeight = true }
         sectionDirection = target.rawValue > section.rawValue ? 1 : -1
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.38, dampingFraction: 0.86)) {
             section = target
@@ -597,7 +607,12 @@ struct ProductDetailView: View {
     /// при оттягивании вниз растягивается, чтобы сверху не появлялся фон (как обложка подборки).
     private func heroCover(width: CGFloat, height: CGFloat, topInset: CGFloat) -> some View {
         let pull = max(-scrollY, 0)
-        return CardCoverImage(photoData: product.photoData, icon: product.category.systemImage)
+        // Без фото: кнопка «Добавить фото» стоит на 26…66 pt ниже середины обложки. Тает на последних 40 pt
+        // перед панелью навигации, под часы не попадает (R15-13).
+        let fadeStart: CGFloat = height / 2 + 26 - topInset - 40
+        let faded: CGFloat = min(max((scrollY - max(fadeStart, 0)) / 40, 0), 1)
+        return CardCoverImage(photoData: product.photoData, icon: product.category.systemImage,
+                              placeholderOpacity: product.photoData == nil ? 1 - Double(faded) : 1)
             .frame(width: width, height: height + pull)
             .clipped()
             .offset(y: -topInset - pull)
@@ -1151,7 +1166,7 @@ struct ProductDetailView: View {
                     if !ProAccess.isPro { ProTag() }
                     Spacer(minLength: 8)
                     Text(packSummary).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Color.bloomChevron)
                         .rotationEffect(.degrees(showsPacks ? 90 : 0))
                 }
@@ -1423,11 +1438,11 @@ struct ProductDetailView: View {
                     if ProAccess.isPro {
                         Text(reminderValue).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
                     } else {
-                        Image(systemName: "lock.fill").font(.system(size: 12, weight: .semibold))
+                        Image(systemName: "lock.fill").accessibilityHidden(true).font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Color.bloomMuted)
                         ProTag()
                     }
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                    Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                 }
                 .frame(minHeight: 54)
                 .contentShape(Rectangle())
@@ -1488,7 +1503,7 @@ struct ProductDetailView: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                    Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                 }
                 .frame(minHeight: 54)
                 .contentShape(Rectangle())
@@ -1519,7 +1534,7 @@ struct ProductDetailView: View {
                 Text(trailing).font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
             }
             if chevron {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
             }
         }
         .frame(minHeight: 52)
@@ -1652,7 +1667,7 @@ struct ProductDetailView: View {
         } label: {
             HStack(spacing: 8) {
                 // Галочка «Использовано»: мята (ночью оливка на молочной кнопке).
-                Image(systemName: "checkmark").foregroundStyle(Color.bloomActionAccent)
+                Image(systemName: "checkmark").accessibilityHidden(true).foregroundStyle(Color.bloomActionAccent)
                 Text(product.usedToday ? "Отмечено сегодня" : "Отметить сегодня")
             }
         }
@@ -1753,6 +1768,16 @@ enum CardSection: Int, CaseIterable, Hashable {
 struct CardSectionBar: View {
     @Binding var selection: CardSection
     @Namespace private var pill
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var barWidth: CGFloat = 0
+
+    /// При крупном шрифте все подписи одного размера: по самой длинной, чтобы помещалась в свой сегмент (R14-8).
+    private func labelFont(_ weight: Font.Weight) -> Font {
+        guard typeSize > .large, barWidth > 0 else { return .app(size: 15, weight: weight) }
+        // Дорожка: поля 3 + 3, три промежутка по 2, в сегменте поля по 6.
+        let segment: CGFloat = (barWidth - 12) / 4 - 12
+        return .appFitting(size: 15, weight: weight, titles: CardSection.allCases.map(\.title), width: segment)
+    }
 
     var body: some View {
         HStack(spacing: 2) {
@@ -1762,7 +1787,7 @@ struct CardSectionBar: View {
                     selection = item
                 } label: {
                     Text(item.title)
-                        .font(.app(size: 15, weight: on ? .semibold : .medium))
+                        .font(labelFont(on ? .semibold : .medium))
                         .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 6)
@@ -1781,6 +1806,7 @@ struct CardSectionBar: View {
             }
         }
         .padding(3)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
         .background(Color(light: 0xE6E6EB, dark: DarkTheme.pick(0x2A292E, 0x2A2635)), in: Capsule())
         // QA M9 (AX5): четыре подписи в одной капсуле — потолок размера, чтобы не слипались и не упирались в край.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -1792,12 +1818,13 @@ struct CardSectionBar: View {
 private struct CardCoverImage: View {
     var photoData: Data?
     var icon: String
+    var placeholderOpacity: Double = 1
 
     var body: some View {
         if let photoData, let ui = UIImage(data: photoData) {
             Color.bloomPlate.overlay { Image(uiImage: ui).resizable().scaledToFill() }
         } else {
-            HeroPlaceholder(icon: icon)
+            HeroPlaceholder(icon: icon, contentOpacity: placeholderOpacity)
         }
     }
 }

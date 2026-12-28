@@ -76,6 +76,20 @@ extension Font {
         let cap = size >= 22 ? size * 1.3 : size * 1.5
         return Font(UIFontMetrics.default.scaledFont(for: ui, maximumPointSize: cap))
     }
+
+    /// Один размер для нескольких подписей в ряд (сегменты переключателя): как `app`, но не крупнее,
+    /// чем нужно, чтобы самая длинная подпись полужирным поместилась в `width`.
+    static func appFitting(size: CGFloat, weight: Font.Weight, titles: [String], width: CGFloat) -> Font {
+        let base = AppFont.uiFont(family: AppFont.bodyFamily, size: size, weight: .semibold)
+        let scaled = UIFontMetrics.default.scaledFont(for: base, maximumPointSize: size * 1.5)
+        let widest: CGFloat = titles.map { ($0 as NSString).size(withAttributes: [.font: scaled]).width }.max() ?? 0
+        guard width > 0, widest > width else { return .app(size: size, weight: weight) }
+        // Вниз до половины пункта: запас на округление и меньше разных шрифтов в памяти.
+        let fitted: CGFloat = max((scaled.pointSize * width / widest * 2).rounded(.down) / 2, size * 0.6)
+        let ui = AppFont.uiFont(family: AppFont.bodyFamily, size: fitted, weight: weight)
+        guard ui.familyName == AppFont.bodyFamily else { return .system(size: fitted, weight: weight) }
+        return Font(ui)
+    }
 }
 
 struct AppBackground: View {

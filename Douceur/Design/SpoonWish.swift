@@ -77,7 +77,9 @@ final class SpoonEntrance: ObservableObject {
         observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.backgroundedAt = Date.now }
         })
-        observers.append(center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+        // Именно «стало активным», а не «выходит из фона»: до этого на экране ещё снимок системы с облачком,
+        // и облачко пропадало бы под ним рывком (R15-12).
+        observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.returned(at: Date.now) }
         })
     }
@@ -155,7 +157,7 @@ struct SpoonWishBubble: View {
             .onDisappear { onScreen = false }
             // Вернулись из фона после паузы, а Главная уже на экране: появление проигрывается ещё раз.
             .onChange(of: entrance.entry) { _, _ in
-                if onScreen { playIfNeeded() }
+                if onScreen { playIfNeeded(replay: true) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Спун говорит: \(text)")
@@ -163,7 +165,9 @@ struct SpoonWishBubble: View {
     }
 
     /// Проигрывает появление, если это первый показ за вход; иначе ставит облачко на место без анимации.
-    private func playIfNeeded() {
+    /// `replay` — облачко уже стоит на экране (вернулись из фона): сначала плавно прячется в Спуна,
+    /// потом вырастает заново, без мигания.
+    private func playIfNeeded(replay: Bool = false) {
         guard entrance.consume(), !reduceMotion else {
             if shown != true || !textShown {
                 var instant = Transaction()
@@ -172,6 +176,15 @@ struct SpoonWishBubble: View {
                     shown = true
                     textShown = true
                 }
+            }
+            return
+        }
+        if replay, shown == true {
+            withAnimation(.easeIn(duration: 0.12)) { textShown = false }
+            withAnimation(.easeIn(duration: 0.25)) { shown = false }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) { shown = true }
+                withAnimation(.easeOut(duration: 0.35).delay(0.3)) { textShown = true }
             }
             return
         }

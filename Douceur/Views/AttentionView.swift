@@ -549,7 +549,7 @@ private struct AttentionSummaryCard: View {
                             .foregroundStyle(Color.bloomMuted)
                     }
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.right").accessibilityHidden(true)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Color.bloomChevron)
                 }
@@ -692,7 +692,7 @@ private struct ProductPickSheet: View {
                                 Spacer(minLength: 8)
                                 if kind == .used, p.usedToday {
                                     // Галочка «Использовано» — мята (ночью лайм).
-                                    Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
+                                    Image(systemName: "checkmark").accessibilityHidden(true).font(.system(size: 13, weight: .bold))
                                         .foregroundStyle(Color.bloomAccentText)
                                         .frame(width: 28, height: 28)
                                         .background(Color.bloomAccent, in: Circle())

@@ -64,7 +64,7 @@ struct ProductReminderSheet: View {
                                         .foregroundStyle(Color.bloomInk)
                                     Spacer()
                                     if product.reminderLeadDays == days {
-                                        Image(systemName: "checkmark").font(.system(size: 14, weight: .bold))
+                                        Image(systemName: "checkmark").accessibilityHidden(true).font(.system(size: 14, weight: .bold))
                                             .foregroundStyle(Color.bloomInk)
                                     }
                                 }
@@ -172,7 +172,7 @@ struct ProductReminderSheet: View {
     @ViewBuilder private var summary: some View {
         if let date = ExpiryReminders.fireDate(for: product) {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "bell")
+                Image(systemName: "bell").accessibilityHidden(true)
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 22)

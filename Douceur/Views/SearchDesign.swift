@@ -164,7 +164,7 @@ struct SearchScreen: View {
     private var searchBar: some View {
         HStack(spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
+                Image(systemName: "magnifyingglass").accessibilityHidden(true)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.bloomMuted)
                 TextField("Средство, бренд или тип", text: $query)
@@ -222,13 +222,13 @@ struct SearchScreen: View {
                     if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1).padding(.leading, 34) }
                     Button { query = item } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "clock.arrow.circlepath")
+                            Image(systemName: "clock.arrow.circlepath").accessibilityHidden(true)
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(Color.bloomChevron)
                                 .frame(width: 22)
                             Text(item).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                             Spacer()
-                            Image(systemName: "arrow.up.left").font(.system(size: 13, weight: .semibold))
+                            Image(systemName: "arrow.up.left").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.bloomChevron)
                         }
                         .frame(minHeight: 50)
@@ -287,7 +287,7 @@ struct SearchScreen: View {
         } label: {
             HStack(spacing: 6) {
                 if let icon {
-                    Image(systemName: icon)
+                    Image(systemName: icon).accessibilityHidden(true)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(palette.ink)
                         .rotationEffect(.degrees(tilted ? -38 : 0))
@@ -295,7 +295,7 @@ struct SearchScreen: View {
                 Text(title).font(.app(size: 15, weight: isOn ? .semibold : .regular))
                     .foregroundStyle(isOn ? palette.ink : Color.bloomInk)
                 if isOn {
-                    Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(palette.ink)
+                    Image(systemName: "xmark").accessibilityHidden(true).font(.system(size: 10, weight: .bold)).foregroundStyle(palette.ink)
                 }
             }
             .padding(.horizontal, 14)
@@ -395,7 +395,7 @@ struct SearchScreen: View {
                                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                            Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.bloomChevron)
                         }
                         .frame(minHeight: 62)

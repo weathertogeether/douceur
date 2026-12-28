@@ -141,7 +141,7 @@ struct BadgesSheet: View {
                             }
                             NavigationLink(destination: CustomBadgesView(product: product)) {
                                 HStack(spacing: 12) {
-                                    Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
+                                    Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 15, weight: .semibold))
                                         .foregroundStyle(Color.bloomMuted)
                                         .frame(width: 36, height: 36)
                                         .overlay(Circle().strokeBorder(Color.bloomChevron.opacity(0.6),

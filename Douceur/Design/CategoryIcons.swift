@@ -253,6 +253,13 @@ struct SubcategoryEditorSheet: View {
             }
         }
         .presentationDragIndicator(.visible)
+        // Новая категория начинается с названия: клавиатура открывается сразу, как лист встал на место (R15-14).
+        .task {
+            guard !isEdit else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            focused = true
+        }
         .confirmationDialog("Удалить свою категорию?", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Удалить категорию", role: .destructive) {
                 if case .edit(let c) = mode { onDelete?(c) }

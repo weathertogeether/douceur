@@ -10,6 +10,8 @@ struct CardScrollOffsetKey: PreferenceKey {
 /// Заглушка без фото: та же высота, очень лёгкая пастель, крупный значок типа и подсказка.
 struct HeroPlaceholder: View {
     var icon: String
+    /// Значок и подсказка тают при прокрутке, чтобы не заезжать под часы (R15-13).
+    var contentOpacity: Double = 1
     var body: some View {
         ZStack {
             Color.bloomCard
@@ -32,6 +34,7 @@ struct HeroPlaceholder: View {
                 .bloomSurface(Capsule())
                 .bloomCardShadow()
             }
+            .opacity(contentOpacity)
         }
     }
 }

@@ -10,6 +10,9 @@ struct OnboardingView: View {
     /// «Посмотреть Pro»: экран Pro открывается поверх, после его закрытия ознакомление завершается.
     @State private var showsPro = false
     @Environment(\.colorScheme) private var scheme
+    /// Шрифт крупнее обычного: карточка с примером ниже, текст не доходит до точек страниц (R15-9).
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var isLargeType: Bool { typeSize > .large }
 
     private struct Page {
         let title: String
@@ -39,14 +42,16 @@ struct OnboardingView: View {
     private var isLast: Bool { page == pages.count - 1 }
 
     /// Высота карточки с примером: одна на всех экранах; на маленьких телефонах меньше.
-    private static func exampleHeight(screen: CGFloat) -> CGFloat {
-        let wanted: CGFloat = (screen * 0.38).rounded()
+    /// При крупном шрифте тоже ниже: место нужно тексту.
+    private static func exampleHeight(screen: CGFloat, largeType: Bool) -> CGFloat {
+        let share: CGFloat = largeType ? 0.32 : 0.38
+        let wanted: CGFloat = (screen * share).rounded()
         return min(OnboardingMetrics.maxHeight, max(CGFloat(200), wanted))
     }
 
     var body: some View {
         GeometryReader { geo in
-            let exampleHeight: CGFloat = Self.exampleHeight(screen: geo.size.height)
+            let exampleHeight: CGFloat = Self.exampleHeight(screen: geo.size.height, largeType: isLargeType)
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
@@ -76,7 +81,7 @@ struct OnboardingView: View {
                                     .font(.app(size: 16))
                                     .foregroundStyle(Color.bloomMuted)
                                     .lineSpacing(2)
-                                    .minimumScaleFactor(0.8)
+                                    .minimumScaleFactor(isLargeType ? 0.65 : 0.8)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 28)
@@ -84,6 +89,7 @@ struct OnboardingView: View {
                             Spacer(minLength: 0)
                         }
                         .padding(.top, 4)
+                        .padding(.bottom, isLargeType ? 16 : 0)
                         .tag(index)
                     }
                 }
@@ -440,6 +446,7 @@ private struct OnboardingCollectionExample: View {
 /// и показаны на самом экране Pro. Скидка и пробный период берутся из StoreKit, когда он уже ответил.
 private struct OnboardingProExample: View {
     private var store: ProStore { .shared }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Скидка года относительно двенадцати месяцев по настоящим ценам; пока цен нет, просто «Выгодно».
     private var yearTag: String {
@@ -487,17 +494,20 @@ private struct OnboardingProExample: View {
 
     private func tile(_ plan: ProPlan, caption: String) -> some View {
         let year = plan == .year
+        let largeType = typeSize > .large
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         // Плитка «Год» светлая в обеих темах: текст на ней всегда тёмный.
         return VStack(alignment: .leading, spacing: 0) {
             Text(plan.title).font(.app(size: 15, weight: .semibold))
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(year ? Color(hex: 0x17161C) : Color.bloomInk)
             Spacer(minLength: 8)
             Text(caption).font(.app(size: 11, weight: .medium))
                 .foregroundStyle(year ? Color(hex: 0x4A4656) : Color.bloomMuted)
                 .lineLimit(3)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(largeType ? 0.6 : 0.8)
+                // Высота плитки постоянная: при крупном шрифте подпись сжимается, а не выходит за край.
+                .fixedSize(horizontal: false, vertical: !largeType)
         }
         .padding(11)
         .frame(maxWidth: .infinity, alignment: .leading)

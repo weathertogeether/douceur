@@ -235,7 +235,7 @@ struct ZoneRow: View {
             }
             Spacer(minLength: 8)
             ShelfUrgencyBadge(products: products)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+            Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())

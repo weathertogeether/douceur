@@ -516,7 +516,7 @@ struct ProLimitSheet: View {
 
     private func point(_ text: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark")
+            Image(systemName: "checkmark").accessibilityHidden(true)
                 .font(.system(size: 12, weight: .bold))
                 .frame(width: 24, height: 24)
                 .background(BloomTint.lavender.soft, in: Circle())
@@ -740,7 +740,7 @@ struct NewSubcategoryChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 12, weight: .bold))
                 Text("Своя категория").font(.app(size: 13, weight: .semibold))
             }
             .foregroundStyle(Color.bloomInk)

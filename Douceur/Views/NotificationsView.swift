@@ -86,7 +86,7 @@ struct NotificationsView: View {
                                             }
                                         }
                                         Spacer(minLength: 8)
-                                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                                        Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                                             .foregroundStyle(Color.bloomChevron)
                                     }
                                     .frame(minHeight: 68)

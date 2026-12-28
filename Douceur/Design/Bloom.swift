@@ -705,6 +705,16 @@ struct BloomSegmented<T: Hashable>: View {
 struct BloomSwitch<T: Hashable>: View {
     var options: [(T, String)]
     @Binding var selection: T
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var barWidth: CGFloat = 0
+
+    /// При крупном шрифте подписи одного размера и не упираются в край сегмента (R14-8).
+    private var isLargeType: Bool { typeSize > .large }
+    private func labelFont(_ weight: Font.Weight) -> Font {
+        guard isLargeType, barWidth > 0, !options.isEmpty else { return .app(size: 14, weight: weight) }
+        let segment: CGFloat = (barWidth - 6) / CGFloat(options.count) - 16
+        return .appFitting(size: 14, weight: weight, titles: options.map(\.1), width: segment)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -714,9 +724,10 @@ struct BloomSwitch<T: Hashable>: View {
                     if !on { Haptics.selection() }
                     withAnimation(.snappy) { selection = value }
                 } label: {
-                    Text(title).font(.app(size: 14, weight: on ? .semibold : .medium))
+                    Text(title).font(labelFont(on ? .semibold : .medium))
                         .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal, isLargeType ? 8 : 0)
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .background(on ? Color.bloomPill : .clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                         .contentShape(Rectangle())
@@ -726,6 +737,7 @@ struct BloomSwitch<T: Hashable>: View {
             }
         }
         .padding(3)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
         .background(Color.bloomSwitchTrack, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
@@ -849,7 +861,7 @@ struct BloomRow<Trailing: View>: View {
             }
             Spacer(minLength: 8)
             trailing()
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+            Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())

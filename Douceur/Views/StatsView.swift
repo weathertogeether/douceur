@@ -102,7 +102,7 @@ struct StatsView: View {
             ShaderTile(shader: .lilac, radius: 24, padding: 18) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        Image(systemName: "lock.fill").font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "lock.fill").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                         Text(title).font(.app(size: 17, weight: .semibold))
                     }
                     .foregroundStyle(Color.bloomInk)
@@ -110,7 +110,7 @@ struct StatsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         Text("Подробнее о Pro").font(.app(size: 15, weight: .semibold))
-                        Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "arrow.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(Color.bloomOnAction)
                     .padding(.horizontal, 16)

@@ -252,7 +252,7 @@ struct CalendarView: View {
                 Text("использовали")
             }
             HStack(spacing: 4) {
-                Image(systemName: "pencil").font(.system(size: 9, weight: .bold))
+                Image(systemName: "pencil").accessibilityHidden(true).font(.system(size: 9, weight: .bold))
                 Text("заметка")
             }
             Spacer(minLength: 0)

@@ -362,7 +362,7 @@ struct R24ShelfView: View {
                 Text(title).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                 Spacer()
                 Text(BloomFormat.products(count)).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
             }
             .padding(.horizontal, 16).frame(height: 48)
             .bloomSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -556,7 +556,7 @@ struct R24ShelfView: View {
         Button { withAnimation(.snappy) { remove() } } label: {
             HStack(spacing: 6) {
                 Text(title).font(.app(size: 13, weight: .medium))
-                Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                Image(systemName: "xmark").accessibilityHidden(true).font(.system(size: 9, weight: .bold))
             }
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 12).frame(height: 30)
@@ -662,7 +662,7 @@ struct R24ShelfView: View {
             // «Поездка» бесплатна, поэтому лист открыт всем; свои подборки внутри отмечены как Pro.
             Button { showAddToCollection = true } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "square.stack.3d.up").font(.system(size: 15, weight: .semibold))
+                    Image(systemName: "square.stack.3d.up").accessibilityHidden(true).font(.system(size: 15, weight: .semibold))
                     Text("В подборку").font(.app(size: 17, weight: .semibold))
                 }
                 .foregroundStyle(Color.bloomOnAction)
@@ -778,7 +778,7 @@ struct R24ProductRow: View {
                 .overlay(alignment: .bottomTrailing) {
                     // Не больше одного значка: сердце важнее остальных.
                     if product.isFavorite {
-                        Image(systemName: "heart.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(Color.heartOn)
+                        Image(systemName: "heart.fill").accessibilityLabel("В любимом").font(.system(size: 9, weight: .bold)).foregroundStyle(Color.heartOn)
                             .frame(width: 18, height: 18).bloomSurface(Circle())
                             .offset(x: 4, y: 4)
                     }
@@ -811,7 +811,7 @@ struct R24CategoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image(systemName: group.icon)
+            Image(systemName: group.icon).accessibilityHidden(true)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomAquaInk)
                 .frame(height: 20, alignment: .leading)
@@ -822,7 +822,7 @@ struct R24CategoryCard: View {
                 .padding(.top, 10)
             HStack(spacing: 4) {
                 Text("\(group.products.count)").font(.app(size: 12))
-                Image(systemName: "chevron.right").font(.system(size: 8, weight: .bold))
+                Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 8, weight: .bold))
             }
             .foregroundStyle(Color.bloomMuted)
             .padding(.top, 2)
@@ -953,7 +953,7 @@ struct R24EmptyShelf: View {
 
     private func hint(_ icon: String, _ text: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.bloomMuted).frame(width: 22)
+            Image(systemName: icon).accessibilityHidden(true).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.bloomMuted).frame(width: 22)
             Text(text).font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
             Spacer(minLength: 0)
         }
@@ -1019,7 +1019,7 @@ struct R24FilterSheet: View {
                                 HStack {
                                     Text(s.title).font(.app(size: 16)).foregroundStyle(Color.bloomInk)
                                     Spacer()
-                                    if sort == s { Image(systemName: "checkmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk) }
+                                    if sort == s { Image(systemName: "checkmark").accessibilityLabel("Выбрано").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk) }
                                 }
                                 .frame(height: 48).contentShape(Rectangle())
                             }
@@ -1053,7 +1053,7 @@ struct R24FilterSheet: View {
                         }
                         Button(action: newBadge) {
                             HStack(spacing: 5) {
-                                Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
+                                Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 12, weight: .semibold))
                                 Text("Свой значок").font(.app(size: 14, weight: .medium))
                             }
                             .foregroundStyle(Color.bloomInk)
@@ -1074,7 +1074,7 @@ struct R24FilterSheet: View {
                                     Text(b.name).font(.app(size: 16)).foregroundStyle(Color.bloomInk)
                                     Text("\(b.count)").font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
                                     Spacer()
-                                    Image(systemName: brandKeys.contains(b.key) ? "checkmark.circle.fill" : "circle")
+                                    Image(systemName: brandKeys.contains(b.key) ? "checkmark.circle.fill" : "circle").accessibilityLabel(brandKeys.contains(b.key) ? "Выбрано" : "Не выбрано")
                                         .font(.system(size: 20)).foregroundStyle(brandKeys.contains(b.key) ? Color.bloomInk : Color.bloomChevron)
                                 }
                                 .frame(height: 46).contentShape(Rectangle())
@@ -1087,7 +1087,7 @@ struct R24FilterSheet: View {
                                 HStack {
                                     Text("Все бренды · \(brands.count)").font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                                     Spacer()
-                                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                                    Image(systemName: "chevron.down").accessibilityHidden(true).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                                 }
                                 .frame(height: 46).contentShape(Rectangle())
                             }
@@ -1137,7 +1137,7 @@ struct R24FilterSheet: View {
     private func badgeChip(_ icon: String, _ text: String, _ tint: BloomTint, _ on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 12, weight: .semibold))
+                Image(systemName: icon).accessibilityHidden(true).font(.system(size: 12, weight: .semibold))
                 Text(text).font(.app(size: 14, weight: on ? .semibold : .medium))
             }
             .foregroundStyle(on ? Color.bloomOnInk : tint.ink)
@@ -1158,7 +1158,7 @@ struct R24FilterSheet: View {
                 Text(title).font(.app(size: 16)).foregroundStyle(Color.bloomInk)
                 Spacer()
                 if let trailing { Text(trailing).font(.app(size: 14)).foregroundStyle(Color.bloomMuted) }
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+                Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
             }
             .frame(height: 48).contentShape(Rectangle())
         }
@@ -1196,7 +1196,7 @@ struct R24BadgeChip: View {
     let model: Model
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: model.icon).font(.system(size: 9, weight: .semibold))
+            Image(systemName: model.icon).accessibilityHidden(true).font(.system(size: 9, weight: .semibold))
             Text(model.title).font(.app(size: 11, weight: .semibold)).lineLimit(1)
         }
         .foregroundStyle(model.tint.ink)
