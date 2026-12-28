@@ -534,7 +534,7 @@ struct AddProductView: View {
                 if hasFullTypeInGrid {
                     // Над сеткой, чтобы причину было видно без прокрутки (R17-4).
                     HStack(spacing: 10) {
-                        Text("В бледных типах уже по \(Lifecycle.freeLimit) средств, это максимум без Pro.")
+                        Text("Где уже \(Lifecycle.freeLimit) средств, добавить ещё можно с Pro.")
                             .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
@@ -1396,7 +1396,7 @@ struct AddProductView: View {
             }
             .buttonStyle(BloomPrimaryButtonStyle())
             .disabled(!isEnabled)
-            .opacity(isEnabled ? 1 : 0.25)
+            .opacity(isEnabled ? 1 : 0.45)
             if !isEnabled {
                 Text(hint)
                     .font(.app(size: 13))

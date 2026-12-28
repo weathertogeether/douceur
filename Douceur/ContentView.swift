@@ -99,6 +99,10 @@ struct ContentView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { CelebrationCenter.shared.shelfGrew(to: 10) }
             }
         }
+        // Полночь наступила, пока приложение открыто.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            DayClock.shared.refresh()
+        }
         .overlay { CelebrationOverlay(center: celebrations) }
         .overlay { debugOverlay }
         .fullScreenCover(isPresented: $showsOnboarding) {

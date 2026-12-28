@@ -54,6 +54,7 @@ struct DouceurApp: App {
             // Уходя в фон, сверяем напоминания с последними правками.
             // Вернулись в приложение — убираем в архив то, что пролежало в «Обновить» дольше срока.
             if phase == .active {
+                DayClock.shared.refresh()
                 Lifecycle.sweep(context: container.mainContext)
                 // Подписка могла закончиться или продлиться, пока приложение было свёрнуто.
                 Task { await ProStore.shared.refreshEntitlements() }

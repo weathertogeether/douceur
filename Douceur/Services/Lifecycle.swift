@@ -657,7 +657,7 @@ extension Product {
     func markUsedWithUndo() {
         let log = usageLog, last = lastUsedAt, savedState = state, opened = openingDate
         let anchor = reminderAnchorAt, openedDay = openedByUsageDay, before = stateBeforeUsageOpen
-        let wasOpen = state.impliesOpened
+        let wasOpen = !isUnopened
         markUsed()
         try? modelContext?.save()
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }

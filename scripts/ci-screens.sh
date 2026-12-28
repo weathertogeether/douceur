@@ -10,7 +10,7 @@ shot() {
   local name="$1"; shift
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
   xcrun simctl launch "$UDID" "$BUNDLE" -ui-testing -demo-data "$@" >/dev/null
-  sleep 9
+  sleep "${WAIT:-9}"
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null 2>&1 && echo "ok  $name" || echo "ERR $name"
 }
 shot "01-glavnaya"
@@ -26,7 +26,7 @@ shot "10-kartochka"              -screen card
 shot "11-dobavlenie"             -screen add
 shot "12-statistika"             -screen stats
 shot "13-pro"                    -screen pro
-shot "14-kalendar"               -open-calendar
+WAIT=16 shot "14-kalendar"       -open-calendar
 # Тёмная тема
 shot "15-glavnaya-noch"          -appearance dark
 shot "16-polka-noch"             -appearance dark -tab-shelf

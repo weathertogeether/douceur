@@ -189,7 +189,12 @@ struct MetricSliderRow: View {
                 Spacer(minLength: 8)
                 // S2: сброс — отдельной маленькой кнопкой, а не долгим нажатием на ползунок.
                 if percent != nil, dragValue == nil {
-                    Button { onChange(nil); Haptics.selection() } label: {
+                    Button {
+                        let saved = percent
+                        onChange(nil)
+                        Haptics.selection()
+                        UndoCenter.shared.offer("«\(definition.title)»: оценка сброшена") { onChange(saved) }
+                    } label: {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Color.bloomMuted)

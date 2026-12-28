@@ -611,7 +611,7 @@ struct ProductDetailView: View {
         // перед панелью навигации, под часы не попадает (R15-13).
         let fadeStart: CGFloat = height / 2 + 26 - topInset - 40
         let faded: CGFloat = min(max((scrollY - max(fadeStart, 0)) / 40, 0), 1)
-        return CardCoverImage(photoData: product.photoData, icon: product.category.systemImage,
+        return CardCoverImage(photoData: product.photoData, icon: product.typeSymbol,
                               placeholderOpacity: product.photoData == nil ? 1 - Double(faded) : 1)
             .frame(width: width, height: height + pull)
             .clipped()

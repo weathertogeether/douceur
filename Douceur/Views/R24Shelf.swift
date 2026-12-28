@@ -270,7 +270,7 @@ struct R24ShelfView: View {
                             // Закончившиеся и архив: тихие строки под списком, как на прежней полке.
                             if !refill.isEmpty {
                                 quietLink("Пора обновить", count: refill.count, route: .refill)
-                                    .accessibilityLabel("Пора обновить: закончились \(BloomFormat.products(refill.count))")
+                                    .accessibilityLabel("Пора обновить: \(BloomFormat.products(refill.count))")
                                     .padding(.top, 16)
                             }
                             if archivedCount > 0 {
@@ -368,7 +368,9 @@ struct R24ShelfView: View {
             if CollectionScreenArg.value == "collections" { done([.collections]); return }
             let target = CollectionScreenArg.wantsDarkCover
                 ? activeCollections.first { !$0.isBuiltIn && $0.coverIsDark }
-                : activeCollections.first(where: \.isBuiltIn)
+                : R24Args.value("-screen") == "cover-light"
+                    ? activeCollections.first { !$0.coverIsDark } ?? activeCollections.first(where: \.isBuiltIn)
+                    : activeCollections.first(where: \.isBuiltIn)
             // Ждём, пока нужная подборка появится в базе.
             if let target { done([.collections, .collection(target.uid)]) }
             return
@@ -412,13 +414,19 @@ struct R24ShelfView: View {
     /// «Отметить сегодня» для выбранных: только уже открытые средства; новые не вскрываем молча.
     private func markSelectedUsed() {
         let targets = shelf.filter { selected.contains($0.uid) && !$0.usedToday && !$0.isUnopened }
-        guard !targets.isEmpty else { endSelection(); return }
+        // Новые средства группой не вскрываем: от даты вскрытия считается срок. Но говорим об этом (R18-2).
+        let skipped = shelf.filter { selected.contains($0.uid) && $0.isUnopened }.count
+        guard !targets.isEmpty else {
+            UndoCenter.shared.inform(skipped > 0 ? "Новые средства сначала откройте в карточке" : "Уже отмечено сегодня")
+            if skipped == 0 { endSelection() }
+            return
+        }
         let before = targets.map { ($0, $0.usageLog, $0.lastUsedAt) }
         targets.forEach { $0.markUsed() }
         try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
         Haptics.soft()
-        UndoCenter.shared.offer("Отмечено: \(BloomFormat.products(targets.count))") { [modelContext] in
+        UndoCenter.shared.offer("Отмечено: \(BloomFormat.products(targets.count))" + (skipped > 0 ? ". Новые пропущены: \(skipped)" : "")) { [modelContext] in
             for (p, log, last) in before { p.usageLog = log; p.lastUsedAt = last }
             try? modelContext.save()
         }
@@ -697,9 +705,9 @@ struct R24ShelfView: View {
     /// Нажатие — карточка (или отметка в режиме выбора); долгое нажатие — режим выбора.
     @ViewBuilder private func cell<C: View>(_ p: Product, @ViewBuilder label: () -> C) -> some View {
         // Одна кнопка на оба режима: когда палец отпускают после долгого нажатия, её действие срабатывает ещё раз.
-        // Это нажатие гасим, иначе вместе с режимом выбора открывалась карточка (R14-2).
+        // Это нажатие гасим, иначе вместе с режимом выбора открывалась карточка (R14-2). Держать плитку могут и долго (R18-1).
         Button {
-            if let hold = longPressed, hold.uid == p.uid, Date.now.timeIntervalSince(hold.at) < 1.2 {
+            if let hold = longPressed, hold.uid == p.uid, Date.now.timeIntervalSince(hold.at) < 10 {
                 longPressed = nil
                 return
             }
@@ -745,6 +753,16 @@ struct R24ShelfView: View {
             .buttonStyle(.plain)
             .disabled(selected.isEmpty)
             .accessibilityLabel("Отметить сегодня")
+            // «Готово» в шапке уезжает при прокрутке, выход должен быть под рукой (R18-10).
+            Button { endSelection() } label: {
+                Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 56, height: 56)
+                    .bloomSurface(Circle())
+                    .bloomCardShadow()
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Закончить выбор")
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
@@ -811,6 +829,7 @@ struct R24RemainingBar: View {
                 }
                 .frame(width: width, height: 4)
                 Text("осталось \(product.remainingPercent)%").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+                    .lineLimit(1).fixedSize()
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Осталось \(product.remainingPercent) процентов")
@@ -853,7 +872,7 @@ struct R24ProductRow: View {
                     .foregroundStyle(Color.bloomInk)
                     .lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(product.brand.isEmpty ? product.category.title : product.brand)
+                    Text(product.brand.isEmpty ? product.typeTitle : product.brand)
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
                     if let badge { R24BadgeChip(model: badge) }
                 }
@@ -926,6 +945,7 @@ struct R24CategoryView: View {
     @Query(sort: \CustomBadge.createdAt) private var badges: [CustomBadge]
     @State private var sort: ShelfSort = .expiry
     @State private var showsAdd = false
+    @State private var showsPro = false
 
     private var group: R24Group? {
         R24Stage.groups(products.filter(\.isOnShelf), custom: customCategories).first { $0.id == groupID }
@@ -968,14 +988,6 @@ struct R24CategoryView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .padding(.top, 14)
-                    if let custom = customCategories.first(where: { "custom-" + $0.id == groupID }) {
-                        Button("Добавить средство") { showsAdd = true }
-                            .buttonStyle(BloomPrimaryButtonStyle())
-                            .padding(.top, 14)
-                            .sheet(isPresented: $showsAdd) {
-                                NavigationStack { AddProductView(prefilledCustomCategoryID: custom.id) }
-                            }
-                    }
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                         ForEach(sort.apply(to: items), id: \.uid) { p in
@@ -986,6 +998,7 @@ struct R24CategoryView: View {
                     }
                     .padding(.top, 14)
                 }
+                addButton.padding(.top, 18)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, BloomInsets.tabBar)
@@ -994,6 +1007,53 @@ struct R24CategoryView: View {
         .background { BloomBackground() }
         .overlay(alignment: .top) { StatusBarScrim() }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showsAdd) { NavigationStack { addForm } }
+        .sheet(isPresented: $showsPro) { ProInfoView() }
+    }
+
+    /// Без Pro в типе уже 5 средств: добавить сюда нельзя.
+    private var isFull: Bool {
+        let key: String
+        if groupID.hasPrefix("custom-") {
+            key = Lifecycle.limitKey(category: nil, customCategoryID: String(groupID.dropFirst("custom-".count)))
+        } else if let category = ProductCategory(rawValue: groupID) {
+            key = Lifecycle.limitKey(category: category, customCategoryID: "")
+        } else {
+            key = Lifecycle.limitKey(category: .other, customCategoryID: "")
+        }
+        return Lifecycle.fullKeys(products).contains(key)
+    }
+
+    @ViewBuilder private var addButton: some View {
+        VStack(spacing: 4) {
+            Button("Добавить средство") { showsAdd = true }
+                .buttonStyle(BloomPrimaryButtonStyle())
+                .disabled(isFull)
+                .opacity(isFull ? 0.45 : 1)
+            if isFull {
+                Text("Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro")
+                    .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 6)
+                Button { showsPro = true } label: {
+                    Text("Подробнее о Pro").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Форма сразу с типом этой категории. У «Другого» тип человек выбирает сам, открыт нужный раздел.
+    private var addForm: AddProductView {
+        if groupID.hasPrefix("custom-") {
+            return AddProductView(prefilledCustomCategoryID: String(groupID.dropFirst("custom-".count)))
+        }
+        if let category = ProductCategory(rawValue: groupID), category != .other {
+            return AddProductView(prefilledCategory: category)
+        }
+        return AddProductView(prefilledSection: TaxonomyCatalog.section(id: groupID.hasSuffix("makeup") ? "makeup-face" : "care-face"))
     }
 
     private func subtitle(section: String, count: Int) -> String {

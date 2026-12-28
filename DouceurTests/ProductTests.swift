@@ -113,6 +113,17 @@ final class ProductTests: XCTestCase {
         XCTAssertTrue(calendar.isDate(fire!, inSameDayAs: tomorrow))
     }
 
+    /// R18-17: после полуночи экраны узнают о новом дне.
+    @MainActor
+    func testDayClockMovesOnlyOnNewDay() {
+        let clock = DayClock()
+        let day = clock.today
+        clock.refresh(now: day.addingTimeInterval(3600))
+        XCTAssertEqual(clock.today, day)
+        clock.refresh(now: Calendar.current.date(byAdding: .day, value: 1, to: day)!)
+        XCTAssertNotEqual(clock.today, day)
+    }
+
     /// Без Pro тип закрывается на пятом средстве; закончившиеся места не занимают.
     func testFullKeysCountOnlyShelf() {
         let serums = (0..<5).map { i -> Product in

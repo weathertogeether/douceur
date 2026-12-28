@@ -92,32 +92,34 @@ struct CelebrationOverlay: View {
                     } else {
                         Image(systemName: item.symbol)
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(Color.appViolet)
+                            .foregroundStyle(Color.bloomInk)
                             .symbolEffect(.bounce, value: item.id)
                             .accessibilityHidden(true)
                             .frame(width: 44, height: 44)
-                            .background(Color.appLavender, in: Circle())
+                            .background(Color.bloomPlate, in: Circle())
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title)
                             .font(.app(size: 16, weight: .bold))
-                            .foregroundStyle(Color.appInk)
+                            .foregroundStyle(Color.bloomInk)
                         Text(item.subtitle)
                             .font(.app(size: 13))
-                            .foregroundStyle(Color.appSecondary)
+                            .foregroundStyle(Color.bloomMuted)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(14)
-                .appCard(radius: 26)
-                .background(Color.appPaper, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(Color.bloomCard)
                 .overlay(alignment: .topTrailing) {
                     if item.artName == "celebration" {
                         ArtImage(name: "celebration").scaledToFill().frame(width: 150, height: 90).clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             .allowsHitTesting(false).accessibilityHidden(true)
                     }
                 }
+                // Конфетти не выходит за карточку (R18-7).
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Color.bloomCardLine, lineWidth: 1))
+                .bloomCardShadow()
                 .padding(.horizontal, 20)
                 .padding(.bottom, 104)
                 .transition(.move(edge: .bottom).combined(with: .opacity))

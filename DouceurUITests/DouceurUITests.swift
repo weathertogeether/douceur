@@ -266,6 +266,34 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Что даёт Pro"].firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// «Добавить средство» есть в любой категории; без Pro при 5 средствах неактивна, рядом объяснение.
+    @MainActor
+    func testCategoryScreenAddButton() throws {
+        let pro = launch(["-ui-testing", "-demo-data", "-tab-shelf", "-screen", "shelf-category"])
+        let add = pro.buttons["Добавить средство"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 30))
+        XCTAssertTrue(add.isEnabled)
+        pro.terminate()
+        let free = launch(["-ui-testing", "-demo-data", "-free", "-tab-shelf", "-screen", "shelf-category"])
+        let blocked = free.buttons["Добавить средство"].firstMatch
+        XCTAssertTrue(blocked.waitForExistence(timeout: 30))
+        XCTAssertFalse(blocked.isEnabled, "В «Сыворотке» уже 5 средств")
+        XCTAssertTrue(free.buttons["Подробнее о Pro"].firstMatch.exists)
+    }
+
+    /// R18-1: плитку держат долго, выбор не снимается.
+    @MainActor
+    func testVeryLongPressKeepsSelection() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Barrier Cream")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 30))
+        for _ in 0..<6 where !tile.isHittable { app.swipeUp(velocity: .slow) }
+        tile.press(forDuration: 2.5)
+        XCTAssertTrue(app.staticTexts["Выбрано: 1"].waitForExistence(timeout: 5))
+        app.buttons["Закончить выбор"].tap()
+        XCTAssertTrue(app.staticTexts["Выбрано: 1"].waitForNonExistence(timeout: 5))
+    }
+
     /// R17-2: срок не подставляется: «Готово» активно только после выбора дня, и подходит любой день.
     @MainActor
     func testExpiryNeedsPickedDay() throws {

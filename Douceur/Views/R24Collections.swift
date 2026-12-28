@@ -207,6 +207,27 @@ struct R24CollectionView: View {
         return collection.eventChipText
     }
 
+    /// «Разобрать» с плашкой «Отменить»: подборка возвращается с тем же составом, датой и обложкой.
+    private func ungroup() {
+        let context = modelContext
+        let uid = collection.uid, name = collection.name, date = collection.eventDate, created = collection.createdAt
+        let archived = collection.isArchived, cover = collection.coverID, photo = collection.customCoverData
+        let uids = collection.productUIDs
+        context.delete(collection)
+        try? context.save()
+        dismiss()
+        UndoCenter.shared.offer("Подборка «\(Lifecycle.short(name))» разобрана") {
+            let restored = ProductCollection(name: name, eventDate: date, coverID: cover)
+            restored.uid = uid
+            restored.createdAt = created
+            restored.isArchived = archived
+            restored.customCoverData = photo
+            restored.productUIDs = uids
+            context.insert(restored)
+            try? context.save()
+        }
+    }
+
     var body: some View {
         GeometryReader { outer in
             ScrollView {
@@ -246,9 +267,7 @@ struct R24CollectionView: View {
         .sheet(isPresented: $showPro) { CollectionsProSheet() }
         .confirmationDialog("Разобрать подборку?", isPresented: $confirmUngroup, titleVisibility: .visible) {
             Button("Разобрать", role: .destructive) {
-                modelContext.delete(collection)
-                try? modelContext.save()
-                dismiss()
+                ungroup()
             }
         } message: {
             Text("Подборка исчезнет, все средства останутся на полке.")
@@ -626,7 +645,7 @@ struct CollectionEditSheet: View {
                 .opacity(cleanName.isEmpty ? 0.4 : 1)
                 .disabled(cleanName.isEmpty)
                 .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
-                .background(Color.bloomCanvas.opacity(0.96))
+                .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -799,7 +818,7 @@ struct R24AddToCollectionSheet: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
-                .background(Color.bloomCanvas.opacity(0.96))
+                .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
             .toolbar {
                 ToolbarItem(placement: .principal) { Text("В подборку").font(.app(size: 17, weight: .semibold)) }
@@ -1010,7 +1029,7 @@ struct R24NewBadgeSheet: View {
                 .opacity(canCreate ? 1 : 0.4)
                 .disabled(!canCreate)
                 .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
-                .background(Color.bloomCanvas.opacity(0.96))
+                .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
             .toolbar {
                 ToolbarItem(placement: .principal) { Text("Новый значок").font(.app(size: 17, weight: .semibold)) }

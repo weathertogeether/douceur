@@ -125,6 +125,7 @@
 		DF01097FA4D99838DBBF94E8 /* ReminderPermissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEBFF52EC48D87B05EAB813E /* ReminderPermissionTests.swift */; };
 		DF693C8A739F0D52A6ED44D2 /* glyph-palette.png in Resources */ = {isa = PBXBuildFile; fileRef = 160905541594954FF94917B9 /* glyph-palette.png */; };
 		E34350E236145E7F0A625674 /* AppDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D697C7056F1BCA8FBD120A /* AppDates.swift */; };
+		E4C2E01E64F5ADBD5B84389B /* DayClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416DCF0DF5A54297465FF719 /* DayClock.swift */; };
 		E54C7E51D0A6270000131539 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9603FC6645F2A9C67458756C /* NotificationsView.swift */; };
 		E5DD34656241BC11E1F8EAE0 /* ProductContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37CCEB3D8725BA2D119D2231 /* ProductContextMenu.swift */; };
 		E71034D638E15B6C44308C85 /* glyph-jar.png in Resources */ = {isa = PBXBuildFile; fileRef = 3FAD048F397519D9516B477A /* glyph-jar.png */; };
@@ -136,6 +137,7 @@
 		EE00DBDE94FCB0E7DFFCCDFC /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 317CA0B4C8F0C97919ED6037 /* FavoritesView.swift */; };
 		EFDDA93040AD2C4E41043893 /* CategoryPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC265622D21135A09319D95 /* CategoryPickerView.swift */; };
 		F14CB8326385DCA05CFC7B5C /* ShadePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */; };
+		F15020A9A13EAB1DC0B0A8B4 /* cover-dark-blue-gel.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C4F7889FAEF54FD605138722 /* cover-dark-blue-gel.jpg */; };
 		F17281F188261D4B3888EA18 /* CollectionCovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683452058D13C9859FFAC7FB /* CollectionCovers.swift */; };
 		F20C2C0F3E129B47C7E430E2 /* R24Collections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2497419B99EB3833A68835 /* R24Collections.swift */; };
 		F65B5254A654EF7254319440 /* section-care-body.png in Resources */ = {isa = PBXBuildFile; fileRef = CBE99C63ECF9A529578EC51F /* section-care-body.png */; };
@@ -201,6 +203,7 @@
 		3B2497419B99EB3833A68835 /* R24Collections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R24Collections.swift; sourceTree = "<group>"; };
 		3B9B02217AD7B31CA422A044 /* empty-brands.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "empty-brands.png"; sourceTree = "<group>"; };
 		3FAD048F397519D9516B477A /* glyph-jar.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-jar.png"; sourceTree = "<group>"; };
+		416DCF0DF5A54297465FF719 /* DayClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayClock.swift; sourceTree = "<group>"; };
 		427479114B701C0B8FA54CE6 /* Manrope.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Manrope.ttf; sourceTree = "<group>"; };
 		464B7069A19F2C65B03AA1C7 /* ProductBadgesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductBadgesView.swift; sourceTree = "<group>"; };
 		47D42B06A429AD4AD054B205 /* cover-lip-gloss.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-lip-gloss.jpg"; sourceTree = "<group>"; };
@@ -268,6 +271,7 @@
 		BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R20Tiles.swift; sourceTree = "<group>"; };
 		C0AEA6CB76D6845BD735CD66 /* AvatarCropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCropView.swift; sourceTree = "<group>"; };
 		C2648F7DBED9A22DD8E536AB /* ProductTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductTile.swift; sourceTree = "<group>"; };
+		C4F7889FAEF54FD605138722 /* cover-dark-blue-gel.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-dark-blue-gel.jpg"; sourceTree = "<group>"; };
 		C5A602543B9B4D17362AD879 /* ProductCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCollection.swift; sourceTree = "<group>"; };
 		C8BB1F6A2C8532D1F92911BD /* CategoryIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIcons.swift; sourceTree = "<group>"; };
 		CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoonWish.swift; sourceTree = "<group>"; };
@@ -339,6 +343,7 @@
 		2DFE38E3FB6A0086C810B86D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				416DCF0DF5A54297465FF719 /* DayClock.swift */,
 				AD68EF8CE4D71F989183B100 /* ExpiryReminders.swift */,
 				795EC32FF9616B457C9C5C9C /* Lifecycle.swift */,
 				12D17D4A8B96E5A60E8D9DCD /* ProAccess.swift */,
@@ -462,6 +467,7 @@
 				D7F1A4B4D196682FDA6873C0 /* celebration.png */,
 				DD94B6F7042DE5429216EB2F /* cover-aqua-gel.jpg */,
 				DB607EF6C10F030803646FFA /* cover-cream.jpg */,
+				C4F7889FAEF54FD605138722 /* cover-dark-blue-gel.jpg */,
 				5B90981BDC57174D84A7C19E /* cover-dark-chrome-butterflies.jpg */,
 				DEC54276ABD2C4632DE56777 /* cover-dark-flowers.jpg */,
 				AE54B4F026E8AB04AABED52C /* cover-dark-glass-flower.jpg */,
@@ -646,6 +652,7 @@
 				0D9406798F8D6C3ECB579CA8 /* celebration.png in Resources */,
 				B839E993322AE39FD481C5DB /* cover-aqua-gel.jpg in Resources */,
 				ADD9B957E2CA10BD27C7DE25 /* cover-cream.jpg in Resources */,
+				F15020A9A13EAB1DC0B0A8B4 /* cover-dark-blue-gel.jpg in Resources */,
 				9A52CB23889510F729D03C02 /* cover-dark-chrome-butterflies.jpg in Resources */,
 				20D0A6DAB0EF08143FFB90A0 /* cover-dark-flowers.jpg in Resources */,
 				0CD31B3CD7A89017DA60E25B /* cover-dark-glass-flower.jpg in Resources */,
@@ -746,6 +753,7 @@
 				C037C2FE42E32B333FDCCCC3 /* CustomBadge.swift in Sources */,
 				0016DE7B18CF89272D6DBADE /* CustomTaxonomy.swift in Sources */,
 				B5A9E143CBA74DACC9D2AA08 /* DarkTheme.swift in Sources */,
+				E4C2E01E64F5ADBD5B84389B /* DayClock.swift in Sources */,
 				B30D159E822BFE03827A606C /* DayNote.swift in Sources */,
 				4E0F36170A54169675EB64B1 /* Delight.swift in Sources */,
 				461CC624646BA4492136C141 /* DemoData.swift in Sources */,
@@ -998,7 +1006,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1018,7 +1026,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -134,6 +134,8 @@ final class Product {
 
     var daysUntilExpiry: Int? {
         guard let effectiveExpiry else { return nil }
+        // Чтение дня подписывает экран на смену даты.
+        _ = DayClock.shared.today
         let calendar = Calendar.current
         return calendar.dateComponents(
             [.day],

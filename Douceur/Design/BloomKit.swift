@@ -48,7 +48,7 @@ struct BloomSheetHeader: View {
                     .foregroundStyle(Color.bloomOnInk)
                     .padding(.horizontal, 18)
                     .frame(height: 40)
-                    .background(Color.bloomInk.opacity(doneDisabled ? 0.3 : 1), in: Capsule())
+                    .background(Color.bloomInk.opacity(doneDisabled ? 0.45 : 1), in: Capsule())
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)

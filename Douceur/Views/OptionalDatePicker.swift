@@ -149,7 +149,7 @@ struct DateSheet: View {
                     dismiss()
                 }
                 .font(.app(size: 17, weight: .semibold))
-                .foregroundStyle(canFinish ? Color.bloomInk : Color.bloomChevron)
+                .foregroundStyle(canFinish ? Color.bloomInk : Color.bloomMuted)
                 .frame(minHeight: 44)
                 .disabled(!canFinish)
                 .accessibilityHint(canFinish ? "" : "Сначала выберите день")

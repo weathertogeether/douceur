@@ -303,6 +303,7 @@ struct RefillRow: View {
     let product: Product
     var onBuyAgain: () -> Void
     @Environment(\.modelContext) private var modelContext
+    @State private var showsLimit = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -338,11 +339,25 @@ struct RefillRow: View {
         .padding(.vertical, 10)
         .frame(minHeight: 64)
         .contextMenu {
+            if product.canReturnToShelf {
+                Button("Вернуть на полку", systemImage: "arrow.uturn.backward") {
+                    let target = product, context = modelContext
+                    // Меню закрывается с анимацией, действие после неё.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        if Lifecycle.canAdd(key: target.limitKey, context: context, excluding: target) {
+                            withAnimation(.snappy) { target.returnToShelfWithUndo() }
+                        } else {
+                            showsLimit = true
+                        }
+                    }
+                }
+            }
             Button("Выбросить", systemImage: "trash") {
                 withAnimation(.snappy) { product.discardWithUndo() }
                 try? modelContext.save()
             }
         }
+        .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: product.typeTitle) }
     }
 
     private var subtitle: String {

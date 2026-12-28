@@ -22,7 +22,7 @@ struct CategoryPickerView: View {
                     Spacer()
                     if selection == nil && customCategoryID.isEmpty {
                         Image(systemName: "checkmark").accessibilityLabel("Выбрано")
-                            .foregroundStyle(Color.appViolet)
+                            .foregroundStyle(Color.bloomInk)
                     }
                 }
             }
@@ -74,7 +74,7 @@ struct CategoryPickerView: View {
                 if full { Text("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)") }
                 if selection == category && customCategoryID.isEmpty {
                     Image(systemName: "checkmark").accessibilityLabel("Выбрано")
-                        .foregroundStyle(Color.appViolet)
+                        .foregroundStyle(Color.bloomInk)
                 }
             }
         }
@@ -95,7 +95,7 @@ struct CategoryPickerView: View {
                 if full { Text("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)") }
                 if customCategoryID == custom.id {
                     Image(systemName: "checkmark").accessibilityLabel("Выбрано")
-                        .foregroundStyle(Color.appViolet)
+                        .foregroundStyle(Color.bloomInk)
                 }
             }
         }
