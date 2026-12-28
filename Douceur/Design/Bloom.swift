@@ -67,6 +67,8 @@ extension Color {
     static let bloomExpText = Color(light: 0xB3261E, dark: 0xFF8E84)
     /// Заглушка под фото.
     static let bloomPlate = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
+    /// Подложка неактивной главной кнопки.
+    static let bloomDisabled = Color(light: 0xE4E6E9, dark: DarkTheme.pick(0x343337, 0x383150))
     static let bloomChevron = Color(light: 0x9A97A3, dark: DarkTheme.pick(0x6F6C72, 0x786F92))
     /// Сердечко: включено — красное, выключено — серый контур.
     static let heartOn = Color(hex: 0xFF3B5C)
@@ -751,15 +753,30 @@ struct BloomSwitch<T: Hashable>: View {
 }
 
 struct BloomPrimaryButtonStyle: ButtonStyle {
+    /// false: выключенная кнопка сохраняет обычный вид (идёт покупка).
+    var dimsWhenDisabled = true
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.app(size: 17, weight: .semibold))
-            .foregroundStyle(Color.bloomOnAction)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Color.bloomAction, in: Capsule())
-            .shadow(color: Color.bloomShadow.opacity(0.22), radius: 12, y: 8)
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+        Face(configuration: configuration, dims: dimsWhenDisabled)
+    }
+
+    /// Неактивная кнопка спокойная серая с читаемым текстом, а не полупрозрачная чёрная (R18-8).
+    private struct Face: View {
+        let configuration: ButtonStyleConfiguration
+        let dims: Bool
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            let off = dims && !isEnabled
+            configuration.label
+                .font(.app(size: 17, weight: .semibold))
+                .foregroundStyle(off ? Color.bloomMuted : Color.bloomOnAction)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(off ? Color.bloomDisabled : Color.bloomAction, in: Capsule())
+                .shadow(color: Color.bloomShadow.opacity(off ? 0 : 0.22), radius: 12, y: 8)
+                .opacity(configuration.isPressed ? 0.85 : 1)
+                .scaleEffect(configuration.isPressed ? 0.98 : 1)
+        }
     }
 }
 

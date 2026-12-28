@@ -95,6 +95,8 @@ struct StatsSummary {
         // и просроченные, убранные в архив. Закончившиеся до дна сюда не входят.
         expiredProducts = products.filter { p in
             if p.packHistory.contains(where: { $0.discarded && current.contains($0.end) }) { return true }
+            // Допользованное до дна ушло в архив само: оно уже в «До дна» (R19-5).
+            if p.packHistory.contains(where: { $0.number == p.packCount && !$0.discarded }) { return false }
             guard p.state == .archived, let gone = p.finishedAt, current.contains(gone),
                   let e = p.effectiveExpiry else { return false }
             return e <= gone

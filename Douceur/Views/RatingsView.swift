@@ -116,7 +116,7 @@ struct RatingsView: View {
                     Text(product.displayName)
                         .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Color.appInk)
-                    Text(product.brand.isEmpty ? product.category.title : product.brand)
+                    Text(product.brand.isEmpty ? product.typeTitle : product.brand)
                         .font(.app(size: 11))
                         .foregroundStyle(Color.appSecondary)
                 }

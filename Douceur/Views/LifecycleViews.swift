@@ -280,14 +280,10 @@ struct BuyAgainSheet: View {
             showsLimit = true
             return
         }
-        withAnimation(.snappy) { product.buyAgain(purchaseDate: purchaseDate, expiry: expiry) }
-        // Прежняя упаковка уже записана в историю со своей ценой; новая — с ценой из листа.
-        // «Подарок» снят в `buyAgain`: эту упаковку купила сама.
-        product.price = ProductDetailView.number(priceText)
-        if product.price != nil {
-            product.currencyCode = currency
+        withAnimation(.snappy) {
+            product.buyAgainWithUndo(purchaseDate: purchaseDate, expiry: expiry,
+                                     price: ProductDetailView.number(priceText), currency: currency)
         }
-        try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
         if product.effectiveExpiry != nil, product.reminderEnabled { ReminderPermissionPrompt.shared.offerIfNeeded() }
         Haptics.success()

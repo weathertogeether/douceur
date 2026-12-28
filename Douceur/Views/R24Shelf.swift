@@ -806,6 +806,7 @@ struct R24ExpiryLabel: View {
                 .font(.app(size: compact ? 11 : 12, weight: .semibold))
                 .foregroundStyle(tone.foreground)
                 .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, filled ? 8 : 0)
                 .frame(height: compact ? 20 : 24)
                 .background(tone.background, in: Capsule())
@@ -870,7 +871,10 @@ struct R24ProductRow: View {
                 Text(product.displayName)
                     .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
-                    .lineLimit(1)
+                    // С кружком выбора места меньше: название переносится, а не обрезается (R19-9).
+                    .lineLimit(selecting ? 2 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
                 HStack(spacing: 6) {
                     Text(product.brand.isEmpty ? product.typeTitle : product.brand)
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
@@ -1029,9 +1033,11 @@ struct R24CategoryView: View {
             Button("Добавить средство") { showsAdd = true }
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .disabled(isFull)
-                .opacity(isFull ? 0.45 : 1)
+                .accessibilityIdentifier("category-add")
             if isFull {
-                Text("Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro")
+                Text(groupID.hasPrefix("other-")
+                     ? "В «Другом» ухода и косметички вместе уже \(Lifecycle.freeLimit) средств, это максимум без Pro"
+                     : "Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro")
                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .multilineTextAlignment(.center)
                     .padding(.top, 6)

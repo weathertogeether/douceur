@@ -16,6 +16,8 @@ struct PackRecord: Codable, Hashable {
     var price: Double? = nil
     var currencyCode: String? = nil
     var purchaseDate: Date? = nil
+    /// Эта упаковка была подарком (R19-2). У старых записей nil: считаем покупкой.
+    var isGift: Bool? = nil
 
     /// «2 390 ₽» или nil, если цену этой упаковки не указали.
     var priceText: String? {
@@ -86,7 +88,7 @@ extension Product {
         // Цена, валюта и дата покупки уходят в историю вместе с упаковкой.
         history.append(PackRecord(number: packCount, start: currentPackStart, end: date, discarded: discarded,
                                   price: price, currencyCode: currencyCode.isEmpty ? nil : currencyCode,
-                                  purchaseDate: purchaseDate))
+                                  purchaseDate: purchaseDate, isGift: isBrandGift))
         packHistory = history
     }
 
@@ -108,7 +110,9 @@ extension Product {
             guard let p = record.price, p > 0 else { continue }
             if record.number == packCount { currentCounted = true }
             result.append(Purchase(date: record.purchaseDate ?? record.start, price: p,
-                                   currencyCode: record.currencyCode ?? fallbackCode, isGift: isBrandGift))
+                                   currencyCode: record.currencyCode ?? fallbackCode,
+                                   // Признак на карточке относится только к текущей упаковке.
+                                   isGift: record.number == packCount ? isBrandGift : (record.isGift ?? false)))
         }
         if !currentCounted, let p = price, p > 0 {
             result.append(Purchase(date: purchaseDate ?? renewedAt ?? createdAt, price: p,
@@ -182,6 +186,12 @@ extension Product {
     func buyAgain(purchaseDate date: Date, expiry: Date?) {
         if !packHistory.contains(where: { $0.number == packCount }), state.isActive == false {
             closeCurrentPack(discarded: false, at: finishedAt ?? .now)
+        }
+        // «Подарок» могли переключить уже после «Закончилось»: запоминаем за этой упаковкой.
+        var history = packHistory
+        if let i = history.firstIndex(where: { $0.number == packCount }) {
+            history[i].isGift = isBrandGift
+            packHistory = history
         }
         packCount += 1
         // Подарок закончился, а новую упаковку купила сама (QA run 10, B4).
@@ -523,6 +533,7 @@ extension Product {
     func finishWithUndo(onKept: (() -> Void)? = nil) {
         let snap = lifecycleSnapshot
         markFinished()
+        try? modelContext?.save()
         Haptics.success()
         // r38: средство использовано до дна — Спун на Главной в восторге; «Отменить» снимает и восторг.
         SpoonMoments.shared.celebrate(.wow)
@@ -541,6 +552,7 @@ extension Product {
         if isOnShelf { stateBeforeFinish = state.rawValue; remainingBeforeFinish = remainingPercent }
         state = .archived
         finishedAt = .now
+        try? modelContext?.save()
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в архиве") { [weak self] in self?.restore(snap) }
     }
 
@@ -549,8 +561,37 @@ extension Product {
     func discardWithUndo() {
         let snap = lifecycleSnapshot
         markDiscarded()
+        try? modelContext?.save()
         Haptics.success()
         UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в архиве") { [weak self] in self?.restore(snap) }
+    }
+
+    /// «Купить снова» с плашкой «Отменить»: прежняя упаковка возвращается целиком (R19-6).
+    @MainActor
+    func buyAgainWithUndo(purchaseDate date: Date, expiry: Date?, price newPrice: Double?, currency: String) {
+        let snap = lifecycleSnapshot
+        let oldPrice = price, oldCurrency = currencyCode, oldPurchase = purchaseDate, oldExpiry = expiryDate
+        let oldOpening = openingDate, oldRenewed = renewedAt, oldUsed = lastUsedAt
+        let oldCount = packCount, oldGift = isBrandGift
+        buyAgain(purchaseDate: date, expiry: expiry)
+        // Прежняя упаковка уже записана в историю со своей ценой; новая — с ценой из листа.
+        price = newPrice
+        if newPrice != nil { currencyCode = currency }
+        try? modelContext?.save()
+        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова на полке") { [weak self] in
+            guard let self else { return }
+            self.price = oldPrice
+            self.currencyCode = oldCurrency
+            self.purchaseDate = oldPurchase
+            self.expiryDate = oldExpiry
+            self.openingDate = oldOpening
+            self.renewedAt = oldRenewed
+            self.lastUsedAt = oldUsed
+            self.packCount = oldCount
+            self.isBrandGift = oldGift
+            self.restore(snap)
+            if let context = self.modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
+        }
     }
 
     /// «Вернуть на полку» с плашкой «Отменить».

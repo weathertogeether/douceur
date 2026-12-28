@@ -508,6 +508,8 @@ struct StatsEntryRow: View {
     @Query private var products: [Product]
 
     var body: some View {
+        // Подписка на смену дня: «уход N из 7» считается от сегодня (R19-1).
+        let _ = DayClock.shared.today
         let s = StatsSummary(products: products, period: .month)
         NavigationLink { StatsView() } label: {
             HStack(spacing: 12) {

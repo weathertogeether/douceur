@@ -111,7 +111,7 @@ final class ScreenshotTests: XCTestCase {
             app.buttons["Понятно"].tap()
             sleep(1)
         }
-        let add = app.buttons["Добавить продукт"]
+        let add = app.buttons["Добавить средство"].firstMatch
         if add.waitForExistence(timeout: 3) {
             add.tap()
             sleep(1)

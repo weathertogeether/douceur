@@ -540,7 +540,7 @@ struct ShelfSectionView: View {
             ShelfBackButton()
             Spacer()
             ShelfSortMenu(sort: $sort)
-            RoundIconButton(systemName: "plus", label: "Добавить продукт") { showsAdd = true }
+            RoundIconButton(systemName: "plus", label: "Добавить средство") { showsAdd = true }
             ProfileHeaderButton()
         }
     }

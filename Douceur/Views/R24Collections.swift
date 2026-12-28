@@ -637,12 +637,8 @@ struct CollectionEditSheet: View {
             .safeAreaInset(edge: .bottom) {
                 Button(action: save) {
                     Text(editing == nil ? "Создать" : "Сохранить").font(.app(size: 17, weight: .semibold))
-                        .foregroundStyle(Color.bloomOnAction)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Color.bloomAction, in: Capsule())
                 }
-                .buttonStyle(.plain)
-                .opacity(cleanName.isEmpty ? 0.4 : 1)
+                .buttonStyle(BloomPrimaryButtonStyle())
                 .disabled(cleanName.isEmpty)
                 .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
                 .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))

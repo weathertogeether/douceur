@@ -103,6 +103,17 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             DayClock.shared.refresh()
         }
+        // Система сообщает и о полуночи, и о смене часового пояса; таймер подстраховывает, если сообщение не пришло (R19-1).
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            DayClock.shared.refresh()
+        }
+        .task(id: DayClock.shared.today) {
+            guard let next = Calendar.current.date(byAdding: .day, value: 1, to: DayClock.shared.today) else { return }
+            while !Task.isCancelled, Date.now < next {
+                try? await Task.sleep(for: .seconds(min(max(next.timeIntervalSinceNow, 1), 600)))
+            }
+            if !Task.isCancelled { DayClock.shared.refresh() }
+        }
         .overlay { CelebrationOverlay(center: celebrations) }
         .overlay { debugOverlay }
         .fullScreenCover(isPresented: $showsOnboarding) {

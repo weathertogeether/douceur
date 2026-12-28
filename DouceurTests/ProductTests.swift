@@ -922,6 +922,75 @@ final class ProductTests: XCTestCase {
         XCTAssertNil(p.averagePackDays)
     }
 
+    /// R19-2: «Подарок» относится только к своей упаковке и не меняет прошлые траты.
+    func testGiftFlagBelongsToItsPack() {
+        let p = Product(name: "Gift")
+        p.state = .open
+        p.price = 1290; p.currencyCode = "RUB"; p.isBrandGift = true
+        p.markFinished()
+        p.buyAgain(purchaseDate: .now, expiry: nil)
+        p.price = 1500
+        XCTAssertEqual(p.purchases.filter { !$0.isGift }.map(\.price), [1500])
+        // Третья упаковка подарена: вторая остаётся покупкой.
+        p.markFinished()
+        p.buyAgain(purchaseDate: .now, expiry: nil)
+        p.price = 900
+        p.isBrandGift = true
+        XCTAssertEqual(p.purchases.filter { !$0.isGift }.map(\.price), [1500])
+        // Признак сняли уже после «Закончилось»: он тоже запоминается за упаковкой.
+        p.markFinished()
+        p.isBrandGift = false
+        p.buyAgain(purchaseDate: .now, expiry: nil)
+        p.price = nil
+        XCTAssertEqual(p.purchases.filter { !$0.isGift }.map(\.price), [1500, 900])
+    }
+
+    /// R19-5: допользованное просроченное средство считается один раз, в «До дна».
+    func testUsedUpExpiredIsNotDiscarded() {
+        let now = Date()
+        let p = Product(name: "До дна")
+        p.expiryDate = now.addingTimeInterval(-5 * 86_400)
+        p.markFinished(at: now)
+        p.state = .archived
+        let stats = StatsSummary(products: [p], period: .year, now: now)
+        XCTAssertEqual(stats.finished, 1)
+        XCTAssertEqual(stats.expired, 0)
+    }
+
+    /// R19-3: средство своей категории относится к разделу, в котором её создали.
+    @MainActor
+    func testOwnCategoryBelongsToItsZone() throws {
+        let container = try ModelContainer(for: Product.self, CustomCategory.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let own = CustomCategory(title: "Кушоны", sectionKey: "makeup-face")
+        context.insert(own)
+        let p = Product(name: "Кушон")
+        p.customCategoryID = own.id
+        context.insert(p)
+        XCTAssertEqual(p.zoneGroup, .makeup)
+    }
+
+    /// R19-6: «Отменить» после «Купить снова» возвращает прежнюю упаковку.
+    @MainActor
+    func testBuyAgainUndoRestoresPack() {
+        let p = Product(name: "Крем")
+        let opened = Date.now.addingTimeInterval(-30 * 86_400), expiry = Date.now.addingTimeInterval(60 * 86_400)
+        p.state = .open
+        p.openingDate = opened; p.expiryDate = expiry; p.price = 1000; p.remainingPercent = 40
+        p.markFinished()
+        p.buyAgainWithUndo(purchaseDate: .now, expiry: nil, price: 1200, currency: "RUB")
+        XCTAssertEqual(p.packCount, 2)
+        UndoCenter.shared.item?.undo()
+        XCTAssertEqual(p.packCount, 1)
+        XCTAssertEqual(p.state, .refill)
+        XCTAssertEqual(p.price, 1000)
+        XCTAssertEqual(p.openingDate, opened)
+        XCTAssertEqual(p.expiryDate, expiry)
+        p.returnToShelf()
+        XCTAssertEqual(p.remainingPercent, 40)
+    }
+
     /// B4: «Купила снова» у подарка снимает «Подарок»; B6: упаковка меньше дня не тянет средний срок.
     func testBuyAgainClearsGiftAndShortPackIgnored() {
         let p = Product(name: "Gift")

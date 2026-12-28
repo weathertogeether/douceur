@@ -282,6 +282,9 @@ final class Product {
 extension Product {
     /// Группа на полке с учётом «Другого» внутри зоны.
     var zoneGroup: BeautyGroup {
+        // Своя категория принадлежит разделу, в котором её создали (R19-3).
+        if let own = customCategory,
+           let group = BeautyGroup.allCases.first(where: { own.sectionKey.hasPrefix($0.rawValue + "-") }) { return group }
         if category == .other, customCategoryID.isEmpty, let s = TaxonomyCatalog.section(id: otherSectionKey) { return s.group }
         return category.group
     }

@@ -53,7 +53,6 @@ struct AddShipmentView: View {
                 Button("Сохранить") { save() }
                     .buttonStyle(BloomPrimaryButtonStyle())
                     .disabled(!canSave)
-                    .opacity(canSave ? 1 : 0.4)
                     .padding(.top, 28)
             }
             .padding(.horizontal, 24)

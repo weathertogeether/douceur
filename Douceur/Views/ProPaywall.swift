@@ -150,8 +150,7 @@ private struct ProPurchaseBar: View {
                     Text(title).lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal, 16)
                 }
             }
-            .buttonStyle(BloomPrimaryButtonStyle())
-            .opacity(isEnabled || isWorking ? 1 : 0.4)
+            .buttonStyle(BloomPrimaryButtonStyle(dimsWhenDisabled: !isWorking))
             // Непрозрачная подложка: сквозь выключенную кнопку не должен читаться список под ней.
             .background(Color.bloomCanvas, in: Capsule())
             .disabled(!isEnabled || isWorking)

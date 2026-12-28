@@ -270,12 +270,12 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testCategoryScreenAddButton() throws {
         let pro = launch(["-ui-testing", "-demo-data", "-tab-shelf", "-screen", "shelf-category"])
-        let add = pro.buttons["Добавить средство"].firstMatch
+        let add = pro.buttons["category-add"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 30))
         XCTAssertTrue(add.isEnabled)
         pro.terminate()
         let free = launch(["-ui-testing", "-demo-data", "-free", "-tab-shelf", "-screen", "shelf-category"])
-        let blocked = free.buttons["Добавить средство"].firstMatch
+        let blocked = free.buttons["category-add"].firstMatch
         XCTAssertTrue(blocked.waitForExistence(timeout: 30))
         XCTAssertFalse(blocked.isEnabled, "В «Сыворотке» уже 5 средств")
         XCTAssertTrue(free.buttons["Подробнее о Pro"].firstMatch.exists)
@@ -285,9 +285,9 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testVeryLongPressKeepsSelection() throws {
         let app = launch(["-ui-testing", "-demo-data", "-tab-shelf"])
-        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Barrier Cream")).firstMatch
+        let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Gentle Cleanser")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 30))
-        for _ in 0..<6 where !tile.isHittable { app.swipeUp(velocity: .slow) }
+        // Плитка верхнего ряда: нижние лежат под панелью вкладок, и нажатие уходит в неё.
         tile.press(forDuration: 2.5)
         XCTAssertTrue(app.staticTexts["Выбрано: 1"].waitForExistence(timeout: 5))
         app.buttons["Закончить выбор"].tap()

@@ -135,7 +135,7 @@ struct FavoritesView: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(item.product.displayName).font(.app(size: 17, weight: .semibold))
                                         .foregroundStyle(Color.bloomInk).lineLimit(1)
-                                    Text(item.product.brand.isEmpty ? item.product.category.title : item.product.brand)
+                                    Text(item.product.brand.isEmpty ? item.product.typeTitle : item.product.brand)
                                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
                                 }
                                 Spacer(minLength: 4)

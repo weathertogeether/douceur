@@ -43,7 +43,7 @@ struct ProductListView: View {
                         ShelfBackButton()
                         Spacer()
                         if products.count > 1 { ShelfSortMenu(sort: $sort) }
-                        RoundIconButton(systemName: "plus", label: "Добавить продукт") { showsAdd = true }
+                        RoundIconButton(systemName: "plus", label: "Добавить средство") { showsAdd = true }
                         ProfileHeaderButton()
                     }
                     .padding(.top, 4)
