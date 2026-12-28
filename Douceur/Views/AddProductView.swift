@@ -51,6 +51,8 @@ struct AddProductView: View {
     /// Добавление началось с быстрого экрана (без подставленного типа): «назад» из подробной формы ведёт на него.
     @State private var startedQuick: Bool
     @State private var showsPhotoChoice = false
+    @State private var showsWebPhotos = false
+    @State private var pasteRequest = 0
     @State private var kind: AddKind
     @State private var area: BeautyArea
     @State private var editingDate: DateRow?
@@ -164,6 +166,8 @@ struct AddProductView: View {
             DiscardConfirmSheet { dismiss() }
         }
         .interactiveDismissDisabled(isDirty)
+        .modifier(WebPhotoActions(showsSearch: $showsWebPhotos, pasteRequest: pasteRequest,
+                                  query: WebPhoto.query(brand: brand, name: name)) { photoData = $0 })
         // Камера и галерея общие для всех шагов.
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
@@ -432,14 +436,19 @@ struct AddProductView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
-        .confirmationDialog("Фото упаковки", isPresented: $showsPhotoChoice) {
-            Button("Сфотографировать") {
-                if ProductPhoto.isCameraAvailable { showsCamera = true } else { showsNoCamera = true }
-            }
-            Button("Выбрать из галереи") { showsLibrary = true }
-            if photoData != nil {
-                Button("Удалить фото", role: .destructive) { photoData = nil }
-            }
+        .confirmationDialog("Фото средства", isPresented: $showsPhotoChoice) { photoChoice }
+    }
+
+    /// Откуда взять фото: интернет, буфер, камера, галерея.
+    @ViewBuilder private var photoChoice: some View {
+        Button("Найти в интернете") { showsWebPhotos = true }
+        Button("Вставить скопированное") { pasteRequest += 1 }
+        Button("Сфотографировать") {
+            if ProductPhoto.isCameraAvailable { showsCamera = true } else { showsNoCamera = true }
+        }
+        Button("Выбрать из галереи") { showsLibrary = true }
+        if photoData != nil {
+            Button("Удалить фото", role: .destructive) { photoData = nil }
         }
     }
 
@@ -837,10 +846,11 @@ struct AddProductView: View {
     // Главное: фото и тип, название, бренд, оттенок.
     @ViewBuilder private var mainPage: some View {
         HStack(spacing: 12) {
-            PhotosPicker(selection: $photoItem, matching: .images) {
+            Button { focus = nil; showsPhotoChoice = true } label: {
                 photoSquare(size: 52, radius: 20).frame(width: 52, height: 52)
             }
             .buttonStyle(.plain)
+            .confirmationDialog("Фото средства", isPresented: $showsPhotoChoice) { photoChoice }
             .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
             typeChip
         }

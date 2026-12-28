@@ -50,6 +50,8 @@ struct ProductDetailView: View {
     /// Двойной тап по фото — «Любимое» и короткая вспышка сердца.
     @State private var heartBurst = ProcessInfo.processInfo.arguments.contains("-card-heart-burst")
     @State private var showsPhotoOptions = false
+    @State private var showsWebPhotos = false
+    @State private var pasteRequest = 0
     /// `-card-open-badges` — только для снимков: сразу лист «Значки».
     @State private var showsBadgesSheet = ProcessInfo.processInfo.arguments.contains("-card-open-badges")
 
@@ -335,6 +337,12 @@ struct ProductDetailView: View {
             }
             .ignoresSafeArea()
         }
+        .modifier(WebPhotoActions(showsSearch: $showsWebPhotos, pasteRequest: pasteRequest,
+                                  query: WebPhoto.query(brand: product.brand, name: product.name)) { data in
+            product.photoData = data
+            try? modelContext.save()
+            renderShareImage()
+        })
         .sheet(isPresented: $showsReminders) { ProductReminderSheet(product: product) }
         .sheet(isPresented: $showsPro) { ProInfoView() }
         .onChange(of: reminderSignature) { _, _ in
@@ -682,6 +690,8 @@ struct ProductDetailView: View {
 
     /// Смена фото: камера, галерея, удалить.
     @ViewBuilder private var photoOptions: some View {
+        Button("Найти в интернете") { showsWebPhotos = true }
+        Button("Вставить скопированное") { pasteRequest += 1 }
         Button(product.photoData == nil ? "Выбрать из галереи" : "Заменить из галереи") { showsPhotoLibrary = true }
         if ProductPhoto.isCameraAvailable { Button("Сфотографировать") { showsCamera = true } }
         if product.photoData != nil {
