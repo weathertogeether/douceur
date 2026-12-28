@@ -32,7 +32,7 @@ struct EditProductSheet: View {
                         .textInputAutocapitalization(.never)
                     label("Тип").padding(.top, 4)
                     NavigationLink {
-                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID)
+                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys)
                     } label: {
                         HStack {
                             Text(typeTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
@@ -78,6 +78,13 @@ struct EditProductSheet: View {
             customCategoryID = product.customCategoryID
             quantity = max(product.quantity, 1)
         }
+    }
+
+    /// Заполненные без Pro типы; свой нынешний тип средства доступен всегда.
+    private var fullKeys: Set<String> {
+        guard product.isOnShelf else { return [] }
+        let all = (try? modelContext.fetch(FetchDescriptor<Product>())) ?? []
+        return Lifecycle.fullKeys(all).subtracting([product.limitKey])
     }
 
     private var typeTitle: String {

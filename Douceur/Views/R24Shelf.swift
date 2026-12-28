@@ -212,6 +212,8 @@ struct R24ShelfView: View {
         guard let zone else { return true }
         if zone.hasPrefix("custom-") { return "custom-" + p.customCategoryID == zone }
         if nestedCustom.contains(where: { $0.id == p.customCategoryID }) { return true }
+        // «Другое» этой зоны: сюда попадают и средства удалённой своей категории.
+        if p.category == .other, p.customCategoryID.isEmpty, let key = openZoneKey, p.otherSectionKey == key { return true }
         return p.category.area?.rawValue == zone
     }
 
@@ -323,9 +325,9 @@ struct R24ShelfView: View {
             }
             .sheet(isPresented: $showNewBadge) { R24NewBadgeSheet() }
             .sheet(isPresented: $showNewZoneCategory) {
-                SubcategoryEditorSheet(mode: .create(sectionKey: newZoneSectionKey)) { created in
+                SubcategoryEditorSheet(mode: .create(sectionKey: newZoneSectionKey), onSaved: { created in
                     withAnimation(.snappy) { zone = "custom-" + created.id }
-                }
+                })
             }
             .sheet(item: $nestedCreation) { target in
                 SubcategoryEditorSheet(mode: .create(sectionKey: target.id, insideZone: true))
@@ -777,7 +779,7 @@ struct R24ExpiryLabel: View {
                 if days < 0 { return "срок вышел" }
                 if days == 0 { return "последний день" }
                 if days <= 30 { return "ещё \(days) \(BloomFormat.days(days))" }
-                if let d = product.effectiveExpiry { return "до \(BloomFormat.dayMonthShort(d))" }
+                if let d = product.effectiveExpiry { return "до \(BloomFormat.untilShort(d))" }
                 return ""
             }()
             // Срок вышел: днём только красный текст, подложка осталась в тёмной теме.

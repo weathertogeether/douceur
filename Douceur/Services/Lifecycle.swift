@@ -257,6 +257,20 @@ extension Product {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
+    /// Запись своей категории средства, если оно в ней лежит.
+    var customCategory: CustomCategory? {
+        guard !customCategoryID.isEmpty, let modelContext else { return nil }
+        let id = customCategoryID
+        return try? modelContext.fetch(FetchDescriptor<CustomCategory>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    /// Название типа для подписей: своя категория или встроенный тип.
+    var typeTitle: String { customCategory?.title ?? category.title }
+    var typeSymbol: String {
+        guard let custom = customCategory else { return category.systemImage }
+        return custom.symbol.isEmpty ? CategoryIcons.fallback : custom.symbol
+    }
+
     /// Ключ самой нижней категории для лимита: своя подкатегория или встроенный тип.
     var limitKey: String {
         if !customCategoryID.isEmpty { return "custom:" + customCategoryID }

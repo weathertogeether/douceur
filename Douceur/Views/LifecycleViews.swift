@@ -716,9 +716,7 @@ struct NewSubcategoryFlow: ViewModifier {
             // r14: вместо системного алерта — лист с названием и выбором значка.
             .sheet(isPresented: $showsAlert) {
                 SubcategoryEditorSheet(mode: .create(sectionKey: sectionKey, insideZone: true),
-                                       prefillTitle: DebugArgs.value("-category-title") ?? "", prefillSymbol: nil) { custom in
-                    onCreated(custom)
-                }
+                                       prefillTitle: DebugArgs.value("-category-title") ?? "", onSaved: onCreated)
             }
             .sheet(isPresented: $showsLimit) {
                 ProLimitSheet.customCategories

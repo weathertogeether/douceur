@@ -54,7 +54,7 @@ extension Product {
             return "ещё \(days) \(BloomFormat.days(days))"
         }
         if isUnopened { return "новое, не вскрыто" }
-        if remainingPercent >= 100, let date = effectiveExpiry { return "до \(BloomFormat.dayMonthShort(date))" }
+        if remainingPercent >= 100, let date = effectiveExpiry { return "до \(BloomFormat.untilShort(date))" }
         return "осталось \(remainingPercent)%"
     }
 }
@@ -80,7 +80,7 @@ struct ProductTile: View {
             ZStack(alignment: .topLeading) {
                 // Невидимый образец в две строки названия: плитки в ряду выходят одной высоты.
                 texts(name: " ", brand: " ", sizer: true).hidden().accessibilityHidden(true)
-                texts(name: product.displayName, brand: product.brand.isEmpty ? product.category.title : product.brand, sizer: false)
+                texts(name: product.displayName, brand: product.brand.isEmpty ? product.typeTitle : product.brand, sizer: false)
             }
             .padding(.horizontal, 12)
             .padding(.top, 10)
@@ -121,7 +121,7 @@ struct ProductTile: View {
                 if let data = product.photoData, let ui = UIImage(data: data) {
                     Image(uiImage: ui).resizable().scaledToFill().accessibilityHidden(true)
                 } else {
-                    Image(systemName: product.category.systemImage)
+                    Image(systemName: product.typeSymbol)
                         .font(.system(size: 28, weight: .light))
                         .foregroundStyle(Color.bloomPlateIcon)
                         .accessibilityHidden(true)

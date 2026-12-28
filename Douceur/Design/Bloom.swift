@@ -529,7 +529,7 @@ extension Product {
             if days < 0, let date = effectiveExpiry { return "Срок вышел \(BloomFormat.dayMonthShort(date))" }
             if days == 0 { return "Сегодня" }
             if days <= 30, let date = effectiveExpiry { return "\(days) дн · до \(BloomFormat.dayMonthShort(date))" }
-            if let date = effectiveExpiry { return "до \(BloomFormat.dayMonthShort(date))" }
+            if let date = effectiveExpiry { return "до \(BloomFormat.untilShort(date))" }
         }
         return isOpened ? "Без срока" : "Не вскрыто"
     }
@@ -541,6 +541,12 @@ enum BloomFormat {
     static func dayMonthShort(_ date: Date) -> String {
         let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM"
         return f.string(from: date).replacingOccurrences(of: ".", with: "")
+    }
+
+    /// Срок «до …»: с годом, если он не текущий («8 нояб 2027»).
+    static func untilShort(_ date: Date, now: Date = .now) -> String {
+        let sameYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: now)
+        return sameYear ? dayMonthShort(date) : dayMonthShort(date) + " \(Calendar.current.component(.year, from: date))"
     }
 
     static func dayMonth(_ date: Date) -> String {

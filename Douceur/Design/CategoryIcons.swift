@@ -153,9 +153,9 @@ struct SubcategoryEditorSheet: View {
         case .create(_, let value): inside = value
         case .edit(let c): inside = c.insideZone
         }
-        guard inside else { return "Появится на полке рядом с зонами раздела." }
-        let zone = TaxonomyCatalog.section(id: sectionKey)?.title
-        return zone.map { "Появится внутри зоны «\($0)»." } ?? "Появится рядом с типами этой зоны."
+        guard inside else { return isEdit ? "Стоит на полке рядом с зонами раздела." : "Появится на полке рядом с зонами раздела." }
+        let zone = TaxonomyCatalog.section(id: sectionKey)?.shortTitle
+        return zone.map { "\(isEdit ? "Стоит" : "Появится") внутри зоны «\($0)»." } ?? "Появится рядом с типами этой зоны."
     }
     private var canSave: Bool { !clean.isEmpty && !isDuplicate && clean.count <= CustomTaxonomy.maxTitleLength }
 

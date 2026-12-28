@@ -325,7 +325,7 @@ struct AddProductView: View {
                               tint: ZoneTint.tint(group: g.category.group, area: g.category.area), size: 40, lightJuicy: true)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(guessFull ? "Уже \(Lifecycle.freeLimit) из \(Lifecycle.freeLimit), максимум без Pro" : g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    Text(guessFull ? "\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit) без Pro" : g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Text(title).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .lineLimit(2).minimumScaleFactor(0.85)
@@ -531,22 +531,25 @@ struct AddProductView: View {
                 .scrollIndicators(.hidden)
                 .padding(.horizontal, -24)
 
-                typeGrid
-
                 if hasFullTypeInGrid {
-                    // Почему часть типов неактивна и что с этим делать.
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("В бледных типах уже по \(Lifecycle.freeLimit) средств, это максимум без Pro. Место освободится, когда отметите средство «Закончилось».")
+                    // Над сеткой, чтобы причину было видно без прокрутки (R17-4).
+                    HStack(spacing: 10) {
+                        Text("В бледных типах уже по \(Lifecycle.freeLimit) средств, это максимум без Pro.")
                             .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                         Button { showsProInfo = true } label: {
-                            Text("Подробнее о Pro").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            Text("О Pro").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                .fixedSize()
                                 .frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Подробнее о Pro")
                     }
                     .padding(.horizontal, 4)
                 }
+
+                typeGrid
 
                 if let outside = selectionOutsideGrid {
                     HStack(spacing: 8) {
@@ -631,13 +634,13 @@ struct AddProductView: View {
                     customCategoryID = custom.id
                 }
             }
-            typeTile(title: ProductCategory.other.title, icon: "square.dashed", background: Color.bloomCanvas,
+            typeTile(title: ProductCategory.other.title, icon: "square.dashed", background: Color.bloomCanvas, ink: Color.bloomInk,
                      isOn: customCategoryID.isEmpty && category == .other, isFull: isFull(.other)) {
                 category = .other
                 customCategoryID = ""
             }
             // Своя подкатегория — на уровне типов этой зоны; создаём и сразу выбираем.
-            typeTile(title: "Своя категория", icon: "plus", background: Color.bloomCanvas, isOn: false, isPro: !ProAccess.isPro) {
+            typeTile(title: "Своя категория", icon: "plus", background: Color.bloomCanvas, ink: Color.bloomInk, isOn: false, isPro: !ProAccess.isPro) {
                 showsNewSubcategory = true
             }
         }

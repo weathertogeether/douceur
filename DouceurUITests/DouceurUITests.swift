@@ -266,6 +266,53 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Что даёт Pro"].firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// R17-2: срок не подставляется: «Готово» активно только после выбора дня, и подходит любой день.
+    @MainActor
+    func testExpiryNeedsPickedDay() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "add-serum", "-add-section", "1"])
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Годен до'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
+        row.tap()
+        let capsule = app.buttons["date-capsule"].firstMatch
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5))
+        capsule.tap()
+        let done = app.buttons["Готово"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertFalse(done.isEnabled, "День ещё не выбран")
+        // Тот же день через год: раньше он был подсвечен и не выбирался.
+        let day = Calendar.current.component(.day, from: .now)
+        let calendar = app.descendants(matching: .any)["empty-start-calendar"].firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout: 5))
+        let cell = calendar.descendants(matching: .any)
+            .matching(NSPredicate(format: "label MATCHES %@", "(.*[^0-9])?\(day)([^0-9].*)?")).firstMatch
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        cell.tap()
+        XCTAssertTrue(done.isEnabled, "После выбора дня «Готово» активно")
+        done.tap()
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(capsule.value as? String, "Выбрать дату")
+    }
+
+    /// R17-3: своя категория из сетки типов сразу выбрана.
+    @MainActor
+    func testNewCategoryFromFormIsSelected() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-screen", "add", "-category-title", "Пэды"])
+        let pick = app.buttons["Выбрать тип"].firstMatch
+        XCTAssertTrue(pick.waitForExistence(timeout: 30))
+        pick.tap()
+        let own = app.buttons["Своя категория"].firstMatch
+        XCTAssertTrue(own.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !own.isHittable { app.swipeUp() }
+        own.tap()
+        let create = app.buttons["Создать"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5))
+        create.tap()
+        let done = app.buttons["Готово"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Пэды"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(done.isEnabled, "Новая категория выбрана")
+    }
+
     /// Pro: «+ Новое» внутри зоны «Лицо» создаёт категорию в ленте этой зоны.
     @MainActor
     func testNewCategoryInsideZone() throws {

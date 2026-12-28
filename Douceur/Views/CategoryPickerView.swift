@@ -26,7 +26,12 @@ struct CategoryPickerView: View {
                     }
                 }
             }
-            .foregroundStyle(Color.appInk)
+            .foregroundStyle(Color.bloomInk)
+
+            if !fullKeys.isEmpty {
+                Text("«\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)»: в типе уже максимум средств без Pro.")
+                    .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+            }
 
             ForEach(TaxonomyCatalog.sections) { section in
                 Section(section.title) {
@@ -73,7 +78,7 @@ struct CategoryPickerView: View {
                 }
             }
         }
-        .foregroundStyle(full ? Color.bloomChevron : Color.appInk)
+        .foregroundStyle(full ? Color.bloomChevron : Color.bloomInk)
         .disabled(full)
     }
 
@@ -94,7 +99,7 @@ struct CategoryPickerView: View {
                 }
             }
         }
-        .foregroundStyle(full ? Color.bloomChevron : Color.appInk)
+        .foregroundStyle(full ? Color.bloomChevron : Color.bloomInk)
         .disabled(full)
     }
 }

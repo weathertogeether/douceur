@@ -86,7 +86,7 @@ struct ProductContextMenu: ViewModifier {
                 ProductMenuPreview(product: product)
             }
             .sensoryFeedback(.selection, trigger: feedback)
-            .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: product.category.title) }
+            .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: product.typeTitle) }
             .modifier(ResetOpeningQuestion(target: $resetTarget, product: product) { state in
                 product.changeStateWithUndo(to: state)
                 save()

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct OptionalDatePicker: View {
     let title: String
@@ -117,7 +118,6 @@ struct DateSheet: View {
     var requiresPick = false
     @Environment(\.dismiss) private var dismiss
     @State private var draft = Date()
-    @State private var isReady = false
     @State private var picked = false
 
     private var canFinish: Bool { !requiresPick || picked }
@@ -156,20 +156,26 @@ struct DateSheet: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
-            picker
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-                .tint(Color.bloomInk)
-                .environment(\.locale, Locale(identifier: "ru_RU"))
+            if requiresPick {
+                // Ни один день не подсвечен: у системного DatePicker нажатие на подсвеченный день не считается выбором (R17-2).
+                EmptyStartCalendar(visible: selection) { day in
+                    draft = day
+                    picked = true
+                }
                 .padding(.horizontal, 12)
+            } else {
+                picker
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .tint(Color.bloomInk)
+                    .environment(\.locale, Locale(identifier: "ru_RU"))
+                    .padding(.horizontal, 12)
+            }
             Spacer(minLength: 0)
         }
         .onAppear {
             draft = selection
-            // Первая подстановка даты выбором не считается.
-            DispatchQueue.main.async { isReady = true }
         }
-        .onChange(of: draft) { _, _ in if isReady { picked = true } }
         .presentationDetents([.height(470), .large])
         .presentationDragIndicator(.visible)
     }
@@ -187,6 +193,50 @@ struct DateSheet: View {
             DatePicker(title, selection: $draft, in: range, displayedComponents: .date)
         } else {
             DatePicker(title, selection: $draft, displayedComponents: .date)
+        }
+    }
+}
+
+/// Календарь без выбранного дня: открыт на месяце `visible`, любой нажатый день сообщает в `onPick`.
+struct EmptyStartCalendar: UIViewRepresentable {
+    let visible: Date
+    let onPick: (Date) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+
+    func makeUIView(context: Context) -> UICalendarView {
+        let view = UICalendarView()
+        view.calendar = Calendar.current
+        view.locale = Locale(identifier: "ru_RU")
+        view.tintColor = UIColor(Color.bloomInk)
+        view.visibleDateComponents = Calendar.current.dateComponents([.calendar, .year, .month], from: visible)
+        view.selectionBehavior = UICalendarSelectionSingleDate(delegate: context.coordinator)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.accessibilityIdentifier = "empty-start-calendar"
+        return view
+    }
+
+    func updateUIView(_ view: UICalendarView, context: Context) { context.coordinator.onPick = onPick }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UICalendarView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
+        let fitted = uiView.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+                                                    withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        return CGSize(width: width, height: max(fitted.height, 340))
+    }
+
+    final class Coordinator: NSObject, UICalendarSelectionSingleDateDelegate {
+        var onPick: (Date) -> Void
+        init(onPick: @escaping (Date) -> Void) { self.onPick = onPick }
+
+        func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate dateComponents: DateComponents?) {
+            guard let dateComponents, let date = Calendar.current.date(from: dateComponents) else { return }
+            onPick(Calendar.current.startOfDay(for: date))
+        }
+
+        /// Снять выбор повторным нажатием нельзя: «Готово» уже активно.
+        func dateSelection(_ selection: UICalendarSelectionSingleDate, canSelectDate dateComponents: DateComponents?) -> Bool {
+            dateComponents != nil
         }
     }
 }
