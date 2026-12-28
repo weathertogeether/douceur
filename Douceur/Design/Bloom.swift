@@ -15,7 +15,13 @@ extension Color {
     static let bloomCardLine = Color(light: Color(hex: 0xE6ECEC), dark: .clear)
     static let bloomLine = Color(light: 0xEFEEF2, dark: DarkTheme.pick(0x2E2D30, 0x342D47))
     /// Подпись на ауре (чуть теплее чёрного). Аура и в тёмной теме светлая — цвет тот же.
-    static let bloomAuraText = Color(hex: 0x3A2A33)
+    /// Текст на цветных плитках. В нейтральной тёмной теме плитки тёмные, поэтому текст светлый;
+    /// внутри прежних пастельных плиток схема принудительно светлая, и цвет остаётся тёмным.
+    static let bloomAuraText = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark && DarkTheme.graphite
+            ? UIColor(red: 0.79, green: 0.78, blue: 0.82, alpha: 1)
+            : UIColor(red: 0.227, green: 0.165, blue: 0.2, alpha: 1)
+    })
     // MARK: Палитра 27.12 (утверждена): аква, мята, лаванда, светлое золото, чернила.
     // Менять цвета интерфейса здесь. В тёмной теме подложка кружка — тот же тон примерно на 20%
     // поверх тёмной карточки #231E33 (записан уже смешанным, непрозрачным), значок — светлый тон.
@@ -300,6 +306,7 @@ struct ShaderTile<Content: View>: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         if scheme == .light { lightBody(shape) }
+        else if DarkTheme.graphite { graphiteBody(shape) }
         else if !(r20 ?? R20.uses(shader)) { oldBody(shape) } else {
             // r20: цвета плиток основательницы, светлый ободок изнутри по краю, без цветных теней снаружи.
             content()
@@ -314,6 +321,24 @@ struct ShaderTile<Content: View>: View {
                 .overlay(R20Rim(shape: shape))
                 .shadow(color: Color.bloomShadow.opacity(0.06), radius: 10, y: 5)
         }
+    }
+
+    /// 28.12, нейтральная тёмная тема: вместо пастельных аур тёмная карточка с лёгким отсветом воды и лаванды.
+    private func graphiteBody(_ shape: RoundedRectangle) -> some View {
+        content()
+            .foregroundStyle(Color.bloomInk)
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                ZStack {
+                    Color.bloomCard
+                    LinearGradient(colors: [Color(hex: 0x85D0D1).opacity(0.20), Color(hex: 0xB9A6F5).opacity(0.10)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
+            }
+            .clipShape(shape)
+            .contentShape(shape)
+            .overlay(shape.strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
     }
 
     private func lightBody(_ shape: RoundedRectangle) -> some View {

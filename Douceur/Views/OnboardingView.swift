@@ -40,8 +40,8 @@ struct OnboardingView: View {
 
     /// Высота карточки с примером: одна на всех экранах; на маленьких телефонах меньше.
     private static func exampleHeight(screen: CGFloat) -> CGFloat {
-        let wanted: CGFloat = (screen * 0.33).rounded()
-        return min(OnboardingMetrics.designHeight, max(CGFloat(200), wanted))
+        let wanted: CGFloat = (screen * 0.38).rounded()
+        return min(OnboardingMetrics.maxHeight, max(CGFloat(200), wanted))
     }
 
     var body: some View {
@@ -197,6 +197,8 @@ struct OnboardingView: View {
 private enum OnboardingMetrics {
     /// Высота, под которую свёрстаны примеры.
     static let designHeight: CGFloat = 280
+    /// Пример показывается крупнее, чем свёрстан: до 320 pt высоты (масштаб до 1,14).
+    static let maxHeight: CGFloat = 320
 }
 
 /// Белая карточка одной высоты на всех экранах. Пример свёрстан под `OnboardingMetrics.designHeight`;

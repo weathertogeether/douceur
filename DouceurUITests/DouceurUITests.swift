@@ -856,7 +856,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(coverItem.waitForExistence(timeout: 5))
         coverItem.tap()
         XCTAssertTrue(app.buttons["Тёмные"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Обложка «Аква-гель»"].isSelected, "У «Поездки» по умолчанию «Аква-гель»")
+        XCTAssertTrue(app.buttons["Обложка «Светлое небо со звёздами»"].isSelected, "У «Поездки» по умолчанию звёзды по теме")
         app.buttons["Тёмные"].tap()
         let dark = app.buttons["Обложка «Бабочки»"]
         XCTAssertTrue(dark.waitForExistence(timeout: 3))
