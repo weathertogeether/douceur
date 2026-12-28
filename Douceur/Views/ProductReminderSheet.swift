@@ -188,7 +188,9 @@ struct ProductReminderSheet: View {
             }
             .padding(.horizontal, 4)
         } else if product.effectiveExpiry != nil {
-            Text("Срок уже прошёл, напоминать не о чем.")
+            Text(product.daysUntilExpiry == 0
+                 ? "Срок заканчивается сегодня, а время напоминания уже прошло."
+                 : "Срок уже прошёл, напоминать не о чем.")
                 .font(.app(size: 13))
                 .foregroundStyle(Color.bloomMuted)
                 .padding(.horizontal, 4)

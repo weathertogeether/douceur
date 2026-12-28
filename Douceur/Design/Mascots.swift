@@ -501,11 +501,11 @@ enum SpoonEmotion: String, CaseIterable {
 
     var accessibilityText: String {
         switch self {
-        case .joy: "Шарик улыбается"
+        case .joy: "Спун улыбается"
         case .wow: "Спун в восторге"
-        case .cozy: "Шарик отдыхает"
-        case .sleep: "Шарик спит"
-        case .yawn: "Шарик просыпается"
+        case .cozy: "Спун отдыхает"
+        case .sleep: "Спун спит"
+        case .yawn: "Спун просыпается"
         case .sad: "Спун грустит: на полке есть просроченное"
         case .worry: "Спун волнуется: срок скоро истекает"
         case .oh: "Спун удивлён"

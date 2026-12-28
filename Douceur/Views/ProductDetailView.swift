@@ -1567,7 +1567,9 @@ struct ProductDetailView: View {
     private var reminderValue: String {
         guard product.reminderEnabled else { return "Выкл" }
         guard product.effectiveExpiry != nil else { return "Нет срока" }
-        guard let date = ExpiryReminders.fireDate(for: product) else { return "Срок прошёл" }
+        guard let date = ExpiryReminders.fireDate(for: product) else {
+            return product.daysUntilExpiry == 0 ? "Срок сегодня" : "Срок прошёл"
+        }
         return BloomFormat.dateTime(date)
     }
 

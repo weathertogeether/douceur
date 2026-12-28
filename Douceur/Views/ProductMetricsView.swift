@@ -206,7 +206,7 @@ struct MetricSliderRow: View {
                             .foregroundStyle(RatingStars.gold)
                             .transition(.scale(scale: 0.2).combined(with: .opacity))
                     }
-                    Text(shown.map { "\($0)%" } ?? "—")
+                    Text(shown.map { "\($0)%" } ?? "–")
                         .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(shown == nil ? Color.bloomMuted : Color.bloomInk)
                         .monospacedDigit()
@@ -262,7 +262,7 @@ struct MetricSliderRow: View {
                 }
                 // Бегунок: белый круг с цветной точкой. Не оценено — пустой контур посередине.
                 Circle()
-                    .fill(Color.bloomCard)
+                    .fill(Color.bloomKnob)
                     .frame(width: thumb, height: thumb)
                     .overlay(Circle().fill(shown == nil ? Color.dotEmpty : definition.gradient[1]).frame(width: 10, height: 10))
                     .shadow(color: Color.bloomShadow.opacity(0.16), radius: 4, y: 2)

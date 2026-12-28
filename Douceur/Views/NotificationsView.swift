@@ -89,6 +89,7 @@ struct NotificationsView: View {
                                         Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                                             .foregroundStyle(Color.bloomChevron)
                                     }
+                                    .padding(.vertical, 10)
                                     .frame(minHeight: 68)
                                     .contentShape(Rectangle())
                                 }

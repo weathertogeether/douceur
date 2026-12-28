@@ -5,13 +5,12 @@ import SwiftData
 
 // MARK: - Сколько осталось
 
-/// Ползунок 0–100 % с шагом 5: днём заливка аквой, ночью прежний градиент ауры; белая ручка.
+/// Ползунок 0–100 % с шагом 5: заливка аквой, белая ручка.
 struct RemainingSlider: View {
     @Binding var value: Int
     var onRelease: (Int) -> Void = { _ in }
 
-    static let gradient = LinearGradient(colors: [Color(light: 0x85D0D1, dark: 0xFF6A4D), Color(light: 0x62C8CB, dark: 0xFF6FA0),
-                                                  Color(light: 0x2FA9AD, dark: 0xAA82FF)],
+    static let gradient = LinearGradient(colors: [Color(hex: 0x85D0D1), Color(hex: 0x62C8CB), Color(hex: 0x2FA9AD)],
                                          startPoint: .leading, endPoint: .trailing)
 
     private let knob: CGFloat = 28
@@ -28,11 +27,11 @@ struct RemainingSlider: View {
                 Capsule().fill(Color.bloomInk.opacity(0.07)).frame(height: 12)
                 Capsule().fill(Self.gradient)
                     .frame(width: max(x + knob / 2, 12), height: 12)
-                    .shadow(color: Color(light: 0x2FA9AD, dark: 0xFF6FA0).opacity(0.3), radius: 6, y: 2)
-                Circle().fill(Color.bloomCard)
+                    .shadow(color: Color(hex: 0x2FA9AD).opacity(0.3), radius: 6, y: 2)
+                Circle().fill(Color.bloomKnob)
                     .frame(width: knob, height: knob)
                     .shadow(color: Color.bloomShadow.opacity(0.18), radius: 5, y: 2)
-                    .overlay(Circle().stroke(Color.bloomCard, lineWidth: 1))
+                    .overlay(Circle().stroke(Color.bloomKnob, lineWidth: 1))
                     // S1: тянуть можно только за бегунок (зона касания 48 pt вокруг него).
                     // Свайп по остальной полосе и по заголовку достаётся перелистыванию разделов.
                     .frame(width: 48, height: 44)
@@ -190,15 +189,11 @@ struct BuyAgainSheet: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Убрать срок")
                     } else {
-                        Button {
-                            withAnimation(.snappy) {
-                                expiry = Calendar.current.date(byAdding: .year, value: 1, to: purchaseDate)
-                            }
-                        } label: {
-                            Text("Указать").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                                .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
+                        // Срок ставит только выбор в календаре: сами дату не придумываем (R16-3).
+                        BloomCompactDatePicker(title: "Годен до",
+                                               selection: Binding(get: { Calendar.current.date(byAdding: .year, value: 1, to: purchaseDate) ?? purchaseDate },
+                                                                  set: { expiry = $0 }),
+                                               emptyTitle: "Указать")
                     }
                 }
                 .frame(minHeight: 54)
@@ -294,6 +289,7 @@ struct BuyAgainSheet: View {
         }
         try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
+        if product.effectiveExpiry != nil, product.reminderEnabled { ReminderPermissionPrompt.shared.offerIfNeeded() }
         Haptics.success()
         onDone()
         dismiss()

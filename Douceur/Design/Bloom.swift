@@ -27,6 +27,8 @@ extension Color {
     // поверх тёмной карточки #231E33 (записан уже смешанным, непрозрачным), значок — светлый тон.
 
     /// Аква, основной.
+    /// Ручка ползунков: белая днём, молочная ночью (на цвете карточки она пропадала, R16-1).
+    static let bloomKnob = Color(light: 0xFFFFFF, dark: 0xF1F1EF)
     static let bloomAqua = Color(hex: 0x85D0D1)
     /// Аква насыщеннее: линии графиков, дорожки.
     static let bloomAquaLine = Color(hex: 0x62C8CB)
