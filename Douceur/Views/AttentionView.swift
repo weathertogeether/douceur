@@ -257,22 +257,17 @@ struct AttentionView: View {
 
 // MARK: - Главная: блоки
 
-/// Фон карточки ближайшего срока. Днём «Аква-гель» на 70%. Ночью отдельная тёмно-синяя картинка
-/// как есть, без затемнения; пока её нет в приложении, тёмная карточка с лёгким отсветом аквы.
+/// Фон карточки ближайшего срока. Днём «Аква-гель» на 70%, ночью «Синий гель» как есть, без затемнения.
 struct ExpiryGelBackground: View {
     let night: Bool
-    static let nightArt = "tile-night-gel.jpg"
 
     var body: some View {
         ZStack {
             Color.bloomCard
-            if !night {
-                texture("cover-aqua-gel.jpg", zoom: 1.7).opacity(0.7)
-            } else if UIImage(named: Self.nightArt) != nil {
-                texture(Self.nightArt, zoom: 1)
+            if night {
+                texture("cover-dark-blue-gel.jpg", zoom: 1)
             } else {
-                LinearGradient(colors: [Color(hex: 0x85D0D1).opacity(0.20), Color(hex: 0xB9A6F5).opacity(0.10)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                texture("cover-aqua-gel.jpg", zoom: 1.7).opacity(0.7)
             }
         }
     }

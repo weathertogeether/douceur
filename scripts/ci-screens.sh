@@ -52,6 +52,10 @@ shot "40-oznakomlenie-4-noch"      -appearance dark -show-onboarding -onboarding
 shot "41-oznakomlenie-5-noch"      -appearance dark -show-onboarding -onboarding-page 4
 # Тёмная тема: статистика и календарь
 shot "46-statistika-noch"        -appearance dark -screen stats
+shot "50-pro-noch"               -appearance dark -screen pro
+shot "51-oblozhka-temnye-noch"   -appearance dark -screen cover-dark
+shot "52-sroki-noch"             -appearance dark -screen expiry
+shot "53-dobavlenie-noch"        -appearance dark -screen add
 shot "47-kalendar-noch"          -appearance dark -open-calendar
 # Напоминания без Pro: замок и кнопка
 shot "48-napominaniya-bez-pro"      -free -screen notifications

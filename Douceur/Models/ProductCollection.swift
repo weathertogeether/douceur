@@ -119,6 +119,7 @@ struct CollectionCover: Identifiable, Hashable {
     ]
 
     static let dark: [CollectionCover] = [
+        .init(id: "dark-blue-gel", isDark: true, title: "Синий гель"),
         .init(id: "dark-glass-flower", isDark: true, title: "Стеклянный цветок"),
         .init(id: "dark-flowers", isDark: true, title: "Цветы на тёмном"),
         .init(id: "dark-chrome-butterflies", isDark: true, title: "Бабочки"),

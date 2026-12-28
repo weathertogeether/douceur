@@ -344,7 +344,7 @@ struct ProPaywallA: View {
                         HStack(spacing: 14) {
                             MoodOrb(emotion: .wink, size: 58)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("Спун").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x4B3F7A))
+                                Text("Спун").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color(light: 0x4B3F7A, dark: 0xE4DCFF))
                                 Text("С Pro я сам напомню тебе о сроках. Ничего не пропадёт.")
                                     .font(.app(size: 15, weight: .medium))
                                     .foregroundStyle(Color.bloomInk)

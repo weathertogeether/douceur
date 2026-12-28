@@ -19,7 +19,7 @@ extension Color {
     /// внутри прежних пастельных плиток схема принудительно светлая, и цвет остаётся тёмным.
     static let bloomAuraText = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark && DarkTheme.graphite
-            ? UIColor(red: 0.79, green: 0.78, blue: 0.82, alpha: 1)
+            ? UIColor(hex: 0xE4E4EA)
             : UIColor(red: 0.227, green: 0.165, blue: 0.2, alpha: 1)
     })
     // MARK: Палитра 27.12 (утверждена): аква, мята, лаванда, светлое золото, чернила.
@@ -292,6 +292,17 @@ extension BloomShader {
     }
 }
 
+extension BloomShader {
+    /// Нейтральная тёмная тема (28.12): те же аква, мята и лаванда, только темнее, под светлый текст.
+    var nightGradient: [Color] {
+        switch self {
+        case .warm, .compact, .sky: [Color(hex: 0x1F6870), Color(hex: 0x34508A)]
+        case .cool: [Color(hex: 0x226A52), Color(hex: 0x1F6870)]
+        case .lilac, .tall: [Color(hex: 0x5A4B9C), Color(hex: 0x305A86)]
+        }
+    }
+}
+
 /// Цветная плитка. Светлая тема: мягкий градиент палитры и тёмный текст. Тёмная тема: прежние ауры.
 struct ShaderTile<Content: View>: View {
     var shader: BloomShader = .warm
@@ -323,19 +334,13 @@ struct ShaderTile<Content: View>: View {
         }
     }
 
-    /// 28.12, нейтральная тёмная тема: вместо пастельных аур тёмная карточка с лёгким отсветом воды и лаванды.
+    /// 28.12, нейтральная тёмная тема: вместо пастельных аур тёмные цвета той же палитры.
     private func graphiteBody(_ shape: RoundedRectangle) -> some View {
         content()
             .foregroundStyle(Color.bloomInk)
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    Color.bloomCard
-                    LinearGradient(colors: [Color(hex: 0x85D0D1).opacity(0.20), Color(hex: 0xB9A6F5).opacity(0.10)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                }
-            }
+            .background(LinearGradient(colors: shader.nightGradient, startPoint: .topLeading, endPoint: .bottomTrailing))
             .clipShape(shape)
             .contentShape(shape)
             .overlay(shape.strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
@@ -397,10 +402,10 @@ struct TickRuler: View {
     var onCard = false
     @Environment(\.bloomLegacyTile) private var legacy
 
-    private var past: Color { legacy ? Color.bloomInk.opacity(0.35) : Color.bloomAquaDeep }
+    private var past: Color { legacy ? Color.bloomInk.opacity(0.35) : Color(light: 0x2FA9AD, dark: 0x85D0D1) }
     private var rest: Color {
         if legacy { return Color.white.opacity(0.75) }
-        return onCard ? Color(light: 0xDDE3E3, dark: 0x4A4460) : Color.white.opacity(0.9)
+        return onCard ? Color(light: Color(hex: 0xDDE3E3), dark: Color.white.opacity(0.32)) : Color.white.opacity(0.9)
     }
 
     var body: some View {
