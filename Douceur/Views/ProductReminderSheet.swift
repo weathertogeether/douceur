@@ -177,7 +177,7 @@ struct ProductReminderSheet: View {
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Напомним \(BloomFormat.dayMonthYear(date)) в \(hourText(product.reminderHour))")
+                    Text("Напомним \(BloomFormat.dayMonthYear(date)) в \(ExpiryReminders.timeText(date))")
                         .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
                     Text(ExpiryReminders.body(for: product, fireDate: date))

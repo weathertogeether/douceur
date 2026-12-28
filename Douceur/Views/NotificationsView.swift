@@ -10,6 +10,7 @@ struct NotificationsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @State private var status: UNAuthorizationStatus = .authorized
+    @State private var showsPro = false
 
     private var expiring: [Product] {
         products
@@ -48,7 +49,9 @@ struct NotificationsView: View {
                         }
                     }
 
-                    if expiring.isEmpty && scheduled.isEmpty {
+                    if !ProAccess.isPro { proCard }
+
+                    if ProAccess.isPro && expiring.isEmpty && scheduled.isEmpty {
                         QuietEmptyState(title: "Напоминаний нет",
                                         message: "Здесь появятся сроки годности")
                             .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -75,8 +78,12 @@ struct NotificationsView: View {
                                         VStack(alignment: .leading, spacing: 0) {
                                             Text(item.0.displayName).font(.app(size: 17, weight: .semibold))
                                                 .foregroundStyle(Color.bloomInk).lineLimit(1)
-                                            Text("\(BloomFormat.dayMonthYear(item.1)), \(String(format: "%02d:00", item.0.reminderHour))")
+                                            Text("\(BloomFormat.dayMonthYear(item.1)), \(ExpiryReminders.timeText(item.1))")
                                                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                                            if ExpiryReminders.fireDates(for: item.0).count > 1 {
+                                                Text("и в день окончания срока")
+                                                    .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                                            }
                                         }
                                         Spacer(minLength: 8)
                                         Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
@@ -103,6 +110,44 @@ struct NotificationsView: View {
             status = await ExpiryReminders.shared.authorizationStatus()
             if scenePhase == .active, ProAccess.isPro { ExpiryReminders.shared.scheduleSoon(context: modelContext) }
         }
+    }
+
+    /// Без Pro напоминания не планируются: говорим об этом прямо и даём перейти к Pro.
+    private var proCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .frame(width: 40, height: 40)
+                    .background(Color.bloomCanvas, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Напоминания о сроках входят в Pro")
+                        .font(.app(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.bloomInk)
+                    Text("Уведомление придёт заранее и ещё раз в день окончания срока.")
+                        .font(.app(size: 15))
+                        .foregroundStyle(Color.bloomMuted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            Button { showsPro = true } label: {
+                Text("Подробнее о Pro")
+                    .font(.app(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.bloomOnAction)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .background(Color.bloomAction, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("reminders-pro")
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.top, 20)
+        .sheet(isPresented: $showsPro) { ProInfoView() }
     }
 
     private func permissionCard(text: String, button: String, action: @escaping () -> Void) -> some View {

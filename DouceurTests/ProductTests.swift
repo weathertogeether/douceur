@@ -113,6 +113,28 @@ final class ProductTests: XCTestCase {
         XCTAssertTrue(calendar.isDate(fire!, inSameDayAs: tomorrow))
     }
 
+    /// Сборка 26 хранила у «Поездки» обложку «по теме»: теперь одна, ночное небо. Выбранную вручную не трогаем.
+    @MainActor
+    func testTripCoverBecomesNightSky() throws {
+        XCTAssertEqual(CollectionCover.find("auto-stars").id, "dark-stars")
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: CollectionMigration.autoCoverFlag)
+        defer { defaults.set(saved, forKey: CollectionMigration.autoCoverFlag) }
+        defaults.set(true, forKey: CollectionMigration.autoCoverFlag)
+        let container = try ModelContainer(
+            for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self, ProductMetric.self, CustomSection.self, CustomCategory.self, ProductCollection.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let trip = ProductCollection(name: "Поездка", coverID: "auto-stars", isBuiltIn: true)
+        context.insert(trip)
+        CollectionMigration.ensureTrip(context: context)
+        XCTAssertEqual(trip.coverID, "dark-stars")
+        trip.coverID = "mint-mousse"
+        CollectionMigration.ensureTrip(context: context)
+        XCTAssertEqual(trip.coverID, "mint-mousse")
+    }
+
     /// Календарь: у старых записей последний день «Использовала» переносится в журнал один раз, без дублей.
     @MainActor
     func testUsageLogMigrationFromLastUsed() throws {

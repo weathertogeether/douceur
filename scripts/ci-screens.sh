@@ -32,23 +32,12 @@ shot "15-glavnaya-noch"          -appearance dark
 shot "16-polka-noch"             -appearance dark -tab-shelf
 shot "17-podborka-noch"          -appearance dark -screen collection-light
 shot "18-podborka-temnaya-noch"  -appearance dark -screen collection-dark
-# Примерка нейтральной тёмной темы: те же экраны с серым фоном вместо ночной лаванды.
-shot "20-glavnaya-grafit"        -appearance dark -dark-graphite
-shot "21-polka-grafit"           -appearance dark -dark-graphite -tab-shelf
-shot "22-podborka-grafit"        -appearance dark -dark-graphite -screen collection-light
-shot "23-profil-grafit"          -appearance dark -dark-graphite -tab-profile
 shot "24-profil-noch"            -appearance dark -tab-profile
-shot "25-kartochka-grafit"       -appearance dark -dark-graphite -screen card
 shot "26-kartochka-noch"         -appearance dark -screen card
 # Полка: экран категории
 shot "19-polka-kategoriya"       -screen shelf-category
 # Спун: все десять настроений
 shot "27-spun-galereya"          -screen spoon-gallery
-# Примерка 2: нейтральная тёмная тема с каплей лаванды.
-shot "28-glavnaya-soft"          -appearance dark -dark-soft
-shot "29-polka-soft"             -appearance dark -dark-soft -tab-shelf
-shot "30-profil-soft"            -appearance dark -dark-soft -tab-profile
-shot "31-kartochka-soft"         -appearance dark -dark-soft -screen card
 shot "32-glavnaya-volnuetsya"    -spoon worry
 # Спун с предметами: подушка, маски, полотенце, часы
 shot "33-spun-dekoracii"         -screen spoon-props
@@ -61,8 +50,9 @@ shot "38-oznakomlenie-5-pro"       -show-onboarding -onboarding-page 4
 shot "39-oznakomlenie-1-noch"      -appearance dark -show-onboarding -onboarding-page 0
 shot "40-oznakomlenie-4-noch"      -appearance dark -show-onboarding -onboarding-page 3
 shot "41-oznakomlenie-5-noch"      -appearance dark -show-onboarding -onboarding-page 4
-# Прежняя «ночная лаванда», только для сравнения с нейтральной.
-shot "42-glavnaya-lavanda"       -appearance dark -dark-lavender
-shot "43-polka-lavanda"          -appearance dark -dark-lavender -tab-shelf
-shot "44-profil-lavanda"         -appearance dark -dark-lavender -tab-profile
-shot "45-kartochka-lavanda"      -appearance dark -dark-lavender -screen card
+# Тёмная тема: статистика и календарь
+shot "46-statistika-noch"        -appearance dark -screen stats
+shot "47-kalendar-noch"          -appearance dark -open-calendar
+# Напоминания без Pro: замок и кнопка
+shot "48-napominaniya-bez-pro"      -free -screen notifications
+shot "49-napominaniya-bez-pro-noch" -appearance dark -free -screen notifications

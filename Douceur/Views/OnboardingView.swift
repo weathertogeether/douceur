@@ -370,15 +370,7 @@ private struct OnboardingAddExample: View {
         .padding(.bottom, 12)
         .frame(height: 116)
         .background {
-            ZStack {
-                Color.bloomCard
-                ArtImage(name: "cover-aqua-gel.jpg")
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .scaleEffect(1.7)
-                    .opacity(night ? 0.55 : 0.7)
-                if night { Color.black.opacity(0.5) }
-            }
+            ExpiryGelBackground(night: night)
         }
         .clipShape(shape)
         .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1))
@@ -386,16 +378,14 @@ private struct OnboardingAddExample: View {
 }
 
 /// Мини-экран подборки «Поездка» в раскладке В: обложка сверху, поверх неё лист со скруглением.
-/// Обложка та же, что у настоящей «Поездки»: звёзды по теме.
+/// Обложка та же, что у настоящей «Поездки»: ночное небо.
 private struct OnboardingCollectionExample: View {
-    @Environment(\.colorScheme) private var scheme
-
     private static let coverHeight: CGFloat = 158
     private static let sheetOverlap: CGFloat = 24
 
     var body: some View {
         VStack(spacing: 0) {
-            CollectionCoverImage(image: CollectionCover.find(CollectionCover.autoStarsID, for: scheme).image)
+            CollectionCoverImage(image: CollectionCover.find(CollectionCover.tripID).image)
                 .frame(height: Self.coverHeight)
                 .overlay(alignment: .top) {
                     HStack {

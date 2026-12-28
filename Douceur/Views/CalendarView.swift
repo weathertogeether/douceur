@@ -214,7 +214,7 @@ struct CalendarView: View {
                         }
                     }
                 HStack(spacing: 3) {
-                    if wasUsed { Circle().fill(Color(light: 0x93E2BF, dark: 0xB8DA2A)).frame(width: 6, height: 6) }
+                    if wasUsed { Circle().fill(Color(light: 0x93E2BF, dark: 0x93E2BF)).frame(width: 6, height: 6) }
                     if hasNote {
                         Image(systemName: "pencil")
                             .font(.system(size: 7, weight: .bold))
@@ -248,7 +248,7 @@ struct CalendarView: View {
                 Text("срок")
             }
             HStack(spacing: 5) {
-                Circle().fill(Color(light: 0x93E2BF, dark: 0xB8DA2A)).frame(width: 7, height: 7)
+                Circle().fill(Color(light: 0x93E2BF, dark: 0x93E2BF)).frame(width: 7, height: 7)
                 Text("использовали")
             }
             HStack(spacing: 4) {

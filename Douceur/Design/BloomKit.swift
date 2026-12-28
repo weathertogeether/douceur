@@ -258,7 +258,7 @@ struct PastelAuraFill: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if scheme == .light {
+        if scheme == .light || DarkTheme.graphite {
             shape.fill(Color.bloomCard)
                 .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1))
         } else {

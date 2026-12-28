@@ -257,6 +257,34 @@ struct AttentionView: View {
 
 // MARK: - Главная: блоки
 
+/// Фон карточки ближайшего срока. Днём «Аква-гель» на 70%. Ночью отдельная тёмно-синяя картинка
+/// как есть, без затемнения; пока её нет в приложении, тёмная карточка с лёгким отсветом аквы.
+struct ExpiryGelBackground: View {
+    let night: Bool
+    static let nightArt = "tile-night-gel.jpg"
+
+    var body: some View {
+        ZStack {
+            Color.bloomCard
+            if !night {
+                texture("cover-aqua-gel.jpg", zoom: 1.7).opacity(0.7)
+            } else if UIImage(named: Self.nightArt) != nil {
+                texture(Self.nightArt, zoom: 1)
+            } else {
+                LinearGradient(colors: [Color(hex: 0x85D0D1).opacity(0.20), Color(hex: 0xB9A6F5).opacity(0.10)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
+    }
+
+    private func texture(_ name: String, zoom: CGFloat) -> some View {
+        ArtImage(name: name)
+            .scaledToFill()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .scaleEffect(zoom)
+    }
+}
+
 private struct NearestExpiryTile: View {
     let product: Product?
     var expiredCount = 0
@@ -267,22 +295,14 @@ private struct NearestExpiryTile: View {
         Group {
             if scheme == .light || DarkTheme.graphite {
                 // 27.12: белая карточка с текстурой геля поверх (центр картинки, 70%), текст тёмный.
-                // 28.12, примерка нейтральной тёмной темы: та же текстура, затемнённая, текст светлый.
+                // Ночью своя тёмно-синяя текстура, картинки не затемняем (28.12).
                 let night = scheme == .dark
                 let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
                 tileContent
                     .foregroundStyle(Color.bloomInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
-                        ZStack {
-                            Color.bloomCard
-                            ArtImage(name: "cover-aqua-gel.jpg")
-                                .scaledToFill()
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .scaleEffect(1.7)
-                                .opacity(night ? 0.55 : 0.7)
-                            if night { Color.black.opacity(0.5) }
-                        }
+                        ExpiryGelBackground(night: night)
                         .accessibilityHidden(true)
                     }
                     .clipShape(shape)

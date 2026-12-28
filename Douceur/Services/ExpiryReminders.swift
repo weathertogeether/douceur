@@ -98,6 +98,12 @@ final class ExpiryReminders {
         return [first, last]
     }
 
+    /// Время напоминания для подписей: «10:00», а у срочного «через час» настоящее время.
+    static func timeText(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+    }
+
     /// Текст уведомления: «Noni Energy Ampoule: срок через 7 дней».
     static func body(for product: Product, fireDate: Date) -> String {
         let calendar = Calendar.current

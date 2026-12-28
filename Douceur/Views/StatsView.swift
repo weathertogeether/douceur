@@ -175,7 +175,7 @@ struct StatsView: View {
                         splitBar(spend).padding(.top, 20)
                         HStack {
                             // Пустую часть не показываем: «Уход · 0 ₽» только путает.
-                            if spend.care > 0 { legend(scheme == .dark ? Color(hex: 0xFF6FA0) : .bloomAquaDeep, "Уход · \(money(spend.care, spend.mainCurrency))") }
+                            if spend.care > 0 { legend(scheme == .dark && !DarkTheme.graphite ? Color(hex: 0xFF6FA0) : .bloomAquaDeep, "Уход · \(money(spend.care, spend.mainCurrency))") }
                             Spacer(minLength: 8)
                             if spend.makeup > 0 { legend(makeupColors[0], "Косметичка · \(money(spend.makeup, spend.mainCurrency))") }
                         }
@@ -197,10 +197,10 @@ struct StatsView: View {
     /// Цвета графиков. Днём палитра 27.12 (аква — уход, лаванда — косметичка), ночью прежние.
     /// Тема берётся у экрана: внутри пастельной плитки тёмной темы окружение принудительно светлое.
     private var careColors: [Color] {
-        scheme == .dark ? [Color(hex: 0xFF8FB0), Color(hex: 0xFF6A4D)] : [.bloomAqua, .bloomAquaDeep]
+        scheme == .dark && !DarkTheme.graphite ? [Color(hex: 0xFF8FB0), Color(hex: 0xFF6A4D)] : [.bloomAqua, .bloomAquaDeep]
     }
     private var makeupColors: [Color] {
-        scheme == .dark ? [Color(hex: 0x6EE0BE), Color(hex: 0xB8F06A)] : [Color(hex: 0xA996F2), .bloomLavender]
+        scheme == .dark && !DarkTheme.graphite ? [Color(hex: 0x6EE0BE), Color(hex: 0xB8F06A)] : [Color(hex: 0xA996F2), .bloomLavender]
     }
 
     private func splitBar(_ spend: StatsSummary.Spend) -> some View {

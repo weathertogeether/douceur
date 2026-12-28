@@ -334,7 +334,7 @@ struct R24ShelfView: View {
         if CollectionScreenArg.opensShelfTab {
             if CollectionScreenArg.value == "collections" { done([.collections]); return }
             let target = CollectionScreenArg.wantsDarkCover
-                ? activeCollections.first { !$0.isBuiltIn && $0.coverIsDark(for: .light) }
+                ? activeCollections.first { !$0.isBuiltIn && $0.coverIsDark }
                 : activeCollections.first(where: \.isBuiltIn)
             // Ждём, пока нужная подборка появится в базе.
             if let target { done([.collections, .collection(target.uid)]) }

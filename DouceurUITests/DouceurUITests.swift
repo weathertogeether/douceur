@@ -856,7 +856,7 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(coverItem.waitForExistence(timeout: 5))
         coverItem.tap()
         XCTAssertTrue(app.buttons["Тёмные"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Обложка «Светлое небо со звёздами»"].isSelected, "У «Поездки» по умолчанию звёзды по теме")
+        XCTAssertTrue(app.buttons["Обложка «Ночное небо»"].isSelected, "У «Поездки» по умолчанию ночное небо")
         app.buttons["Тёмные"].tap()
         let dark = app.buttons["Обложка «Бабочки»"]
         XCTAssertTrue(dark.waitForExistence(timeout: 3))
@@ -1018,6 +1018,17 @@ final class DouceurUITests: XCTestCase {
         XCTAssertTrue(trip.waitForExistence(timeout: 5))
         trip.tap()
         XCTAssertTrue(app.buttons["Добавить средства"].firstMatch.waitForExistence(timeout: 5), "«Поездка» доступна без Pro")
+    }
+
+    /// Без Pro лист «Напоминания» говорит об этом прямо и ведёт на экран Pro, а «Запланированы» не показывает.
+    @MainActor
+    func testFreeRemindersShowProCard() throws {
+        let app = launch(["-ui-testing", "-demo-data", "-free", "-screen", "notifications"])
+        let pro = app.buttons["reminders-pro"]
+        XCTAssertTrue(pro.waitForExistence(timeout: 30))
+        XCTAssertFalse(app.staticTexts["Запланированы"].exists)
+        pro.tap()
+        XCTAssertTrue(app.staticTexts["Что даёт Pro"].firstMatch.waitForExistence(timeout: 5), "Открылся экран Pro")
     }
 
     /// Карточка: подборки строкой «В подборках: …», без значка и переключателя «Беру в поездки».

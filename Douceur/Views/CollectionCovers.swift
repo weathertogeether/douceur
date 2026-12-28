@@ -27,10 +27,9 @@ struct CollectionCoverThumb: View {
     let collection: ProductCollection
     var width: CGFloat = 66
     var radius: CGFloat = 14
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        CollectionCoverImage(image: collection.coverImage(for: scheme))
+        CollectionCoverImage(image: collection.coverImage)
             .frame(width: width, height: (width * 2 / 3).rounded())
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
@@ -41,13 +40,12 @@ struct CollectionCoverStack: View {
     let collections: [ProductCollection]
     var size: CGFloat = 44
     var step: CGFloat = 21
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let items = Array(collections.prefix(3))
         ZStack(alignment: .leading) {
             ForEach(Array(items.enumerated()), id: \.element.uid) { i, c in
-                CollectionCoverImage(image: c.coverImage(for: scheme))
+                CollectionCoverImage(image: c.coverImage)
                     .frame(width: size, height: size)
                     .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Color.bloomCard, lineWidth: 2.5).padding(-2.5))
@@ -65,7 +63,6 @@ struct CollectionCoverStack: View {
 struct CoverPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.colorScheme) private var scheme
     @Bindable var collection: ProductCollection
 
     private enum Tone: Hashable { case light, dark }
@@ -79,10 +76,10 @@ struct CoverPickerSheet: View {
         self.collection = collection
     }
 
-    /// Открываем вкладку текущей обложки; у своего фото «Светлые». У авто-обложки вкладка зависит от темы.
+    /// Открываем вкладку текущей обложки; у своего фото «Светлые».
     private var tone: Tone {
         if let pickedTone { return pickedTone }
-        let dark = collection.coverID != CollectionCover.customID && collection.cover(for: scheme).isDark
+        let dark = collection.coverID != CollectionCover.customID && collection.cover.isDark
         return dark ? .dark : .light
     }
 
@@ -90,8 +87,8 @@ struct CoverPickerSheet: View {
         Binding(get: { tone }, set: { pickedTone = $0 })
     }
 
-    /// Обложка, отмеченная в сетке: у авто-обложки та звёздная, что сейчас показана.
-    private var currentCoverID: String { CollectionCover.resolvedID(collection.coverID, for: scheme) }
+    /// Обложка, отмеченная в сетке.
+    private var currentCoverID: String { collection.coverID }
 
     private var covers: [CollectionCover] { tone == .light ? CollectionCover.light : CollectionCover.dark }
     private var usesCustom: Bool { collection.coverID == CollectionCover.customID && collection.customCoverData != nil }
