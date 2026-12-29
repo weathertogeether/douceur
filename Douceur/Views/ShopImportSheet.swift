@@ -1,0 +1,158 @@
+import SwiftUI
+import WebKit
+
+/// Средство по ссылке из магазина: страница открывается внутри приложения, данные берём с неё по кнопке.
+/// Если магазин просит подтвердить, что вы не робот, это делает сам человек.
+struct ShopImportSheet: View {
+    var onProduct: (ShopPage, Data?) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = DebugArgs.value("-shop-link") ?? ""
+    @State private var url: URL?
+    @State private var loads = 0
+    @State private var isLoading = false
+    @State private var isReading = false
+    @State private var message: String?
+    @State private var browser = ShopBrowser()
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                TextField("Ссылка на средство", text: $text)
+                    .font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .submitLabel(.go)
+                    .focused($focused)
+                    .onSubmit(open)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .bloomSurface(Capsule())
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
+                        .frame(width: 44, height: 44).bloomSurface(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Закрыть")
+            }
+            .padding(16)
+            if let url {
+                ShopWebView(url: url, loads: loads, browser: browser, isLoading: $isLoading) { message = "Страница не открылась. Проверьте ссылку и интернет" }
+                    .overlay(alignment: .top) { if isLoading { ProgressView().padding(24) } }
+            } else {
+                VStack(spacing: 10) {
+                    Text("Скопируйте ссылку в магазине и вставьте её сюда")
+                        .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text("Откроется страница средства. С неё можно взять название, бренд, фото и цену. Мы пробуем это с «Золотым Яблоком», в других магазинах может не сработать.")
+                        .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                    Button("Открыть", action: open).buttonStyle(BloomPrimaryButtonStyle())
+                        .disabled(WebPhoto.link(in: text) == nil)
+                        .padding(.top, 10)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(28)
+                Spacer(minLength: 0)
+            }
+        }
+        .background(Color.bloomCanvas.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) { if url != nil { takeBar } }
+        .presentationDragIndicator(.visible)
+        .onAppear { if text.isEmpty { focused = true } else { open() } }
+    }
+
+    private var takeBar: some View {
+        VStack(spacing: 8) {
+            if let message {
+                Text(message).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            Button(isReading ? "Читаем страницу…" : "Взять с этой страницы", action: take)
+                .buttonStyle(BloomPrimaryButtonStyle())
+                .disabled(isLoading || isReading)
+                .accessibilityIdentifier("shop-take")
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .background(Color.bloomCard.ignoresSafeArea(edges: .bottom))
+    }
+
+    private func open() {
+        focused = false
+        guard let link = WebPhoto.link(in: text) else { return }
+        message = nil
+        isLoading = true
+        loads += 1
+        url = link
+    }
+
+    private func take() {
+        isReading = true
+        message = nil
+        Task {
+            defer { isReading = false }
+            guard let page = await browser.read() else {
+                message = "Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится"
+                return
+            }
+            var photo: Data?
+            if let image = page.image { photo = await WebPhoto.load(image, followsPage: false) }
+            onProduct(page, photo)
+            dismiss()
+        }
+    }
+}
+
+/// Доступ к открытой странице: читаем её только по нажатию кнопки.
+@MainActor
+final class ShopBrowser {
+    weak var view: WKWebView?
+
+    func read() async -> ShopPage? {
+        guard let view, let page = view.url,
+              let json = try? await view.evaluateJavaScript(ShopPage.script) as? String else { return nil }
+        return ShopPage(json: json, page: page)
+    }
+}
+
+private struct ShopWebView: UIViewRepresentable {
+    let url: URL
+    let loads: Int
+    let browser: ShopBrowser
+    @Binding var isLoading: Bool
+    let onFail: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.navigationDelegate = context.coordinator
+        view.allowsBackForwardNavigationGestures = true
+        browser.view = view
+        return view
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {
+        context.coordinator.parent = self
+        guard context.coordinator.loaded != loads else { return }
+        context.coordinator.loaded = loads
+        view.load(URLRequest(url: url, timeoutInterval: 30))
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var parent: ShopWebView
+        var loaded: Int?
+        init(_ parent: ShopWebView) { self.parent = parent }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { parent.isLoading = false }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { parent.isLoading = false }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            parent.isLoading = false
+            if (error as NSError).code != NSURLErrorCancelled { parent.onFail() }
+        }
+        /// Только веб-страницы: ссылки на установленное приложение магазина не открываем.
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            ["http", "https", "about", "blob", "data"].contains(action.request.url?.scheme?.lowercased() ?? "") ? .allow : .cancel
+        }
+    }
+}

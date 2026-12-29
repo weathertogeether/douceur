@@ -37,6 +37,7 @@ struct DouceurApp: App {
         } catch {
             fatalError("Не удалось создать хранилище: \(error)")
         }
+        NotificationDelegate.container = container
         // Покупки: слушаем транзакции с самого запуска и сверяем право на Pro.
         Task { @MainActor in ProStore.shared.start() }
     }

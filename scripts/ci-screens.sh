@@ -71,3 +71,6 @@ shot "59-sroki"                     -screen expiry
 WAIT=4 shot "60-pozdravlenie"        -demo-celebration
 WAIT=4 shot "61-pozdravlenie-noch"   -appearance dark -demo-celebration
 WAIT=16 shot "62-kalendar-proshloe"  -open-calendar -calendar-day -2 -calendar-scroll
+shot "63-chto-novogo"                -whats-new
+shot "64-chto-novogo-noch"           -appearance dark -whats-new
+shot "65-iz-magazina"                -screen add -add-shop

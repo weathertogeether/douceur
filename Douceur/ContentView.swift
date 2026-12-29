@@ -30,6 +30,7 @@ struct ContentView: View {
         return .home
     }()
     @State private var showsAdd = false
+    @State private var showsWhatsNew = false
     /// Каждое открытие «+» — новая форма с нуля, без прошлого выбора типа (QA run 8, неудобство 7).
     @State private var addSession = UUID()
     /// Нажатие на вкладку открывает её корень с любой глубины: меняем id стека — он пересоздаётся с корня.
@@ -80,6 +81,12 @@ struct ContentView: View {
         .onChange(of: showsAdd) { _, shown in if shown { addSession = UUID() } }
         .onAppear {
             DemoData.seed(context: modelContext)
+            let launch = ProcessInfo.processInfo.arguments
+            if launch.contains("-whats-new") {
+                showsWhatsNew = true
+            } else if !launch.contains("-ui-testing"), WhatsNewSheet.claim(), router.productUID == nil {
+                showsWhatsNew = true
+            }
             // Для всех пользователей, один раз: прежняя отметка «Беру в поездки» → встроенная подборка «Поездка».
             CollectionMigration.ensureTrip(context: modelContext)
             if DemoData.isEnabled {
@@ -128,6 +135,7 @@ struct ContentView: View {
         }
         .onReceive(router.$productUID) { uid in openRouted(uid) }
         .sheet(isPresented: $permissionPrompt.isPresented) { ReminderPermissionSheet() }
+        .sheet(isPresented: $showsWhatsNew) { WhatsNewSheet() }
         // Pro появился или пропал (покупка, конец подписки, тестовый режим) — напоминания ставим или снимаем сразу.
         .onChange(of: ProAccess.isPro) { _, _ in ExpiryReminders.shared.scheduleSoon(context: modelContext) }
         .tint(Color.bloomInk)
@@ -151,6 +159,7 @@ extension ContentView {
         if presented {
             permissionPrompt.isPresented = false
             showsAdd = false
+            showsWhatsNew = false
             showsOnboarding = false
             routed = nil
             Self.dismissPresented()

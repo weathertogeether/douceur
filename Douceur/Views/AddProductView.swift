@@ -51,6 +51,7 @@ struct AddProductView: View {
     /// Добавление началось с быстрого экрана (без подставленного типа): «назад» из подробной формы ведёт на него.
     @State private var startedQuick: Bool
     @State private var showsPhotoChoice = false
+    @State private var showsShopImport = ProcessInfo.processInfo.arguments.contains("-add-shop")
     @State private var kind: AddKind
     @State private var area: BeautyArea
     @State private var editingDate: DateRow?
@@ -167,6 +168,7 @@ struct AddProductView: View {
         .modifier(ProductPhotoMenu(isPresented: $showsPhotoChoice, photo: photoData,
                                    query: WebPhoto.query(brand: brand, name: name),
                                    onPhoto: { photoData = $0 }, onDelete: { photoData = nil }))
+        .sheet(isPresented: $showsShopImport) { ShopImportSheet(onProduct: fill) }
         // Камера и галерея общие для всех шагов.
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
@@ -233,6 +235,14 @@ struct AddProductView: View {
                     quickPhotoCell
                     quickStatusCell
                 }
+                Button { focus = nil; showsShopImport = true } label: {
+                    Label("Взять из магазина по ссылке", systemImage: "link")
+                        .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .bloomSurface(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("add-from-shop")
                 Text("Этого достаточно. Срок, цену и магазин можно добавить позже в карточке")
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
@@ -291,6 +301,18 @@ struct AddProductView: View {
                 .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
         }
+    }
+
+    /// Данные со страницы магазина. Тип подскажет название, его по-прежнему подтверждает человек.
+    private func fill(from page: ShopPage, photo: Data?) {
+        name = page.name
+        if !page.brand.isEmpty { brand = page.brand; confirmedBrand = page.brand }
+        if let photo { photoData = photo }
+        if let price = page.price {
+            priceText = price.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(Locale(identifier: "ru_RU")))
+            if Lifecycle.currencyOptions.contains(where: { $0.code == page.currency }) { currencyCode = page.currency }
+        }
+        shop = page.shop
     }
 
     /// Подсказанный тип становится выбранным: при сохранении и при переходе в подробную форму.

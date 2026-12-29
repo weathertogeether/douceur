@@ -152,6 +152,7 @@ final class ExpiryReminders {
             content.body = Self.body(for: product, fireDate: date)
             content.sound = .default
             content.userInfo = ["productUID": product.uid]
+            content.categoryIdentifier = NotificationDelegate.expiryCategory
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             let identifier = Self.idPrefix + product.uid + (isLastDay ? "-day" : "")
@@ -176,6 +177,7 @@ extension ExpiryReminders {
         content.body = Self.body(for: product, fireDate: fire)
         content.sound = .default
         content.userInfo = ["productUID": product.uid]
+        content.categoryIdentifier = NotificationDelegate.expiryCategory
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         try? await UNUserNotificationCenter.current()
             .add(UNNotificationRequest(identifier: "debug-reminder", content: content, trigger: trigger))
@@ -204,6 +206,28 @@ final class NotificationRouter: ObservableObject {
 /// Показывает уведомления и когда приложение открыто; по нажатию открывает карточку.
 final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationDelegate()
+    static let expiryCategory = "expiry"
+    static let finishAction = "finish"
+    /// База приложения: кнопка в уведомлении работает и тогда, когда экран не открыт.
+    @MainActor static var container: ModelContainer?
+
+    /// Кнопка «Закончилось» под напоминанием о сроке.
+    static func registerActions() {
+        let finish = UNNotificationAction(identifier: finishAction, title: "Закончилось", options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: expiryCategory, actions: [finish], intentIdentifiers: [])
+        ])
+    }
+
+    /// Средство уходит в «Пора обновить», как по кнопке в карточке. Уже убранное с полки не трогаем.
+    @MainActor
+    static func finish(uid: String, context: ModelContext) async {
+        let descriptor = FetchDescriptor<Product>(predicate: #Predicate { $0.uid == uid })
+        guard let product = try? context.fetch(descriptor).first, product.isOnShelf else { return }
+        product.markFinished()
+        try? context.save()
+        await ExpiryReminders.shared.rescheduleAll(context: context)
+    }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
@@ -213,8 +237,13 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let uid = response.notification.request.content.userInfo["productUID"] as? String
+        let action = response.actionIdentifier
         Task { @MainActor in
-            if let uid { NotificationRouter.shared.productUID = uid }
+            if let uid, action == Self.finishAction {
+                if let context = Self.container?.mainContext { await Self.finish(uid: uid, context: context) }
+            } else if let uid {
+                NotificationRouter.shared.productUID = uid
+            }
             completionHandler()
         }
     }
@@ -224,6 +253,7 @@ final class DouceurAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+        NotificationDelegate.registerActions()
         return true
     }
 }

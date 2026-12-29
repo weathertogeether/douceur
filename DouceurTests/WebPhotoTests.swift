@@ -46,4 +46,33 @@ final class WebPhotoTests: XCTestCase {
         XCTAssertEqual(WebPhoto.query(brand: "", name: "Крем"), "Крем")
         XCTAssertTrue(WebPhoto.searchURL("Крем & гель")?.absoluteString.contains("%26") ?? false)
     }
+
+    /// Проба «средство по ссылке»: описание товара со страницы магазина.
+    func testShopPageReadsProduct() throws {
+        let page = try XCTUnwrap(URL(string: "https://goldapple.ru/123-noni"))
+        let ld = #"{"@graph":[{"@type":"BreadcrumbList"},{"@type":"Product","name":"celimax Noni Energy Ampoule","brand":{"name":"celimax"},"image":["/i/1.jpg"],"offers":[{"price":"2 490,50","priceCurrency":"rub"}]}]}"#
+        let data = try JSONSerialization.data(withJSONObject: ["meta": [String: String](), "ld": ["broken {", ld], "h1": ""])
+        let product = try XCTUnwrap(ShopPage(json: String(decoding: data, as: UTF8.self), page: page))
+        XCTAssertEqual(product.name, "Noni Energy Ampoule")
+        XCTAssertEqual(product.brand, "celimax")
+        XCTAssertEqual(product.image?.absoluteString, "https://goldapple.ru/i/1.jpg")
+        XCTAssertEqual(product.price, 2490.5)
+        XCTAssertEqual(product.currency, "RUB")
+        XCTAssertEqual(product.shop, "Золотое Яблоко")
+        // Проверка устройства или главная магазина: это не товар.
+        let check = #"{"meta":{"og:title":"Gold Apple"},"ld":[],"h1":"checking device"}"#
+        XCTAssertNil(ShopPage(json: check, page: page))
+    }
+
+    func testWhatsNewShowsOnceAfterUpdate() throws {
+        let name = "whats-new-test"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        XCTAssertFalse(WhatsNewSheet.claim(defaults), "Новому человеку не показываем")
+        defaults.removePersistentDomain(forName: name)
+        defaults.set(true, forKey: "onboarding-seen")
+        XCTAssertTrue(WhatsNewSheet.claim(defaults))
+        XCTAssertFalse(WhatsNewSheet.claim(defaults))
+        defaults.removePersistentDomain(forName: name)
+    }
 }
