@@ -323,6 +323,7 @@ struct ProductDetailView: View {
                 if let data = try? await item.loadTransferable(type: Data.self),
                    let prepared = ProductPhoto.prepared(data) {
                     product.photoData = prepared
+                    try? modelContext.save()
                     renderShareImage()
                 }
                 photoItem = nil
@@ -332,6 +333,7 @@ struct ProductDetailView: View {
             CameraPicker { image in
                 if let prepared = ProductPhoto.prepared(image) {
                     product.photoData = prepared
+                    try? modelContext.save()
                     renderShareImage()
                 }
             }

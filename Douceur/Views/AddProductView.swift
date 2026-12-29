@@ -414,7 +414,7 @@ struct AddProductView: View {
             focus = nil
             showsPhotoChoice = true
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 if photoData != nil {
                     photoSquare(size: 32, radius: 10)
                 } else {
@@ -422,13 +422,14 @@ struct AddProductView: View {
                         .accessibilityHidden(true)
                 }
                 Text("Фото").font(.app(size: 17)).foregroundStyle(photoData == nil ? Color.bloomMuted : Color.bloomInk)
+                    .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 if photoData != nil {
                     Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.bloomInk)
                         .accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, photoData == nil ? 16 : 12)
             .frame(width: 132)
             .frame(minHeight: 56)
             .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))

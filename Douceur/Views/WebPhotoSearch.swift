@@ -9,6 +9,9 @@ struct WebPhotoSearchSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
     @State private var url: URL?
+    /// Растёт при каждом поиске: тот же запрос тоже открывает выдачу заново.
+    @State private var searchCount = 0
+    @State private var isLoading = false
     @State private var candidate: WebPhoto.Candidate?
     @State private var photo: Data?
     @State private var failed = false
@@ -27,6 +30,15 @@ struct WebPhotoSearchSheet: View {
                         .autocorrectionDisabled()
                         .focused($focused)
                         .onSubmit(search)
+                        .accessibilityLabel("Поиск фото")
+                    if !text.isEmpty {
+                        Button { text = ""; focused = true } label: {
+                            Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(Color.bloomChevron)
+                                .frame(width: 32, height: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Очистить")
+                    }
                 }
                 .padding(.horizontal, 14)
                 .frame(minHeight: 48)
@@ -45,8 +57,15 @@ struct WebPhotoSearchSheet: View {
                 .padding(.vertical, 8)
             ZStack {
                 if let url {
-                    PhotoSearchWebView(url: url, failed: $pageFailed) { pick($0) }
+                    PhotoSearchWebView(url: url, searchCount: searchCount, failed: $pageFailed, isLoading: $isLoading) { pick($0) }
                         .ignoresSafeArea(edges: .bottom)
+                        .accessibilityHidden(candidate != nil)
+                    if isLoading, !pageFailed {
+                        ProgressView().controlSize(.large)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color.bloomCanvas)
+                            .accessibilityLabel("Поиск открывается")
+                    }
                 } else {
                     Text("Введите бренд и название, чтобы найти фото")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
@@ -81,35 +100,13 @@ struct WebPhotoSearchSheet: View {
     }
 
     private var preview: some View {
-        VStack(spacing: 14) {
-            Group {
-                if let photo, let image = UIImage(data: photo) {
-                    Image(uiImage: image).resizable().scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .accessibilityLabel("Выбранное фото")
-                } else if failed {
-                    Text("Это фото не загрузилось. Выберите другое")
-                        .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                } else {
-                    ProgressView().accessibilityLabel("Фото загружается")
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 240)
-            if photo != nil {
-                Button("Поставить в карточку") {
-                    if let photo { onPhoto(photo) }
-                    dismiss()
-                }
-                .buttonStyle(BloomPrimaryButtonStyle())
-            }
-            Button { withAnimation(.snappy) { candidate = nil } } label: {
-                Text("Выбрать другое").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+        WebPhotoPreview(photo: photo, message: failed ? "Это фото не загрузилось. Выберите другое" : nil,
+                        cancelTitle: "Выбрать другое") {
+            if let photo { onPhoto(photo) }
+            dismiss()
+        } onCancel: {
+            withAnimation(.snappy) { candidate = nil }
         }
-        .padding(20)
         .background(Color.bloomCard, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))
         .background(Color.bloomCard.ignoresSafeArea(edges: .bottom).padding(.top, 40))
         .bloomCardShadow()
@@ -121,21 +118,104 @@ struct WebPhotoSearchSheet: View {
         guard !query.isEmpty else { return }
         pageFailed = false
         candidate = nil
+        isLoading = true
+        searchCount += 1
         url = WebPhoto.searchURL(query)
     }
 
     private func pick(_ picked: WebPhoto.Candidate) {
         focused = false
+        // То же фото уже показано или загружается.
+        guard picked != candidate else { return }
         photo = nil
         failed = false
         withAnimation(.snappy) { candidate = picked }
     }
 }
 
+/// Выбранное фото крупно и кнопки: одинаково для поиска и для вставки.
+private struct WebPhotoPreview: View {
+    let photo: Data?
+    /// Почему фото нет; nil, пока оно загружается.
+    let message: String?
+    let cancelTitle: String
+    let onUse: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        let image = photo.flatMap(UIImage.init(data:))
+        VStack(spacing: 14) {
+            Group {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .accessibilityLabel("Выбранное фото")
+                } else if let message {
+                    Text(message)
+                        .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                        .multilineTextAlignment(.center)
+                } else {
+                    ProgressView().accessibilityLabel("Фото загружается")
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 240)
+            if let image {
+                if WebPhoto.isSmall(image) {
+                    Text("Фото небольшое, в карточке может выглядеть нечётко")
+                        .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).multilineTextAlignment(.center)
+                }
+                Button("Поставить в карточку", action: onUse).buttonStyle(BloomPrimaryButtonStyle())
+            }
+            Button(action: onCancel) {
+                Text(cancelTitle).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(20)
+    }
+}
+
+/// Вставка из буфера: сначала показываем, что вставится, прежнее фото меняем только по кнопке.
+private struct WebPhotoPasteSheet: View {
+    let onPhoto: (Data) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var photo: Data?
+    @State private var message: String?
+
+    var body: some View {
+        WebPhotoPreview(photo: photo, message: message, cancelTitle: message == nil ? "Отменить" : "Понятно") {
+            if let photo { onPhoto(photo) }
+            Haptics.soft()
+            dismiss()
+        } onCancel: {
+            dismiss()
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .padding(.top, 12)
+        .background(Color.bloomCard.ignoresSafeArea())
+        .presentationDetents([.height(430)])
+        .presentationCornerRadius(32)
+        .task {
+            let result = await WebPhoto.paste()
+            guard !Task.isCancelled else { return }
+            switch result {
+            case .photo(let data): photo = data
+            case .empty: message = "Скопируйте фото или ссылку на него в браузере и снова выберите «Вставить скопированное»."
+            case .notFound: message = "По этой ссылке фото не нашлось. Скопируйте само фото: удерживайте его в браузере и выберите «Скопировать»."
+            case .denied: message = "Нет доступа к скопированному. Разрешите вставку: Настройки, Приложения, Douceur, «Вставка из других приложений»."
+            }
+        }
+    }
+}
+
 /// Страница поиска. Нажатие на картинку не открывает сайт, а передаёт её адрес в приложение.
 private struct PhotoSearchWebView: UIViewRepresentable {
     let url: URL
+    let searchCount: Int
     @Binding var failed: Bool
+    @Binding var isLoading: Bool
     let onPick: (WebPhoto.Candidate) -> Void
 
     private static let script = """
@@ -168,10 +248,9 @@ private struct PhotoSearchWebView: UIViewRepresentable {
 
     func updateUIView(_ view: WKWebView, context: Context) {
         context.coordinator.parent = self
-        guard context.coordinator.loaded != url || failed == false && context.coordinator.hadError else { return }
-        context.coordinator.loaded = url
-        context.coordinator.hadError = false
-        view.load(URLRequest(url: url))
+        guard context.coordinator.loaded != searchCount else { return }
+        context.coordinator.loaded = searchCount
+        view.load(URLRequest(url: url, timeoutInterval: 20))
     }
 
     static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
@@ -180,8 +259,7 @@ private struct PhotoSearchWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var parent: PhotoSearchWebView
-        var loaded: URL?
-        var hadError = false
+        var loaded: Int?
         init(_ parent: PhotoSearchWebView) { self.parent = parent }
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -190,8 +268,27 @@ private struct PhotoSearchWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            guard (error as NSError).code != NSURLErrorCancelled else { return }
-            hadError = true
+            let error = error as NSError
+            // Переход отменили мы сами: на чужой сайт или с ответом об ошибке.
+            guard error.domain == NSURLErrorDomain, error.code != NSURLErrorCancelled else { return }
+            fail()
+        }
+
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { parent.isLoading = false }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard action.targetFrame?.isMainFrame ?? true, let url = action.request.url else { return .allow }
+            return WebPhoto.staysInSearch(url) ? .allow : .cancel
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+            guard response.isForMainFrame, let http = response.response as? HTTPURLResponse, http.statusCode >= 400 else { return .allow }
+            fail()
+            return .cancel
+        }
+
+        private func fail() {
+            parent.isLoading = false
             parent.failed = true
         }
     }
@@ -204,37 +301,12 @@ struct WebPhotoActions: ViewModifier {
     let pasteRequest: Int
     let query: String
     let onPhoto: (Data) -> Void
-    @State private var isPasting = false
-    @State private var problem: String?
+    @State private var showsPaste = false
 
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $showsSearch) { WebPhotoSearchSheet(initialQuery: query, onPhoto: onPhoto) }
-            .overlay {
-                if isPasting {
-                    ProgressView().padding(24)
-                        .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .bloomCardShadow()
-                        .accessibilityLabel("Фото загружается")
-                }
-            }
-            .onChange(of: pasteRequest) { _, _ in
-                guard !isPasting else { return }
-                isPasting = true
-                Task {
-                    let result = await WebPhoto.paste()
-                    isPasting = false
-                    switch result {
-                    case .photo(let data): Haptics.soft(); onPhoto(data)
-                    case .empty: problem = "Скопируйте фото или ссылку на него в браузере и нажмите «Вставить» ещё раз."
-                    case .notFound: problem = "По этой ссылке фото не нашлось. Скопируйте само фото: удерживайте его в браузере и выберите «Скопировать»."
-                    }
-                }
-            }
-            .alert("Фото не вставлено", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-                Button("Понятно", role: .cancel) {}
-            } message: {
-                Text(problem ?? "")
-            }
+            .sheet(isPresented: $showsPaste) { WebPhotoPasteSheet(onPhoto: onPhoto) }
+            .onChange(of: pasteRequest) { _, _ in showsPaste = true }
     }
 }
