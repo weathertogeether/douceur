@@ -164,6 +164,7 @@ private struct WebPhotoPreview: View {
                 if WebPhoto.isSmall(image) {
                     Text("Фото небольшое, в карточке может выглядеть нечётко")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Button("Поставить в карточку", action: onUse).buttonStyle(BloomPrimaryButtonStyle())
             }
@@ -183,6 +184,7 @@ private struct WebPhotoPasteSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var photo: Data?
     @State private var message: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         WebPhotoPreview(photo: photo, message: message, cancelTitle: message == nil ? "Отменить" : "Понятно") {
@@ -195,7 +197,8 @@ private struct WebPhotoPasteSheet: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.top, 12)
         .background(Color.bloomCard.ignoresSafeArea())
-        .presentationDetents([.height(430)])
+        // С крупным шрифтом подписи и кнопки выше (R20-14).
+        .presentationDetents([typeSize.isAccessibilitySize ? .large : .height(430)])
         .presentationCornerRadius(32)
         .task {
             let result = await WebPhoto.paste()

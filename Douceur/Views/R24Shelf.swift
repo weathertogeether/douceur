@@ -872,7 +872,7 @@ struct R24ProductRow: View {
                     .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     // С кружком выбора места меньше: название переносится, а не обрезается (R19-9).
-                    .lineLimit(selecting ? 2 : 1)
+                    .lineLimit(selecting ? 3 : 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                 HStack(spacing: 6) {
