@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Пять коротких экранов при первом запуске. Показываются один раз; можно пропустить.
+/// Шесть коротких экранов при первом запуске. Показываются один раз; можно пропустить.
 /// На каждом экране белая карточка с живым кусочком интерфейса, а цвет даёт фон: у страницы свой
 /// оттенок палитры сверху, к 60% высоты он уходит в обычный фон приложения.
 struct OnboardingView: View {
@@ -9,7 +9,6 @@ struct OnboardingView: View {
     @State private var page = 0
     /// «Посмотреть Pro»: экран Pro открывается поверх, после его закрытия ознакомление завершается.
     @State private var showsPro = false
-    @Environment(\.colorScheme) private var scheme
     /// Шрифт крупнее обычного: карточка с примером ниже, текст не доходит до точек страниц (R15-9).
     @Environment(\.dynamicTypeSize) private var typeSize
     private var isLargeType: Bool { typeSize > .large }
@@ -23,19 +22,22 @@ struct OnboardingView: View {
 
     private let pages: [Page] = [
         Page(title: "Вся косметика на одной полке",
-             text: "Уход и косметичка рядом, с фото и сроками. Нужное находится за пару секунд.",
+             text: "Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою.",
              tints: [0xBFE6E7]),
         Page(title: "Знакомьтесь, это Спун",
-             text: "Он присматривает за полкой: радуется вместе с вами, волнуется, когда срок близко, и желает доброго утра.",
+             text: "Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко.",
              tints: [0xDCD0FF]),
         Page(title: "Вы добавляете, Douceur считает",
              text: "Для карточки хватит названия: бренд подскажет справочник, тип определится сам. А сроки, использованное до дна и траты приложение посчитает.",
              tints: [0xC6EFDD]),
+        Page(title: "Фото без фотосессии",
+             text: "Нажмите на фото в карточке и выберите «Найти в интернете». Название уже вписано, останется выбрать подходящий снимок.",
+             tints: [0xBFE6E7, 0xDCD0FF]),
         Page(title: "Подборки на любой случай",
-             text: "Соберите косметичку в поездку или образ на праздник. Подборка «Поездка» уже ждёт на полке.",
+             text: "Зажмите карточку на полке, отметьте остальные и нажмите «В подборку». «Поездка» уже ждёт, а свои подборки открывает Pro.",
              tints: [0xF5EBC8]),
         Page(title: "Douceur Pro",
-             text: "Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои подборки и статистику за год.",
+             text: "Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои категории и подборки, статистику за год.",
              tints: [0xDCD0FF, 0xBFE6E7])
     ]
 
@@ -144,7 +146,7 @@ struct OnboardingView: View {
         .background { background }
         .sheet(isPresented: $showsPro, onDismiss: { onFinish() }) { ProInfoView() }
         .onAppear {
-            // Только для проверки в симуляторе: `-onboarding-page 0…4`.
+            // Только для проверки в симуляторе: `-onboarding-page 0…5`.
             let args = ProcessInfo.processInfo.arguments
             if let i = args.firstIndex(of: "-onboarding-page"), i + 1 < args.count, let p = Int(args[i + 1]) {
                 page = min(max(p, 0), pages.count - 1)
@@ -153,7 +155,6 @@ struct OnboardingView: View {
     }
 
     /// Фон: обычный фон приложения, поверх цвет страницы сверху вниз. Слои меняются плавно при перелистывании.
-    /// В тёмной теме цвет сильно приглушён: остаётся тёмный тон того же оттенка, без светлого пятна.
     private var background: some View {
         ZStack {
             BloomBackground()
@@ -168,7 +169,7 @@ struct OnboardingView: View {
     }
 
     private func tintStops(_ tints: [UInt32]) -> [Gradient.Stop] {
-        let strength: Double = scheme == .dark ? 0.2 : 1
+        let strength: Double = 1
         let fadeEnd: CGFloat = 0.6
         guard let first = tints.first, let last = tints.last else { return [] }
         var stops: [Gradient.Stop] = [Gradient.Stop(color: Color(hex: first).opacity(strength), location: 0)]
@@ -186,7 +187,8 @@ struct OnboardingView: View {
         case 0: OnboardingShelfExample()
         case 1: OnboardingSpoonExample()
         case 2: OnboardingAddExample()
-        case 3: OnboardingCollectionExample()
+        case 3: OnboardingPhotoExample()
+        case 4: OnboardingCollectionExample()
         default: OnboardingProExample()
         }
     }
@@ -259,6 +261,35 @@ private struct OnboardingShelfExample: View {
     /// Плитки настоящего размера, уменьшенные целиком; верхний ряд уходит под край карточки.
     private static let scale: CGFloat = 0.8
 
+    /// Ряд категорий с «+ Новое» в конце, как на вкладках «Уход» и «Косметичка».
+    private var categoryRow: some View {
+        HStack(spacing: 7) {
+            chip("Лицо", isOn: true)
+            chip("Волосы")
+            chip("Тело")
+            HStack(spacing: 4) {
+                Image(systemName: "plus").font(.system(size: 10, weight: .bold))
+                Text("Новое").font(.app(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(Color.bloomInk)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .overlay(Capsule().strokeBorder(Color.bloomTabActive, style: StrokeStyle(lineWidth: 1.2, dash: [4, 3])))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
+    private func chip(_ title: String, isOn: Bool = false) -> some View {
+        Text(title).font(.app(size: 13, weight: .semibold))
+            .foregroundStyle(isOn ? Color.bloomOnAction : Color.bloomInk)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(isOn ? Color.bloomAction : Color.bloomPlate, in: Capsule())
+    }
+
     var body: some View {
         let items = Self.products
         GeometryReader { geo in
@@ -277,6 +308,7 @@ private struct OnboardingShelfExample: View {
             .fixedSize(horizontal: false, vertical: true)
             .scaleEffect(Self.scale, anchor: .bottom)
             .frame(width: geo.size.width, height: geo.size.height - inset, alignment: .bottom)
+            .overlay(alignment: .top) { categoryRow.padding(.vertical, 12).background(Color.bloomCard) }
         }
     }
 }
@@ -302,8 +334,6 @@ private struct OnboardingSpoonExample: View {
 
 /// «Вы добавляете»: поле названия и подсказанный тип. «Douceur считает»: срок как на главной и строка статистики.
 private struct OnboardingAddExample: View {
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Поле названия с уже введённым текстом и курсором.
@@ -348,7 +378,6 @@ private struct OnboardingAddExample: View {
 
     /// Мини-карточка «Ближайший срок», как на главной: текстура геля, крупная цифра дней, название, шкала.
     private var expiry: some View {
-        let night = scheme == .dark
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -376,10 +405,60 @@ private struct OnboardingAddExample: View {
         .padding(.bottom, 12)
         .frame(height: 116)
         .background {
-            ExpiryGelBackground(night: night)
+            ExpiryGelBackground()
         }
         .clipShape(shape)
         .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1))
+    }
+}
+
+/// Поиск фото: строка с названием и выдача, один снимок уже выбран. Снимки нарисованы, чужих фото здесь нет.
+private struct OnboardingPhotoExample: View {
+    private static let shots: [UIImage] = {
+        let colors: [((Double, Double, Double), (Double, Double, Double))] = [
+            ((0.62, 0.84, 0.86), (0.97, 0.97, 0.97)), ((0.79, 0.72, 0.96), (0.30, 0.25, 0.45)),
+            ((0.96, 0.78, 0.72), (0.98, 0.96, 0.93)), ((0.30, 0.62, 0.42), (0.95, 0.95, 0.93)),
+            ((0.95, 0.88, 0.66), (0.35, 0.28, 0.18)), ((0.55, 0.66, 0.92), (0.96, 0.96, 0.98))
+        ]
+        return colors.compactMap { DemoData.demoBottle(body: $0.0, cap: $0.1).flatMap(UIImage.init(data:)) }
+    }()
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                Text("celimax Noni Toner").font(.app(size: 15)).foregroundStyle(Color.bloomInk).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 40)
+            .background(Color.bloomPlate, in: Capsule())
+            ForEach(0..<2, id: \.self) { row in
+                HStack(spacing: 8) {
+                    ForEach(0..<3, id: \.self) { column in shot(row * 3 + column) }
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private func shot(_ index: Int) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let isOn = index == 3
+        if Self.shots.indices.contains(index) {
+            Color.clear
+                .overlay { Image(uiImage: Self.shots[index]).resizable().scaledToFill() }
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(isOn ? Color.bloomTabActive : Color.bloomCardLine, lineWidth: isOn ? 2.5 : 1))
+                .overlay(alignment: .topTrailing) {
+                    if isOn {
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 20))
+                            .symbolRenderingMode(.palette).foregroundStyle(Color.white, Color.bloomTabActive)
+                            .padding(6)
+                    }
+                }
+        }
     }
 }
 
@@ -439,6 +518,7 @@ private struct OnboardingCollectionExample: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.bloomCardLine, lineWidth: 1))
+            .overlay(alignment: .topTrailing) { R24SelectMark(isOn: true).padding(8) }
     }
 }
 

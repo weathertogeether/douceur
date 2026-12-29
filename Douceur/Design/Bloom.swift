@@ -67,6 +67,8 @@ extension Color {
     static let bloomExpText = Color(light: 0xB3261E, dark: 0xFF8E84)
     /// Заглушка под фото.
     static let bloomPlate = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
+    /// Активная вкладка: лавандовый Спуна.
+    static let bloomTabActive = Color(light: 0x6A4FD0, dark: 0xBCA9FF)
     /// Подложка неактивной главной кнопки.
     static let bloomDisabled = Color(light: 0xE4E6E9, dark: DarkTheme.pick(0x343337, 0x383150))
     static let bloomChevron = Color(light: 0x9A97A3, dark: DarkTheme.pick(0x6F6C72, 0x786F92))
@@ -973,13 +975,12 @@ struct BloomTabBar: View {
         Group {
             if #available(iOS 26.0, *) {
                 GlassEffectContainer {
-                    // Стекло с плотным оттенком фона: содержимое под панелью не просвечивает пятнами.
+                    // Чистое жидкое стекло, как у системных панелей: содержимое под ним переливается (решение 30.12).
                     row
-                        .glassEffect(.regular.tint(Color.bloomCanvas.opacity(0.78)), in: Capsule())
+                        .glassEffect(.regular, in: Capsule())
                 }
             } else {
                 row
-                    .background(Color.bloomCanvas.opacity(0.6), in: Capsule())
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.75), lineWidth: 0.6))
             }
@@ -1127,7 +1128,7 @@ struct BloomTabBar: View {
                 }
             }
             // Под стеклом бывает пёстрый контент — неактивные подписи темнее прежнего, чтобы читались.
-            .foregroundStyle(on ? Color(light: 0x111111, dark: 0xF6F4F9) : Color(light: 0x55525F, dark: 0xB3AEBD))
+            .foregroundStyle(on ? Color.bloomTabActive : Color(light: 0x26242C, dark: 0xE4E1E8))
             .frame(maxWidth: .infinity, minHeight: 56)
             .contentShape(Rectangle())
         }
@@ -1143,7 +1144,8 @@ struct GlassLens: View {
     var body: some View {
         if #available(iOS 26.0, *) {
             Capsule()
-                .fill(Color(light: Color.white.opacity(0.18), dark: Color.white.opacity(0.06)))
+                .fill(LinearGradient(colors: [Color(hex: 0xB9A4FF, opacity: 0.30), Color(hex: 0x9FE0DE, opacity: 0.26)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
                 .glassEffect(.regular.interactive(), in: Capsule())
                 .overlay(Capsule().strokeBorder(Color(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.14)), lineWidth: 0.6))
                 .shadow(color: Color.bloomShadow.opacity(0.10), radius: 6, y: 2)

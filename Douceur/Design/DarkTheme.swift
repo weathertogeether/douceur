@@ -91,6 +91,12 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         AppAppearance(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .system
     }
 
+    /// Самый первый запуск: оформление светлое, дальше помним выбор. У тех, кто уже пользуется, ничего не меняем.
+    static func setFirstLaunchDefault(_ defaults: UserDefaults = .standard) {
+        guard defaults.string(forKey: key) == nil, !defaults.bool(forKey: "onboarding-seen") else { return }
+        defaults.set(AppAppearance.light.rawValue, forKey: key)
+    }
+
     @MainActor
     static func apply(_ appearance: AppAppearance = .current) {
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {

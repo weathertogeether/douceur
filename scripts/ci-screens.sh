@@ -41,15 +41,14 @@ shot "27-spun-galereya"          -screen spoon-gallery
 shot "32-glavnaya-volnuetsya"    -spoon worry
 # Спун с предметами: подушка, маски, полотенце, часы
 shot "33-spun-dekoracii"         -screen spoon-props
-# Ознакомление: пять экранов светлой темы и три тёмной (полка, подборки со звёздами, Pro)
+# Знакомство: шесть экранов, всегда светлые, даже если в приложении тёмная тема
 shot "34-oznakomlenie-1-polka"     -show-onboarding -onboarding-page 0
 shot "35-oznakomlenie-2-spun"      -show-onboarding -onboarding-page 1
 shot "36-oznakomlenie-3-kartochka" -show-onboarding -onboarding-page 2
-shot "37-oznakomlenie-4-podborki"  -show-onboarding -onboarding-page 3
-shot "38-oznakomlenie-5-pro"       -show-onboarding -onboarding-page 4
-shot "39-oznakomlenie-1-noch"      -appearance dark -show-onboarding -onboarding-page 0
-shot "40-oznakomlenie-4-noch"      -appearance dark -show-onboarding -onboarding-page 3
-shot "41-oznakomlenie-5-noch"      -appearance dark -show-onboarding -onboarding-page 4
+shot "37-oznakomlenie-4-foto"      -show-onboarding -onboarding-page 3
+shot "38-oznakomlenie-5-podborki"  -show-onboarding -onboarding-page 4
+shot "39-oznakomlenie-6-pro"       -show-onboarding -onboarding-page 5
+shot "40-oznakomlenie-iz-nochi"    -appearance dark -show-onboarding -onboarding-page 1
 # Тёмная тема: статистика и календарь
 shot "46-statistika-noch"        -appearance dark -screen stats
 shot "50-pro-noch"               -appearance dark -screen pro
@@ -63,3 +62,8 @@ shot "49-napominaniya-bez-pro-noch" -appearance dark -free -screen notifications
 # Без Pro: типы, где уже 5 средств, неактивны
 shot "54-vybor-tipa-bez-pro"        -free -screen add-serum
 shot "55-vybor-tipa-bez-pro-noch"   -appearance dark -free -screen add-serum
+# Фото: лист снизу и строка в «Изменить»; сроки с просроченным наверху
+shot "56-foto-menu"                 -screen card -card-photo-menu
+shot "57-foto-menu-noch"            -appearance dark -screen card -card-photo-menu
+shot "58-izmenit"                   -screen card -card-edit
+shot "59-sroki"                     -screen expiry

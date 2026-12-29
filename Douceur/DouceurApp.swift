@@ -9,6 +9,7 @@ struct DouceurApp: App {
     private let container: ModelContainer
 
     init() {
+        if !ProcessInfo.processInfo.arguments.contains("-ui-testing") { AppAppearance.setFirstLaunchDefault() }
         let navFont = AppFont.uiFont(family: AppFont.titleFamily, size: 34, weight: .bold)
         let inline = AppFont.uiFont(family: AppFont.titleFamily, size: 17, weight: .bold)
         // QA run 9, B6: заголовки листов — по теме (в тёмной светлые, как bloomInk).

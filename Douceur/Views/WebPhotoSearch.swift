@@ -133,7 +133,7 @@ struct WebPhotoSearchSheet: View {
     }
 }
 
-/// Выбранное фото крупно и кнопки: одинаково для поиска и для вставки.
+/// Выбранное фото крупно и кнопки: предпросмотр в поиске.
 private struct WebPhotoPreview: View {
     let photo: Data?
     /// Почему фото нет; nil, пока оно загружается.
@@ -175,41 +175,6 @@ private struct WebPhotoPreview: View {
             .buttonStyle(.plain)
         }
         .padding(20)
-    }
-}
-
-/// Вставка из буфера: сначала показываем, что вставится, прежнее фото меняем только по кнопке.
-private struct WebPhotoPasteSheet: View {
-    let onPhoto: (Data) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var photo: Data?
-    @State private var message: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        WebPhotoPreview(photo: photo, message: message, cancelTitle: message == nil ? "Отменить" : "Понятно") {
-            if let photo { onPhoto(photo) }
-            Haptics.soft()
-            dismiss()
-        } onCancel: {
-            dismiss()
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
-        .padding(.top, 12)
-        .background(Color.bloomCard.ignoresSafeArea())
-        // С крупным шрифтом подписи и кнопки выше (R20-14).
-        .presentationDetents([typeSize.isAccessibilitySize ? .large : .height(430)])
-        .presentationCornerRadius(32)
-        .task {
-            let result = await WebPhoto.paste()
-            guard !Task.isCancelled else { return }
-            switch result {
-            case .photo(let data): photo = data
-            case .empty: message = "Скопируйте фото или ссылку на него в браузере и снова выберите «Вставить скопированное»."
-            case .notFound: message = "По этой ссылке фото не нашлось. Скопируйте само фото: удерживайте его в браузере и выберите «Скопировать»."
-            case .denied: message = "Нет доступа к скопированному. Разрешите вставку: Настройки, Приложения, Douceur, «Вставка из других приложений»."
-            }
-        }
     }
 }
 
@@ -294,22 +259,5 @@ private struct PhotoSearchWebView: UIViewRepresentable {
             parent.isLoading = false
             parent.failed = true
         }
-    }
-}
-
-/// Лист поиска и вставка из буфера: общее для карточки и формы добавления.
-struct WebPhotoActions: ViewModifier {
-    @Binding var showsSearch: Bool
-    /// Меняется при каждом нажатии «Вставить».
-    let pasteRequest: Int
-    let query: String
-    let onPhoto: (Data) -> Void
-    @State private var showsPaste = false
-
-    func body(content: Content) -> some View {
-        content
-            .sheet(isPresented: $showsSearch) { WebPhotoSearchSheet(initialQuery: query, onPhoto: onPhoto) }
-            .sheet(isPresented: $showsPaste) { WebPhotoPasteSheet(onPhoto: onPhoto) }
-            .onChange(of: pasteRequest) { _, _ in showsPaste = true }
     }
 }

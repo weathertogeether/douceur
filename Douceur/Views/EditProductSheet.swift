@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 /// «Изменить»: название, бренд, тип и количество уже сохранённого средства (BUG-08).
-/// Оценки, заметка, фото и даты остаются как были.
+/// Фото тоже меняется здесь. Оценки, заметка и даты остаются как были.
 struct EditProductSheet: View {
     @Bindable var product: Product
     @Environment(\.dismiss) private var dismiss
@@ -15,6 +15,8 @@ struct EditProductSheet: View {
     @State private var category: ProductCategory?
     @State private var customCategoryID = ""
     @State private var quantity = 1
+    @State private var photo: Data?
+    @State private var showsPhotoMenu = false
     @State private var showsLimit = false
     @FocusState private var focus: Field?
     private enum Field { case name, brand }
@@ -24,6 +26,7 @@ struct EditProductSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     BloomSheetHeader(title: "Изменить", doneTitle: "Сохранить") { save() }
+                    photoRow
                     label("Название")
                     field("Название", text: $name, field: .name)
                     label("Бренд").padding(.top, 4)
@@ -57,7 +60,7 @@ struct EditProductSheet: View {
                     .frame(minHeight: 56)
                     .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .padding(.top, 4)
-                    Text("Оценки, заметка, фото и даты останутся как были.")
+                    Text("Оценки, заметка и даты останутся как были.")
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .padding(.horizontal, 4)
                 }
@@ -71,13 +74,45 @@ struct EditProductSheet: View {
         }
         .presentationCornerRadius(32)
         .sheet(isPresented: $showsLimit) { ProLimitSheet(typeTitle: typeTitle) }
+        .modifier(ProductPhotoMenu(isPresented: $showsPhotoMenu, photo: photo,
+                                   query: WebPhoto.query(brand: brand, name: name),
+                                   onPhoto: { photo = $0 }, onDelete: { photo = nil }))
         .onAppear {
             name = product.name
             brand = product.brand
             category = product.hasCategory && product.customCategoryID.isEmpty ? product.category : nil
             customCategoryID = product.customCategoryID
             quantity = max(product.quantity, 1)
+            photo = product.photoData
         }
+    }
+
+    private var photoRow: some View {
+        Button { focus = nil; showsPhotoMenu = true } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Color.bloomPlate
+                    if let photo, let image = UIImage(data: photo) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        Image(systemName: "camera").font(.system(size: 18, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                    }
+                }
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                Text(photo == nil ? "Добавить фото" : "Сменить или удалить фото")
+                    .font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
+            }
+            .padding(12)
+            .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(photo == nil ? "Добавить фото" : "Сменить или удалить фото")
+        .accessibilityIdentifier("edit-photo")
     }
 
     /// Заполненные без Pro типы; свой нынешний тип средства доступен всегда.
@@ -114,7 +149,7 @@ struct EditProductSheet: View {
 
     private func save() {
         // Смена типа — это «добавить в другой тип»: лимит бесплатной версии действует и здесь (NEW-02).
-        let newKey = Lifecycle.limitKey(category: category, customCategoryID: customCategoryID)
+        let newKey = Lifecycle.limitKey(category: category, customCategoryID: customCategoryID, section: product.otherSectionKey)
         if product.isOnShelf, newKey != product.limitKey,
            !Lifecycle.canAdd(key: newKey, context: modelContext, excluding: product) {
             showsLimit = true
@@ -134,6 +169,7 @@ struct EditProductSheet: View {
         if product.category != .other || !customCategoryID.isEmpty { product.otherSectionKey = "" }
         product.hasCategory = category != nil || !customCategoryID.isEmpty
         product.quantity = quantity
+        if product.photoData != photo { product.photoData = photo }
         try? modelContext.save()
         dismiss()
     }

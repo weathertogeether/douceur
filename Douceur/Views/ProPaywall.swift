@@ -229,7 +229,6 @@ private struct SoonTag: View {
 
 struct ProPaywallA: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @State private var plan: ProPlan = .year
     @State private var notice: String?
     @State private var noticeID = 0
@@ -449,10 +448,8 @@ struct ProPaywallA: View {
             .background {
                 if p != .year {
                     shape.fill(Color.bloomCard)
-                } else if scheme == .light {
-                    // 27.12: днём мягкий лавандовый градиент палитры, ночью прежняя аура.
-                    LinearGradient(colors: BloomShader.lilac.lightGradient, startPoint: .topLeading, endPoint: .bottomTrailing)
                 } else {
+                    // 30.12: снова переливающаяся лавандовая аура, днём и ночью.
                     AuraBackground(style: .lilac).clipShape(shape)
                 }
             }

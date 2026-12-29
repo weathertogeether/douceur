@@ -11,9 +11,6 @@ struct ProductDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var shareImage: Image?
     @State private var showsShadePicker = false
-    @State private var showsPhotoLibrary = false
-    @State private var showsCamera = false
-    @State private var photoItem: PhotosPickerItem?
     @State private var scrollToMetrics = 0
     @State private var showsReminders = false
     @State private var showsPro = false
@@ -24,7 +21,8 @@ struct ProductDetailView: View {
     @State private var showsLimit = false
     @State private var showsSpareConfirmation = false
     @State private var showsPacks = false
-    @State private var showsEdit = false
+    /// `-card-edit` и `-card-photo-menu` — только для снимков: сразу «Изменить» или лист фото.
+    @State private var showsEdit = ProcessInfo.processInfo.arguments.contains("-card-edit")
     @Environment(\.colorScheme) private var scheme
     /// «В подборку» из карточки.
     @State private var showsCollections = false
@@ -49,9 +47,7 @@ struct ProductDetailView: View {
     private let debugPull = CGFloat(Double(DebugArgs.value("-card-pull") ?? "") ?? 0)
     /// Двойной тап по фото — «Любимое» и короткая вспышка сердца.
     @State private var heartBurst = ProcessInfo.processInfo.arguments.contains("-card-heart-burst")
-    @State private var showsPhotoOptions = false
-    @State private var showsWebPhotos = false
-    @State private var pasteRequest = 0
+    @State private var showsPhotoOptions = ProcessInfo.processInfo.arguments.contains("-card-photo-menu")
     /// `-card-open-badges` — только для снимков: сразу лист «Значки».
     @State private var showsBadgesSheet = ProcessInfo.processInfo.arguments.contains("-card-open-badges")
 
@@ -276,7 +272,6 @@ struct ProductDetailView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(sheetUnderBar ? nil : heroScheme, for: .navigationBar)
         .hidesBloomTabBar()
-        .confirmationDialog("Фото средства", isPresented: $showsPhotoOptions) { photoOptions }
         .sheet(isPresented: $showsExpirySheet) {
             DateSheet(title: "Годен до",
                       // Срока ещё нет: в колесе стоит дата через год, а не сегодня, чтобы «Готово» не делало средство срочным (R14-1).
@@ -316,35 +311,10 @@ struct ProductDetailView: View {
                 product.state = .closed
             }
         }
-        .photosPicker(isPresented: $showsPhotoLibrary, selection: $photoItem, matching: .images)
-        .onChange(of: photoItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self),
-                   let prepared = ProductPhoto.prepared(data) {
-                    product.photoData = prepared
-                    try? modelContext.save()
-                    renderShareImage()
-                }
-                photoItem = nil
-            }
-        }
-        .fullScreenCover(isPresented: $showsCamera) {
-            CameraPicker { image in
-                if let prepared = ProductPhoto.prepared(image) {
-                    product.photoData = prepared
-                    try? modelContext.save()
-                    renderShareImage()
-                }
-            }
-            .ignoresSafeArea()
-        }
-        .modifier(WebPhotoActions(showsSearch: $showsWebPhotos, pasteRequest: pasteRequest,
-                                  query: WebPhoto.query(brand: product.brand, name: product.name)) { data in
-            product.photoData = data
-            try? modelContext.save()
-            renderShareImage()
-        })
+        .modifier(ProductPhotoMenu(isPresented: $showsPhotoOptions, photo: product.photoData,
+                                   query: WebPhoto.query(brand: product.brand, name: product.name),
+                                   onPhoto: { changePhoto(to: $0, message: "Фото изменено") },
+                                   onDelete: { changePhoto(to: nil, message: "Фото удалено") }))
         .sheet(isPresented: $showsReminders) { ProductReminderSheet(product: product) }
         .sheet(isPresented: $showsPro) { ProInfoView() }
         .onChange(of: reminderSignature) { _, _ in
@@ -690,26 +660,17 @@ struct ProductDetailView: View {
             }
     }
 
-    /// Смена фото: камера, галерея, удалить.
-    @ViewBuilder private var photoOptions: some View {
-        Button("Найти в интернете") { showsWebPhotos = true }
-        Button("Вставить скопированное") { pasteRequest += 1 }
-        Button(product.photoData == nil ? "Выбрать из галереи" : "Заменить из галереи") { showsPhotoLibrary = true }
-        if ProductPhoto.isCameraAvailable { Button("Сфотографировать") { showsCamera = true } }
-        if product.photoData != nil {
-            Button("Удалить фото", role: .destructive) {
-                // QA X12: удаление фото — с плашкой «Отменить».
-                let saved = product.photoData
-                product.photoData = nil
-                // QA run 10, B3: сохраняем сразу — иначе при закрытии приложения фото возвращалось.
-                try? modelContext.save()
-                renderShareImage()
-                UndoCenter.shared.offer("Фото удалено") {
-                    product.photoData = saved
-                    try? modelContext.save()
-                    renderShareImage()
-                }
-            }
+    /// Новое фото или удаление. Сохраняем сразу (QA run 10, B3), прежнее фото возвращает «Отменить» (QA X12).
+    private func changePhoto(to data: Data?, message: String) {
+        let saved = product.photoData
+        product.photoData = data
+        try? modelContext.save()
+        renderShareImage()
+        guard saved != nil else { return }
+        UndoCenter.shared.offer(message) {
+            product.photoData = saved
+            try? modelContext.save()
+            renderShareImage()
         }
     }
 

@@ -51,8 +51,6 @@ struct AddProductView: View {
     /// Добавление началось с быстрого экрана (без подставленного типа): «назад» из подробной формы ведёт на него.
     @State private var startedQuick: Bool
     @State private var showsPhotoChoice = false
-    @State private var showsWebPhotos = false
-    @State private var pasteRequest = 0
     @State private var kind: AddKind
     @State private var area: BeautyArea
     @State private var editingDate: DateRow?
@@ -166,8 +164,9 @@ struct AddProductView: View {
             DiscardConfirmSheet { dismiss() }
         }
         .interactiveDismissDisabled(isDirty)
-        .modifier(WebPhotoActions(showsSearch: $showsWebPhotos, pasteRequest: pasteRequest,
-                                  query: WebPhoto.query(brand: brand, name: name)) { photoData = $0 })
+        .modifier(ProductPhotoMenu(isPresented: $showsPhotoChoice, photo: photoData,
+                                   query: WebPhoto.query(brand: brand, name: name),
+                                   onPhoto: { photoData = $0 }, onDelete: { photoData = nil }))
         // Камера и галерея общие для всех шагов.
         .photosPicker(isPresented: $showsLibrary, selection: $photoItem, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
@@ -437,20 +436,6 @@ struct AddProductView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
-        .confirmationDialog("Фото средства", isPresented: $showsPhotoChoice) { photoChoice }
-    }
-
-    /// Откуда взять фото: интернет, буфер, камера, галерея.
-    @ViewBuilder private var photoChoice: some View {
-        Button("Найти в интернете") { showsWebPhotos = true }
-        Button("Вставить скопированное") { pasteRequest += 1 }
-        Button("Сфотографировать") {
-            if ProductPhoto.isCameraAvailable { showsCamera = true } else { showsNoCamera = true }
-        }
-        Button("Выбрать из галереи") { showsLibrary = true }
-        if photoData != nil {
-            Button("Удалить фото", role: .destructive) { photoData = nil }
-        }
     }
 
     private var quickStatusTitle: String {
@@ -609,7 +594,7 @@ struct AddProductView: View {
     private var hasFullTypeInGrid: Bool {
         let full = fullKeys
         guard !full.isEmpty else { return false }
-        let keys = (gridCategories + [.other]).map { Lifecycle.limitKey(category: $0, customCategoryID: "") }
+        let keys = (gridCategories + [.other]).map { Lifecycle.limitKey(category: $0, customCategoryID: "", section: currentSection.id) }
             + gridCustom.map { Lifecycle.limitKey(category: nil, customCategoryID: $0.id) }
         return keys.contains(where: full.contains)
     }
@@ -851,7 +836,6 @@ struct AddProductView: View {
                 photoSquare(size: 52, radius: 20).frame(width: 52, height: 52)
             }
             .buttonStyle(.plain)
-            .confirmationDialog("Фото средства", isPresented: $showsPhotoChoice) { photoChoice }
             .accessibilityLabel(photoData == nil ? "Добавить фото" : "Изменить фото")
             typeChip
         }
@@ -1519,10 +1503,10 @@ struct AddProductView: View {
     private var fullKeys: Set<String> { Lifecycle.fullKeys(products) }
 
     private func isFull(_ category: ProductCategory?, custom: String = "") -> Bool {
-        fullKeys.contains(Lifecycle.limitKey(category: category, customCategoryID: custom))
+        fullKeys.contains(Lifecycle.limitKey(category: category, customCategoryID: custom, section: currentSection.id))
     }
 
-    private var limitKey: String { Lifecycle.limitKey(category: category, customCategoryID: customCategoryID) }
+    private var limitKey: String { Lifecycle.limitKey(category: category, customCategoryID: customCategoryID, section: currentSection.id) }
 
     private var limitTypeTitle: String {
         customCategories.first { $0.id == customCategoryID }?.title ?? category?.title ?? "Средство"

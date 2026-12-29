@@ -1,6 +1,6 @@
 import UIKit
 
-/// Фото средства из интернета: по адресу картинки, по ссылке на страницу или из буфера обмена.
+/// Фото средства из интернета: по адресу картинки или по ссылке на страницу.
 /// Картинка сохраняется только в карточке на устройстве.
 enum WebPhoto {
     /// Что нажали в поиске: полная картинка и запасная миниатюра.
@@ -87,25 +87,6 @@ enum WebPhoto {
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
         let range = NSRange(text.startIndex..., in: text)
         return detector?.matches(in: text, range: range).compactMap(\.url).compactMap(secure).first
-    }
-
-    enum PasteResult: Equatable { case photo(Data), empty, notFound, denied }
-
-    /// Скопированное фото или ссылка. Система сама спрашивает разрешение на вставку.
-    @MainActor
-    static func paste() async -> PasteResult {
-        let board = UIPasteboard.general
-        if board.hasImages {
-            // Картинка есть, но её не отдали: человек запретил вставку.
-            guard let image = board.image else { return .denied }
-            if let data = ProductPhoto.prepared(image) { return .photo(data) }
-        }
-        guard board.hasURLs || board.hasStrings else { return .empty }
-        let copied = board.url, text = board.string
-        if copied == nil, text == nil { return .denied }
-        guard let url = copied.flatMap(secure) ?? text.flatMap(link(in:)) else { return .empty }
-        guard let data = await load(url) else { return .notFound }
-        return .photo(data)
     }
 
     // MARK: - Разбор страницы

@@ -1020,10 +1020,11 @@ struct R24CategoryView: View {
         let key: String
         if groupID.hasPrefix("custom-") {
             key = Lifecycle.limitKey(category: nil, customCategoryID: String(groupID.dropFirst("custom-".count)))
-        } else if let category = ProductCategory(rawValue: groupID) {
+        } else if let category = ProductCategory(rawValue: groupID), category != .other {
             key = Lifecycle.limitKey(category: category, customCategoryID: "")
         } else {
-            key = Lifecycle.limitKey(category: .other, customCategoryID: "")
+            // «Другое» собрано из разных зон, у каждой свои 5 мест: заполненную зону покажет сама форма.
+            return false
         }
         return Lifecycle.fullKeys(products).contains(key)
     }
@@ -1035,9 +1036,7 @@ struct R24CategoryView: View {
                 .disabled(isFull)
                 .accessibilityIdentifier("category-add")
             if isFull {
-                Text(groupID.hasPrefix("other-")
-                     ? "В «Другом» ухода и косметички вместе уже \(Lifecycle.freeLimit) средств, это максимум без Pro"
-                     : "Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro")
+                Text("Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro")
                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .multilineTextAlignment(.center)
                     .padding(.top, 6)

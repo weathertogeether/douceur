@@ -109,6 +109,7 @@
 		B07E16DC6E6D48060A10C88A /* ProductMetricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6E94F4EFF56F62D828D5B73 /* ProductMetricsView.swift */; };
 		B30D159E822BFE03827A606C /* DayNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C9E4CEB9C5D8A3AA9D7682 /* DayNote.swift */; };
 		B404AAA18AE741ED886B82B7 /* glyph-tube.png in Resources */ = {isa = PBXBuildFile; fileRef = 89FFA4A9C765DC3F2DCBE6F1 /* glyph-tube.png */; };
+		B48B52ED15266902864D44AC /* ProductPhotoMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC0C4F737CC3AA93AC4B2C6 /* ProductPhotoMenu.swift */; };
 		B55B3F87866702D2F44E3C4A /* cover-lip-gloss.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 47D42B06A429AD4AD054B205 /* cover-lip-gloss.jpg */; };
 		B5A9E143CBA74DACC9D2AA08 /* DarkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96861C48E0386DC527BB6A9E /* DarkTheme.swift */; };
 		B839E993322AE39FD481C5DB /* cover-aqua-gel.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DD94B6F7042DE5429216EB2F /* cover-aqua-gel.jpg */; };
@@ -219,6 +220,7 @@
 		49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingsView.swift; sourceTree = "<group>"; };
 		4CABDE8DA7D01A5B0EDEA88F /* glyph-cotton.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-cotton.png"; sourceTree = "<group>"; };
 		4F95F6A5F5B8BF0230EC33A2 /* HeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCard.swift; sourceTree = "<group>"; };
+		4FC0C4F737CC3AA93AC4B2C6 /* ProductPhotoMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductPhotoMenu.swift; sourceTree = "<group>"; };
 		4FC48B1F34D9026169ED95CE /* AppFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFormat.swift; sourceTree = "<group>"; };
 		583CAF6003C3E0DC69A1DA02 /* DouceurApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouceurApp.swift; sourceTree = "<group>"; };
 		5AF770DEB4BAD440325E54F0 /* glyph-shampoo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-shampoo.png"; sourceTree = "<group>"; };
@@ -386,6 +388,7 @@
 				5C3249E29B581AF5E198A3DF /* ProductDetailView.swift */,
 				CF5B92E43B59BAE7E7ED7097 /* ProductListView.swift */,
 				B6E94F4EFF56F62D828D5B73 /* ProductMetricsView.swift */,
+				4FC0C4F737CC3AA93AC4B2C6 /* ProductPhotoMenu.swift */,
 				A8687A246DD2DEFBB2576F9F /* ProductPhotoPicker.swift */,
 				A21606F21AE08FFCF2BB2EF5 /* ProductReminderSheet.swift */,
 				C2648F7DBED9A22DD8E536AB /* ProductTile.swift */,
@@ -792,6 +795,7 @@
 				D11A6CAB257718849FB6EB83 /* ProductListView.swift in Sources */,
 				81BB6DDEB341BBE4BE7D88F0 /* ProductMetric.swift in Sources */,
 				B07E16DC6E6D48060A10C88A /* ProductMetricsView.swift in Sources */,
+				B48B52ED15266902864D44AC /* ProductPhotoMenu.swift in Sources */,
 				42EF954E2EE234DA700565B4 /* ProductPhotoPicker.swift in Sources */,
 				457A23FD6792A31011A81A42 /* ProductReminderSheet.swift in Sources */,
 				755873B2B8D3F4B0C3B4302B /* ProductTile.swift in Sources */,

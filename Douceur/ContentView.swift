@@ -118,6 +118,9 @@ struct ContentView: View {
         .overlay { debugOverlay }
         .fullScreenCover(isPresented: $showsOnboarding) {
             OnboardingView { showsOnboarding = false }
+                // Знакомство всегда светлое (решение 30.12).
+                .environment(\.colorScheme, .light)
+                .preferredColorScheme(.light)
         }
         // Нажали на уведомление о сроке — открываем карточку этого средства.
         .fullScreenCover(item: $routed) { product in

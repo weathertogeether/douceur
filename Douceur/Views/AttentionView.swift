@@ -257,18 +257,13 @@ struct AttentionView: View {
 
 // MARK: - Главная: блоки
 
-/// Фон карточки ближайшего срока. Днём «Аква-гель» на 70%, ночью «Синий гель» как есть, без затемнения.
+/// Фон карточки ближайшего срока: «Аква-гель» на 70%, одинаковый днём и ночью (решение 30.12).
 struct ExpiryGelBackground: View {
-    let night: Bool
 
     var body: some View {
         ZStack {
             Color.bloomCard
-            if night {
-                texture("cover-dark-blue-gel.jpg", zoom: 1)
-            } else {
-                texture("cover-aqua-gel.jpg", zoom: 1.7).opacity(0.7)
-            }
+            texture("cover-aqua-gel.jpg", zoom: 1.7).opacity(0.7)
         }
     }
 
@@ -290,19 +285,19 @@ private struct NearestExpiryTile: View {
         Group {
             if scheme == .light || DarkTheme.graphite {
                 // 27.12: белая карточка с текстурой геля поверх (центр картинки, 70%), текст тёмный.
-                // Ночью своя тёмно-синяя текстура, картинки не затемняем (28.12).
-                let night = scheme == .dark
+                // Ночью карточка та же, светлая: тёмный текст на светлом геле.
                 let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
                 tileContent
                     .foregroundStyle(Color.bloomInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
-                        ExpiryGelBackground(night: night)
+                        ExpiryGelBackground()
                         .accessibilityHidden(true)
                     }
                     .clipShape(shape)
                     .contentShape(shape)
                     .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1).allowsHitTesting(false))
+                    .environment(\.colorScheme, .light)
                     .bloomCardShadow()
             } else {
                 // Тёмная тема: прежняя тёплая плитка без изменений.
@@ -824,10 +819,10 @@ struct ExpiringProductsView: View {
 
                 summary.padding(.top, 20)
 
+                if !overdue.isEmpty { group("Пора разобрать", overdue, row: overdueRow) }
                 // Ревью r10: не «Эта неделя / В этом месяце» — 11 января в декабре не «этот месяц».
                 if !thisWeek.isEmpty { group("В ближайшие 7 дней", thisWeek, row: plainRow) }
                 if !thisMonth.isEmpty { group("В ближайшие 30 дней", thisMonth, row: plainRow) }
-                if !overdue.isEmpty { group("Пора разобрать", overdue, row: overdueRow) }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, BloomInsets.tabBar)

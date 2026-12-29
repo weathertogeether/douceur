@@ -230,6 +230,9 @@ struct ProfileView: View {
         }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
+                // Знакомство всегда светлое (решение 30.12).
+                .environment(\.colorScheme, .light)
+                .preferredColorScheme(.light)
         }
     }
 

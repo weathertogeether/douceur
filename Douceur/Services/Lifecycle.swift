@@ -77,14 +77,8 @@ extension Product {
 
     private func closeCurrentPack(discarded: Bool, at date: Date) {
         var history = packHistory
-        if let i = history.firstIndex(where: { $0.number == packCount }) {
-            // «Закончилось» → «Выбросила»: упаковка уже записана — помечаем выброшенной (QA run 10, B2).
-            if discarded, !history[i].discarded {
-                history[i].discarded = true
-                packHistory = history
-            }
-            return
-        }
+        // «Закончилось», потом «Выбросить»: упаковка уже записана и остаётся в «До дна» (решение 30.12).
+        if history.contains(where: { $0.number == packCount }) { return }
         // Цена, валюта и дата покупки уходят в историю вместе с упаковкой.
         history.append(PackRecord(number: packCount, start: currentPackStart, end: date, discarded: discarded,
                                   price: price, currencyCode: currencyCode.isEmpty ? nil : currencyCode,
@@ -216,6 +210,8 @@ extension Product {
         copy.openingDate = nil
         copy.expiryDate = nil
         copy.purchaseDate = nil
+        // Новая баночка могла стоить иначе, и траты не растут сами (решение 30.12).
+        copy.price = nil
         copy.lastUsedAt = nil
         copy.usageLog = []
         copy.finishedAt = nil
@@ -284,7 +280,8 @@ extension Product {
     /// Ключ самой нижней категории для лимита: своя подкатегория или встроенный тип.
     var limitKey: String {
         if !customCategoryID.isEmpty { return "custom:" + customCategoryID }
-        return hasCategory ? "type:" + category.rawValue : "type:none"
+        guard hasCategory else { return "type:none" }
+        return Lifecycle.limitKey(category: category, customCategoryID: "", section: otherSectionKey)
     }
 }
 
@@ -435,9 +432,11 @@ enum Lifecycle {
         }
     }
 
-    static func limitKey(category: ProductCategory?, customCategoryID: String) -> String {
+    /// `section` нужен только «Другому»: в каждой зоне («Лицо», «Волосы») у него свои 5 мест.
+    static func limitKey(category: ProductCategory?, customCategoryID: String, section: String = "") -> String {
         if !customCategoryID.isEmpty { return "custom:" + customCategoryID }
         guard let category else { return "type:none" }
+        if category == .other { return "type:other:" + section }
         return "type:" + category.rawValue
     }
 }

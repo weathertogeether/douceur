@@ -906,8 +906,8 @@ final class ProductTests: XCTestCase {
         XCTAssertTrue(back.first?.shipment === shipment, "Связь с получением вернулась")
     }
 
-    /// B2, B7: «Закончилось» → «Выбросила» — это «выбросила»: «до дна» не растёт, дата окончания прежняя.
-    func testDiscardAfterFinishCountsAsDiscarded() {
+    /// 30.12: «Закончилось», потом «Выбросить»: средство в архиве, но в «До дна» остаётся; дата окончания прежняя (B7).
+    func testDiscardAfterFinishStaysUsedUp() {
         let p = Product(name: "QA PAO Serum")
         p.openingDate = Calendar.current.date(byAdding: .day, value: -100, to: .now)
         p.state = .open
@@ -915,11 +915,41 @@ final class ProductTests: XCTestCase {
         p.markFinished(at: finished)
         XCTAssertEqual(Lifecycle.usedUpTotal([p]), 1)
         p.markDiscarded()
-        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 0, "«До дна» −1")
-        XCTAssertEqual(p.packHistory.first?.discarded, true, "В «Упаковках» — выбросила")
+        XCTAssertEqual(Lifecycle.usedUpTotal([p]), 1)
+        XCTAssertEqual(p.packHistory.first?.discarded, false)
+        XCTAssertEqual(p.state, .archived)
         XCTAssertEqual(p.finishedAt, finished, "Дата окончания не перезаписана")
         XCTAssertTrue(p.wasDiscarded)
-        XCTAssertNil(p.averagePackDays)
+        XCTAssertEqual(StatsSummary(products: [p], period: .year).expired, 0, "Одно средство не считается дважды")
+    }
+
+    /// 30.12: у «Другого» в каждой зоне свои 5 мест, у «Ещё одной такой» цена пустая.
+    func testOtherLimitIsPerZoneAndSpareHasNoPrice() {
+        func other(_ section: String) -> Product {
+            let p = Product(name: "Другое"); p.category = .other; p.hasCategory = true; p.otherSectionKey = section; return p
+        }
+        let products = (0..<5).map { _ in other("care-face") } + (0..<4).map { _ in other("care-hair") }
+        XCTAssertEqual(Lifecycle.fullKeys(products, limit: 5),
+                       [Lifecycle.limitKey(category: .other, customCategoryID: "", section: "care-face")])
+        let p = Product(name: "Крем"); p.price = 1000
+        XCTAssertNil(p.spareCopy().price)
+    }
+
+    /// 30.12: первый запуск светлый; выбор и прежние пользователи не меняются.
+    func testFirstLaunchIsLight() {
+        let name = "first-launch-test"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        AppAppearance.setFirstLaunchDefault(defaults)
+        XCTAssertEqual(defaults.string(forKey: AppAppearance.key), "light")
+        defaults.set("dark", forKey: AppAppearance.key)
+        AppAppearance.setFirstLaunchDefault(defaults)
+        XCTAssertEqual(defaults.string(forKey: AppAppearance.key), "dark")
+        defaults.removePersistentDomain(forName: name)
+        defaults.set(true, forKey: "onboarding-seen")
+        AppAppearance.setFirstLaunchDefault(defaults)
+        XCTAssertNil(defaults.string(forKey: AppAppearance.key))
+        defaults.removePersistentDomain(forName: name)
     }
 
     /// R19-2: «Подарок» относится только к своей упаковке и не меняет прошлые траты.
