@@ -869,6 +869,8 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(Lifecycle.defaultCurrency, "KZT")
         defaults.removeObject(forKey: Lifecycle.legacyCurrencyKey)
 
+        // Первый запуск записывает «Светлая»; без записи тема следует системе (так у прежних пользователей).
+        defaults.removeObject(forKey: AppAppearance.key)
         XCTAssertEqual(AppAppearance.current, .system)
         defaults.set("dark", forKey: AppAppearance.key)
         XCTAssertEqual(AppAppearance.current.interfaceStyle, .dark)
