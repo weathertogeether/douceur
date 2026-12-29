@@ -472,16 +472,6 @@ private struct OnboardingCollectionExample: View {
         VStack(spacing: 0) {
             CollectionCoverImage(image: CollectionCover.find(CollectionCover.tripID).image)
                 .frame(height: Self.coverHeight)
-                .overlay(alignment: .top) {
-                    HStack {
-                        CoverCircleLabel(systemName: "chevron.left")
-                        Spacer()
-                        CoverCircleLabel(systemName: "ellipsis")
-                    }
-                    .scaleEffect(0.7)
-                    .padding(.horizontal, 2)
-                    .padding(.top, 4)
-                }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Поездка")
                     .font(.display(size: 26))

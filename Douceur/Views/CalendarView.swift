@@ -519,7 +519,7 @@ struct DayUsageSheet: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(p.displayName).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(2)
                     // Отметка закрытого средства вскрывает его, об этом говорим заранее.
-                    Text(p.isUnopened && isOn ? "Будет открыто этим днём" : (p.brand.isEmpty ? p.typeTitle : p.brand))
+                    Text(p.usageWillOpen(on: date) && isOn ? "Будет открыто этим днём" : (p.brand.isEmpty ? p.typeTitle : p.brand))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
                 }
                 .multilineTextAlignment(.leading)

@@ -292,11 +292,18 @@ extension Product {
     /// «Использовала сегодня»: время последнего использования + день в журнал для календаря.
     func markUsed(_ date: Date = .now) {
         // Решение основательницы: отметили «Новое» — значит, вскрыли: «Открыто», дата вскрытия — сегодня.
-        if isUnopened {
+        if usageWillOpen(on: date) {
             openedByUsageDay = Calendar.current.startOfDay(for: date)
             stateBeforeUsageOpen = state.rawValue
             if state == .permanentCare { openingDate = date } else { setOpened(true, date: date) }
             // QA V15: вскрыли — срок мог измениться; напоминание считаем от этого момента.
+            reminderAnchorAt = .now
+        }
+        // Дни отмечают и от новых к старым: вскрытие, поставленное отметкой, сдвигается на более ранний день (R21-6).
+        else if let opened = openedByUsageDay, belongsToPack(date), Calendar.current.startOfDay(for: date) < opened,
+                openingDate.map({ Calendar.current.isDate($0, inSameDayAs: opened) }) ?? false {
+            openingDate = date
+            openedByUsageDay = Calendar.current.startOfDay(for: date)
             reminderAnchorAt = .now
         }
         // Отметка за прошедший день (календарь) не отменяет более позднюю.
@@ -314,6 +321,14 @@ extension Product {
         }
         // 1.2 (19): вскрытие поставила именно эта отметка — откатываем его (дата вскрытия и статус).
         if let openedDay = openedByUsageDay, Calendar.current.isDate(openedDay, inSameDayAs: day) {
+            // Дальше есть другие отметки: средство остаётся открытым, вскрытие переходит на первую из них (R21-6).
+            if let next = usageLog.filter({ $0 > day }).min() {
+                if let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) {
+                    openingDate = next
+                    openedByUsageDay = next
+                }
+                return
+            }
             if let opened = openingDate, Calendar.current.isDate(opened, inSameDayAs: day) { openingDate = nil }
             if state == .open { state = ProductState(rawValue: stateBeforeUsageOpen) ?? .closed }
             openedByUsageDay = nil
@@ -326,6 +341,13 @@ extension Product {
 
     /// Отметка «Использовала» вскроет средство (оно «Новое»): спрашиваем «Открыть сегодня и отметить?».
     var usageWillOpen: Bool { isUnopened }
+
+    /// То же для выбранного дня: отметка до покупки новой упаковки относится к прежней и новую не вскрывает.
+    func usageWillOpen(on date: Date) -> Bool { isUnopened && belongsToPack(date) }
+
+    private func belongsToPack(_ date: Date) -> Bool {
+        renewedAt.map { Calendar.current.startOfDay(for: date) >= Calendar.current.startOfDay(for: $0) } ?? true
+    }
 
     /// На полке и ещё не вскрыто. «Постоянный уход» без даты вскрытия — тоже не вскрыто (QA X1).
     var isUnopened: Bool {

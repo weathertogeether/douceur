@@ -956,6 +956,21 @@ final class ProductTests: XCTestCase {
         let closed = Product(name: "Крем"); closed.state = .closed
         closed.markUsed(day)
         XCTAssertEqual(closed.openingDate.map { calendar.isDate($0, inSameDayAs: day) }, true)
+        // R21-6: отметили ещё более ранний день, вскрытие сдвинулось; сняли его, вернулось на следующий.
+        let earlier = calendar.date(byAdding: .day, value: -5, to: day)!
+        closed.markUsed(earlier)
+        XCTAssertEqual(closed.openingDate, earlier)
+        closed.unmarkUsed(on: earlier)
+        XCTAssertEqual(closed.openingDate, day)
+        XCTAssertEqual(closed.state, .open)
+        closed.unmarkUsed(on: day)
+        XCTAssertNil(closed.openingDate)
+        XCTAssertEqual(closed.state, .closed)
+        // Отметка до покупки новой упаковки её не вскрывает.
+        closed.renewedAt = calendar.startOfDay(for: .now)
+        closed.markUsed(day)
+        XCTAssertNil(closed.openingDate)
+        XCTAssertTrue(closed.wasUsed(on: day))
     }
 
     /// R21-2: «Другое» в «Изменить» оставляет средство в его зоне.

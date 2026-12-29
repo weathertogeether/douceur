@@ -1568,8 +1568,8 @@ struct AddProductView: View {
         // Есть срок, а уведомления ещё не разрешали — Спун спросит, когда форма закроется.
         if product.effectiveExpiry != nil { ReminderPermissionPrompt.shared.offerIfNeeded() }
         dismiss()
-        let total = (try? modelContext.fetchCount(FetchDescriptor<Product>())) ?? 0
-        CelebrationCenter.shared.shelfGrew(to: total)
+        // Считаем только полку: в тексте «10 средств на полке», архив сюда не входит.
+        if product.isOnShelf { CelebrationCenter.shared.shelfGrew(to: activeBefore.count + 1) }
     }
 }
 

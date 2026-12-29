@@ -27,7 +27,7 @@ struct BloomSheetHeader: View {
                 .font(.display(size: 28))
                 .foregroundStyle(Color.bloomInk)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.55)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
             if let onCancel {
@@ -45,6 +45,8 @@ struct BloomSheetHeader: View {
             Button(action: onDone) {
                 Text(doneTitle)
                     .font(.app(size: 15, weight: .semibold))
+                    .lineLimit(1)
+                    .fixedSize()
                     .foregroundStyle(Color.bloomOnInk)
                     .padding(.horizontal, 18)
                     .frame(height: 40)
