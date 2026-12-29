@@ -297,9 +297,10 @@ extension Product {
             stateBeforeUsageOpen = state.rawValue
             if state == .permanentCare { openingDate = date } else { setOpened(true, date: date) }
             // QA V15: вскрыли — срок мог измениться; напоминание считаем от этого момента.
-            reminderAnchorAt = date
+            reminderAnchorAt = .now
         }
-        lastUsedAt = date
+        // Отметка за прошедший день (календарь) не отменяет более позднюю.
+        lastUsedAt = max(lastUsedAt ?? date, date)
         let day = Calendar.current.startOfDay(for: date)
         if !usageLog.contains(day) { usageLog.append(day) }
     }

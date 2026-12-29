@@ -69,10 +69,8 @@ struct ProductMetricsView: View {
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 4) {
-                RatingStars(value: product.rating, size: 26, spacing: 6, title: "Общая оценка") { value in
+                RatingStars(value: product.rating, size: 26, spacing: 6, title: "Общая оценка", showsSpoon: true) { value in
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { product.rating = value }
-                    // r38: общая оценка 5 — Спун на Главной влюблён.
-                    if value == 5 { SpoonMoments.shared.celebrate(.love) } else { SpoonMoments.shared.cancel(.love) }
                 }
                 // 20.12: полный сброс — только этой кнопкой, с плашкой «Отменить».
                 if product.rating > 0 {
@@ -362,6 +360,8 @@ struct RatingStars: View {
     var size: CGFloat = 22
     var spacing: CGFloat = 4
     var title = "Оценка"
+    /// После пятой звезды рядом на пару секунд выглядывает влюблённый Спун (30.12).
+    var showsSpoon = false
     var onChange: ((Int) -> Void)? = nil
 
     static let gold = Color(hex: 0xFFB547)
@@ -369,6 +369,8 @@ struct RatingStars: View {
                                              startPoint: .top, endPoint: .bottom)
 
     @State private var bounced = 0
+    @State private var peek = 0
+    @State private var spoonShown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -387,9 +389,25 @@ struct RatingStars: View {
                         guard let onChange, score != value else { return }
                         onChange(score)
                         bounced += 1
+                        if showsSpoon { if score == 5 { peek += 1 } else { spoonShown = false } }
                         UISelectionFeedbackGenerator().selectionChanged()
                     }
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            if spoonShown {
+                MoodOrb(mood: .day, size: 42, emotion: .love, prop: SpoonProp.none)
+                    .offset(y: -44)
+                    .allowsHitTesting(false)
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.3, anchor: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: peek) {
+            guard peek > 0 else { return }
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) { spoonShown = true }
+            try? await Task.sleep(for: .seconds(2.4))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeIn(duration: 0.25)) { spoonShown = false }
         }
         .accessibilityElement()
         .accessibilityLabel(title)

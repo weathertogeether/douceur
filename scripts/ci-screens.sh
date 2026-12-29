@@ -67,3 +67,7 @@ shot "56-foto-menu"                 -screen card -card-photo-menu
 shot "57-foto-menu-noch"            -appearance dark -screen card -card-photo-menu
 shot "58-izmenit"                   -screen card -card-edit
 shot "59-sroki"                     -screen expiry
+# Поздравление со Спуном и отметка прошедшего дня
+WAIT=4 shot "60-pozdravlenie"        -demo-celebration
+WAIT=4 shot "61-pozdravlenie-noch"   -appearance dark -demo-celebration
+WAIT=16 shot "62-kalendar-proshloe"  -open-calendar -calendar-day -2 -calendar-scroll

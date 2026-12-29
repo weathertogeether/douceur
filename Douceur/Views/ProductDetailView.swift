@@ -1340,10 +1340,8 @@ struct ProductDetailView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Перейти к оценке и показателям")
-            RatingStars(value: product.rating, size: 15, spacing: 0, title: "Общая оценка") { value in
+            RatingStars(value: product.rating, size: 15, spacing: 0, title: "Общая оценка", showsSpoon: true) { value in
                 withAnimation(.snappy) { product.rating = value }
-                // r38: общая оценка 5 — Спун на Главной влюблён.
-                if value == 5 { SpoonMoments.shared.celebrate(.love) } else { SpoonMoments.shared.cancel(.love) }
             }
             .frame(height: 26)
         }

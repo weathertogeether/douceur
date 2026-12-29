@@ -13,6 +13,7 @@ struct CalendarView: View {
     @State private var displayedMonth: Date
     @State private var showsMonthPicker = false
     @State private var showAdd = false
+    @State private var showsMarkUsed = false
     /// Заметка, открытая на правку нажатием.
     @State private var editingNote: DayNote?
     /// Заметка, которую просят удалить (с подтверждением).
@@ -74,6 +75,7 @@ struct CalendarView: View {
 
                 dayHeader.padding(.top, 26).id("day")
                 dayContent.padding(.top, 12)
+                if canMarkUsed { markUsedButton.padding(.top, 14) }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, BloomInsets.tabBar)
@@ -93,6 +95,7 @@ struct CalendarView: View {
         .onAppear { UndoCenter.shared.calendarScreens += 1 }
         .onDisappear { UndoCenter.shared.calendarScreens = max(UndoCenter.shared.calendarScreens - 1, 0) }
         .navigationBarBackButtonHidden(true)
+        .sheet(isPresented: $showsMarkUsed) { DayUsageSheet(date: selectedDate, products: markable) }
         .sheet(isPresented: $showsMonthPicker) {
             MonthYearPicker(month: displayedMonth) { month in
                 withAnimation(.snappy) { displayedMonth = month }
@@ -290,6 +293,29 @@ struct CalendarView: View {
         }
     }
 
+    /// Что можно отметить в выбранный день: всё с полки и то, что закончилось позже этого дня.
+    private var markable: [Product] {
+        let day = Calendar.current.startOfDay(for: selectedDate)
+        return products.filter { $0.state.isActive || $0.wasUsed(on: day) || ($0.finishedAt.map { $0 >= day } ?? false) }
+            .sorted { $0.displayName.localizedCompare($1.displayName) == .orderedAscending }
+    }
+
+    /// Отмечаем сегодня и любой прошедший день, будущее нельзя.
+    private var canMarkUsed: Bool { selectedDate < DayClock.shared.today.addingTimeInterval(86_400) && !markable.isEmpty }
+
+    private var markUsedButton: some View {
+        Button { showsMarkUsed = true } label: {
+            Label("Отметить средства", systemImage: "checkmark")
+                .font(.app(size: 15, weight: .semibold))
+                .foregroundStyle(Color.bloomInk)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .bloomSurface(Capsule())
+                .bloomCardShadow()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("calendar-mark-used")
+    }
+
     @ViewBuilder private var dayContent: some View {
         let exp = expiring(on: selectedDate)
         let use = used(on: selectedDate)
@@ -444,6 +470,83 @@ struct CalendarView: View {
         withAnimation(.snappy) {
             displayedMonth = Calendar.current.date(byAdding: .month, value: value, to: displayedMonth) ?? displayedMonth
         }
+    }
+}
+
+/// «Чем пользовались» в выбранный день: список с галочками, изменения сохраняет «Готово».
+struct DayUsageSheet: View {
+    let date: Date
+    let products: [Product]
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @State private var picked: Set<String> = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BloomSheetHeader(title: "Чем пользовались", onCancel: { dismiss() }, onDone: save)
+            Text(date.isSameDay(as: .now) ? "Сегодня" : date.dayTitle)
+                .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                .padding(.top, 4)
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(Array(products.enumerated()), id: \.element.id) { i, p in
+                        if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
+                        row(p)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.vertical, 16)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 24)
+        .background { BloomBackground() }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .onAppear { picked = Set(products.filter { $0.wasUsed(on: date) }.map(\.uid)) }
+    }
+
+    private func row(_ p: Product) -> some View {
+        let isOn = picked.contains(p.uid)
+        return Button {
+            if isOn { picked.remove(p.uid) } else { picked.insert(p.uid) }
+            Haptics.selection()
+        } label: {
+            HStack(spacing: 12) {
+                ProductThumb(product: p, size: CGSize(width: 44, height: 44), radius: 14)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(p.displayName).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(2)
+                    // Отметка закрытого средства вскрывает его, об этом говорим заранее.
+                    Text(p.isUnopened && isOn ? "Будет открыто этим днём" : (p.brand.isEmpty ? p.typeTitle : p.brand))
+                        .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 24))
+                    .foregroundStyle(isOn ? Color.bloomInk : Color.bloomChevron)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func save() {
+        // Сегодняшняя отметка хранит время, прошедшая только день.
+        let moment = date.isSameDay(as: .now) ? Date.now : Calendar.current.startOfDay(for: date)
+        for p in products where picked.contains(p.uid) != p.wasUsed(on: date) {
+            if picked.contains(p.uid) { p.markUsed(moment) } else { p.unmarkUsed(on: date) }
+        }
+        try? modelContext.save()
+        ExpiryReminders.shared.scheduleSoon(context: modelContext)
+        Haptics.soft()
+        dismiss()
     }
 }
 

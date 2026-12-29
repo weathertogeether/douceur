@@ -715,6 +715,12 @@ final class DouceurUITests: XCTestCase {
         calendar.tap()
         XCTAssertTrue(app.staticTexts["заметка"].waitForExistence(timeout: 5), "Календарь открылся")
         XCTAssertFalse(app.staticTexts["дедлайн"].exists, "Без дедлайнов брендов")
+        // 30.12: в календаре можно отметить, чем пользовались.
+        let mark = app.buttons["calendar-mark-used"]
+        for _ in 0..<4 where !mark.isHittable { app.swipeUp() }
+        mark.tap()
+        XCTAssertTrue(app.staticTexts["Чем пользовались"].waitForExistence(timeout: 5))
+        app.buttons["Закрыть"].firstMatch.tap()
         app.terminate()
 
         let add = launch(["-ui-testing"])

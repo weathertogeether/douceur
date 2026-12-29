@@ -25,8 +25,8 @@ enum Haptics {
 
 struct Celebration: Equatable {
     let id = UUID()
-    let symbol: String
-    var artName: String? = nil
+    /// Каким Спун показывается в плашке.
+    var emotion: SpoonEmotion = .wow
     let title: String
     let subtitle: String
 }
@@ -45,14 +45,14 @@ final class CelebrationCenter: ObservableObject {
             ? ["Полка начата. Остальное можно заполнить позже."]
             : ["Ваша коллекция растёт.", "Красивая полка получается.", "Так держать, без спешки."]
         let subtitle = lines.randomElement() ?? ""
-        show(Celebration(symbol: "sparkles", artName: "celebration", title: title, subtitle: subtitle))
+        show(Celebration(title: title, subtitle: subtitle))
     }
 
     /// Баночка ушла в архив — мягкая радость за использованное.
     func archived(total: Int) {
         let subtitle = total == 1 ? "Это первая баночка в архиве." : "Использовано: \(total). Можно подумать, что взять дальше."
         // Отклик уже был в момент «Закончилось» — второй через 5 секунд не нужен.
-        show(Celebration(symbol: "checkmark.seal.fill", artName: "finished", title: "Дошло до конца", subtitle: subtitle),
+        show(Celebration(emotion: .joy, title: "Дошло до конца", subtitle: subtitle),
              haptic: false)
     }
 
@@ -87,17 +87,10 @@ struct CelebrationOverlay: View {
             Spacer()
             if let item = center.current {
                 HStack(spacing: 14) {
-                    if let art = item.artName, art == "finished" {
-                        ArtImage(name: art).scaledToFit().frame(width: 56, height: 56)
-                    } else {
-                        Image(systemName: item.symbol)
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(Color.bloomInk)
-                            .symbolEffect(.bounce, value: item.id)
-                            .accessibilityHidden(true)
-                            .frame(width: 44, height: 44)
-                            .background(Color.bloomPlate, in: Circle())
-                    }
+                    // Радостный Спун вместо прежних лепестков (30.12).
+                    MoodOrb(mood: .day, size: 58, emotion: item.emotion, prop: SpoonProp.none)
+                        .frame(width: 72, height: 64)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title)
                             .font(.app(size: 16, weight: .bold))
@@ -109,14 +102,10 @@ struct CelebrationOverlay: View {
                     Spacer(minLength: 0)
                 }
                 .padding(14)
-                .background(Color.bloomCard)
-                .overlay(alignment: .topTrailing) {
-                    if item.artName == "celebration" {
-                        ArtImage(name: "celebration").scaledToFill().frame(width: 150, height: 90).clipped()
-                            .allowsHitTesting(false).accessibilityHidden(true)
-                    }
+                .background {
+                    LinearGradient(colors: [Color(light: 0xE9E0FF, dark: 0x3A3158), Color(light: 0xDDF1F1, dark: 0x22403F)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
                 }
-                // Конфетти не выходит за карточку (R18-7).
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Color.bloomCardLine, lineWidth: 1))
                 .bloomCardShadow()

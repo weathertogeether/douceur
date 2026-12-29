@@ -935,6 +935,27 @@ final class ProductTests: XCTestCase {
         XCTAssertNil(p.spareCopy().price)
     }
 
+    /// 30.12: отметка за прошедший день попадает в журнал и не отменяет более позднюю.
+    func testMarkUsedOnPastDay() {
+        let calendar = Calendar.current
+        let day = calendar.date(byAdding: .day, value: -3, to: calendar.startOfDay(for: .now))!
+        let p = Product(name: "Тонер")
+        p.state = .open
+        p.openingDate = calendar.date(byAdding: .day, value: -10, to: .now)
+        p.markUsed()
+        let last = p.lastUsedAt
+        p.markUsed(day)
+        XCTAssertTrue(p.wasUsed(on: day))
+        XCTAssertEqual(p.lastUsedAt, last)
+        p.unmarkUsed(on: day)
+        XCTAssertFalse(p.wasUsed(on: day))
+        XCTAssertTrue(p.wasUsed(on: .now))
+        // Закрытое средство вскрывается отмеченным днём.
+        let closed = Product(name: "Крем"); closed.state = .closed
+        closed.markUsed(day)
+        XCTAssertEqual(closed.openingDate.map { calendar.isDate($0, inSameDayAs: day) }, true)
+    }
+
     /// 30.12: первый запуск светлый; выбор и прежние пользователи не меняются.
     func testFirstLaunchIsLight() {
         let name = "first-launch-test"
