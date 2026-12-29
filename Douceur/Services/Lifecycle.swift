@@ -277,6 +277,13 @@ extension Product {
         return custom.symbol.isEmpty ? CategoryIcons.fallback : custom.symbol
     }
 
+    /// Зона, где лежит средство: «care-face». Пусто у старых «Других», для которых зону не записали.
+    func homeSectionKey(custom: [CustomCategory]) -> String {
+        if let own = custom.first(where: { $0.id == customCategoryID }) { return own.sectionKey }
+        if category == .other || !hasCategory { return otherSectionKey }
+        return category.area.map { ShelfSection(group: category.group, area: $0).id } ?? ""
+    }
+
     /// Ключ самой нижней категории для лимита: своя подкатегория или встроенный тип.
     var limitKey: String {
         if !customCategoryID.isEmpty { return "custom:" + customCategoryID }

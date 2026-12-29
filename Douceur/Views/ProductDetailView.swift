@@ -82,7 +82,7 @@ struct ProductDetailView: View {
             .alert("Ещё одна такая уже на полке", isPresented: $showsSpareConfirmation) {
                 Button("Готово") {}
             } message: {
-                Text("Закрытая карточка с тем же названием, оттенком и оценками. Даты у неё свои.")
+                Text("Закрытая карточка с тем же названием, оттенком и оценками. Даты и цену можно внести отдельно.")
             }
             .alert("Закончилось?", isPresented: $showsFinishedPrompt) {
                 Button("Да, закончилось") { finish() }

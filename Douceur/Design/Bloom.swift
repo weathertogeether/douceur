@@ -68,7 +68,7 @@ extension Color {
     /// Заглушка под фото.
     static let bloomPlate = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
     /// Активная вкладка: лавандовый Спуна.
-    static let bloomTabActive = Color(light: 0x6A4FD0, dark: 0xBCA9FF)
+    static let bloomTabActive = Color(light: 0x6A4FD0, dark: 0xF1ECFF)
     /// Подложка неактивной главной кнопки.
     static let bloomDisabled = Color(light: 0xE4E6E9, dark: DarkTheme.pick(0x343337, 0x383150))
     static let bloomChevron = Color(light: 0x9A97A3, dark: DarkTheme.pick(0x6F6C72, 0x786F92))
@@ -975,9 +975,10 @@ struct BloomTabBar: View {
         Group {
             if #available(iOS 26.0, *) {
                 GlassEffectContainer {
+                    // Ночью стекло чуть темнее: над светлыми фото подписи терялись (R21-1).
                     // Чистое жидкое стекло, как у системных панелей: содержимое под ним переливается (решение 30.12).
                     row
-                        .glassEffect(.regular, in: Capsule())
+                        .glassEffect(.regular.tint(Color(light: Color.clear, dark: Color(hex: 0x141416, opacity: 0.5))), in: Capsule())
                 }
             } else {
                 row
@@ -1144,7 +1145,8 @@ struct GlassLens: View {
     var body: some View {
         if #available(iOS 26.0, *) {
             Capsule()
-                .fill(LinearGradient(colors: [Color(hex: 0xB9A4FF, opacity: 0.30), Color(hex: 0x9FE0DE, opacity: 0.26)],
+                .fill(LinearGradient(colors: [Color(light: Color(hex: 0xB9A4FF, opacity: 0.30), dark: Color(hex: 0x5B46A8, opacity: 0.62)),
+                                              Color(light: Color(hex: 0x9FE0DE, opacity: 0.26), dark: Color(hex: 0x2B6F70, opacity: 0.62))],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
                 .glassEffect(.regular.interactive(), in: Capsule())
                 .overlay(Capsule().strokeBorder(Color(light: Color.white.opacity(0.7), dark: Color.white.opacity(0.14)), lineWidth: 0.6))

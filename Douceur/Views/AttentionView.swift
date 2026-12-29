@@ -913,7 +913,7 @@ struct ExpiringProductsView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(p.displayName).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(1)
                         Text(p.effectiveExpiry.map { "Срок вышел \(BloomFormat.dayMonthShort($0))" } ?? "Срок вышел")
-                            .font(.app(size: 15)).foregroundStyle(Color.bloomExpText).lineLimit(1)
+                            .font(.app(size: 15)).foregroundStyle(Color.bloomExpText).lineLimit(2)
                     }
                     Spacer(minLength: 4)
                 }

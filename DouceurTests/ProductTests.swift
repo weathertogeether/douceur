@@ -958,6 +958,17 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(closed.openingDate.map { calendar.isDate($0, inSameDayAs: day) }, true)
     }
 
+    /// R21-2: «Другое» в «Изменить» оставляет средство в его зоне.
+    func testHomeSectionKey() {
+        let p = Product(name: "Сыворотка"); p.category = .serum; p.hasCategory = true
+        XCTAssertEqual(p.homeSectionKey(custom: []), "care-face")
+        p.category = .other; p.otherSectionKey = "care-hair"
+        XCTAssertEqual(p.homeSectionKey(custom: []), "care-hair")
+        let own = CustomCategory(title: "Патчи", sectionKey: "care-eyes")
+        p.customCategoryID = own.id
+        XCTAssertEqual(p.homeSectionKey(custom: [own]), "care-eyes")
+    }
+
     /// 30.12: первый запуск светлый; выбор и прежние пользователи не меняются.
     func testFirstLaunchIsLight() {
         let name = "first-launch-test"

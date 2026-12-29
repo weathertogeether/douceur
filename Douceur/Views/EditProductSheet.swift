@@ -25,7 +25,7 @@ struct EditProductSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    BloomSheetHeader(title: "Изменить", doneTitle: "Сохранить") { save() }
+                    BloomSheetHeader(title: "Изменить", doneTitle: "Сохранить", onCancel: { dismiss() }) { save() }
                     photoRow
                     label("Название")
                     field("Название", text: $name, field: .name)
@@ -35,7 +35,8 @@ struct EditProductSheet: View {
                         .textInputAutocapitalization(.never)
                     label("Тип").padding(.top, 4)
                     NavigationLink {
-                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys)
+                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys,
+                                           otherSection: otherSection)
                     } label: {
                         HStack {
                             Text(typeTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
@@ -147,9 +148,12 @@ struct EditProductSheet: View {
             }
     }
 
+    /// Выбрали «Другое»: средство остаётся в зоне, где лежало (R21-2).
+    private var otherSection: String { product.homeSectionKey(custom: customCategories) }
+
     private func save() {
         // Смена типа — это «добавить в другой тип»: лимит бесплатной версии действует и здесь (NEW-02).
-        let newKey = Lifecycle.limitKey(category: category, customCategoryID: customCategoryID, section: product.otherSectionKey)
+        let newKey = Lifecycle.limitKey(category: category, customCategoryID: customCategoryID, section: otherSection)
         if product.isOnShelf, newKey != product.limitKey,
            !Lifecycle.canAdd(key: newKey, context: modelContext, excluding: product) {
             showsLimit = true
@@ -164,9 +168,10 @@ struct EditProductSheet: View {
             var byKey = Dictionary(uniqueKeysWithValues: brands.map { ($0.key, $0) })
             AppBootstrap.ensureBrand(cleanBrand, isCustom: true, context: modelContext, brands: &byKey)
         }
+        let section = category == .other && customCategoryID.isEmpty ? otherSection : ""
         product.customCategoryID = customCategoryID
         product.category = category ?? (customCategoryID.isEmpty ? .other : product.category)
-        if product.category != .other || !customCategoryID.isEmpty { product.otherSectionKey = "" }
+        product.otherSectionKey = section
         product.hasCategory = category != nil || !customCategoryID.isEmpty
         product.quantity = quantity
         if product.photoData != photo { product.photoData = photo }

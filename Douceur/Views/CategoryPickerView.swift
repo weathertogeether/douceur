@@ -6,6 +6,8 @@ struct CategoryPickerView: View {
     @Binding var customCategoryID: String
     /// Типы, где без Pro мест больше нет: неактивны (`Lifecycle.fullKeys`).
     var fullKeys: Set<String> = []
+    /// Зона, в которую попадёт «Другое»: у каждой зоны свои 5 мест (R21-2).
+    var otherSection = ""
     @Query(sort: \CustomCategory.createdAt) private var customCategories: [CustomCategory]
     @Query(sort: \CustomSection.createdAt) private var customSections: [CustomSection]
     @Environment(\.dismiss) private var dismiss
@@ -62,7 +64,7 @@ struct CategoryPickerView: View {
     }
 
     private func categoryRow(_ category: ProductCategory) -> some View {
-        let full = fullKeys.contains(Lifecycle.limitKey(category: category, customCategoryID: ""))
+        let full = fullKeys.contains(Lifecycle.limitKey(category: category, customCategoryID: "", section: otherSection))
         return Button {
             selection = category
             customCategoryID = ""

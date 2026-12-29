@@ -489,7 +489,8 @@ struct AddProductView: View {
                     if startedQuick { goTo(step: typeReturnStep == 2 && hasSelection ? 2 : 0) } else { close() }
                 } trailing: {
                     NavigationLink {
-                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys)
+                        CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys,
+                                           otherSection: currentSection.id)
                     } label: {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 16, weight: .semibold))
