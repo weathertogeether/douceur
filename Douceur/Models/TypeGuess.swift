@@ -11,6 +11,11 @@ enum TypeGuess {
 
     /// Порядок важен: сначала узкие слова («lip mask», «eye cream»), потом общие.
     private static let rules: [([String], ProductCategory)] = [
+        // «Кисть для пудры» — кисть, а не пудра (R24-6).
+        (["кисть для губ", "lip brush"], .lipBrushes),
+        (["кисть для бровей", "brow brush"], .browBrushes),
+        (["кисть для теней", "кисть для глаз", "eye brush", "eyeshadow brush"], .eyeBrushes),
+        (["кисть", "кисти", "makeup brush", "powder brush", "blush brush", "foundation brush"], .faceBrushes),
         (["hand cream", "крем для рук", "foot cream", "крем для ног"], .bodyCream),
         (["body oil", "масло для тела"], .bodyOil),
         (["тени для бровей", "карандаш для бровей", "brow pencil", "brow powder", "brow pomade"], .browMakeup),

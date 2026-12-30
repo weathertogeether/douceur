@@ -479,7 +479,7 @@ struct AddProductView: View {
     }
 
     private var quickStatusTitle: String {
-        if state == .open || (state == .closed && openingDate != nil) { return "Открыто" }
+        if state == .open || (state == .closed && openingDate != nil) { return isBrush ? "Пользуюсь" : "Открыто" }
         return state == .closed ? "Новое" : state.title
     }
 
@@ -495,7 +495,7 @@ struct AddProductView: View {
                 state = .closed
                 openingDate = nil
             }
-            Button("Открыто сегодня") {
+            Button(isBrush ? "Пользуюсь" : "Открыто сегодня") {
                 openingDate = .now
                 state = .open
             }

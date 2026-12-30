@@ -242,7 +242,8 @@ extension Product {
 
     /// «250 мл», «12 шт», «3,5 г» или nil.
     var volumeText: String? {
-        guard let volumeValue, volumeValue > 0 else { return nil }
+        // У кисти объёма нет, даже если он остался от прежнего типа (R24-1).
+        guard !isBrush, let volumeValue, volumeValue > 0 else { return nil }
         let number = volumeValue.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "ru_RU")))
         return "\(number) \(volumeUnit)"
     }

@@ -50,6 +50,7 @@ struct AttentionView: View {
     }
 
     @State private var mood = OrbMood.current()
+    @State private var sheetUnderClock = false
 
     var body: some View {
         NavigationStack {
@@ -71,6 +72,8 @@ struct AttentionView: View {
                     VStack(spacing: 0) {
                         gelTop
                         homeSheet.padding(.top, -34)
+                            // Лист доехал до часов: подложка, чтобы текст на них не налезал (iOS 17–18).
+                            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY < 20 } action: { sheetUnderClock = $0 }
                     }
                 }
             }
@@ -86,6 +89,7 @@ struct AttentionView: View {
             }
             .scrollIndicators(.hidden)
             .background { BloomBackground() }
+            .overlay(alignment: .top) { StatusBarScrim().opacity(sheetUnderClock ? 1 : 0) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showCalendar) { CalendarView() }
             .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
@@ -121,6 +125,7 @@ struct AttentionView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 34 + 26)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(NightTextGlow())
         .background { TopBackdrop { HomeGel() } }
     }
 
@@ -294,6 +299,20 @@ struct ExpiryGelBackground: View {
             .scaledToFill()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .scaleEffect(zoom)
+    }
+}
+
+/// Ночью светлый текст местами попадает на блик геля: мягкая тень держит его читаемым, сам гель не темнеет (R24-2).
+private struct NightTextGlow: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        if scheme == .dark {
+            content
+                .shadow(color: Color(hex: 0x06202F).opacity(0.75), radius: 1.5)
+                .shadow(color: Color(hex: 0x06202F).opacity(0.55), radius: 7)
+        } else {
+            content
+        }
     }
 }
 

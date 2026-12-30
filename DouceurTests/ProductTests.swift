@@ -1226,6 +1226,20 @@ final class ProductTests: XCTestCase {
 
     // MARK: Подсказка типа (R14-3)
 
+    /// R24-6: «Кисть для пудры» — кисть, а не пудра. R24-1: старый объём у кисти не показываем.
+    @MainActor
+    func testBrushGuessAndNoVolume() {
+        XCTAssertEqual(TypeGuess.guess(name: "Кисть для пудры", existing: [])?.category, .faceBrushes)
+        XCTAssertEqual(TypeGuess.guess(name: "Кисть для теней", existing: [])?.category, .eyeBrushes)
+        XCTAssertEqual(TypeGuess.guess(name: "Рассыпчатая пудра", existing: [])?.category, .powder)
+        let brush = Product(name: "Кисть")
+        brush.category = .faceBrushes
+        brush.volumeValue = 30
+        XCTAssertNil(brush.volumeText)
+        brush.category = .serum
+        XCTAssertNotNil(brush.volumeText)
+    }
+
     func testTypeGuessPrefersKeywordsAndWordStarts() {
         let serum = Product(name: "Advanced Snail 96")
         serum.category = .serum; serum.hasCategory = true

@@ -15,6 +15,7 @@ struct ShopImportSheet: View {
     @State private var message: String?
     @State private var failed = false
     @State private var browser = ShopBrowser()
+    @State private var reading: Task<Void, Never>?
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -29,7 +30,7 @@ struct ShopImportSheet: View {
                     .padding(.horizontal, 16)
                     .frame(minHeight: 48)
                     .bloomSurface(Capsule())
-                Button { dismiss() } label: {
+                Button { reading?.cancel(); dismiss() } label: {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
                         .frame(width: 44, height: 44).bloomSurface(Circle())
                 }
@@ -65,6 +66,8 @@ struct ShopImportSheet: View {
         .safeAreaInset(edge: .bottom) { if url != nil { takeBar } }
         .presentationDragIndicator(.visible)
         .onAppear { if text.isEmpty { focused = true } else { open() } }
+        // Закрыли лист, пока читали страницу: в форму ничего не подставляем (R23-8).
+        .onDisappear { reading?.cancel() }
     }
 
     private var takeBar: some View {
@@ -103,14 +106,16 @@ struct ShopImportSheet: View {
     private func take() {
         isReading = true
         message = nil
-        Task {
+        reading = Task {
             defer { isReading = false }
             guard let page = await browser.readWhenReady() else {
+                guard !Task.isCancelled else { return }
                 message = "Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится"
                 return
             }
             var photo: Data?
             if let image = page.image { photo = await WebPhoto.load(image, followsPage: false) }
+            guard !Task.isCancelled else { return }
             onProduct(page, photo)
             dismiss()
         }

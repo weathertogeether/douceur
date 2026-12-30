@@ -323,8 +323,10 @@ struct RefillRow: View {
                 Text("Купить снова")
                     .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
+                    .lineLimit(1).fixedSize()
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 14)
-                    .frame(height: 34)
+                    .frame(minHeight: 34)
                     .background(Color.bloomAction, in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
@@ -358,11 +360,11 @@ struct RefillRow: View {
 
     private var subtitle: String {
         var parts: [String] = []
-        if let finished = product.finishedAt { parts.append("закончилось \(BloomFormat.dayMonthShort(finished))") }
+        if let finished = product.finishedAt { parts.append("\(product.isBrush ? "отложено" : "закончилось") \(BloomFormat.dayMonthShort(finished))") }
         if let left = product.daysUntilAutoArchive {
-            parts.append(left == 0 ? "в архив сегодня" : "в архив через \(left) дн")
+            parts.append(left == 0 ? "в архив сегодня" : "в архив через \(left)\u{00A0}дн")
         }
-        return parts.isEmpty ? "Закончилось" : parts.joined(separator: " · ").capitalizedFirst
+        return parts.isEmpty ? (product.isBrush ? "Пора обновить" : "Закончилось") : parts.joined(separator: " · ").capitalizedFirst
     }
 }
 

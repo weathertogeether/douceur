@@ -62,7 +62,7 @@ struct ProductDetailView: View {
     /// Всё, от чего зависит напоминание: при изменении перепланируем.
     private var reminderSignature: String {
         [product.expiryDate?.description ?? "-", product.openingDate?.description ?? "-", "\(product.paoMonths)",
-         product.state.rawValue, "\(product.reminderEnabled)", "\(product.reminderLeadDays)", "\(product.reminderHour)"]
+         product.state.rawValue, "\(product.isBrush)", "\(product.reminderEnabled)", "\(product.reminderLeadDays)", "\(product.reminderHour)"]
             .joined(separator: "|")
     }
 
@@ -317,6 +317,10 @@ struct ProductDetailView: View {
                                    onDelete: { changePhoto(to: nil, message: "Фото удалено") }))
         .sheet(isPresented: $showsReminders) { ProductReminderSheet(product: product) }
         .sheet(isPresented: $showsPro) { ProInfoView() }
+        // Сменили тип на «Кисти» из раздела «Сроки»: его больше нет (R24-3).
+        .onChange(of: product.isBrush) { _, _ in
+            if !sections.contains(section) { section = .main }
+        }
         .onChange(of: reminderSignature) { _, _ in
             ExpiryReminders.shared.scheduleSoon(context: modelContext)
         }
@@ -994,7 +998,7 @@ struct ProductDetailView: View {
             parts.append("Выброшено \(BloomFormat.dayMonth(product.discardedAt ?? product.finishedAt ?? .now))")
             return parts.joined(separator: " · ")
         }
-        if let finished = product.finishedAt { parts.append("Закончилось \(BloomFormat.dayMonth(finished))") }
+        if let finished = product.finishedAt { parts.append("\(product.isBrush ? "Пора обновить с" : "Закончилось") \(BloomFormat.dayMonth(finished))") }
         if product.state == .refill {
             if let left = product.daysUntilAutoArchive {
                 parts.append(left == 0 ? "сегодня уйдёт в архив" : "в архив через \(left) \(BloomFormat.days(left))")
