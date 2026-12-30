@@ -246,11 +246,15 @@ struct R24ShelfView: View {
     private var soonCount: Int { shelf.filter { ($0.daysUntilExpiry ?? 999) <= 30 }.count }
     private var activeFilterCount: Int { filters.count + badgeIDs.count + (brandKeys.isEmpty ? 0 : 1) + (sort == .stages ? 0 : 1) }
 
+    @State private var headerUnderClock = false
+
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header.padding(.top, 8)
+                        // Подложка под часами — только когда заголовок уехал под них: в покое там фон полки.
+                        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY < 56 } action: { headerUnderClock = $0 }
                     if shelf.isEmpty {
                         R24EmptyShelf { showAddProduct = true }.padding(.top, 20)
                     } else {
@@ -282,10 +286,12 @@ struct R24ShelfView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, BloomInsets.tabBar)
+                // r50: за заголовком и подборками размытый гель, к списку уходит в фон.
+                .background(alignment: .top) { TopBackdrop { ShelfCalmBackdrop() }.frame(height: 250) }
             }
             .scrollIndicators(.hidden)
             .background { BloomBackground() }
-            .overlay(alignment: .top) { StatusBarScrim() }
+            .overlay(alignment: .top) { StatusBarScrim().opacity(headerUnderClock ? 1 : 0).animation(.easeOut(duration: 0.15), value: headerUnderClock) }
             .overlay(alignment: .bottom) { if selecting { selectionBar } }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: R24Route.self) { route in

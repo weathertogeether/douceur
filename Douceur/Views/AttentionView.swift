@@ -55,45 +55,24 @@ struct AttentionView: View {
         NavigationStack {
             ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header.padding(.top, 8)
-
-                    // Пустая полка — по тому, что на полке, а не по всей базе с архивом (BUG-12).
-                    if active.isEmpty {
+                // Пустая полка — по тому, что на полке, а не по всей базе с архивом (BUG-12).
+                if active.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        header.padding(.top, 8)
                         WelcomeCard(addAction: { showAddProduct = true })
                             .padding(.top, 24)
                         if !refill.isEmpty {
                             RefillHomeBlock(products: refill).padding(.top, 28)
                         }
-                    } else {
-                        NavigationLink(destination: ExpiringProductsView()) {
-                            NearestExpiryTile(product: latestExpired ?? nearest, expiredCount: expiredCount)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 24)
-
-                        quickActions.padding(.top, 24)
-                        // 1.2 (18): вход в статистику — белая плашка под тремя кнопками (решение основательницы).
-                        StatsEntryRow().padding(.top, 12)
-
-                        // 20.12: до двух — списком, больше — одна плашка «Истекает срок у N средств» → лист.
-                        if needAttention.count > AttentionSummary.inlineLimit {
-                            AttentionSummaryCard(products: needAttention)
-                                .padding(.top, 28)
-                        } else if !needAttention.isEmpty {
-                            AttentionCard(products: needAttention)
-                                .padding(.top, 28)
-                        }
-
-                        if !refill.isEmpty {
-                            RefillHomeBlock(products: refill)
-                                .padding(.top, 28)
-                                .id("refill")
-                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, BloomInsets.tabBar)
+                } else {
+                    VStack(spacing: 0) {
+                        gelTop
+                        homeSheet.padding(.top, -34)
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, BloomInsets.tabBar)
             }
             .onAppear { homeVisible = true }
             .onDisappear { homeVisible = false }
@@ -125,6 +104,47 @@ struct AttentionView: View {
                     .presentationDetents([.medium, .large])
             }
         }
+    }
+
+    private var heroProduct: Product? { latestExpired ?? nearest }
+
+    /// r49, вариант А: гель от края до края, на нём приветствие, Спун и ближайший срок. Без рамки.
+    private var gelTop: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header.padding(.top, 8)
+            NavigationLink(destination: ExpiringProductsView()) {
+                NearestExpiryTile(product: heroProduct, expiredCount: expiredCount)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 22)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 34 + 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { TopBackdrop { HomeGel() } }
+    }
+
+    /// Всё остальное — на одном листе, без отдельных плашек.
+    private var homeSheet: some View {
+        // Средство с геля в списке не повторяем.
+        let others = needAttention.filter { $0.id != heroProduct?.id }
+        return VStack(alignment: .leading, spacing: 0) {
+            quickActions
+            if !others.isEmpty {
+                AttentionBlock(rows: Array(others.prefix(3)), all: needAttention)
+                    .padding(.top, 28)
+            }
+            if !refill.isEmpty {
+                RefillHomeBlock(products: refill)
+                    .padding(.top, 28)
+                    .id("refill")
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 26)
+        .padding(.bottom, BloomInsets.tabBar)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.bloomCanvas, in: UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous))
     }
 
     /// «Добрый вечер, Мария» — всегда одной строкой (см. ниже), Спун рядом,
@@ -244,13 +264,15 @@ struct AttentionView: View {
     }
 
     private var quickActions: some View {
-        // Вариант A: три одинаковые компактные кнопки, вход в календарь — третьей.
-        HStack(spacing: 10) {
-            QuickActionButton(title: "Отметить", icon: "checkmark", tint: .mint, compact: true) { picker = .used }
-            QuickActionButton(title: "Заметка", icon: "square.and.pencil", tint: .aqua, compact: true) { showAddNote = true }
-            QuickActionButton(title: "Календарь", icon: "calendar", tint: .lavender, compact: true) { showCalendar = true }
+        HStack(alignment: .top, spacing: 6) {
+            HomeAction(title: "Отметить", icon: "checkmark") { picker = .used }
+            HomeAction(title: "Заметка", icon: "square.and.pencil") { showAddNote = true }
+            HomeAction(title: "Календарь", icon: "calendar") { showCalendar = true }
+            NavigationLink { StatsView() } label: { HomeActionLabel(title: "Статистика", icon: "chart.bar") }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Статистика")
         }
-        // QA M9: три равные кнопки и при AX5 — потолок размера вместо кнопки во всю ширину.
+        // QA M9: четыре равные кнопки и при AX5 — потолок размера вместо кнопки во всю ширину.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
@@ -279,31 +301,11 @@ private struct NearestExpiryTile: View {
     let product: Product?
     var expiredCount = 0
 
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
-        Group {
-            if scheme == .light || DarkTheme.graphite {
-                // 27.12: белая карточка с текстурой геля поверх (центр картинки, 70%), текст тёмный.
-                // Ночью карточка та же, светлая: тёмный текст на светлом геле.
-                let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
-                tileContent
-                    .foregroundStyle(Color.bloomInk)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        ExpiryGelBackground()
-                        .accessibilityHidden(true)
-                    }
-                    .clipShape(shape)
-                    .contentShape(shape)
-                    .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1).allowsHitTesting(false))
-                    .environment(\.colorScheme, .light)
-                    .bloomCardShadow()
-            } else {
-                // Тёмная тема: прежняя тёплая плитка без изменений.
-                ShaderTile(shader: .warm, radius: 30, padding: 0, neon: true) { tileContent }
-            }
-        }
+        tileContent
+            .foregroundStyle(Color.bloomInk)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
         .accessibilityHint("Открыть все сроки")
@@ -325,7 +327,7 @@ private struct NearestExpiryTile: View {
             if let product, let days = product.daysUntilExpiry, days < 0 {
                 // Просрочено: сколько дней назад вышел срок и что это за средство.
                 HStack(alignment: .bottom, spacing: 10) {
-                    DotNumber(text: "\(-days)", size: -days > 99 ? 54 : 70)
+                    DotNumber(text: "\(-days)", size: -days > 99 ? 76 : 112)
                     Text("\(BloomFormat.days(-days)) назад")
                         .font(.app(size: 17, weight: .semibold))
                         .padding(.bottom, -3)
@@ -341,7 +343,7 @@ private struct NearestExpiryTile: View {
                 TickRuler(mark: 1)
             } else if let product, let days = product.daysUntilExpiry {
                 HStack(alignment: .bottom, spacing: 10) {
-                    DotNumber(text: "\(days)", size: days > 99 ? 54 : 70)
+                    DotNumber(text: "\(days)", size: days > 999 ? 60 : (days > 99 ? 76 : 112))
                     Text(days == 0 ? "сегодня" : BloomFormat.days(days))
                         .font(.app(size: 17, weight: .semibold))
                         .padding(.bottom, -3)
@@ -358,7 +360,7 @@ private struct NearestExpiryTile: View {
             } else if expiredCount > 0 {
                 // Впереди сроков нет, но есть вышедшие — так и говорим.
                 HStack(alignment: .bottom, spacing: 10) {
-                    DotNumber(text: "\(expiredCount)", size: 70)
+                    DotNumber(text: "\(expiredCount)", size: 112)
                     Text("срок вышел").font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
                 }
                 .padding(.top, 14)
@@ -374,10 +376,7 @@ private struct NearestExpiryTile: View {
                 TickRuler(mark: 0)
             }
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 16)
-        .padding(.bottom, 18)
-        .frame(height: 224, alignment: .top)
+        .frame(height: 254, alignment: .top)
     }
 
     private var accessibilityText: String {
@@ -388,50 +387,38 @@ private struct NearestExpiryTile: View {
     }
 }
 
-private struct QuickActionButton: View {
+private struct HomeAction: View {
     let title: String
     let icon: String
-    let tint: BloomTint
-    var compact = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            if compact {
-                VStack(spacing: 8) {
-                    SoftIcon(systemName: icon, tint: tint, size: 36)
-                    // QA run 8, B7: при крупном шрифте подпись сжимается, а не обрезается.
-                    Text(title)
-                        .font(.app(size: 13, weight: .medium))
-                        .foregroundStyle(Color.bloomInk)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 4)
-                }
-                .frame(maxWidth: .infinity, minHeight: 84)
-                .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .bloomCardShadow()
-                .contentShape(RoundedRectangle(cornerRadius: 22))
-            } else {
-            HStack(spacing: 8) {
-                SoftIcon(systemName: icon, tint: tint, size: 32)
-                Text(title)
-                    .font(.app(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.bloomInk)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .bloomCardShadow()
-            .contentShape(RoundedRectangle(cornerRadius: 22))
-            }
+        Button(action: action) { HomeActionLabel(title: title, icon: icon) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title)
+    }
+}
+
+private struct HomeActionLabel: View {
+    let title: String
+    let icon: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(Color.bloomInk)
+                .frame(width: 56, height: 56)
+                .background(Color.bloomAquaSoft, in: Circle())
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.app(size: 13, weight: .medium))
+                .foregroundStyle(Color.bloomInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title.replacingOccurrences(of: "\n", with: " "))
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
 
@@ -497,9 +484,6 @@ struct BloomProductLine: View {
 }
 
 enum AttentionSummary {
-    /// Сколько средств «Требуют внимания» показываем строками; больше — одна плашка (20.12).
-    static let inlineLimit = 2
-
     static func sorted(_ products: [Product]) -> [Product] {
         products.filter { $0.state.isActive && ($0.daysUntilExpiry ?? 99) <= 30 }
             .sorted { ($0.daysUntilExpiry ?? 0) < ($1.daysUntilExpiry ?? 0) }
@@ -513,67 +497,44 @@ enum AttentionSummary {
 }
 
 /// Одна плашка вместо длинного списка: «Истекает срок у N средств» → лист по срочности.
-private struct AttentionGel: View {
-    private static let image = UIImage(named: "cover-aqua-gel.jpg")
-        ?? Bundle.main.path(forResource: "cover-aqua-gel", ofType: "jpg", inDirectory: "Art").flatMap(UIImage.init(contentsOfFile:))
-        ?? Bundle.main.path(forResource: "cover-aqua-gel", ofType: "jpg").flatMap(UIImage.init(contentsOfFile:))
-
-    /// r47: тот же гель, что на карточке срока, одинаковый днём и ночью; под ним белое, поэтому текст всегда тёмный.
-    var body: some View {
-        Color.white.overlay {
-            if let image = Self.image { Image(uiImage: image).resizable().scaledToFill().opacity(0.7) }
-        }
-        .clipped()
-        .accessibilityHidden(true)
-    }
-}
-
-private struct AttentionSummaryCard: View {
-    let products: [Product]
+/// «Требуют внимания» на листе главной: до трёх ближайших строк без рамки и «Все N» — лист по срочности.
+private struct AttentionBlock: View {
+    let rows: [Product]
+    let all: [Product]
     @State private var showsList = ProcessInfo.processInfo.arguments.contains("-attention-sheet")
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Требуют внимания")
-                .font(.app(size: 17, weight: .semibold))
-                .foregroundStyle(Color.bloomInk)
-                .accessibilityAddTraits(.isHeader)
-            Button { showsList = true } label: {
-                HStack(spacing: 14) {
-                    ZStack {
-                        Circle().fill(Color.white.opacity(0.85)).frame(width: 44, height: 44)
-                        Text("\(products.count)")
-                            .font(.app(size: 17, weight: .semibold))
-                            .foregroundStyle(Color(hex: 0x16141C))
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(AttentionSummary.title(products.count))
-                            .font(.app(size: 17, weight: .semibold))
-                            .foregroundStyle(Color(hex: 0x16141C))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Нажмите, чтобы посмотреть")
-                            .font(.app(size: 15))
-                            .foregroundStyle(Color(hex: 0x16141C, opacity: 0.7))
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").accessibilityHidden(true)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color(hex: 0x16141C, opacity: 0.6))
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Требуют внимания")
+                    .font(.app(size: 19, weight: .semibold))
+                    .foregroundStyle(Color.bloomInk)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button { showsList = true } label: {
+                    Text("Все \(all.count)")
+                        .font(.app(size: 15, weight: .medium))
+                        .foregroundStyle(Color.bloomMuted)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .frame(minHeight: 72)
-                .background(AttentionGel())
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .bloomCardShadow()
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(AttentionSummary.title(all.count))
+                .accessibilityHint("Откроет список по срочности")
+                .accessibilityIdentifier("attention-summary")
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint("Откроет список по срочности")
-            .accessibilityIdentifier("attention-summary")
+            VStack(spacing: 0) {
+                ForEach(rows) { p in
+                    Rectangle().fill(Color.bloomLine).frame(height: 1)
+                    NavigationLink(destination: ProductDetailView(product: p)) {
+                        BloomProductLine(product: p)
+                    }
+                    .buttonStyle(.plain)
+                    .productContextMenu(p)
+                }
+            }
         }
-        .sheet(isPresented: $showsList) { AttentionListSheet(products: products) }
+        .sheet(isPresented: $showsList) { AttentionListSheet(products: all) }
     }
 }
 
@@ -623,44 +584,6 @@ private struct AttentionListSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-    }
-}
-
-private struct AttentionCard: View {
-    let products: [Product]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Требуют внимания")
-                    .font(.app(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.bloomInk)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                NavigationLink(destination: ExpiringProductsView()) {
-                    Text("Все")
-                        .font(.app(size: 15, weight: .medium))
-                        .foregroundStyle(Color.bloomMuted)
-                        .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Все сроки")
-            }
-            VStack(spacing: 0) {
-                ForEach(Array(products.enumerated()), id: \.element.id) { i, p in
-                    if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
-                    NavigationLink(destination: ProductDetailView(product: p)) {
-                        BloomProductLine(product: p)
-                    }
-                    .buttonStyle(.plain)
-                    .productContextMenu(p)
-                }
-            }
-            .padding(.horizontal, 16)
-            .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .bloomCardShadow()
-        }
     }
 }
 
