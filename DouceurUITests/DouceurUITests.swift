@@ -1308,7 +1308,10 @@ final class DouceurUITests: XCTestCase {
         opened.tap()
         XCTAssertTrue(app.buttons["Статус: Открыто сегодня"].waitForExistence(timeout: 3))
 
-        app.buttons["Сохранить на полку"].tap()
+        let save = app.buttons["Сохранить на полку"]
+        save.tap()
+        // Пока лист закрывается, нажатие на вкладку под ним теряется.
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10), "Лист добавления закрылся")
         app.buttons["Полка"].firstMatch.tap()
         let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Glow Serum")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 5), "Средство на полке")

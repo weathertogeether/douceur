@@ -13,6 +13,7 @@ struct ShopImportSheet: View {
     @State private var isLoading = false
     @State private var isReading = false
     @State private var message: String?
+    @State private var failed = false
     @State private var browser = ShopBrowser()
     @FocusState private var focused: Bool
 
@@ -37,13 +38,17 @@ struct ShopImportSheet: View {
             }
             .padding(16)
             if let url {
-                ShopWebView(url: url, loads: loads, browser: browser, isLoading: $isLoading) { message = "Страница не открылась. Проверьте ссылку и интернет" }
+                ShopWebView(url: url, loads: loads, browser: browser, isLoading: $isLoading, onMove: moved) {
+                    failed = true
+                    message = "Страница не открылась. Проверьте ссылку и интернет"
+                }
                     .overlay(alignment: .top) { if isLoading { ProgressView().padding(24) } }
             } else {
+                ScrollView {
                 VStack(spacing: 10) {
                     Text("Скопируйте ссылку в магазине и вставьте её сюда")
                         .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Откроется страница средства. С неё можно взять название, бренд, фото и цену. Мы пробуем это с «Золотым Яблоком», в других магазинах может не сработать.")
+                    Text("Откроется страница средства. С неё можно взять название, бренд и фото, а цену – если она на странице одна. Мы пробуем это с «Золотым Яблоком», в других магазинах может не сработать.")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                     Button("Открыть", action: open).buttonStyle(BloomPrimaryButtonStyle())
                         .disabled(WebPhoto.link(in: text) == nil)
@@ -52,7 +57,8 @@ struct ShopImportSheet: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(28)
-                Spacer(minLength: 0)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .background(Color.bloomCanvas.ignoresSafeArea())
@@ -69,7 +75,7 @@ struct ShopImportSheet: View {
             }
             Button(isReading ? "Читаем страницу…" : "Взять с этой страницы", action: take)
                 .buttonStyle(BloomPrimaryButtonStyle())
-                .disabled(isLoading || isReading)
+                .disabled(isLoading || isReading || failed)
                 .accessibilityIdentifier("shop-take")
         }
         .padding(.horizontal, 24)
@@ -81,9 +87,17 @@ struct ShopImportSheet: View {
         focused = false
         guard let link = WebPhoto.link(in: text) else { return }
         message = nil
+        failed = false
         isLoading = true
         loads += 1
         url = link
+    }
+
+    /// Человек перешёл на другую страницу магазина: адрес в поле и подсказка внизу относятся уже к ней.
+    private func moved(to page: URL) {
+        message = nil
+        failed = false
+        if !focused { text = page.absoluteString }
     }
 
     private func take() {
@@ -120,12 +134,18 @@ private struct ShopWebView: UIViewRepresentable {
     let loads: Int
     let browser: ShopBrowser
     @Binding var isLoading: Bool
+    let onMove: (URL) -> Void
     let onFail: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> WKWebView {
-        let view = WKWebView()
+        // Ролики на странице товара не должны сами открываться на весь экран и закрывать кнопку.
+        let configuration = WKWebViewConfiguration()
+        configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        context.coordinator.watch(view)
         view.navigationDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
         browser.view = view
@@ -142,7 +162,19 @@ private struct ShopWebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         var parent: ShopWebView
         var loaded: Int?
+        private var address: NSKeyValueObservation?
+        private var last: URL?
         init(_ parent: ShopWebView) { self.parent = parent }
+
+        func watch(_ view: WKWebView) {
+            address = view.observe(\.url, options: [.new]) { [weak self] view, _ in
+                Task { @MainActor in
+                    guard let self, let url = view.url, url != self.last else { return }
+                    self.last = url
+                    self.parent.onMove(url)
+                }
+            }
+        }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { parent.isLoading = false }
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { parent.isLoading = false }

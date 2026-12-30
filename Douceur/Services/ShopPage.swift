@@ -1,7 +1,7 @@
 import Foundation
 
 /// Средство со страницы магазина, которую человек открыл внутри приложения.
-/// Читаем только то, что страница сама описывает для поисковиков и соцсетей (JSON-LD и meta).
+/// Читаем только то, что страница сама описывает для поисковиков и соцсетей (JSON-LD, meta и микроразметка).
 struct ShopPage: Equatable {
     var name = ""
     var brand = ""
@@ -9,8 +9,10 @@ struct ShopPage: Equatable {
     var price: Double?
     var currency = ""
     var shop = ""
+    /// Полное название из заголовка страницы («Молочный тонер для лица…»): по нему угадываем тип.
+    var typeHint = ""
 
-    /// Собирает на странице описание товара: `application/ld+json`, meta и заголовок.
+    /// Собирает на странице описание товара: `application/ld+json`, meta, микроразметку и заголовок.
     static let script = """
     (function () {
       var meta = {};
@@ -21,7 +23,16 @@ struct ShopPage: Equatable {
       var ld = [];
       document.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) { ld.push(s.textContent); });
       var h1 = document.querySelector('h1');
-      return JSON.stringify({ meta: meta, ld: ld, h1: h1 ? h1.innerText : '' });
+      // Микроразметка («Золотое Яблоко»): имена в meta itemprop там принадлежат отзывам, поэтому бренд берём из заголовка.
+      var item = document.querySelector('[itemtype*="schema.org/Product"]');
+      var micro = null;
+      if (item) {
+        var link = h1 ? h1.querySelector('a') : null;
+        var offers = [];
+        item.querySelectorAll('[itemprop="offers"]').forEach(function (o) { offers.push(o.innerText || ''); });
+        micro = { brand: link ? link.innerText : '', offers: offers.join(' \\n ') };
+      }
+      return JSON.stringify({ meta: meta, ld: ld, h1: h1 ? h1.innerText : '', title: document.title || '', micro: micro });
     })()
     """
 
@@ -30,9 +41,10 @@ struct ShopPage: Equatable {
         guard let root = Self.object(json) as? [String: Any] else { return nil }
         let meta = root["meta"] as? [String: String] ?? [:]
         let product = (root["ld"] as? [String] ?? []).compactMap(Self.object).lazy.compactMap(Self.product).first
-        guard product != nil || meta["og:type"]?.lowercased().contains("product") == true || meta["product:price:amount"] != nil else { return nil }
+        let micro = root["micro"] as? [String: Any]
+        guard product != nil || micro != nil || meta["og:type"]?.lowercased().contains("product") == true || meta["product:price:amount"] != nil else { return nil }
 
-        brand = Self.text(product?["brand"]) ?? meta["product:brand"] ?? meta["brand"] ?? ""
+        brand = Self.text(product?["brand"]) ?? meta["product:brand"] ?? Self.text(micro?["brand"]) ?? meta["brand"] ?? ""
         let heading = (root["h1"] as? String)?.replacingOccurrences(of: "\n", with: " ")
         name = Self.clean(Self.text(product?["name"]) ?? heading ?? meta["og:title"] ?? "", brand: brand)
         guard !name.isEmpty else { return nil }
@@ -43,7 +55,22 @@ struct ShopPage: Equatable {
         let offer = Self.first(product?["offers"])
         price = Self.number(offer?["price"] ?? offer?["lowPrice"] ?? meta["product:price:amount"])
         currency = (Self.text(offer?["priceCurrency"]) ?? meta["product:price:currency"] ?? "").uppercased()
+        if price == nil, let shown = Self.singlePrice(in: micro?["offers"] as? String ?? "") {
+            price = shown.value
+            currency = shown.currency
+        }
+        typeHint = root["title"] as? String ?? ""
         shop = Self.shopName(host: page.host() ?? "", siteName: meta["og:site_name"])
+    }
+
+    /// Цена из текста на странице. Если цен несколько (обычная и по карте), не гадаем, сколько заплатил человек.
+    static func singlePrice(in text: String) -> (value: Double, currency: String)? {
+        let codes = ["₽": "RUB", "₸": "KZT", "€": "EUR", "$": "USD"]
+        let found = text.matches(of: /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*([₽₸€$])/).compactMap { match in
+            number(String(match.output.1)).map { (value: $0, currency: codes[String(match.output.2)] ?? "") }
+        }
+        guard let first = found.first, found.allSatisfy({ $0.value == first.value && $0.currency == first.currency }) else { return nil }
+        return first
     }
 
     /// «goldapple.ru» → «Золотое Яблоко», остальные магазины как называют себя сами.

@@ -210,7 +210,12 @@ struct AddProductView: View {
 
     // MARK: - Шаг 0 (r32, вариант А): быстрое добавление
 
-    private var guess: TypeGuess.Result? { TypeGuess.guess(name: name, existing: products) }
+    private var guess: TypeGuess.Result? {
+        // В магазине название бывает коротким («Dual Barrier»), тип тогда виден только из заголовка страницы.
+        TypeGuess.guess(name: name, existing: products)
+            ?? (shopHint.map { $0.name == name ? TypeGuess.guess(name: $0.title, existing: []) : nil } ?? nil)
+    }
+    @State private var shopHint: (name: String, title: String)?
 
     /// Тип есть, только когда он выбран в сетке или подсказка подтверждена нажатием «Верно».
     private var quickHasType: Bool { hasSelection }
@@ -243,7 +248,7 @@ struct AddProductView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("add-from-shop")
-                Text("Этого достаточно. Срок, цену и магазин можно добавить позже в карточке")
+                Text(quickNote)
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -304,8 +309,16 @@ struct AddProductView: View {
     }
 
     /// Данные со страницы магазина. Тип подскажет название, его по-прежнему подтверждает человек.
+    /// Что ещё можно добавить позже: взятое со страницы магазина не перечисляем.
+    private var quickNote: String {
+        if shopHint == nil || shop.isEmpty { return "Этого достаточно. Срок, цену и магазин можно добавить позже в карточке" }
+        return priceText.isEmpty ? "Магазин уже вписан. Срок и цену можно добавить позже в карточке"
+            : "Цена и магазин уже вписаны. Срок можно добавить позже в карточке"
+    }
+
     private func fill(from page: ShopPage, photo: Data?) {
         name = page.name
+        shopHint = (page.name, page.typeHint)
         if !page.brand.isEmpty { brand = page.brand; confirmedBrand = page.brand }
         if let photo { photoData = photo }
         if let price = page.price {

@@ -196,6 +196,24 @@ extension ExpiryReminders {
     }
 }
 
+/// Просит у iOS время закончить короткую работу, когда приложение уходит в фон.
+@MainActor
+final class BackgroundWork {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init(name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+
 /// Куда перейти после нажатия на уведомление.
 @MainActor
 final class NotificationRouter: ObservableObject {
@@ -239,6 +257,9 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
         let uid = response.notification.request.content.userInfo["productUID"] as? String
         let action = response.actionIdentifier
         Task { @MainActor in
+            // Приложение в фоне: без этого iOS может усыпить его посреди записи, и «Закончилось» сработает только при открытии.
+            let work = BackgroundWork(name: "notification-action")
+            defer { work.end() }
             if let uid, action == Self.finishAction {
                 if let context = Self.container?.mainContext { await Self.finish(uid: uid, context: context) }
             } else if let uid {

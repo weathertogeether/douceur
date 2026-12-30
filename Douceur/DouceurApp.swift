@@ -63,7 +63,11 @@ struct DouceurApp: App {
             }
             if phase == .background {
                 let context = container.mainContext
-                Task { await ExpiryReminders.shared.rescheduleAll(context: context) }
+                let work = BackgroundWork(name: "reschedule-reminders")
+                Task {
+                    await ExpiryReminders.shared.rescheduleAll(context: context)
+                    work.end()
+                }
             }
         }
     }
