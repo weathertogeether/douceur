@@ -153,14 +153,22 @@ enum AppBootstrap {
         try? context.save()
     }
 
-    /// Свои подкатегории из прежних разделов «Макияж для тела / волос» переезжают в «Тело и волосы» косметички.
+    /// Зона «Тело и волосы» косметички разделена на «Тело» и «Волосы» (30.12).
+    /// Свои категории и «Другое» из неё переезжают: со словом «волос» в названии в «Волосы», остальные в «Тело».
     static func migrateMakeupZones(context: ModelContext) {
-        let old = ["makeup-body", "makeup-hair"]
-        let newKey = ShelfSection(group: .makeup, area: .extra).id
+        let old = "makeup-extra"
+        let body = ShelfSection(group: .makeup, area: .body).id
+        let hair = ShelfSection(group: .makeup, area: .hair).id
+        func target(_ title: String) -> String { title.lowercased().contains("волос") ? hair : body }
         let categories = (try? context.fetch(FetchDescriptor<CustomCategory>())) ?? []
+        let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
         var changed = false
-        for category in categories where old.contains(category.sectionKey) {
-            category.sectionKey = newKey
+        for category in categories where category.sectionKey == old {
+            category.sectionKey = target(category.title)
+            changed = true
+        }
+        for product in products where product.otherSectionKey == old {
+            product.otherSectionKey = target(product.name)
             changed = true
         }
         if changed { try? context.save() }

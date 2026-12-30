@@ -360,7 +360,9 @@ struct AddProductView: View {
             let title = Self.quickTypeTitle(for: g.category)
             let guessFull = isFull(g.category)
             HStack(spacing: 10) {
-                TypeArt(g.category, shadow: false).frame(width: 40, height: 46)
+                R20IconCircle(systemName: g.category.systemImage,
+                              tint: ZoneTint.tint(group: g.category.group, area: g.category.area), size: 40, lightJuicy: true)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(guessFull ? "\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit) без Pro" : g.basedOn.map { "Похоже на ваше «\($0)»" } ?? "Похоже на").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -649,7 +651,7 @@ struct AddProductView: View {
         let zone = ZoneTint.background(group: currentSection.group, area: currentSection.area)
         return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(gridCategories) { item in
-                typeTile(title: item.title, icon: item.systemImage, art: item, background: zone,
+                typeTile(title: item.title, icon: item.systemImage, background: zone, zoneIcon: true,
                          isOn: customCategoryID.isEmpty && category == item, isFull: isFull(item)) {
                     category = item
                     customCategoryID = ""
@@ -664,7 +666,7 @@ struct AddProductView: View {
                     customCategoryID = custom.id
                 }
             }
-            typeTile(title: ProductCategory.other.title, icon: "square.dashed", art: .other, background: Color.bloomCanvas, ink: Color.bloomInk,
+            typeTile(title: ProductCategory.other.title, icon: "square.dashed", background: Color.bloomCanvas, ink: Color.bloomInk,
                      isOn: customCategoryID.isEmpty && category == .other, isFull: isFull(.other)) {
                 category = .other
                 customCategoryID = ""
@@ -680,7 +682,7 @@ struct AddProductView: View {
         }
     }
 
-    private func typeTile(title: String, icon: String, art: ProductCategory? = nil, background: Color, ink: Color = ZoneTint.ink, isOn: Bool,
+    private func typeTile(title: String, icon: String, background: Color, ink: Color = ZoneTint.ink, zoneIcon: Bool = false, isOn: Bool,
                           isFull: Bool = false, isPro: Bool = false,
                           action: @escaping () -> Void) -> some View {
         Button {
@@ -689,9 +691,9 @@ struct AddProductView: View {
         } label: {
             VStack(spacing: 8) {
                 Group {
-                    // 30.12: баночка по типу вместо значка; у своих категорий значок, который выбрал человек.
-                    if let art {
-                        TypeArt(art, shadow: false).frame(height: 46).padding(.vertical, -3)
+                    // r22: значки зоны — «сочнее», картинка тёмная (как r21); свои категории и «Другое» — как были.
+                    if zoneIcon {
+                        R20IconCircle(systemName: icon, tint: ZoneTint.tint(group: currentSection.group, area: currentSection.area), size: 40, lightJuicy: true)
                     } else {
                         Image(systemName: icon)
                             .font(.system(size: 17, weight: .medium))
@@ -1137,8 +1139,10 @@ struct AddProductView: View {
     }
 
     @ViewBuilder private var selectedTypeIcon: some View {
-        if customCategoryID.isEmpty, let category {
-            TypeArt(category, shadow: false).frame(width: 40, height: 46)
+        if customCategoryID.isEmpty {
+            R20IconCircle(systemName: selectedIcon,
+                          tint: ZoneTint.tint(group: category?.group ?? currentSection.group,
+                                              area: category?.area ?? currentSection.area), size: 40, lightJuicy: true)
         } else {
             Image(systemName: selectedIcon)
                 .font(.system(size: 17, weight: .medium))

@@ -45,10 +45,16 @@ enum MetricCatalog {
     private static let irritation = MetricDefinition(key: "irritation", title: "Раздражение", lowerIsBetter: true)
     private static let oiliness = MetricDefinition(key: "oiliness", title: "Жирный блеск", lowerIsBetter: true)
 
+    // Кисти (30.12): набор основательницы.
+    private static let bristle = MetricDefinition(key: "bristle", title: "Качество ворса", lowerIsBetter: false)
+    private static let packing = MetricDefinition(key: "packing", title: "Плотность набива", lowerIsBetter: false)
+    private static let shedding = MetricDefinition(key: "shedding", title: "Осыпаемость", lowerIsBetter: true)
+
     static let all: [MetricDefinition] = [
         hydration, nourishment, comfort, cleansing, tightness, density, coverage,
         longevity, pigmentation, blending, volume, length, softness, whiteCast,
-        protection, sillage, irritation, oiliness
+        protection, sillage, irritation, oiliness,
+        bristle, packing, shedding
     ]
 
     static func definitions(for category: ProductCategory?) -> [MetricDefinition] {
@@ -78,7 +84,7 @@ enum MetricCatalog {
         case .eyeshadowBase:
             return [longevity, comfort]
         case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes:
-            return [softness, blending, comfort]
+            return [bristle, blending, comfort, packing, shedding]
         case .lipstick, .lipGloss, .lipTint, .lipOil:
             return [pigmentation, longevity, comfort]
         case .fragrance:

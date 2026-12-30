@@ -131,7 +131,7 @@ enum BeautyArea: String, Codable, CaseIterable, Identifiable {
     case eyes
     case lips
     case brows
-    /// Макияж для тела и волос.
+    /// Прежняя общая зона «Тело и волосы» косметички. С 30.12 зоны раздельные, значение нужно только для старых данных.
     case extra
 
     var id: String { rawValue }
@@ -153,12 +153,12 @@ enum BeautyArea: String, Codable, CaseIterable, Identifiable {
 }
 
 extension BeautyGroup {
-    /// Зоны раздела по порядку: у ухода — лицо, тело, волосы; у косметички — лицо, глаза, губы, брови и тело/волосы.
+    /// Зоны раздела по порядку: у ухода — лицо, тело, волосы; у косметички — лицо, глаза, губы, брови, тело, волосы.
     var areas: [BeautyArea] {
         switch self {
         // 1.2 (17): в уходе появились «Губы» и «Брови и ресницы».
         case .care: [.face, .body, .hair, .lips, .brows]
-        case .makeup: [.face, .eyes, .lips, .brows, .extra]
+        case .makeup: [.face, .eyes, .lips, .brows, .body, .hair]
         case .other: []
         }
     }
@@ -336,11 +336,11 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         case .browMakeup, .browGel, .browMascara, .browShadow, .browBrushes,
              .lashBrowSerum, .lashBrowOil:
             .brows
-        case .bodyMakeup, .bodyHighlighter, .bodyGlitter, .hairColor, .hairTint, .hairGlitter:
-            .extra
-        case .bodyCare, .bodyCleanser, .bodyCream, .bodyScrub, .bodyOil, .bodySPF:
+        case .bodyMakeup, .bodyHighlighter, .bodyGlitter,
+             .bodyCare, .bodyCleanser, .bodyCream, .bodyScrub, .bodyOil, .bodySPF:
             .body
-        case .shampoo, .hairCare, .conditioner, .hairMask, .leaveInCare, .hairOil, .scalpCare:
+        case .hairColor, .hairTint, .hairGlitter,
+             .shampoo, .hairCare, .conditioner, .hairMask, .leaveInCare, .hairOil, .scalpCare:
             .hair
         case .fragrance, .other:
             nil

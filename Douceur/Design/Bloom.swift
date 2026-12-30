@@ -835,8 +835,11 @@ struct ProductThumb: View {
             if let data = product?.photoData, let ui = UIImage(data: data) {
                 WholeProductPhoto(data: data, image: ui)
             } else {
-                TypePicture(product: product, symbolSize: min(size.width, size.height) * 0.3, shadow: false)
-                    .padding(min(size.width, size.height) * 0.11)
+                Image(systemName: product?.typeSymbol ?? "drop")
+                    .font(.system(size: min(size.width, size.height) * 0.26, weight: .light))
+                    .foregroundStyle(Color.bloomPlateIcon)
+                    // VoiceOver: тип средства по-русски, а не имя системного значка (QA W6).
+                    .accessibilityLabel(product.map { $0.hasCategory ? $0.typeTitle : "Средство" } ?? "Средство")
             }
         }
         .frame(width: size.width, height: size.height)

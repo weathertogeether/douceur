@@ -318,8 +318,31 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(titles(.makeup, .eyes), ["База под тени", "Кремовые тени", "Сухие тени", "Карандаш", "Подводка", "Тушь", "Кисти"])
         XCTAssertEqual(titles(.makeup, .lips), ["Карандаш", "Тинт", "Помада", "Блеск", "Масло", "Кисти"])
         XCTAssertEqual(titles(.makeup, .brows), ["Карандаш", "Тушь", "Тени", "Гель", "Кисти"])
-        XCTAssertFalse(titles(.makeup, .extra).contains("Оттеночное средство"))
+        XCTAssertEqual(titles(.makeup, .body), ["Тон для тела", "Хайлайтер для тела", "Блёстки для тела"])
+        XCTAssertEqual(titles(.makeup, .hair), ["Краска для волос", "Блёстки и цветной спрей"])
+        XCTAssertEqual(BeautyGroup.makeup.areas, [.face, .eyes, .lips, .brows, .body, .hair])
         XCTAssertEqual(BeautyGroup.care.areas, [.face, .body, .hair, .lips, .brows])
+    }
+
+    func testMakeupExtraZoneSplits() throws {
+        let container = try ModelContainer(for: Product.self, CustomCategory.self, ProductMetric.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let hair = CustomCategory(title: "Мелки для волос", sectionKey: "makeup-extra")
+        let body = CustomCategory(title: "Автозагар", sectionKey: "makeup-extra")
+        let other = Product(name: "Спрей")
+        other.category = .other
+        other.otherSectionKey = "makeup-extra"
+        context.insert(hair); context.insert(body); context.insert(other)
+        AppBootstrap.migrateMakeupZones(context: context)
+        XCTAssertEqual(hair.sectionKey, "makeup-hair")
+        XCTAssertEqual(body.sectionKey, "makeup-body")
+        XCTAssertEqual(other.otherSectionKey, "makeup-body")
+    }
+
+    func testBrushMetrics() {
+        XCTAssertEqual(MetricCatalog.definitions(for: .faceBrushes).map(\.title),
+                       ["Качество ворса", "Растушёвка", "Комфорт", "Плотность набива", "Осыпаемость"])
     }
 
     func testLastUsedDaysAgoAndPackPrice() {

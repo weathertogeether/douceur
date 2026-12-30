@@ -10,8 +10,6 @@ struct CardScrollOffsetKey: PreferenceKey {
 /// Заглушка без фото: та же высота, очень лёгкая пастель, крупный значок типа и подсказка.
 struct HeroPlaceholder: View {
     var icon: String
-    /// Тип средства: вместо значка рисуем баночку. nil у своей категории.
-    var category: ProductCategory?
     /// Значок и подсказка тают при прокрутке, чтобы не заезжать под часы (R15-13).
     var contentOpacity: Double = 1
     var body: some View {
@@ -22,14 +20,10 @@ struct HeroPlaceholder: View {
             RadialGradient(colors: [Color(light: Color(hex: 0xE6DEFF).opacity(0.75), dark: Color(hex: 0x8D7AD6).opacity(0.24)), .clear], center: .bottomTrailing,
                            startRadius: 0, endRadius: 340)
             VStack(spacing: 16) {
-                if let category {
-                    TypeArt(category).frame(height: 190)
-                } else {
-                    Image(systemName: icon)
-                        .font(.system(size: 64, weight: .ultraLight))
-                        .foregroundStyle(Color.bloomPlateIcon)
-                        .accessibilityHidden(true)
-                }
+                Image(systemName: icon)
+                    .font(.system(size: 64, weight: .ultraLight))
+                    .foregroundStyle(Color.bloomPlateIcon)
+                    .accessibilityHidden(true)
                 HStack(spacing: 6) {
                     Image(systemName: "camera").font(.system(size: 13, weight: .semibold))
                     Text("Добавить фото").font(.app(size: 15, weight: .semibold))

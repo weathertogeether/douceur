@@ -74,8 +74,6 @@ struct R24Group: Identifiable {
     let order: Int
     /// Значок категории (SF Symbol).
     var icon: String = "drop"
-    /// Встроенный тип: рисуем его баночку; nil у своей категории.
-    var category: ProductCategory?
     /// «Уход» или «Косметичка» для подписи на экране категории; пусто, если раздел неизвестен.
     var section: String = ""
     var products: [Product]
@@ -96,7 +94,6 @@ enum R24Stage {
         var dict: [String: R24Group] = [:]
         for p in products {
             let key: String, title: String, order: Int, icon: String, section: String
-            var type: ProductCategory?
             if !p.customCategoryID.isEmpty, let c = custom.first(where: { $0.id == p.customCategoryID }) {
                 key = "custom-" + c.id; title = c.title
                 let index = TaxonomyCatalog.sections.firstIndex { $0.id == c.sectionKey } ?? 99
@@ -106,16 +103,14 @@ enum R24Stage {
             } else if p.hasCategory, p.category != .other {
                 key = p.category.rawValue; title = p.category.title; order = Self.order[p.category] ?? 900
                 icon = p.category.systemImage
-                type = p.category
                 section = sectionTitle(p.zoneGroup)
             } else {
                 // «Другое» у ухода и у косметички раздельно: на экране категории не смешиваются.
                 key = "other-" + p.zoneGroup.rawValue; title = "Другое"; order = 5000
                 icon = ProductCategory.other.systemImage
-                type = .other
                 section = sectionTitle(p.zoneGroup)
             }
-            dict[key, default: R24Group(id: key, title: title, order: order, icon: icon, category: type, section: section, products: [])]
+            dict[key, default: R24Group(id: key, title: title, order: order, icon: icon, section: section, products: [])]
                 .products.append(p)
         }
         return dict.values.sorted { $0.order != $1.order ? $0.order < $1.order : $0.title < $1.title }
@@ -903,16 +898,10 @@ struct R24CategoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let category = group.category {
-                    TypeArt(category, shadow: false)
-                } else {
-                    Image(systemName: group.icon).accessibilityHidden(true)
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(Color.bloomAquaInk)
-                }
-            }
-            .frame(height: 48, alignment: .leading)
+            Image(systemName: group.icon).accessibilityHidden(true)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.bloomAquaInk)
+                .frame(height: 20, alignment: .leading)
             Text(group.title)
                 .font(.app(size: 14, weight: .medium))
                 .foregroundStyle(Color.bloomInk)

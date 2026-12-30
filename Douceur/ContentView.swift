@@ -250,7 +250,7 @@ extension ContentView {
             let s = TaxonomyCatalog.sections[0]
             NavigationStack { ShelfSectionView(title: s.title, sectionKey: s.id, builtIn: s) }
         case "section-empty":
-            if let s = TaxonomyCatalog.section(id: "makeup-extra") {
+            if let s = TaxonomyCatalog.section(id: "makeup-hair") {
                 NavigationStack { ShelfSectionView(title: s.title, sectionKey: s.id, builtIn: s) }
             }
         case "expiry":

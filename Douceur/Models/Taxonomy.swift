@@ -17,7 +17,8 @@ struct ShelfSection: Identifiable, Hashable {
         case (.makeup, .eyes): "Макияж глаз"
         case (.makeup, .lips): "Макияж губ"
         case (.makeup, .brows): "Брови"
-        case (.makeup, .extra): "Макияж тела и волос"
+        case (.makeup, .body): "Макияж тела"
+        case (.makeup, .hair): "Цвет и блеск волос"
         default: "Другое"
         }
     }
@@ -47,7 +48,8 @@ struct ShelfSection: Identifiable, Hashable {
         case (.makeup, .eyes): "eye"
         case (.makeup, .lips): "mouth"
         case (.makeup, .brows): "eyebrow"
-        case (.makeup, .extra): "sparkles"
+        case (.makeup, .body): "sparkles"
+        case (.makeup, .hair): "paintbrush"
         default: "square.grid.2x2"
         }
     }

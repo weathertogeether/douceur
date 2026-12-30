@@ -146,7 +146,10 @@ struct ProductTile: View {
                 if let data = product.photoData, let ui = UIImage(data: data) {
                     WholeProductPhoto(data: data, image: ui).accessibilityHidden(true)
                 } else {
-                    TypePicture(product: product).padding(.vertical, 10)
+                    Image(systemName: product.typeSymbol)
+                        .font(.system(size: 28, weight: .light))
+                        .foregroundStyle(Color.bloomPlateIcon)
+                        .accessibilityHidden(true)
                 }
             }
             .clipped()
