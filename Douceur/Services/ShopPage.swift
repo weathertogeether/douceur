@@ -30,7 +30,10 @@ struct ShopPage: Equatable {
         var link = h1 ? h1.querySelector('a') : null;
         var offers = [];
         item.querySelectorAll('[itemprop="offers"]').forEach(function (o) { offers.push(o.innerText || ''); });
-        micro = { brand: link ? link.innerText : '', offers: offers.join(' \\n ') };
+        // textContent, а не innerText: оформление сайта рисует бренд заглавными, а название строчными.
+        var rest = h1 ? h1.cloneNode(true) : null;
+        if (rest && link) { rest.querySelectorAll('a').forEach(function (a) { a.remove(); }); }
+        micro = { brand: link ? link.textContent : '', name: rest ? rest.textContent : '', offers: offers.join(' \\n ') };
       }
       return JSON.stringify({ meta: meta, ld: ld, h1: h1 ? h1.innerText : '', title: document.title || '', micro: micro });
     })()
@@ -46,7 +49,7 @@ struct ShopPage: Equatable {
 
         brand = Self.text(product?["brand"]) ?? meta["product:brand"] ?? Self.text(micro?["brand"]) ?? meta["brand"] ?? ""
         let heading = (root["h1"] as? String)?.replacingOccurrences(of: "\n", with: " ")
-        name = Self.clean(Self.text(product?["name"]) ?? heading ?? meta["og:title"] ?? "", brand: brand)
+        name = Self.clean(Self.text(product?["name"]) ?? Self.text(micro?["name"]) ?? heading ?? meta["og:title"] ?? "", brand: brand)
         guard !name.isEmpty else { return nil }
 
         let picture = Self.link(product?["image"]) ?? meta["og:image"]
@@ -66,8 +69,12 @@ struct ShopPage: Equatable {
     /// Цена из текста на странице. Если цен несколько (обычная и по карте), не гадаем, сколько заплатил человек.
     static func singlePrice(in text: String) -> (value: Double, currency: String)? {
         let codes = ["₽": "RUB", "₸": "KZT", "€": "EUR", "$": "USD"]
-        let found = text.matches(of: /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*([₽₸€$])/).compactMap { match in
-            number(String(match.output.1)).map { (value: $0, currency: codes[String(match.output.2)] ?? "") }
+        // «от 1 700 ₽ × 4 платежа» это рассрочка, а не вторая цена.
+        let found = text.matches(of: /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*([₽₸€$])/).compactMap { match -> (value: Double, currency: String)? in
+            let before = text[..<match.range.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let after = text[match.range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if before.split(whereSeparator: \.isWhitespace).last == "от" || ["×", "x", "х"].contains(where: after.hasPrefix) { return nil }
+            return number(String(match.output.1)).map { (value: $0, currency: codes[String(match.output.2)] ?? "") }
         }
         guard let first = found.first, found.allSatisfy({ $0.value == first.value && $0.currency == first.currency }) else { return nil }
         return first

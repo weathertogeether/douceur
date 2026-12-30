@@ -60,6 +60,7 @@ struct DouceurApp: App {
                 Lifecycle.sweep(context: container.mainContext)
                 // Подписка могла закончиться или продлиться, пока приложение было свёрнуто.
                 Task { await ProStore.shared.refreshEntitlements() }
+                Task { await NotificationDelegate.finishPending(context: container.mainContext) }
             }
             if phase == .background {
                 let context = container.mainContext

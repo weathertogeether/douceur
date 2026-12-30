@@ -69,8 +69,8 @@ final class WebPhotoTests: XCTestCase {
         let page = try XCTUnwrap(URL(string: "https://goldapple.ru/19000107961-dual-barrier"))
         func read(offers: String) throws -> ShopPage {
             let root: [String: Any] = ["meta": ["og:type": "website", "og:image": "https://pcdn.goldapple.ru/p/1.jpg", "name": "Анна", "price": "0"],
-                                       "ld": [String](), "h1": "Celimax\nDual Barrier", "title": "Молочный тонер для лица Dual Barrier 150 мл",
-                                       "micro": ["brand": "Celimax", "offers": offers]]
+                                       "ld": [String](), "h1": "CELIMAXdual barrier", "title": "Молочный тонер для лица Dual Barrier 150 мл",
+                                       "micro": ["brand": " Celimax ", "name": " Dual Barrier ", "offers": offers]]
             return try XCTUnwrap(ShopPage(json: String(decoding: JSONSerialization.data(withJSONObject: root), as: UTF8.self), page: page))
         }
         let two = try read(offers: "1\u{00A0}345 ₽ \n 2 361 ₽")
@@ -79,7 +79,7 @@ final class WebPhotoTests: XCTestCase {
         XCTAssertEqual(two.image?.absoluteString, "https://pcdn.goldapple.ru/p/1.jpg")
         XCTAssertNil(two.price, "Цен две: не гадаем, сколько заплатил человек")
         XCTAssertNotNil(TypeGuess.guess(name: two.typeHint, existing: []), "Тип виден из заголовка страницы")
-        let one = try read(offers: "6 801 ₽")
+        let one = try read(offers: "6 801 ₽ \n от 1 700 ₽ × 4 платежа")
         XCTAssertEqual(one.price, 6801)
         XCTAssertEqual(one.currency, "RUB")
     }

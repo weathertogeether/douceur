@@ -237,13 +237,33 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
         ])
     }
 
+    private static let pendingKey = "reminder-finish-pending"
+
+    /// Нажатие запоминаем сразу: если процесс закроют до записи в базу, доделаем при открытии приложения.
+    private static func remember(_ uid: String) {
+        let pending = UserDefaults.standard.stringArray(forKey: pendingKey) ?? []
+        UserDefaults.standard.set(pending.filter { $0 != uid } + [uid], forKey: pendingKey)
+    }
+
+    private static func forget(_ uid: String) {
+        let pending = (UserDefaults.standard.stringArray(forKey: pendingKey) ?? []).filter { $0 != uid }
+        UserDefaults.standard.set(pending.isEmpty ? nil : pending, forKey: pendingKey)
+    }
+
+    @MainActor
+    static func finishPending(context: ModelContext) async {
+        for uid in UserDefaults.standard.stringArray(forKey: pendingKey) ?? [] { await finish(uid: uid, context: context) }
+    }
+
     /// Средство уходит в «Пора обновить», как по кнопке в карточке. Уже убранное с полки не трогаем.
     @MainActor
     static func finish(uid: String, context: ModelContext) async {
         let descriptor = FetchDescriptor<Product>(predicate: #Predicate { $0.uid == uid })
-        guard let product = try? context.fetch(descriptor).first, product.isOnShelf else { return }
+        guard let found = try? context.fetch(descriptor) else { return }
+        guard let product = found.first, product.isOnShelf else { forget(uid); return }
         product.markFinished()
-        try? context.save()
+        guard (try? context.save()) != nil else { return }
+        forget(uid)
         await ExpiryReminders.shared.rescheduleAll(context: context)
     }
 
@@ -256,6 +276,7 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let uid = response.notification.request.content.userInfo["productUID"] as? String
         let action = response.actionIdentifier
+        if let uid, action == Self.finishAction { Self.remember(uid) }
         Task { @MainActor in
             // Приложение в фоне: без этого iOS может усыпить его посреди записи, и «Закончилось» сработает только при открытии.
             let work = BackgroundWork(name: "notification-action")

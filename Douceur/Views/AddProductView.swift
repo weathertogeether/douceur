@@ -212,8 +212,9 @@ struct AddProductView: View {
 
     private var guess: TypeGuess.Result? {
         // В магазине название бывает коротким («Dual Barrier»), тип тогда виден только из заголовка страницы.
-        TypeGuess.guess(name: name, existing: products)
-            ?? (shopHint.map { $0.name == name ? TypeGuess.guess(name: $0.title, existing: []) : nil } ?? nil)
+        // Заголовок магазина точнее, чем похожее имя на полке, поэтому он первый.
+        if let shopHint, shopHint.name == name, let hit = TypeGuess.guess(name: shopHint.title, existing: []) { return hit }
+        return TypeGuess.guess(name: name, existing: products)
     }
     @State private var shopHint: (name: String, title: String)?
 
@@ -319,7 +320,12 @@ struct AddProductView: View {
     private func fill(from page: ShopPage, photo: Data?) {
         name = page.name
         shopHint = (page.name, page.typeHint)
-        if !page.brand.isEmpty { brand = page.brand; confirmedBrand = page.brand }
+        if !page.brand.isEmpty {
+            // «Celimax» из магазина → «celimax», как бренд уже записан в приложении.
+            let key = Brand.key(for: page.brand)
+            brand = brands.first { $0.key == key }?.name ?? page.brand
+            confirmedBrand = brand
+        }
         if let photo { photoData = photo }
         if let price = page.price {
             priceText = price.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(Locale(identifier: "ru_RU")))
