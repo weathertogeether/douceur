@@ -592,6 +592,7 @@ struct ProductDetailView: View {
         let fadeStart: CGFloat = height / 2 + 26 - topInset - 40
         let faded: CGFloat = min(max((scrollY - max(fadeStart, 0)) / 40, 0), 1)
         return CardCoverImage(photoData: product.photoData, icon: product.typeSymbol,
+                              category: product.customCategory == nil ? (product.hasCategory ? product.category : .other) : nil,
                               placeholderOpacity: product.photoData == nil ? 1 - Double(faded) : 1)
             .frame(width: width, height: height + pull)
             .clipped()
@@ -1801,13 +1802,14 @@ struct CardSectionBar: View {
 private struct CardCoverImage: View {
     var photoData: Data?
     var icon: String
+    var category: ProductCategory?
     var placeholderOpacity: Double = 1
 
     var body: some View {
         if let photoData, let ui = UIImage(data: photoData) {
             Color.bloomPlate.overlay { WholeProductPhoto(data: photoData, image: ui) }
         } else {
-            HeroPlaceholder(icon: icon, contentOpacity: placeholderOpacity)
+            HeroPlaceholder(icon: icon, category: category, contentOpacity: placeholderOpacity)
         }
     }
 }

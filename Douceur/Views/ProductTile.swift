@@ -45,6 +45,29 @@ struct TileRatingStars: View {
     }
 }
 
+/// Оценка на полке: одна звезда с цифрой (решение 30.12). У пятёрки звезда из градиента «Любимого»,
+/// у четвёрки золотая, у 1–3 спокойная серая. Без оценки ничего не показываем.
+struct TileRatingMark: View {
+    let rating: Int
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Image(systemName: "star.fill")
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(fill)
+            Text("\(rating)").font(.app(size: 12, weight: .semibold)).foregroundStyle(Color.bloomInk)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Оценка \(rating) из 5")
+    }
+
+    private var fill: AnyShapeStyle {
+        if rating >= 5 { return AnyShapeStyle(LinearGradient(colors: RatingStarPalette.five, startPoint: .leading, endPoint: .trailing)) }
+        return AnyShapeStyle(rating == 4 ? Color(hex: 0xE9A23B) : Color.bloomMuted.opacity(0.7))
+    }
+}
+
 extension Product {
     /// Короткая строка статуса для плитки: срок, если он близко, иначе «новое» или остаток.
     var tileStatus: String {
@@ -70,7 +93,9 @@ struct ProductTile: View {
     var selecting = false
     var isSelected = false
 
-    private static let photoHeight: CGFloat = 120
+    /// r46 «Витрина»: баночка крупно, под фото три строки без пустой полосы.
+    private static let photoHeight: CGFloat = 168
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 24, style: .continuous) }
 
     var body: some View {
@@ -78,7 +103,7 @@ struct ProductTile: View {
             photo
             ribbon
             ZStack(alignment: .topLeading) {
-                // Невидимый образец в две строки названия: плитки в ряду выходят одной высоты.
+                // Невидимый образец: плитки в ряду выходят одной высоты.
                 texts(name: " ", brand: " ", sizer: true).hidden().accessibilityHidden(true)
                 texts(name: product.displayName, brand: product.brand.isEmpty ? product.typeTitle : product.brand, sizer: false)
             }
@@ -121,10 +146,7 @@ struct ProductTile: View {
                 if let data = product.photoData, let ui = UIImage(data: data) {
                     WholeProductPhoto(data: data, image: ui).accessibilityHidden(true)
                 } else {
-                    Image(systemName: product.typeSymbol)
-                        .font(.system(size: 28, weight: .light))
-                        .foregroundStyle(Color.bloomPlateIcon)
-                        .accessibilityHidden(true)
+                    TypePicture(product: product).padding(.vertical, 10)
                 }
             }
             .clipped()
@@ -153,7 +175,8 @@ struct ProductTile: View {
             Text(name)
                 .font(.app(size: 15, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
-                .lineLimit(2, reservesSpace: sizer)
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1, reservesSpace: sizer)
+                .minimumScaleFactor(0.88)
                 .multilineTextAlignment(.leading)
             Text(brand)
                 .font(.app(size: 12.5, weight: .medium))
@@ -164,11 +187,16 @@ struct ProductTile: View {
             case .none:
                 EmptyView()
             case .status:
-                Text(sizer ? " " : statusText)
-                    .font(.app(size: 12, weight: statusIsUrgent ? .semibold : .regular))
-                    .foregroundStyle(statusColor)
-                    .lineLimit(1)
-                    .padding(.top, 8)
+                HStack(spacing: 6) {
+                    Text(sizer ? " " : statusText)
+                        .font(.app(size: 12, weight: statusIsUrgent ? .semibold : .regular))
+                        .foregroundStyle(statusColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer(minLength: 0)
+                    if !sizer, product.rating > 0 { TileRatingMark(rating: product.rating) }
+                }
+                .padding(.top, 6)
             case .rating:
                 // Место под звёзды есть у всех плиток, сами звёзды только у средств с оценкой.
                 TileRatingStars(rating: product.rating)

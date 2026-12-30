@@ -75,29 +75,29 @@ struct CollectionsListView: View {
                 .padding(.top, 4)
                 BloomTitle(title: "Подборки").padding(.top, 14)
 
-                VStack(spacing: 0) {
+                // r46: в списке те же крупные обложки, что и внутри подборки.
+                LazyVStack(spacing: 14) {
                     ForEach(active) { c in
-                        NavigationLink(value: R24Route.collection(c.uid)) { row(c) }
+                        NavigationLink(value: R24Route.collection(c.uid)) { card(c) }
                             .buttonStyle(.plain)
-                        Rectangle().fill(Color.bloomLine).frame(height: 1).padding(.leading, 78)
                     }
                     Button { if ProAccess.isPro { showNew = true } else { showPro = true } } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                .frame(width: 66, height: 44)
-                                .background(Color.bloomPlate, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .frame(width: 44, height: 44)
+                                .background(Color.bloomPlate, in: Circle())
                             Text("Новая подборка").font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             Spacer(minLength: 8)
                             if !ProAccess.isPro { ProTag() }
                         }
+                        .padding(.horizontal, 14)
                         .frame(minHeight: 68).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(ProAccess.isPro ? "Новая подборка" : "Новая подборка, функция Pro")
+                    .bloomSurface(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .bloomCardShadow()
                 }
-                .padding(.horizontal, 12)
-                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .bloomCardShadow()
                 .padding(.top, 18)
 
                 if !archived.isEmpty {
@@ -134,6 +134,29 @@ struct CollectionsListView: View {
         .navigationDestination(item: $openedUID) { uid in
             if let c = collections.first(where: { $0.uid == uid }) { R24CollectionView(collection: c) }
         }
+    }
+
+    private func card(_ c: ProductCollection) -> some View {
+        let caption = c.caption(count: c.products(from: products).count)
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            CollectionCoverImage(image: c.coverImage).frame(height: 176)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(c.name).font(.app(size: 18, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(2)
+                Text(caption).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Color.bloomCard)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Color.bloomCardLine, lineWidth: 1).allowsHitTesting(false))
+        .bloomCardShadow()
+        .contentShape(shape)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Подборка \(c.name), \(caption)")
     }
 
     private func row(_ c: ProductCollection) -> some View {
