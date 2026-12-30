@@ -273,7 +273,7 @@ extension Product {
     /// Название типа для подписей: своя категория или встроенный тип.
     var typeTitle: String { customCategory?.title ?? category.title }
     var typeSymbol: String {
-        guard let custom = customCategory else { return category.systemImage }
+        guard let custom = customCategory else { return category.iconName }
         return custom.symbol.isEmpty ? CategoryIcons.fallback : custom.symbol
     }
 

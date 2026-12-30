@@ -364,7 +364,7 @@ struct AddProductView: View {
             let title = Self.quickTypeTitle(for: g.category)
             let guessFull = isFull(g.category)
             HStack(spacing: 10) {
-                R20IconCircle(systemName: g.category.systemImage,
+                R20IconCircle(systemName: g.category.iconName,
                               tint: ZoneTint.tint(group: g.category.group, area: g.category.area), size: 40, lightJuicy: true)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
@@ -655,7 +655,7 @@ struct AddProductView: View {
         let zone = ZoneTint.background(group: currentSection.group, area: currentSection.area)
         return LazyVGrid(columns: columns, spacing: 12) {
             ForEach(gridCategories) { item in
-                typeTile(title: item.title, icon: item.systemImage, background: zone, zoneIcon: true,
+                typeTile(title: item.title, icon: item.iconName, background: zone, zoneIcon: true,
                          isOn: customCategoryID.isEmpty && category == item, isFull: isFull(item)) {
                     category = item
                     customCategoryID = ""
@@ -699,8 +699,7 @@ struct AddProductView: View {
                     if zoneIcon {
                         R20IconCircle(systemName: icon, tint: ZoneTint.tint(group: currentSection.group, area: currentSection.area), size: 40, lightJuicy: true)
                     } else {
-                        Image(systemName: icon)
-                            .font(.system(size: 17, weight: .medium))
+                        TypeIcon(name: icon, size: 17)
                             .foregroundStyle(ink)
                             .frame(width: 40, height: 40)
                             .background(background, in: Circle())
@@ -1201,7 +1200,7 @@ struct AddProductView: View {
         if !customCategoryID.isEmpty {
             return CategoryIcons.icon(for: customCategories.first { $0.id == customCategoryID }?.symbol ?? "").symbol
         }
-        return category?.systemImage ?? "square.grid.2x2"
+        return category?.iconName ?? "square.grid.2x2"
     }
 
     private var selectedTypeTitle: String {

@@ -85,14 +85,21 @@ extension Product {
 
 /// r47, вариант А: фото ещё нет. Мягкий перелив из аквы в лаванду, значок фото и подпись «Ждёт фото».
 struct AwaitingPhotoFill: View {
+    var iconSize: CGFloat = 26
+    var contentOpacity: Double = 1
+    /// В карточке под серединой обложки стоит кнопка «Добавить фото»: значок и подпись выше неё.
+    var lift: CGFloat = 0
+
     var body: some View {
         LinearGradient(colors: [.bloomAquaSoft, .bloomLavenderSoft], startPoint: .topLeading, endPoint: .bottomTrailing)
             .overlay {
                 VStack(spacing: 6) {
-                    Image(systemName: "photo").font(.system(size: 26, weight: .light))
+                    Image(systemName: "photo").font(.system(size: iconSize, weight: .light))
                     Text("Ждёт фото").font(.app(size: 12, weight: .medium))
                 }
                 .foregroundStyle(Color.bloomMuted)
+                .opacity(contentOpacity)
+                .offset(y: -lift)
             }
             .accessibilityHidden(true)
     }

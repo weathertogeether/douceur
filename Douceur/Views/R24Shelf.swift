@@ -102,12 +102,12 @@ enum R24Stage {
                 section = BeautyGroup.allCases.first { c.sectionKey.hasPrefix($0.rawValue) }.map(sectionTitle) ?? ""
             } else if p.hasCategory, p.category != .other {
                 key = p.category.rawValue; title = p.category.title; order = Self.order[p.category] ?? 900
-                icon = p.category.systemImage
+                icon = p.category.iconName
                 section = sectionTitle(p.zoneGroup)
             } else {
                 // «Другое» у ухода и у косметички раздельно: на экране категории не смешиваются.
                 key = "other-" + p.zoneGroup.rawValue; title = "Другое"; order = 5000
-                icon = ProductCategory.other.systemImage
+                icon = ProductCategory.other.iconName
                 section = sectionTitle(p.zoneGroup)
             }
             dict[key, default: R24Group(id: key, title: title, order: order, icon: icon, section: section, products: [])]
@@ -900,8 +900,7 @@ struct R24CategoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image(systemName: group.icon).accessibilityHidden(true)
-                .font(.system(size: 16, weight: .medium))
+            TypeIcon(name: group.icon, size: 16).accessibilityHidden(true)
                 .foregroundStyle(Color.bloomAquaInk)
                 .frame(height: 20, alignment: .leading)
             Text(group.title)

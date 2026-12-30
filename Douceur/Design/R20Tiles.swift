@@ -115,7 +115,7 @@ struct R20IconCircle: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Image(systemName: systemName).accessibilityHidden(true).font(.system(size: size * 0.44, weight: weight))
+        TypeIcon(name: systemName, size: size * 0.44, weight: weight).accessibilityHidden(true)
             .foregroundStyle(lightJuicy && scheme == .light ? ZoneTint.ink : tint.ink)
             .frame(width: size, height: size)
             .background(tint.soft, in: Circle())

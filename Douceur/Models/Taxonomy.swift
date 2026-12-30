@@ -144,63 +144,19 @@ extension ProductCategory {
         return order.firstIndex(of: self) ?? Int.max
     }
 
-    /// У каждого типа макияжа свой значок; у ухода — по смыслу.
-    var systemImage: String {
-        switch self {
-        case .cleanser, .bodyCleanser, .shampoo: "drop"
-        case .toner: "humidity"
-        case .serum, .hairOil, .faceOil, .bodyOil: "sparkles"
-        case .cream, .bodyCream, .eyeCream, .bodyCare: "cube"
-        case .spf, .bodySPF: "sun.max"
-        case .mask, .hairMask: "moon"
-        case .faceScrub, .bodyScrub: "circle.dotted"
-        case .conditioner, .leaveInCare, .hairCare, .scalpCare: "comb"
-        case .fragrance: "wind"
-        // Косметичка: лицо
-        case .primer: "square.3.layers.3d.bottom.filled"
-        case .foundation: "drop.halffull"
-        case .concealer: "paintbrush.pointed"
-        case .colorCorrector: "circle.lefthalf.filled"
-        case .powder: "circle.hexagongrid"
-        case .blush: "heart.circle"
-        case .bronzer: "sun.haze"
-        case .highlighter: "sparkle"
-        case .settingSpray: "cloud.drizzle"
-        // Глаза
-        case .eyeshadow: "eye"
-        case .eyeshadowPalette: "paintpalette"
-        case .mascara: "wand.and.stars"
-        case .eyeliner: "pencil.line"
-        // Губы
-        case .lipstick: "mouth"
-        case .lipGloss: "bubbles.and.sparkles"
-        case .lipLiner: "pencil.tip"
-        case .lipTint: "eyedropper.halffull"
-        // Брови
-        case .browMakeup: "pencil"
-        case .browGel: "scribble"
-        case .browMascara: "scribble.variable"
-        case .browShadow: "smallcircle.filled.circle"
-        // 1.2 (17)
-        case .faceActives: "testtube.2"
-        case .lipScrub: "circle.dotted"
-        case .lipBalm: "heart"
-        case .lipCareOil, .lashBrowOil: "drop.fill"
-        case .lashBrowSerum: "eye"
-        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: "paintbrush.pointed.fill"
-        case .eyeshadowBase: "circle.bottomhalf.filled"
-        case .creamEyeshadow: "drop.circle"
-        case .eyePencil: "pencil.tip"
-        case .lipOil: "drop.triangle"
-        // Тело и волосы
-        case .bodyMakeup: "figure.arms.open"
-        case .bodyHighlighter: "star.leadinghalf.filled"
-        case .bodyGlitter: "star.circle"
-        case .hairColor: "paintbrush"
-        case .hairTint: "swatchpalette"
-        case .hairGlitter: "wand.and.rays"
-        case .decorative: "paintpalette"
-        case .other: "square.grid.2x2"
+    /// Свой линейный значок у каждого типа (r47, лист 3): картинка `type-…` из каталога. Рисует `TypeIcon`.
+    var iconName: String {
+        let name: String = switch self {
+        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: "brushes"
+        case .faceScrub: "bodyScrub"
+        case .faceOil, .hairOil: "bodyOil"
+        case .bodyCare: "bodyCream"
+        case .bodySPF: "spf"
+        case .hairCare: "leaveInCare"
+        case .eyeshadowPalette, .decorative: "eyeshadow"
+        case .hairTint: "hairColor"
+        default: rawValue
         }
+        return "type-" + name
     }
 }

@@ -1830,7 +1830,7 @@ private struct CardCoverImage: View {
         if let photoData, let ui = UIImage(data: photoData) {
             Color.bloomPlate.overlay { WholeProductPhoto(data: photoData, image: ui, insets: photoInsets) }
         } else {
-            HeroPlaceholder(icon: icon, contentOpacity: placeholderOpacity)
+            AwaitingPhotoFill(iconSize: 40, contentOpacity: placeholderOpacity, lift: 34)
         }
     }
 }
