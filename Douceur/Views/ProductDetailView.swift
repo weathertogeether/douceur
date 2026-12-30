@@ -127,7 +127,7 @@ struct ProductDetailView: View {
                             ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8))
                             : AnyLayout(HStackLayout(spacing: 8))
                         stack {
-                            PhaseTrack(selection: shelfPhase, compact: true)
+                            PhaseTrack(selection: shelfPhase, compact: true, brush: product.isBrush)
                                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             BadgesButton(count: product.activeMarks.count + product.customBadgeIDs.count) {
                                 showsBadgesSheet = true
@@ -140,7 +140,7 @@ struct ProductDetailView: View {
                         sectionPages
                             .frame(minHeight: keepsSectionHeight ? max(geo.size.height - 120, 0) : 0, alignment: .top)
                     } header: {
-                        CardSectionBar(selection: sectionBinding)
+                        CardSectionBar(sections: sections, selection: sectionBinding)
                             .padding(.vertical, 8)
                             .frame(maxWidth: .infinity)
                             .background(Color.bloomCanvas.padding(.horizontal, -24))
@@ -356,7 +356,7 @@ struct ProductDetailView: View {
     }
 
     private func go(to target: CardSection) {
-        guard target != section else { return }
+        guard target != section, sections.contains(target) else { return }
         if scrollY > 0.5 { keepsSectionHeight = true }
         sectionDirection = target.rawValue > section.rawValue ? 1 : -1
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.38, dampingFraction: 0.86)) {
@@ -371,7 +371,15 @@ struct ProductDetailView: View {
     /// Соседний раздел, который «выглядывает» сбоку, пока карточку тянут пальцем.
     private var peekingSection: CardSection? {
         guard swipeOffset != 0 else { return nil }
-        return CardSection(rawValue: section.rawValue + (swipeOffset < 0 ? 1 : -1))
+        return neighbor(swipeOffset < 0 ? 1 : -1)
+    }
+
+    /// У кисти нет раздела «Сроки».
+    private var sections: [CardSection] { product.isBrush ? [.main, .rating, .purchase] : CardSection.allCases }
+
+    private func neighbor(_ step: Int) -> CardSection? {
+        guard let i = sections.firstIndex(of: section), sections.indices.contains(i + step) else { return nil }
+        return sections[i + step]
     }
 
     @ViewBuilder private func content(for section: CardSection) -> some View {
@@ -380,8 +388,12 @@ struct ProductDetailView: View {
             VStack(spacing: 16) {
                 // Закончившемуся средству сроки, «Тестирую» и напоминание уже не нужны.
                 if product.isOnShelf {
-                    tiles
-                    if product.isOpened { remainingCard }
+                    if product.isBrush {
+                        HStack(spacing: 12) { openedTile; ratingTile }.frame(height: 72)
+                    } else {
+                        tiles
+                        if product.isOpened { remainingCard }
+                    }
                     completionCard
                     mainCard
                 }
@@ -427,13 +439,13 @@ struct ProductDetailView: View {
             .background {
                 SectionSwipeArea(
                     onChanged: { dx in
-                        let atEdge = (dx > 0 && section == .main) || (dx < 0 && section == CardSection.allCases.last)
+                        let atEdge = (dx > 0 && section == .main) || (dx < 0 && section == sections.last)
                         swipeOffset = atEdge ? dx * 0.25 : dx * 0.85
                     },
                     onEnded: { predicted in
-                        if predicted < -90, let next = CardSection(rawValue: section.rawValue + 1) {
+                        if predicted < -90, let next = neighbor(1) {
                             go(to: next)
-                        } else if predicted > 90, let previous = CardSection(rawValue: section.rawValue - 1) {
+                        } else if predicted > 90, let previous = neighbor(-1) {
                             go(to: previous)
                         } else {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { swipeOffset = 0 }
@@ -524,19 +536,19 @@ struct ProductDetailView: View {
                 }
             } else {
             Menu {
-                ForEach(ProductState.selectableCases) { status in
+                ForEach(product.isBrush ? [ProductState.closed, .open, .refill, .toGift, .archived] : ProductState.selectableCases) { status in
                     Button {
                         setState(status)
                     } label: {
                         if product.state == status {
-                            Label(status.title, systemImage: "checkmark")
+                            Label(stateTitle(status), systemImage: "checkmark")
                         } else {
-                            Label(status.title, systemImage: status.systemImage)
+                            Label(stateTitle(status), systemImage: status.systemImage)
                         }
                     }
                 }
             } label: {
-                Label("Статус: \(product.state.title)", systemImage: product.state.systemImage)
+                Label("Статус: \(stateTitle(product.state))", systemImage: product.state.systemImage)
             }
             // 20.12: выбросить с полки сразу, не через «Закончилось».
             Button(role: .destructive) {
@@ -723,7 +735,8 @@ struct ProductDetailView: View {
     private var completionItems: [CompletionItem] {
         CompletionItem.allCases.filter { item in
             switch item {
-            case .shade: isMakeup
+            case .shade: isMakeup && !product.isBrush
+            case .pao, .expiry, .volume: !product.isBrush
             case .price: !product.isBrandGift
             default: true
             }
@@ -853,6 +866,10 @@ struct ProductDetailView: View {
 
     // MARK: - Статус
 
+    private func stateTitle(_ state: ProductState) -> String {
+        product.isBrush && state == .open ? "Пользуюсь" : state.title
+    }
+
     private enum Phase: Hashable { case new, open, finished }
 
     private var currentPhase: Phase {
@@ -890,7 +907,7 @@ struct ProductDetailView: View {
     }
 
     private var statusSegmented: some View {
-        BloomSegmented(options: [(Phase.new, "Новое"), (.open, "Открыто"), (.finished, "Закончилось")],
+        BloomSegmented(options: [(Phase.new, "Новое"), (.open, product.isBrush ? "Пользуюсь" : "Открыто"), (.finished, product.isBrush ? "Пора обновить" : "Закончилось")],
                        selection: phase)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -1028,6 +1045,7 @@ struct ProductDetailView: View {
                     .frame(width: 190)
             }
             .frame(minHeight: 58)
+            if !product.isBrush {
             divider
             HStack(spacing: 10) {
                 Text("Объём").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -1056,6 +1074,7 @@ struct ProductDetailView: View {
                 .accessibilityLabel("Единица объёма: \(product.volumeUnit)")
             }
             .frame(minHeight: 54)
+            }
             // Ревью r10: у подарка цены и магазина нет — строки прячем (данные не стираем).
             if !product.isBrandGift {
             divider
@@ -1388,7 +1407,7 @@ struct ProductDetailView: View {
             .contentShape(Rectangle())
             .onTapGesture { focusedField = .location }
 
-            if isMakeup {
+            if isMakeup, !product.isBrush {
                 divider
                 ShadeRow(shade: product.shade, shadeHex: product.shadeHex) { showsShadePicker = true }
             }
@@ -1751,6 +1770,7 @@ enum CardSection: Int, CaseIterable, Hashable {
 /// Капсула разделов: серо-белая дорожка, выбранный — белая «пилюля» с мягкой тенью, как «Куплено / Подарок».
 /// Пилюля перетекает между разделами.
 struct CardSectionBar: View {
+    var sections: [CardSection] = CardSection.allCases
     @Binding var selection: CardSection
     @Namespace private var pill
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -1760,27 +1780,26 @@ struct CardSectionBar: View {
     private func labelFont(_ weight: Font.Weight) -> Font {
         guard typeSize > .large, barWidth > 0 else { return .app(size: 15, weight: weight) }
         // Дорожка: поля 3 + 3, три промежутка по 2, в сегменте поля по 6.
-        let segment: CGFloat = (barWidth - 12) / 4 - 12
-        return .appFitting(size: 15, weight: weight, titles: CardSection.allCases.map(\.title), width: segment)
+        let segment: CGFloat = (barWidth - 12) / CGFloat(max(sections.count, 1)) - 12
+        return .appFitting(size: 15, weight: weight, titles: sections.map(\.title), width: segment)
     }
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(CardSection.allCases, id: \.self) { item in
+            ForEach(sections, id: \.self) { item in
                 let on = selection == item
                 Button {
                     selection = item
                 } label: {
                     Text(item.title)
                         .font(labelFont(on ? .semibold : .medium))
-                        .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
+                        .foregroundStyle(on ? MarkPalette.aqua.ink : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 6)
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .background {
                             if on {
-                                Capsule().fill(Color.bloomPill)
-                                    .shadow(color: Color.bloomShadow.opacity(0.08), radius: 3, y: 1)
+                                Capsule().fill(MarkPalette.aqua.soft)
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
@@ -1792,7 +1811,8 @@ struct CardSectionBar: View {
         }
         .padding(3)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
-        .background(Color(light: 0xE6E6EB, dark: DarkTheme.pick(0x2A292E, 0x2A2635)), in: Capsule())
+        .bloomSurface(Capsule())
+        .bloomCardShadow()
         // QA M9 (AX5): четыре подписи в одной капсуле — потолок размера, чтобы не слипались и не упирались в край.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

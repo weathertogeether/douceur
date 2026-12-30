@@ -819,7 +819,9 @@ struct R24RemainingBar: View {
     var width: CGFloat = 54
 
     var body: some View {
-        if product.isUnopened {
+        if product.isBrush {
+            Text(product.tileStatus).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+        } else if product.isUnopened {
             Text("новое, не вскрыто").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
         } else {
             HStack(spacing: 6) {

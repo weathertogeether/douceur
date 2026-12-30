@@ -382,3 +382,7 @@ enum ShipmentStatus: String, Codable, CaseIterable, Identifiable {
         }
     }
 }
+
+extension ProductCategory {
+    var isBrush: Bool { [.faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes].contains(self) }
+}

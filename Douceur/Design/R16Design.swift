@@ -9,6 +9,7 @@ import SwiftData
 struct PhaseTrack: View {
     @Binding var selection: ShelfPhase
     var compact = false
+    var brush = false
     @Namespace private var pill
 
     var body: some View {
@@ -22,7 +23,7 @@ struct PhaseTrack: View {
                 } label: {
                     HStack(spacing: 4) {
                         if on && !compact { Image(systemName: phase.icon).font(.system(size: 11, weight: .bold)).accessibilityHidden(true) }
-                        Text(phase.title).font(.app(size: compact ? 14 : 15, weight: on ? .semibold : .medium))
+                        Text(phase.title(brush: brush)).font(.app(size: compact ? 14 : 15, weight: on ? .semibold : .medium))
                             .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .padding(.horizontal, 2)
@@ -34,7 +35,7 @@ struct PhaseTrack: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(phase.title)
+                .accessibilityLabel(phase.title(brush: brush))
                 .accessibilityHint("Статус средства")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }

@@ -813,7 +813,7 @@ struct AddProductView: View {
                     // Заголовок — вопрос раздела (решение основательницы по r19).
                     BloomTitle(title: sectionTitle)
                         .animation(.snappy, value: addSection)
-                    PillSectionBar(options: AddSection.allCases.map { ($0, $0.title) }, selection: $addSection)
+                    PillSectionBar(options: addSections.map { ($0, $0.title) }, selection: $addSection)
                 }
             }
             .padding(.horizontal, 24)
@@ -821,7 +821,7 @@ struct AddProductView: View {
 
             TabView(selection: $addSection) {
                 addPage { mainPage }.tag(AddSection.main)
-                addPage { datesPage }.tag(AddSection.dates)
+                if !isBrush { addPage { datesPage }.tag(AddSection.dates) }
                 addPage { purchasePage }.tag(AddSection.purchase)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
@@ -838,6 +838,10 @@ struct AddProductView: View {
             }
         }
     }
+
+    private var isBrush: Bool { customCategoryID.isEmpty && category?.isBrush == true }
+    /// У кисти нет «Сроков»: статус стоит в «Главном».
+    private var addSections: [AddSection] { isBrush ? [.main, .purchase] : AddSection.allCases }
 
     private var sectionTitle: String {
         switch addSection {
@@ -896,7 +900,11 @@ struct AddProductView: View {
                 favoriteBrandChips
             }
         }
-        if isMakeupSelection {
+        if isBrush {
+            fieldLabel("Статус").padding(.top, 4)
+            BloomSegmented(options: [(ProductState.closed, "Новое"), (.open, "Пользуюсь")], selection: $state)
+        }
+        if isMakeupSelection, !isBrush {
             ShadeRow(shade: shade, shadeHex: shadeHex, placeholder: "Необязательно", titleSize: 17) {
                 focus = nil
                 showsShadePicker = true
@@ -1043,6 +1051,7 @@ struct AddProductView: View {
                 }
                 .frame(minHeight: 54)
             }
+            if !isBrush {
             Divider().overlay(Color.bloomLine)
             HStack(spacing: 10) {
                 Text("Объём").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
@@ -1062,6 +1071,7 @@ struct AddProductView: View {
                 .accessibilityLabel("Единица объёма: \(volumeUnit)")
             }
             .frame(minHeight: 54)
+            }
         }
         .padding(.horizontal, 18)
         .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -1588,7 +1598,13 @@ struct AddProductView: View {
             if product.price != nil { product.currencyCode = currencyCode }
             product.shop = shop.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        if isMakeupSelection {
+        if product.isBrush {
+            // Введённое до выбора типа «Кисти» не сохраняем: у кисти этих полей нет.
+            product.expiryDate = nil
+            product.paoMonths = 0
+            product.volumeValue = nil
+        }
+        if isMakeupSelection, !product.isBrush {
             product.shade = shade.trimmingCharacters(in: .whitespacesAndNewlines)
             product.shadeHex = shadeHex
         }

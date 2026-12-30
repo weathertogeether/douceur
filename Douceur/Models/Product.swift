@@ -128,8 +128,12 @@ final class Product {
         return Calendar.current.date(byAdding: .month, value: paoMonths, to: openingDate)
     }
 
+    /// Кисть: без срока, объёма, оттенка и остатка (решение 30.12).
+    var isBrush: Bool { customCategoryID.isEmpty && category.isBrush }
+
     var effectiveExpiry: Date? {
-        [expiryDate, paoExpiryDate].compactMap { $0 }.min()
+        if isBrush { return nil }
+        return [expiryDate, paoExpiryDate].compactMap { $0 }.min()
     }
 
     var daysUntilExpiry: Int? {

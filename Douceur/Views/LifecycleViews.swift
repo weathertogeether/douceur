@@ -552,7 +552,7 @@ struct SourceSegmented: View {
         }
         .accessibilityElement(children: .contain)
         .padding(3)
-        .background(Color.bloomCanvas, in: Capsule())
+        .bloomSurface(Capsule())
     }
 
     private func option(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -562,10 +562,9 @@ struct SourceSegmented: View {
         } label: {
             Text(title)
                 .font(.app(size: 13, weight: selected ? .semibold : .medium))
-                .foregroundStyle(selected ? Color.bloomInk : Color.bloomMuted)
+                .foregroundStyle(selected ? MarkPalette.aqua.ink : Color.bloomMuted)
                 .frame(maxWidth: .infinity, minHeight: 34)
-                .background(selected ? Color.bloomPill : .clear, in: Capsule())
-                .shadow(color: selected ? Color.bloomShadow.opacity(0.08) : .clear, radius: 3, y: 1)
+                .background(selected ? MarkPalette.aqua.soft : .clear, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

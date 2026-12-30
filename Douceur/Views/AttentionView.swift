@@ -513,11 +513,24 @@ enum AttentionSummary {
 }
 
 /// Одна плашка вместо длинного списка: «Истекает срок у N средств» → лист по срочности.
+private struct AttentionGel: View {
+    private static let image = UIImage(named: "cover-aqua-gel.jpg")
+        ?? Bundle.main.path(forResource: "cover-aqua-gel", ofType: "jpg", inDirectory: "Art").flatMap(UIImage.init(contentsOfFile:))
+        ?? Bundle.main.path(forResource: "cover-aqua-gel", ofType: "jpg").flatMap(UIImage.init(contentsOfFile:))
+
+    /// r47: тот же гель, что на карточке срока, одинаковый днём и ночью; под ним белое, поэтому текст всегда тёмный.
+    var body: some View {
+        Color.white.overlay {
+            if let image = Self.image { Image(uiImage: image).resizable().scaledToFill().opacity(0.7) }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
 private struct AttentionSummaryCard: View {
     let products: [Product]
     @State private var showsList = ProcessInfo.processInfo.arguments.contains("-attention-sheet")
-
-    private var urgent: Int { products.filter { ($0.daysUntilExpiry ?? 99) <= 7 }.count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -528,30 +541,30 @@ private struct AttentionSummaryCard: View {
             Button { showsList = true } label: {
                 HStack(spacing: 14) {
                     ZStack {
-                        // Мята — только когда есть срочное (≤7 дн или вышло), иначе нейтрально.
-                        Circle().fill(urgent > 0 ? Color.bloomMintSoft : Color.bloomLine).frame(width: 44, height: 44)
+                        Circle().fill(Color.white.opacity(0.85)).frame(width: 44, height: 44)
                         Text("\(products.count)")
                             .font(.app(size: 17, weight: .semibold))
-                            .foregroundStyle(urgent > 0 ? Color.bloomMintInk : Color.bloomInk)
+                            .foregroundStyle(Color(hex: 0x16141C))
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AttentionSummary.title(products.count))
                             .font(.app(size: 17, weight: .semibold))
-                            .foregroundStyle(Color.bloomInk)
+                            .foregroundStyle(Color(hex: 0x16141C))
                             .fixedSize(horizontal: false, vertical: true)
                         Text("Нажмите, чтобы посмотреть")
                             .font(.app(size: 15))
-                            .foregroundStyle(Color.bloomMuted)
+                            .foregroundStyle(Color(hex: 0x16141C, opacity: 0.7))
                     }
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").accessibilityHidden(true)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color.bloomChevron)
+                        .foregroundStyle(Color(hex: 0x16141C, opacity: 0.6))
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
                 .frame(minHeight: 72)
-                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(AttentionGel())
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .bloomCardShadow()
                 .contentShape(Rectangle())
             }

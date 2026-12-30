@@ -21,14 +21,14 @@ struct ProductContextMenu: ViewModifier {
                                 setPhase(phase)
                             } label: {
                                 if ShelfPhase(product) == phase {
-                                    Label(phase.title, systemImage: "checkmark")
+                                    Label(phase.title(brush: product.isBrush), systemImage: "checkmark")
                                 } else {
-                                    Text(phase.title)
+                                    Text(phase.title(brush: product.isBrush))
                                 }
                             }
                         }
                     } label: {
-                        Label("Статус: \(ShelfPhase(product).title)", systemImage: ShelfPhase(product).icon)
+                        Label("Статус: \(ShelfPhase(product).title(brush: product.isBrush))", systemImage: ShelfPhase(product).icon)
                     }
                 }
                 if product.canReturnToShelf {

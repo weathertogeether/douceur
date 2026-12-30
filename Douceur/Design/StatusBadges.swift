@@ -47,6 +47,16 @@ enum ShelfPhase: CaseIterable, Hashable {
         }
     }
 
+    /// У кисти свои слова (решение 30.12).
+    func title(brush: Bool) -> String {
+        guard brush else { return title }
+        switch self {
+        case .new: return "Новое"
+        case .open: return "Пользуюсь"
+        case .finished: return "Пора обновить"
+        }
+    }
+
     var icon: String {
         switch self {
         case .new: "sparkle"

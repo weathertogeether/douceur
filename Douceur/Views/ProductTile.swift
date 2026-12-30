@@ -76,9 +76,25 @@ extension Product {
             if days == 0 { return "последний день" }
             return "ещё \(days) \(BloomFormat.days(days))"
         }
+        if isBrush { return isUnopened ? "новое" : "пользуюсь" }
         if isUnopened { return "новое, не вскрыто" }
         if remainingPercent >= 100, let date = effectiveExpiry { return "до \(BloomFormat.untilShort(date))" }
         return "осталось \(remainingPercent)%"
+    }
+}
+
+/// r47, вариант А: фото ещё нет. Мягкий перелив из аквы в лаванду, значок фото и подпись «Ждёт фото».
+struct AwaitingPhotoFill: View {
+    var body: some View {
+        LinearGradient(colors: [.bloomAquaSoft, .bloomLavenderSoft], startPoint: .topLeading, endPoint: .bottomTrailing)
+            .overlay {
+                VStack(spacing: 6) {
+                    Image(systemName: "photo").font(.system(size: 26, weight: .light))
+                    Text("Ждёт фото").font(.app(size: 12, weight: .medium))
+                }
+                .foregroundStyle(Color.bloomMuted)
+            }
+            .accessibilityHidden(true)
     }
 }
 
@@ -146,10 +162,7 @@ struct ProductTile: View {
                 if let data = product.photoData, let ui = UIImage(data: data) {
                     WholeProductPhoto(data: data, image: ui).accessibilityHidden(true)
                 } else {
-                    Image(systemName: product.typeSymbol)
-                        .font(.system(size: 28, weight: .light))
-                        .foregroundStyle(Color.bloomPlateIcon)
-                        .accessibilityHidden(true)
+                    AwaitingPhotoFill()
                 }
             }
             .clipped()

@@ -676,7 +676,7 @@ struct BloomChip: View {
     }
 }
 
-/// Сегментированный переключатель: белая капсула, чёрная капсула у выбранного.
+/// Сегментированный переключатель: белая капсула, выбранное в акве (r47).
 struct BloomSegmented<T: Hashable>: View {
     var options: [(T, String)]
     @Binding var selection: T
@@ -698,9 +698,9 @@ struct BloomSegmented<T: Hashable>: View {
                                 .accessibilityLabel("Pro")
                         }
                     }
-                        .foregroundStyle(selection == value ? Color.bloomOnInk : Color.bloomMuted)
+                        .foregroundStyle(selection == value ? MarkPalette.aqua.ink : Color.bloomMuted)
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(selection == value ? Color.bloomInk : .clear, in: Capsule())
+                        .background(selection == value ? MarkPalette.aqua.soft : .clear, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -713,7 +713,7 @@ struct BloomSegmented<T: Hashable>: View {
     }
 }
 
-/// Светлый переключатель из макета: серая подложка со скруглением 16, выбранный сегмент белый.
+/// Тот же переключатель, компактный (r47): белая капсула, выбранное в акве.
 struct BloomSwitch<T: Hashable>: View {
     var options: [(T, String)]
     @Binding var selection: T
@@ -737,11 +737,11 @@ struct BloomSwitch<T: Hashable>: View {
                     withAnimation(.snappy) { selection = value }
                 } label: {
                     Text(title).font(labelFont(on ? .semibold : .medium))
-                        .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
+                        .foregroundStyle(on ? MarkPalette.aqua.ink : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal, isLargeType ? 8 : 0)
                         .frame(maxWidth: .infinity, minHeight: 38)
-                        .background(on ? Color.bloomPill : .clear, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .background(on ? MarkPalette.aqua.soft : .clear, in: Capsule())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -750,7 +750,8 @@ struct BloomSwitch<T: Hashable>: View {
         }
         .padding(3)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
-        .background(Color.bloomSwitchTrack, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .bloomSurface(Capsule())
+        .bloomCardShadow()
     }
 }
 

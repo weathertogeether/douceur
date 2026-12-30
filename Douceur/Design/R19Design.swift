@@ -19,14 +19,13 @@ struct PillSectionBar<T: Hashable>: View {
                 } label: {
                     Text(title)
                         .font(.app(size: 15, weight: on ? .semibold : .medium))
-                        .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
+                        .foregroundStyle(on ? MarkPalette.aqua.ink : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 6)
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .background {
                             if on {
-                                Capsule().fill(Color.bloomPill)
-                                    .shadow(color: Color.bloomShadow.opacity(0.08), radius: 3, y: 1)
+                                Capsule().fill(MarkPalette.aqua.soft)
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
@@ -37,7 +36,8 @@ struct PillSectionBar<T: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Color(light: 0xE6E6EB, dark: DarkTheme.pick(0x2A292E, 0x2A2635)), in: Capsule())
+        .bloomSurface(Capsule())
+        .bloomCardShadow()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
