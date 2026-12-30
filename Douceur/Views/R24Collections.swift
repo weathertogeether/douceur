@@ -76,7 +76,8 @@ struct CollectionsListView: View {
                 BloomTitle(title: "Подборки").padding(.top, 14)
 
                 // r46: в списке те же крупные обложки, что и внутри подборки.
-                LazyVStack(spacing: 14) {
+                // Не Lazy: «Новая подборка» под обложками должна быть доступна и за краем экрана (VoiceOver, тесты).
+                VStack(spacing: 14) {
                     ForEach(active) { c in
                         NavigationLink(value: R24Route.collection(c.uid)) { card(c) }
                             .buttonStyle(.plain)
