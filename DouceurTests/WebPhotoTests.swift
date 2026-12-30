@@ -82,6 +82,12 @@ final class WebPhotoTests: XCTestCase {
         let one = try read(offers: "6 801 ₽ \n от 1 700 ₽ × 4 платежа")
         XCTAssertEqual(one.price, 6801)
         XCTAssertEqual(one.currency, "RUB")
+        // Настоящий текст блока цены: сверху бонусы, снизу рассрочка.
+        let bonus = try read(offers: "+68\n+68\n6\u{00A0}801 ₽\nавторизуйся и получай бонусы\nот\n1\u{00A0}700 ₽\n×\n4\nплатежа\nподробнее")
+        XCTAssertEqual(bonus.price, 6801)
+        XCTAssertEqual(try read(offers: "+68 6 801 ₽").price, 6801)
+        XCTAssertEqual(try read(offers: "12 345,50 ₽").price, 12345.5)
+        XCTAssertEqual(try read(offers: "990₽").price, 990)
     }
 
     func testWhatsNewShowsOnceAfterUpdate() throws {

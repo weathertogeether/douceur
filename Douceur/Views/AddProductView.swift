@@ -314,7 +314,7 @@ struct AddProductView: View {
     private var quickNote: String {
         if shopHint == nil || shop.isEmpty { return "Этого достаточно. Срок, цену и магазин можно добавить позже в карточке" }
         return priceText.isEmpty ? "Магазин уже вписан. Срок и цену можно добавить позже в карточке"
-            : "Цена и магазин уже вписаны. Срок можно добавить позже в карточке"
+            : "Цена \(priceText) \(Lifecycle.symbol(for: currencyCode)) и магазин уже вписаны. Срок можно добавить позже в карточке"
     }
 
     private func fill(from page: ShopPage, photo: Data?) {

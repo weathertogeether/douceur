@@ -69,8 +69,9 @@ struct ShopPage: Equatable {
     /// Цена из текста на странице. Если цен несколько (обычная и по карте), не гадаем, сколько заплатил человек.
     static func singlePrice(in text: String) -> (value: Double, currency: String)? {
         let codes = ["₽": "RUB", "₸": "KZT", "€": "EUR", "$": "USD"]
+        // Разряды только через пробел в той же строке: бонусы «+68» над ценой к ней не приклеиваются (R22-11).
         // «от 1 700 ₽ × 4 платежа» это рассрочка, а не вторая цена.
-        let found = text.matches(of: /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*([₽₸€$])/).compactMap { match -> (value: Double, currency: String)? in
+        let found = text.matches(of: /((?:\d{1,3}(?:[ \u{00A0}\u{202F}\u{2009}]\d{3})+|\d+)(?:[.,]\d{1,2})?)[ \u{00A0}\u{202F}\u{2009}]*([₽₸€$])/).compactMap { match -> (value: Double, currency: String)? in
             let before = text[..<match.range.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let after = text[match.range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             if before.split(whereSeparator: \.isWhitespace).last == "от" || ["×", "x", "х"].contains(where: after.hasPrefix) { return nil }
