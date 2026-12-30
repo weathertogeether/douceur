@@ -833,7 +833,7 @@ struct ProductThumb: View {
         ZStack {
             showsBackdrop ? Color.bloomPlate : Color.bloomCard
             if let data = product?.photoData, let ui = UIImage(data: data) {
-                Image(uiImage: ui).resizable().scaledToFill()
+                WholeProductPhoto(data: data, image: ui)
             } else {
                 Image(systemName: product?.typeSymbol ?? "drop")
                     .font(.system(size: min(size.width, size.height) * 0.26, weight: .light))
@@ -943,6 +943,9 @@ struct BloomTabBar: View {
     @State private var dragX: CGFloat?
     @State private var squashed = false
     @State private var lifted = false
+    /// Радужная кромка линзы: вспыхивает при переходе и пока линзу ведут пальцем (решение 30.12).
+    @State private var glow = 0.0
+    @State private var glowRun = 0
 
     private let plusWidth: CGFloat = 64
     private let inset: CGFloat = 6
@@ -1021,6 +1024,7 @@ struct BloomTabBar: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                     let width = UIScreen.main.bounds.width - 32
                     lifted = true
+                    glow = 1
                     dragX = width * fraction
                     squashed = isOverPlus(dragX!, width: width)
                 }
@@ -1056,7 +1060,7 @@ struct BloomTabBar: View {
         let w = tabWidth(width)
         let x = dragX.map { min(max($0, inset + w / 2), width - inset - w / 2) } ?? center(of: selection, width: width)
         let scale: CGFloat = squashed ? 0.5 : (lifted ? 1.08 : 1)
-        return GlassLens()
+        return GlassLens(glow: glow)
             .frame(width: w + 4, height: 60)
             .scaleEffect(x: scale * (lifted && !squashed ? 1.06 : 1), y: scale)
             .opacity(squashed ? 0.55 : 1)
@@ -1073,6 +1077,7 @@ struct BloomTabBar: View {
             withAnimation(.easeInOut(duration: 0.15)) { selection = tab }
             return
         }
+        flash()
         if crossesPlus {
             withAnimation(.easeIn(duration: 0.12)) { squashed = true }
             withAnimation(.spring(response: 0.46, dampingFraction: 0.78)) { selection = tab }
@@ -1084,6 +1089,18 @@ struct BloomTabBar: View {
         }
     }
 
+    /// Радуга вспыхивает вместе с движением линзы и гаснет, когда линза встала на место.
+    private func flash() {
+        guard !reduceMotion else { return }
+        glowRun += 1
+        let run = glowRun
+        withAnimation(.easeOut(duration: 0.12)) { glow = 1 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
+            guard run == glowRun, dragX == nil else { return }
+            withAnimation(.easeOut(duration: 0.55)) { glow = 0 }
+        }
+    }
+
     private func dragGesture(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { g in
@@ -1092,6 +1109,7 @@ struct BloomTabBar: View {
                 let before = dragX.map { nearest(to: $0, width: width) }
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.75)) {
                     lifted = true
+                    if !reduceMotion { glow = 1 }
                     dragX = g.location.x
                     squashed = isOverPlus(g.location.x, width: width)
                 }
@@ -1108,6 +1126,7 @@ struct BloomTabBar: View {
                     squashed = false
                     selection = target
                 }
+                if glow > 0 { flash() }
             }
     }
 
@@ -1142,7 +1161,28 @@ struct BloomTabBar: View {
 
 /// Стеклянная «линза» под активной вкладкой. Стекло — только здесь, на других кнопках его нет.
 struct GlassLens: View {
+    /// 0 в покое, 1 в движении: по краю капли проходит радуга, как у системного стекла.
+    var glow: Double = 0
+
     var body: some View {
+        lens.overlay {
+            ZStack {
+                Capsule().strokeBorder(Self.rainbow, lineWidth: 7).blur(radius: 5).opacity(0.75)
+                Capsule().strokeBorder(Self.rainbow, lineWidth: 1.6)
+            }
+            .clipShape(Capsule())
+            .opacity(glow)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private static let rainbow = AngularGradient(
+        colors: [Color(hex: 0xB9A4FF), Color(hex: 0x7CC8FF), Color(hex: 0x7FE8D6), Color(hex: 0xF7E59A),
+                 Color(hex: 0xFFB08F), Color(hex: 0xF58FC6), Color(hex: 0xB9A4FF)],
+        center: .center, angle: .degrees(-60))
+
+    @ViewBuilder private var lens: some View {
         if #available(iOS 26.0, *) {
             Capsule()
                 .fill(LinearGradient(colors: [Color(light: Color(hex: 0xB9A4FF, opacity: 0.30), dark: Color(hex: 0x5B46A8, opacity: 0.62)),

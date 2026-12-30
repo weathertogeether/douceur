@@ -119,7 +119,7 @@ struct ProductTile: View {
             .frame(maxWidth: .infinity)
             .overlay {
                 if let data = product.photoData, let ui = UIImage(data: data) {
-                    Image(uiImage: ui).resizable().scaledToFill().accessibilityHidden(true)
+                    WholeProductPhoto(data: data, image: ui).accessibilityHidden(true)
                 } else {
                     Image(systemName: product.typeSymbol)
                         .font(.system(size: 28, weight: .light))

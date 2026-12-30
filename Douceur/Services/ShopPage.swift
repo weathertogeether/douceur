@@ -2,12 +2,11 @@ import Foundation
 
 /// Средство со страницы магазина, которую человек открыл внутри приложения.
 /// Читаем только то, что страница сама описывает для поисковиков и соцсетей (JSON-LD, meta и микроразметка).
+/// Цену не берём (решение 30.12): бонусы и промокоды на странице не видны, траты в статистике вышли бы неточными.
 struct ShopPage: Equatable {
     var name = ""
     var brand = ""
     var image: URL?
-    var price: Double?
-    var currency = ""
     var shop = ""
     /// Полное название из заголовка страницы («Молочный тонер для лица…»): по нему угадываем тип.
     var typeHint = ""
@@ -28,12 +27,10 @@ struct ShopPage: Equatable {
       var micro = null;
       if (item) {
         var link = h1 ? h1.querySelector('a') : null;
-        var offers = [];
-        item.querySelectorAll('[itemprop="offers"]').forEach(function (o) { offers.push(o.innerText || ''); });
         // textContent, а не innerText: оформление сайта рисует бренд заглавными, а название строчными.
         var rest = h1 ? h1.cloneNode(true) : null;
         if (rest && link) { rest.querySelectorAll('a').forEach(function (a) { a.remove(); }); }
-        micro = { brand: link ? link.textContent : '', name: rest ? rest.textContent : '', offers: offers.join(' \\n ') };
+        micro = { brand: link ? link.textContent : '', name: rest ? rest.textContent : '' };
       }
       return JSON.stringify({ meta: meta, ld: ld, h1: h1 ? h1.innerText : '', title: document.title || '', micro: micro });
     })()
@@ -55,36 +52,16 @@ struct ShopPage: Equatable {
         let picture = Self.link(product?["image"]) ?? meta["og:image"]
         image = picture.flatMap { URL(string: WebPhoto.decoded($0), relativeTo: page)?.absoluteURL }.flatMap(WebPhoto.secure)
 
-        let offer = Self.first(product?["offers"])
-        price = Self.number(offer?["price"] ?? offer?["lowPrice"] ?? meta["product:price:amount"])
-        currency = (Self.text(offer?["priceCurrency"]) ?? meta["product:price:currency"] ?? "").uppercased()
-        if price == nil, let shown = Self.singlePrice(in: micro?["offers"] as? String ?? "") {
-            price = shown.value
-            currency = shown.currency
-        }
         typeHint = root["title"] as? String ?? ""
         shop = Self.shopName(host: page.host() ?? "", siteName: meta["og:site_name"])
-    }
-
-    /// Цена из текста на странице. Если цен несколько (обычная и по карте), не гадаем, сколько заплатил человек.
-    static func singlePrice(in text: String) -> (value: Double, currency: String)? {
-        let codes = ["₽": "RUB", "₸": "KZT", "€": "EUR", "$": "USD"]
-        // Разряды только через пробел в той же строке: бонусы «+68» над ценой к ней не приклеиваются (R22-11).
-        // «от 1 700 ₽ × 4 платежа» это рассрочка, а не вторая цена.
-        let found = text.matches(of: /((?:\d{1,3}(?:[ \u{00A0}\u{202F}\u{2009}]\d{3})+|\d+)(?:[.,]\d{1,2})?)[ \u{00A0}\u{202F}\u{2009}]*([₽₸€$])/).compactMap { match -> (value: Double, currency: String)? in
-            let before = text[..<match.range.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            let after = text[match.range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            if before.split(whereSeparator: \.isWhitespace).last == "от" || ["×", "x", "х"].contains(where: after.hasPrefix) { return nil }
-            return number(String(match.output.1)).map { (value: $0, currency: codes[String(match.output.2)] ?? "") }
-        }
-        guard let first = found.first, found.allSatisfy({ $0.value == first.value && $0.currency == first.currency }) else { return nil }
-        return first
     }
 
     /// «goldapple.ru» → «Золотое Яблоко», остальные магазины как называют себя сами.
     static func shopName(host: String, siteName: String?) -> String {
         let host = host.lowercased().replacingOccurrences(of: "www.", with: "")
         if host.hasPrefix("goldapple.") || host.contains(".goldapple.") { return "Золотое Яблоко" }
+        if host == "letu.ru" || host.hasSuffix(".letu.ru") { return "Летуаль" }
+        if host.split(separator: ".").contains("sephora") { return "Sephora" }
         let site = siteName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return site.isEmpty ? host : site
     }
@@ -117,12 +94,6 @@ struct ShopPage: Equatable {
         if let list = any as? [Any] { return list.lazy.compactMap(link).first }
         let item = any as? [String: Any]
         return (item?["url"] ?? item?["contentUrl"]) as? String
-    }
-
-    private static func number(_ any: Any?) -> Double? {
-        let value = (any as? NSNumber)?.doubleValue
-            ?? (any as? String).flatMap { Double($0.filter { !$0.isWhitespace }.replacingOccurrences(of: ",", with: ".")) }
-        return value.flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// Бренд хранится отдельно, поэтому из начала названия его убираем.

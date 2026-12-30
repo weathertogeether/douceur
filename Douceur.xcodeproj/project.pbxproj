@@ -101,6 +101,7 @@
 		9CCC52F2BD05082DC4B26153 /* glyph-comb.png in Resources */ = {isa = PBXBuildFile; fileRef = 767752F15993C58086719EDC /* glyph-comb.png */; };
 		9CF4591F831E698BC1D6D118 /* empty-shelf.png in Resources */ = {isa = PBXBuildFile; fileRef = 0B17771DC8449657EF2A7913 /* empty-shelf.png */; };
 		9D3D1C177B5EDC5DA22A162F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7FB5E49F74D7EE7D7799D1 /* ContentView.swift */; };
+		A13A15E4A8F7E19CE8C02C84 /* WholeProductPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D87263BD491C697B4E068A /* WholeProductPhoto.swift */; };
 		A75552E4C339A8080DDF651B /* glyph-spray.png in Resources */ = {isa = PBXBuildFile; fileRef = 96FE95A2C13ED903ED84CB0D /* glyph-spray.png */; };
 		ABB7AD3C24E8E5ABA0CB3A70 /* glyph-lipstick.png in Resources */ = {isa = PBXBuildFile; fileRef = 7A39778420C38B79809955DB /* glyph-lipstick.png */; };
 		AC077A19C9B7105DDB024FD7 /* OptionalDatePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272CB1F362F44731F534B452 /* OptionalDatePicker.swift */; };
@@ -249,6 +250,7 @@
 		7FF520154F41CAED7C93849B /* ShopImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopImportSheet.swift; sourceTree = "<group>"; };
 		866095CD8B76F4DB2142BF26 /* ShadePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadePickerView.swift; sourceTree = "<group>"; };
 		88D4FC6AAA67A0F8B88532A5 /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
+		88D87263BD491C697B4E068A /* WholeProductPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholeProductPhoto.swift; sourceTree = "<group>"; };
 		897681A0FA56930AB0AD46A0 /* cover-mint-mousse.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "cover-mint-mousse.jpg"; sourceTree = "<group>"; };
 		89FFA4A9C765DC3F2DCBE6F1 /* glyph-tube.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-tube.png"; sourceTree = "<group>"; };
 		8F229A668F1426842A92C353 /* ProductMetric.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductMetric.swift; sourceTree = "<group>"; };
@@ -441,6 +443,7 @@
 				BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */,
 				CA9D0B326DDA44C24F0A5863 /* SpoonWish.swift */,
 				EE40047802C27302BA7FDDFF /* StatusBadges.swift */,
+				88D87263BD491C697B4E068A /* WholeProductPhoto.swift */,
 			);
 			path = Design;
 			sourceTree = "<group>";
@@ -834,6 +837,7 @@
 				0588D4698DB7DEEC058AAE2B /* WebPhoto.swift in Sources */,
 				94F459A14A20238F57CAE80D /* WebPhotoSearch.swift in Sources */,
 				F848A9DA02D2A173D0C23E0E /* WhatsNewSheet.swift in Sources */,
+				A13A15E4A8F7E19CE8C02C84 /* WholeProductPhoto.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1034,7 +1038,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 30;
+				CURRENT_PROJECT_VERSION = 31;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1054,7 +1058,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 30;
+				CURRENT_PROJECT_VERSION = 31;
 				INFOPLIST_FILE = Douceur/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

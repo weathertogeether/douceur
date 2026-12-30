@@ -48,7 +48,7 @@ struct ShopImportSheet: View {
                 VStack(spacing: 10) {
                     Text("Скопируйте ссылку в магазине и вставьте её сюда")
                         .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Откроется страница средства. С неё можно взять название, бренд и фото. Цена подставится, если она на странице одна. Мы пробуем это с «Золотым Яблоком», в других магазинах может не сработать.")
+                    Text("Откроется страница средства. С неё можно взять название, бренд и фото. Работает с «Золотым Яблоком», «Летуаль» и Sephora, в других магазинах может не сработать.")
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                     Button("Открыть", action: open).buttonStyle(BloomPrimaryButtonStyle())
                         .disabled(WebPhoto.link(in: text) == nil)

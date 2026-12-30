@@ -1805,7 +1805,7 @@ private struct CardCoverImage: View {
 
     var body: some View {
         if let photoData, let ui = UIImage(data: photoData) {
-            Color.bloomPlate.overlay { Image(uiImage: ui).resizable().scaledToFill() }
+            Color.bloomPlate.overlay { WholeProductPhoto(data: photoData, image: ui) }
         } else {
             HeroPlaceholder(icon: icon, contentOpacity: placeholderOpacity)
         }

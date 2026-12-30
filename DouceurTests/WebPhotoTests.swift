@@ -56,8 +56,6 @@ final class WebPhotoTests: XCTestCase {
         XCTAssertEqual(product.name, "Noni Energy Ampoule")
         XCTAssertEqual(product.brand, "celimax")
         XCTAssertEqual(product.image?.absoluteString, "https://goldapple.ru/i/1.jpg")
-        XCTAssertEqual(product.price, 2490.5)
-        XCTAssertEqual(product.currency, "RUB")
         XCTAssertEqual(product.shop, "Золотое Яблоко")
         // Проверка устройства или главная магазина: это не товар.
         let check = #"{"meta":{"og:title":"Gold Apple"},"ld":[],"h1":"checking device"}"#
@@ -67,27 +65,39 @@ final class WebPhotoTests: XCTestCase {
     /// «Золотое Яблоко»: JSON-LD нет, товар описан микроразметкой, имена в meta принадлежат отзывам.
     func testShopPageReadsMicrodata() throws {
         let page = try XCTUnwrap(URL(string: "https://goldapple.ru/19000107961-dual-barrier"))
-        func read(offers: String) throws -> ShopPage {
-            let root: [String: Any] = ["meta": ["og:type": "website", "og:image": "https://pcdn.goldapple.ru/p/1.jpg", "name": "Анна", "price": "0"],
-                                       "ld": [String](), "h1": "CELIMAXdual barrier", "title": "Молочный тонер для лица Dual Barrier 150 мл",
-                                       "micro": ["brand": " Celimax ", "name": " Dual Barrier ", "offers": offers]]
-            return try XCTUnwrap(ShopPage(json: String(decoding: JSONSerialization.data(withJSONObject: root), as: UTF8.self), page: page))
+        let root: [String: Any] = ["meta": ["og:type": "website", "og:image": "https://pcdn.goldapple.ru/p/1.jpg", "name": "Анна", "price": "0"],
+                                   "ld": [String](), "h1": "CELIMAXdual barrier", "title": "Молочный тонер для лица Dual Barrier 150 мл",
+                                   "micro": ["brand": " Celimax ", "name": " Dual Barrier "]]
+        let read = try XCTUnwrap(ShopPage(json: String(decoding: JSONSerialization.data(withJSONObject: root), as: UTF8.self), page: page))
+        XCTAssertEqual(read.name, "Dual Barrier")
+        XCTAssertEqual(read.brand, "Celimax")
+        XCTAssertEqual(read.image?.absoluteString, "https://pcdn.goldapple.ru/p/1.jpg")
+        XCTAssertNotNil(TypeGuess.guess(name: read.typeHint, existing: []), "Тип виден из заголовка страницы")
+    }
+
+    func testShopNames() {
+        XCTAssertEqual(ShopPage.shopName(host: "www.letu.ru", siteName: nil), "Летуаль")
+        XCTAssertEqual(ShopPage.shopName(host: "www.sephora.ae", siteName: "Sephora UAE"), "Sephora")
+        XCTAssertEqual(ShopPage.shopName(host: "goldapple.ae", siteName: nil), "Золотое Яблоко")
+    }
+
+    /// Баночка на ровном фоне показывается целиком, обычный снимок заполняет плитку до краёв.
+    func testPhotoEdgesFindPlainBackground() {
+        func image(_ draw: (CGContext) -> Void) -> UIImage {
+            UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200)).image { draw($0.cgContext) }
         }
-        let two = try read(offers: "1\u{00A0}345 ₽ \n 2 361 ₽")
-        XCTAssertEqual(two.name, "Dual Barrier")
-        XCTAssertEqual(two.brand, "Celimax")
-        XCTAssertEqual(two.image?.absoluteString, "https://pcdn.goldapple.ru/p/1.jpg")
-        XCTAssertNil(two.price, "Цен две: не гадаем, сколько заплатил человек")
-        XCTAssertNotNil(TypeGuess.guess(name: two.typeHint, existing: []), "Тип виден из заголовка страницы")
-        let one = try read(offers: "6 801 ₽ \n от 1 700 ₽ × 4 платежа")
-        XCTAssertEqual(one.price, 6801)
-        XCTAssertEqual(one.currency, "RUB")
-        // Настоящий текст блока цены: сверху бонусы, снизу рассрочка.
-        let bonus = try read(offers: "+68\n+68\n6\u{00A0}801 ₽\nавторизуйся и получай бонусы\nот\n1\u{00A0}700 ₽\n×\n4\nплатежа\nподробнее")
-        XCTAssertEqual(bonus.price, 6801)
-        XCTAssertEqual(try read(offers: "+68 6 801 ₽").price, 6801)
-        XCTAssertEqual(try read(offers: "12 345,50 ₽").price, 12345.5)
-        XCTAssertEqual(try read(offers: "990₽").price, 990)
+        let jar = image { c in
+            c.setFillColor(UIColor.white.cgColor); c.fill(CGRect(x: 0, y: 0, width: 200, height: 200))
+            c.setFillColor(UIColor.systemPink.cgColor); c.fill(CGRect(x: 80, y: 0, width: 40, height: 200))
+        }
+        XCTAssertNotNil(PhotoEdges.plainColor(of: jar), "Высокая баночка касается краёв, но фон ровный")
+        let scene = image { c in
+            for i in 0..<10 {
+                c.setFillColor((i.isMultiple(of: 2) ? UIColor.brown : UIColor.white).cgColor)
+                c.fill(CGRect(x: i * 20, y: 0, width: 20, height: 200))
+            }
+        }
+        XCTAssertNil(PhotoEdges.plainColor(of: scene))
     }
 
     func testWhatsNewShowsOnceAfterUpdate() throws {

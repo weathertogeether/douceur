@@ -94,7 +94,7 @@ struct EditProductSheet: View {
                 ZStack {
                     Color.bloomPlate
                     if let photo, let image = UIImage(data: photo) {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        WholeProductPhoto(data: photo, image: image)
                     } else {
                         Image(systemName: "camera").font(.system(size: 18, weight: .medium)).foregroundStyle(Color.bloomMuted)
                     }

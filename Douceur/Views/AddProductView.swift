@@ -313,8 +313,7 @@ struct AddProductView: View {
     /// Что ещё можно добавить позже: взятое со страницы магазина не перечисляем.
     private var quickNote: String {
         if shopHint == nil || shop.isEmpty { return "Этого достаточно. Срок, цену и магазин можно добавить позже в карточке" }
-        return priceText.isEmpty ? "Магазин уже вписан. Срок и цену можно добавить позже в карточке"
-            : "Цена \(priceText) \(Lifecycle.symbol(for: currencyCode)) и магазин уже вписаны. Срок можно добавить позже в карточке"
+        return "Магазин уже вписан. Срок и цену можно добавить позже в карточке"
     }
 
     private func fill(from page: ShopPage, photo: Data?) {
@@ -327,10 +326,6 @@ struct AddProductView: View {
             confirmedBrand = brand
         }
         if let photo { photoData = photo }
-        if let price = page.price {
-            priceText = price.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(Locale(identifier: "ru_RU")))
-            if Lifecycle.currencyOptions.contains(where: { $0.code == page.currency }) { currencyCode = page.currency }
-        }
         shop = page.shop
     }
 

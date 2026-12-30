@@ -7,7 +7,7 @@ import UserNotifications
 /// Ссылки поддержки. Пока не заданы — строки всё равно видны, а по нажатию рядом появляется «Скоро».
 enum ProfileLinks {
     /// Адрес для писем с отзывами, например "hello@example.com". Заполнить перед релизом.
-    static let feedbackEmail: String? = nil
+    static let feedbackEmail: String? = "douceur.app.support@gmail.com"
     /// Apple ID приложения из App Store Connect (только цифры). Нужен для «Оценить в App Store».
     static let appStoreID: String? = nil
     static let privacyPolicy: URL? = ProLinks.privacy
@@ -517,7 +517,12 @@ struct ProfileView: View {
     private func linkRow(_ icon: String, _ tint: BloomTint, _ title: String, _ subtitle: String?, url: URL?) -> some View {
         Button {
             if let url {
-                openURL(url)
+                openURL(url) { accepted in
+                    // Почта на телефоне не настроена: отдаём адрес, чтобы написать из любого приложения.
+                    guard !accepted, url.scheme == "mailto", let email = ProfileLinks.feedbackEmail else { return }
+                    UIPasteboard.general.string = email
+                    UndoCenter.shared.inform("Адрес \(email) скопирован")
+                }
             } else {
                 withAnimation(.snappy) { soonRow = title }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
