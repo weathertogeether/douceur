@@ -105,7 +105,7 @@ struct ShopImportSheet: View {
         message = nil
         Task {
             defer { isReading = false }
-            guard let page = await browser.read() else {
+            guard let page = await browser.readWhenReady() else {
                 message = "Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится"
                 return
             }
@@ -121,6 +121,16 @@ struct ShopImportSheet: View {
 @MainActor
 final class ShopBrowser {
     weak var view: WKWebView?
+
+    /// «Золотое Яблоко» и «Летуаль» дорисовывают товар скриптом: ждём его до 8 секунд (R23-7).
+    func readWhenReady() async -> ShopPage? {
+        let deadline = Date.now.addingTimeInterval(8)
+        while view != nil {
+            if let page = await read() { return page }
+            guard Date.now < deadline, (try? await Task.sleep(for: .milliseconds(400))) != nil else { return nil }
+        }
+        return nil
+    }
 
     func read() async -> ShopPage? {
         guard let view, let page = view.url,
