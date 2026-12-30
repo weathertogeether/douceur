@@ -592,7 +592,9 @@ struct ProductDetailView: View {
         let fadeStart: CGFloat = height / 2 + 26 - topInset - 40
         let faded: CGFloat = min(max((scrollY - max(fadeStart, 0)) / 40, 0), 1)
         return CardCoverImage(photoData: product.photoData, icon: product.typeSymbol,
-                              placeholderOpacity: product.photoData == nil ? 1 - Double(faded) : 1)
+                              placeholderOpacity: product.photoData == nil ? 1 - Double(faded) : 1,
+                              // Сверху часы, снизу 34 pt обложки уходят под лист.
+                              photoInsets: EdgeInsets(top: topInset + 6, leading: 0, bottom: 34 + 14, trailing: 0))
             .frame(width: width, height: height + pull)
             .clipped()
             .offset(y: -topInset - pull)
@@ -1802,10 +1804,11 @@ private struct CardCoverImage: View {
     var photoData: Data?
     var icon: String
     var placeholderOpacity: Double = 1
+    var photoInsets = EdgeInsets()
 
     var body: some View {
         if let photoData, let ui = UIImage(data: photoData) {
-            Color.bloomPlate.overlay { WholeProductPhoto(data: photoData, image: ui) }
+            Color.bloomPlate.overlay { WholeProductPhoto(data: photoData, image: ui, insets: photoInsets) }
         } else {
             HeroPlaceholder(icon: icon, contentOpacity: placeholderOpacity)
         }

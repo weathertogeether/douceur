@@ -144,6 +144,11 @@ private struct ShopWebView: UIViewRepresentable {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = .all
+        // Описание товара готово вместе с разметкой: счётчики и картинки (до полуминуты у Sephora) не ждём.
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: "window.webkit.messageHandlers.ready.postMessage('')", injectionTime: .atDocumentEnd,
+                         forMainFrameOnly: true, in: .defaultClient))
+        configuration.userContentController.add(context.coordinator, contentWorld: .defaultClient, name: "ready")
         let view = WKWebView(frame: .zero, configuration: configuration)
         context.coordinator.watch(view)
         view.navigationDelegate = context.coordinator
@@ -159,7 +164,7 @@ private struct ShopWebView: UIViewRepresentable {
         view.load(URLRequest(url: url, timeoutInterval: 30))
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var parent: ShopWebView
         var loaded: Int?
         private var address: NSKeyValueObservation?
@@ -176,6 +181,7 @@ private struct ShopWebView: UIViewRepresentable {
             }
         }
 
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { parent.isLoading = false }
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { parent.isLoading = false }
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { parent.isLoading = false }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
