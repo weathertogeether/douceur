@@ -29,8 +29,12 @@ struct ShopPage: Equatable {
         var link = h1 ? h1.querySelector('a') : null;
         // textContent, а не innerText: оформление сайта рисует бренд заглавными, а название строчными.
         var rest = h1 ? h1.cloneNode(true) : null;
-        if (rest && link) { rest.querySelectorAll('a').forEach(function (a) { a.remove(); }); }
-        micro = { brand: link ? link.textContent : '', name: rest ? rest.textContent : '' };
+        // «Летуаль»: ссылки в заголовке нет, бренд лежит в блоке itemprop="brand" внутри h1.
+        var mark = h1 ? h1.querySelector('[itemprop="brand"]') : null;
+        var markName = mark ? mark.querySelector('meta[itemprop="name"]') : null;
+        var brand = markName ? markName.getAttribute('content') : (mark || link || {}).textContent;
+        if (rest) { rest.querySelectorAll(mark ? '[itemprop="brand"]' : 'a').forEach(function (a) { a.remove(); }); }
+        micro = { brand: brand || '', name: rest ? rest.textContent : '' };
       }
       return JSON.stringify({ meta: meta, ld: ld, h1: h1 ? h1.innerText : '', title: document.title || '', micro: micro });
     })()

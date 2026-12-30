@@ -217,6 +217,8 @@ struct AddProductView: View {
         return TypeGuess.guess(name: name, existing: products)
     }
     @State private var shopHint: (name: String, title: String)?
+    /// Магазин описал средство, но картинку не отдал (Sephora в ОАЭ).
+    @State private var shopPhotoMissing = false
 
     /// Тип есть, только когда он выбран в сетке или подсказка подтверждена нажатием «Верно».
     private var quickHasType: Bool { hasSelection }
@@ -313,6 +315,7 @@ struct AddProductView: View {
     /// Что ещё можно добавить позже: взятое со страницы магазина не перечисляем.
     private var quickNote: String {
         if shopHint == nil || shop.isEmpty { return "Этого достаточно. Срок, цену и магазин можно добавить позже в карточке" }
+        if shopPhotoMissing, photoData == nil { return "Магазин уже вписан, но фото он не отдал. Нажмите на место фото и выберите «Найти в интернете»" }
         return "Магазин уже вписан. Срок и цену можно добавить позже в карточке"
     }
 
@@ -326,6 +329,7 @@ struct AddProductView: View {
             confirmedBrand = brand
         }
         if let photo { photoData = photo }
+        shopPhotoMissing = photo == nil
         shop = page.shop
     }
 

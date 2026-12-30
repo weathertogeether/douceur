@@ -1,3 +1,4 @@
+import WebKit
 import XCTest
 @testable import Douceur
 
@@ -75,6 +76,29 @@ final class WebPhotoTests: XCTestCase {
         XCTAssertNotNil(TypeGuess.guess(name: read.typeHint, existing: []), "Тип виден из заголовка страницы")
     }
 
+    /// «Летуаль»: бренд внутри заголовка в itemprop="brand", ссылки нет. Прогоняем настоящий скрипт на такой разметке.
+    @MainActor
+    func testShopScriptReadsLetual() async throws {
+        let html = """
+        <html><head><title>Сыворотка для лица</title></head><body><div itemscope itemtype="https://schema.org/Product">
+        <h1 itemprop="name"><span itemprop="brand" itemscope itemtype="https://schema.org/Brand"><meta content="L'ORÉAL PARIS" itemprop="name">L'ORÉAL PARIS </span> Сыворотка Revitalift, 30 мл</h1>
+        </div></body></html>
+        """
+        let page = try XCTUnwrap(URL(string: "https://www.letu.ru/product/1"))
+        let view = WKWebView()
+        view.loadHTMLString(html, baseURL: page)
+        var json: String?
+        for _ in 0..<100 {
+            try await Task.sleep(for: .milliseconds(100))
+            let found = try? await view.evaluateJavaScript("document.readyState === 'complete' && document.querySelector('h1') !== null") as? Bool
+            if found == true { json = try await view.evaluateJavaScript(ShopPage.script) as? String; break }
+        }
+        let read = try XCTUnwrap(ShopPage(json: try XCTUnwrap(json), page: page))
+        XCTAssertEqual(read.brand, "L'ORÉAL PARIS")
+        XCTAssertEqual(read.name, "Сыворотка Revitalift, 30 мл")
+        XCTAssertEqual(read.shop, "Летуаль")
+    }
+
     func testShopNames() {
         XCTAssertEqual(ShopPage.shopName(host: "www.letu.ru", siteName: nil), "Летуаль")
         XCTAssertEqual(ShopPage.shopName(host: "www.sephora.ae", siteName: "Sephora UAE"), "Sephora")
@@ -91,6 +115,11 @@ final class WebPhotoTests: XCTestCase {
             c.setFillColor(UIColor.systemPink.cgColor); c.fill(CGRect(x: 80, y: 0, width: 40, height: 200))
         }
         XCTAssertNotNil(PhotoEdges.plainColor(of: jar), "Высокая баночка касается краёв, но фон ровный")
+        let wide = image { c in
+            c.setFillColor(UIColor.white.cgColor); c.fill(CGRect(x: 0, y: 0, width: 200, height: 200))
+            c.setFillColor(UIColor.systemPink.cgColor); c.fill(CGRect(x: 20, y: 0, width: 160, height: 200))
+        }
+        XCTAssertNotNil(PhotoEdges.plainColor(of: wide), "Средство вплотную к верху и низу, бока ровные")
         let scene = image { c in
             for i in 0..<10 {
                 c.setFillColor((i.isMultiple(of: 2) ? UIColor.brown : UIColor.white).cgColor)

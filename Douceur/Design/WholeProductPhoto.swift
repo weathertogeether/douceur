@@ -6,10 +6,12 @@ import UIKit
 struct WholeProductPhoto: View {
     let data: Data
     let image: UIImage
+    /// Поля для баночки, видимой целиком: в карточке часть обложки закрыта часами и листом.
+    var insets = EdgeInsets()
 
     var body: some View {
         if let color = PhotoEdges.plainColor(of: data, image: image) {
-            Color(uiColor: color).overlay { Image(uiImage: image).resizable().scaledToFit() }
+            Color(uiColor: color).overlay { Image(uiImage: image).resizable().scaledToFit().padding(insets) }
         } else {
             Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }
         }
@@ -51,7 +53,25 @@ enum PhotoEdges {
         }
         let middle = (0..<3).map { channel in edge.map { $0[channel] }.sorted()[edge.count / 2] }
         let close = edge.filter { pixel in (0..<3).allSatisfy { abs(pixel[$0] - middle[$0]) <= 10 } }
-        guard Double(close.count) >= Double(edge.count) * 0.72 else { return nil }
-        return UIColor(red: CGFloat(middle[0]) / 255, green: CGFloat(middle[1]) / 255, blue: CGFloat(middle[2]) / 255, alpha: 1)
+        if Double(close.count) >= Double(edge.count) * 0.72 { return color(middle) }
+        // Средство вплотную к двум краям: хватает, что две другие стороны ровные и одного цвета.
+        func pixel(_ x: Int, _ y: Int) -> [Int] { (0..<3).map { Int(pixels[(y * n + x) * 4 + $0]) } }
+        let line = 0..<n
+        return evenSides(line.map { pixel(0, $0) }, line.map { pixel(n - 1, $0) })
+            ?? evenSides(line.map { pixel($0, 0) }, line.map { pixel($0, n - 1) })
+    }
+
+    private static func evenSides(_ a: [[Int]], _ b: [[Int]]) -> UIColor? {
+        let both = a + b
+        let middle = (0..<3).map { channel in both.map { $0[channel] }.sorted()[both.count / 2] }
+        let even = [a, b].allSatisfy { side in
+            let close = side.filter { pixel in (0..<3).allSatisfy { abs(pixel[$0] - middle[$0]) <= 10 } }
+            return Double(close.count) >= Double(side.count) * 0.9
+        }
+        return even ? color(middle) : nil
+    }
+
+    private static func color(_ rgb: [Int]) -> UIColor {
+        UIColor(red: CGFloat(rgb[0]) / 255, green: CGFloat(rgb[1]) / 255, blue: CGFloat(rgb[2]) / 255, alpha: 1)
     }
 }
