@@ -62,8 +62,8 @@ extension Color {
     /// Значок на главной кнопке (галочка «Использовано сегодня»): мята на чёрной днём,
     /// ночью на молочной кнопке — тёмная оливка (контраст ~4:1).
     static let bloomActionAccent = Color(light: 0x93E2BF, dark: 0x4F6A00)
-    /// Срок вышел: днём только красный текст, подложка осталась лишь в тёмной теме.
-    static let bloomExpBG = Color(light: Color.clear, dark: Color(hex: 0x3B2022))
+    /// Срок вышел: плашка в обеих темах (решение 01.01), днём бледно-красная.
+    static let bloomExpBG = Color(light: Color(hex: 0xFCE8E4), dark: Color(hex: 0x3B2022))
     static let bloomExpText = Color(light: 0xB3261E, dark: 0xFF8E84)
     /// Заглушка под фото.
     static let bloomPlate = Color(light: 0xF2F2F4, dark: DarkTheme.pick(0x2A292C, 0x2D2740))
@@ -606,7 +606,7 @@ enum BloomFormat {
     }
 }
 
-/// Чип срока: тёмный «5 дн» (ночью лаймовый), нейтральный текст «12 дн», красный текст «Срок вышел».
+/// Чип срока: тёмный «5 дн» (ночью лаймовый), нейтральный текст «12 дн», красная плашка «Срок вышел».
 struct ExpiryChip: View {
     var tone: ExpiryTone
     var text: String
@@ -614,8 +614,8 @@ struct ExpiryChip: View {
     @Environment(\.bloomLegacyTile) private var legacy
 
     var body: some View {
-        // Срок вышел: днём только красный текст; подложка осталась в тёмной теме и на её пастельных плитках.
-        let filled = tone == .soon || (tone == .expired && (scheme == .dark || legacy))
+        // Срок вышел: плашка в обеих темах (решение 01.01).
+        let filled = tone == .soon || tone == .expired
         Text(text)
             .font(.app(size: 13, weight: .medium))
             .foregroundStyle(foreground)

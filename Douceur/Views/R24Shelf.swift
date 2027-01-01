@@ -806,8 +806,8 @@ struct R24ExpiryLabel: View {
                 if let d = product.effectiveExpiry { return "до \(BloomFormat.untilShort(d))" }
                 return ""
             }()
-            // Срок вышел: днём только красный текст, подложка осталась в тёмной теме.
-            let filled = tone == .soon || (tone == .expired && scheme == .dark)
+            // Срок вышел: плашка в обеих темах (решение 01.01).
+            let filled = tone == .soon || tone == .expired
             Text(text)
                 .font(.app(size: compact ? 11 : 12, weight: .semibold))
                 .foregroundStyle(tone.foreground)
