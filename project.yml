@@ -55,7 +55,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app
         MARKETING_VERSION: "1.2"
-        CURRENT_PROJECT_VERSION: "32"
+        CURRENT_PROJECT_VERSION: "33"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
 
@@ -92,7 +92,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app.widget
         MARKETING_VERSION: "1.2"
-        CURRENT_PROJECT_VERSION: "32"
+        CURRENT_PROJECT_VERSION: "33"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES

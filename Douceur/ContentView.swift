@@ -33,6 +33,8 @@ struct ContentView: View {
     @State private var showsWhatsNew = false
     /// Новый телефон: полка пустая, а в iCloud есть копия. Предлагаем вернуть её один раз.
     @State private var foundCopy: ShelfBackup.Info?
+    @State private var restoringCopy = false
+    @State private var restoreError: String?
     /// Каждое открытие «+» — новая форма с нуля, без прошлого выбора типа (QA run 8, неудобство 7).
     @State private var addSession = UUID()
     /// Нажатие на вкладку открывает её корень с любой глубины: меняем id стека — он пересоздаётся с корня.
@@ -152,6 +154,21 @@ struct ContentView: View {
             .tag(BarSlot.tab(tab))
     }
 
+    private func restoreOffered(_ copy: ShelfBackup.Info) {
+        restoringCopy = true
+        Task {
+            do {
+                try await CloudBackup.restore(copy)
+                // Полка заменена, приложение показывает её с заставки.
+                UserDefaults.standard.set(true, forKey: "cloudBackup.offered")
+            } catch {
+                // Флажок не ставим: при следующем запуске с пустой полкой предложим ещё раз.
+                restoreError = error.localizedDescription
+            }
+            restoringCopy = false
+        }
+    }
+
     var body: some View {
         tabs
         .sheet(isPresented: $showsAdd) {
@@ -165,23 +182,48 @@ struct ContentView: View {
             guard !launch.contains("-ui-testing"), !UserDefaults.standard.bool(forKey: key) else { return }
             // Даём базе и iCloud пару секунд: полка должна быть пустой на самом деле, а не пока идёт загрузка.
             try? await Task.sleep(for: .seconds(2))
+            // Сначала знакомство: предложение не должно его обрывать.
+            while showsOnboarding, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(500)) }
+            guard !Task.isCancelled else { return }
             guard debugProducts.isEmpty else {
                 UserDefaults.standard.set(true, forKey: key)
                 return
             }
-            if let copy = await CloudBackup.list().first(where: { $0.products > 0 }), debugProducts.isEmpty {
+            if let copy = await CloudBackup.list().first(where: { $0.products > 0 }),
+               debugProducts.isEmpty, !showsOnboarding, !showsAdd {
                 foundCopy = copy
             }
         }
         .alert("В iCloud есть копия полки", isPresented: Binding(get: { foundCopy != nil }, set: { if !$0 { foundCopy = nil } }),
                presenting: foundCopy) { copy in
-            Button("Восстановить") {
-                UserDefaults.standard.set(true, forKey: "cloudBackup.offered")
-                Task { try? await CloudBackup.restore(copy) }
-            }
+            Button("Восстановить") { restoreOffered(copy) }
             Button("Не сейчас", role: .cancel) { UserDefaults.standard.set(true, forKey: "cloudBackup.offered") }
         } message: { copy in
             Text("Копия от \(BloomFormat.dateTime(copy.date)), в ней \(BloomFormat.products(copy.products)). Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud».")
+        }
+        // Пока копия загружается, экран закрыт: добавленное в эти минуты пропало бы при замене полки.
+        .overlay {
+            if restoringCopy {
+                ZStack {
+                    Color.bloomCanvas.opacity(0.96).ignoresSafeArea()
+                    VStack(spacing: 14) {
+                        ProgressView().controlSize(.large)
+                        Text("Загружаем копию из iCloud…")
+                            .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text("Это может занять пару минут. Не закрывайте приложение.")
+                            .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(32)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isModal)
+            }
+        }
+        .alert("Не получилось восстановить копию", isPresented: Binding(get: { restoreError != nil }, set: { if !$0 { restoreError = nil } })) {
+            Button("Понятно", role: .cancel) {}
+        } message: {
+            Text("\(restoreError ?? "") Попробовать снова можно в профиле, в разделе «Копия в iCloud».")
         }
         // Нажатие на виджет: карточка средства с ближайшим сроком или главная.
         .onOpenURL { url in

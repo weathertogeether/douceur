@@ -131,12 +131,22 @@ struct ExpiryWidgetView: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text(days < 0 ? "Срок вышел" : "Ближайший срок")
                 .font(.widget(12.5, .medium)).foregroundStyle(Ink.muted(scheme))
-            HStack(alignment: .bottom, spacing: 7) {
-                WidgetDots(text: "\(abs(days))", size: abs(days) > 99 ? 38 : 53, color: Ink.main(scheme))
-                    .widgetAccentable()
-                Text(days == 0 ? "сегодня" : (days < 0 ? "\(WidgetSnapshot.daysWord(days)) назад" : WidgetSnapshot.daysWord(days)))
-                    .font(.widget(13, .semibold)).padding(.bottom, -2)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+            Group {
+                let digits = "\(abs(days))"
+                let label = Text(days == 0 ? "сегодня" : (days < 0 ? "\(WidgetSnapshot.daysWord(days)) назад" : WidgetSnapshot.daysWord(days)))
+                    .font(.widget(13, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                if digits.count > 2 {
+                    // Три цифры и больше: число мельче, подпись под ним, иначе не помещается рядом со Спуном.
+                    VStack(alignment: .leading, spacing: 5) {
+                        WidgetDots(text: digits, size: digits.count > 3 ? 24 : 32, color: Ink.main(scheme)).widgetAccentable()
+                        label
+                    }
+                } else {
+                    HStack(alignment: .bottom, spacing: 7) {
+                        WidgetDots(text: digits, size: 53, color: Ink.main(scheme)).widgetAccentable()
+                        label.padding(.bottom, -2)
+                    }
+                }
             }
             .padding(.top, 10)
             Spacer(minLength: 4)
@@ -201,9 +211,8 @@ struct ExpiryWidgetView: View {
         return VStack(spacing: 0) {
             Rectangle().fill(Ink.main(scheme).opacity(scheme == .dark ? 0.22 : 0.12)).frame(height: 1)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                (Text(item.name).font(.widget(13.5, .semibold))
-                 + Text(item.brand.isEmpty ? "" : " · \(item.brand)").font(.widget(12.5)).foregroundColor(Ink.muted(scheme)))
-                    .lineLimit(1)
+                // Только название: бренд в строку не помещается.
+                Text(item.name).font(.widget(13.5, .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 Text(days < 0 ? "вышел" : (days == 0 ? "сегодня" : "\(days) дн"))
                     .font(.widget(12.5, .medium)).foregroundStyle(Ink.muted(scheme))

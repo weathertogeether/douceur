@@ -1,3 +1,4 @@
+import CoreData
 import Foundation
 import SQLite3
 import SwiftData
@@ -20,13 +21,15 @@ enum ShelfBackup {
     }
 
     enum Failure: LocalizedError {
-        case database, missing, newer
+        case database, missing, newer, unavailable, slow
 
         var errorDescription: String? {
             switch self {
             case .database: "Не получилось прочитать базу."
-            case .missing: "Копия не найдена или ещё не загрузилась из iCloud."
+            case .missing: "Копия не найдена."
             case .newer: "Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова."
+            case .unavailable: "iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur."
+            case .slow: "Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз."
             }
         }
     }
@@ -34,6 +37,7 @@ enum ShelfBackup {
     private static let storeName = "shelf.store"
     private static let infoName = "info.json"
     private static let blobsName = "blobs"
+    private static let emptyMark = "no-store"
     private static var fm: FileManager { .default }
 
     /// Папка, где база держит крупные фото.
@@ -131,6 +135,7 @@ enum ShelfBackup {
     }
 
     /// Шаг 2: меняет базу на подготовленную копию. Прежняя полка откладывается на случай отката.
+    /// Файлы открытой базы не переносятся: содержимое заменяется средствами самой базы.
     /// Возвращает false, если подготовленной копии нет.
     @discardableResult
     static func applyStaged(store: URL) throws -> Bool {
@@ -141,16 +146,21 @@ enum ShelfBackup {
         try? fm.removeItem(at: undo)
         try fm.createDirectory(at: undo, withIntermediateDirectories: true)
 
-        for suffix in ["", "-wal", "-shm"] {
-            let file = URL(fileURLWithPath: store.path + suffix)
-            if fm.fileExists(atPath: file.path) {
-                try fm.moveItem(at: file, to: undo.appendingPathComponent(storeName + suffix))
-            }
+        // 1. Целый снимок нынешней базы. Пока его нет, откатывать нечего и полка не тронута.
+        if fm.fileExists(atPath: store.path) {
+            let temp = undo.appendingPathComponent(storeName + ".part")
+            try copyDatabase(from: store, to: temp)
+            try fm.moveItem(at: temp, to: undo.appendingPathComponent(storeName))
+        } else {
+            try Data().write(to: undo.appendingPathComponent(emptyMark))
         }
+        // 2. Фото прежней полки.
         let blobs = blobsFolder(for: store)
         if fm.fileExists(atPath: blobs.path) { try fm.moveItem(at: blobs, to: undo.appendingPathComponent(blobsName)) }
 
-        try fm.moveItem(at: staged, to: store)
+        // 3. Новая база и её фото.
+        try replaceDatabase(at: store, with: staged)
+        try? fm.removeItem(at: blobs)
         let stagedBlobs = staging.appendingPathComponent(blobsName)
         if fm.fileExists(atPath: stagedBlobs.path) {
             try fm.createDirectory(at: blobs.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -160,19 +170,48 @@ enum ShelfBackup {
         return true
     }
 
+    /// Восстановление удалось: отложенная прежняя полка больше не нужна.
+    static func confirm(store: URL) {
+        try? fm.removeItem(at: undo(for: store))
+        try? fm.removeItem(at: staging(for: store))
+    }
+
+    /// Есть отложенная полка: восстановление началось и не было подтверждено.
+    static func hasUnfinishedRestore(store: URL) -> Bool {
+        fm.fileExists(atPath: undo(for: store).path)
+    }
+
     /// Возвращает полку, отложенную при восстановлении.
     static func rollback(store: URL) {
         let undo = undo(for: store)
-        guard fm.fileExists(atPath: undo.appendingPathComponent(storeName).path) else { return }
-        let blobs = blobsFolder(for: store)
-        for suffix in ["", "-wal", "-shm"] {
-            let file = URL(fileURLWithPath: store.path + suffix)
-            try? fm.removeItem(at: file)
-            try? fm.moveItem(at: undo.appendingPathComponent(storeName + suffix), to: file)
+        defer {
+            try? fm.removeItem(at: undo)
+            try? fm.removeItem(at: staging(for: store))
         }
+        let saved = undo.appendingPathComponent(storeName)
+        let wasEmpty = fm.fileExists(atPath: undo.appendingPathComponent(emptyMark).path)
+        // Снимка нет: до замены базы дело не дошло, полка на месте.
+        guard fm.fileExists(atPath: saved.path) || wasEmpty else { return }
+        if wasEmpty {
+            for suffix in ["", "-wal", "-shm"] { try? fm.removeItem(at: URL(fileURLWithPath: store.path + suffix)) }
+        } else {
+            guard (try? replaceDatabase(at: store, with: saved)) != nil else { return }
+        }
+        let blobs = blobsFolder(for: store)
         try? fm.removeItem(at: blobs)
-        try? fm.moveItem(at: undo.appendingPathComponent(blobsName), to: blobs)
-        try? fm.removeItem(at: undo)
+        let savedBlobs = undo.appendingPathComponent(blobsName)
+        if fm.fileExists(atPath: savedBlobs.path) {
+            try? fm.createDirectory(at: blobs.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? fm.moveItem(at: savedBlobs, to: blobs)
+        }
+    }
+
+    /// Заменяет содержимое базы другим файлом под её же блокировками: так можно и при открытой базе.
+    private static func replaceDatabase(at store: URL, with source: URL) throws {
+        let coordinator = NSPersistentStoreCoordinator(managedObjectModel: NSManagedObjectModel())
+        try coordinator.replacePersistentStore(at: store, destinationOptions: nil,
+                                               withPersistentStoreFrom: source, sourceOptions: nil,
+                                               type: .sqlite)
     }
 }
 
@@ -188,12 +227,22 @@ final class ShelfStore: ObservableObject {
     @Published private(set) var generation = 0
     let inMemory: Bool
 
-    static var storeURL: URL { ModelConfiguration(isStoredInMemoryOnly: false).url }
+    /// База лежит в папке приложения, как во всех прежних сборках, и сама в iCloud не синхронизируется.
+    /// Без этих двух настроек SwiftData, увидев общую папку и контейнер iCloud, переносит базу и включает CloudKit.
+    private static func configuration(inMemory: Bool) -> ModelConfiguration {
+        ModelConfiguration(isStoredInMemoryOnly: inMemory, groupContainer: .none, cloudKitDatabase: .none)
+    }
+
+    static var storeURL: URL { configuration(inMemory: false).url }
     static var build: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0 }
 
     private init() {
         // UI-тесты запускаются с чистым хранилищем при каждом запуске.
         inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
+        // Восстановление оборвалось на полпути (приложение закрыли): возвращаем прежнюю полку.
+        if !inMemory, ShelfBackup.hasUnfinishedRestore(store: Self.storeURL) {
+            ShelfBackup.rollback(store: Self.storeURL)
+        }
         do {
             container = try Self.open(inMemory: inMemory)
         } catch {
@@ -206,7 +255,7 @@ final class ShelfStore: ObservableObject {
             for: Product.self, BrandShipment.self, DayNote.self, Brand.self,
                  CustomBadge.self, ProductMetric.self,
                  CustomSection.self, CustomCategory.self, ProductCollection.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
+            configurations: configuration(inMemory: inMemory)
         )
     }
 
@@ -215,12 +264,15 @@ final class ShelfStore: ObservableObject {
         guard !inMemory else { return }
         let store = Self.storeURL
         try ShelfBackup.stage(from: folder, near: store, currentBuild: Self.build)
+        // Прежняя база больше ничего не пишет: всё сохранено, дальше её заменит новая.
         try? container.mainContext.save()
+        container.mainContext.autosaveEnabled = false
         NotificationDelegate.container = nil
         var failure: Error?
         do {
             try ShelfBackup.applyStaged(store: store)
             container = try Self.open(inMemory: false)
+            ShelfBackup.confirm(store: store)
         } catch {
             failure = error
             ShelfBackup.rollback(store: store)
@@ -262,7 +314,7 @@ enum CloudBackup {
     /// Сохраняет копию сейчас.
     @MainActor
     static func save(context: ModelContext) async throws -> ShelfBackup.Info {
-        guard let root = await root() else { throw ShelfBackup.Failure.missing }
+        guard let root = await root() else { throw ShelfBackup.Failure.unavailable }
         try? context.save()
         let count = (try? context.fetchCount(FetchDescriptor<Product>())) ?? 0
         let info = ShelfBackup.Info(date: .now, build: ShelfStore.build, products: count, device: UIDevice.current.name)
@@ -286,6 +338,20 @@ enum CloudBackup {
         _ = try? await save(context: context)
     }
 
+    /// Ждёт, пока файл загрузится из iCloud. false: не успел к сроку (нет сети).
+    private static func downloaded(_ file: URL, by deadline: Date) async -> Bool {
+        try? FileManager.default.startDownloadingUbiquitousItem(at: file)
+        while true {
+            var fresh = file
+            fresh.removeAllCachedResourceValues()
+            let status = (try? fresh.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus
+            // nil: файл не из iCloud (обычная папка), ждать нечего.
+            if status == nil || status == .current { return true }
+            if Date.now > deadline || Task.isCancelled { return false }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+    }
+
     /// Копии со всех устройств, новые первыми.
     static func list() async -> [ShelfBackup.Info] {
         guard let root = await root() else { return [] }
@@ -293,16 +359,14 @@ enum CloudBackup {
             let fm = FileManager.default
             try? fm.startDownloadingUbiquitousItem(at: root)
             let folders = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-            return folders.compactMap { folder -> ShelfBackup.Info? in
-                let file = folder.appendingPathComponent("info.json")
-                try? fm.startDownloadingUbiquitousItem(at: file)
-                var info: ShelfBackup.Info?
-                NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: nil) { _ in
-                    info = ShelfBackup.readInfo(folder)
-                }
-                return info
+            let deadline = Date.now.addingTimeInterval(15)
+            var found: [ShelfBackup.Info] = []
+            for folder in folders {
+                guard await downloaded(folder.appendingPathComponent("info.json"), by: deadline),
+                      let info = ShelfBackup.readInfo(folder) else { continue }
+                found.append(info)
             }
-            .sorted { $0.date > $1.date }
+            return found.sorted { $0.date > $1.date }
         }.value
     }
 
@@ -313,15 +377,15 @@ enum CloudBackup {
         try await Task.detached(priority: .userInitiated) {
             let fm = FileManager.default
             let files = (fm.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey])?.allObjects as? [URL]) ?? []
-            for file in files {
-                if (try? file.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { continue }
-                try? fm.startDownloadingUbiquitousItem(at: file)
-                var coordination: NSError?
-                // Чтение через координатор ждёт, пока файл загрузится из iCloud.
-                NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &coordination) { _ in }
-                if let coordination { throw coordination }
+            let plain = files.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory != true }
+            for file in plain { try? fm.startDownloadingUbiquitousItem(at: file) }
+            // Без сети не ждём вечно: через три минуты говорим, что копия не загрузилась.
+            let deadline = Date.now.addingTimeInterval(180)
+            for file in plain {
+                guard await downloaded(file, by: deadline) else { throw ShelfBackup.Failure.slow }
             }
         }.value
+        try Task.checkCancellation()
         try ShelfStore.shared.restore(from: folder)
     }
 }

@@ -76,3 +76,16 @@ WAIT=16 shot "62-kalendar-proshloe"  -open-calendar -calendar-day -2 -calendar-s
 shot "63-chto-novogo"                -whats-new
 shot "64-chto-novogo-noch"           -appearance dark -whats-new
 shot "65-iz-magazina"                -screen add -add-shop
+
+# Запуск как у пользователя: сборка с правами (iCloud, общая папка) и базой на диске.
+# Ловит вылет при открытии базы, которого не видно с `-ui-testing` и без подписи.
+xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
+PID=$(xcrun simctl launch "$UDID" "$BUNDLE" | awk '{print $NF}')
+sleep 12
+if kill -0 "$PID" 2>/dev/null; then
+  xcrun simctl io "$UDID" screenshot "$OUT/99-zapusk-s-bazoy.png" >/dev/null 2>&1
+  echo "ok  99-zapusk-s-bazoy"
+else
+  echo "ERR приложение упало при обычном запуске (pid $PID)"
+  exit 1
+fi

@@ -97,7 +97,7 @@ struct BackupView: View {
     }
 
     private var lastText: String {
-        if let own = copies.first(where: { $0.date == CloudBackup.lastDate }) ?? (demo ? copies.first : nil) {
+        if let own = copies.first(where: { copy in CloudBackup.lastDate.map { abs($0.timeIntervalSince(copy.date)) < 2 } ?? false }) ?? (demo ? copies.first : nil) {
             return "Последняя копия: \(BloomFormat.dateTime(own.date)), \(BloomFormat.products(own.products))"
         }
         if let date = CloudBackup.lastDate { return "Последняя копия: \(BloomFormat.dateTime(date))" }

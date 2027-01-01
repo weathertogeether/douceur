@@ -1356,7 +1356,21 @@ final class ProductTests: XCTestCase {
         }
 
         // Откат возвращает полку, какой она была перед восстановлением.
+        XCTAssertTrue(ShelfBackup.hasUnfinishedRestore(store: store))
         ShelfBackup.rollback(store: store)
+        XCTAssertFalse(ShelfBackup.hasUnfinishedRestore(store: store))
         XCTAssertEqual(try names(try open()), ["Лишнее", "Тонер"])
+
+        // Восстановление при открытой базе: файлы не переносятся, прежняя база закрывается без ошибок.
+        let live = try open()
+        XCTAssertEqual(try names(live), ["Лишнее", "Тонер"])
+        try ShelfBackup.stage(from: copy, near: store, currentBuild: 33)
+        XCTAssertTrue(try ShelfBackup.applyStaged(store: store))
+        let restored = try open()
+        XCTAssertEqual(try names(restored), ["Крем", "Тонер"])
+        ShelfBackup.confirm(store: store)
+        XCTAssertFalse(ShelfBackup.hasUnfinishedRestore(store: store))
+        XCTAssertEqual(try ModelContext(restored).fetch(FetchDescriptor<Product>()).first { $0.name == "Крем" }?.photoData, photo)
+        _ = live
     }
 }

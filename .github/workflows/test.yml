@@ -58,7 +58,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project Douceur.xcodeproj -scheme Douceur \
             -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1 || { grep "error:" xcodebuild.log | sort -u | head -40; exit 1; }
+            CODE_SIGN_IDENTITY=- > xcodebuild.log 2>&1 || { grep "error:" xcodebuild.log | sort -u | head -40; exit 1; }
           APP=$(find build/Build/Products -name "Douceur.app" -path "*iphonesimulator*" | head -1)
           scripts/ci-screens.sh "${{ steps.sim.outputs.udid }}" "$APP" screenshots
 

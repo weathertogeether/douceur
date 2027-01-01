@@ -689,14 +689,17 @@ struct BloomSegmented<T: Hashable>: View {
             bar(size: 15, fixed: true)
             bar(size: 14, fixed: true)
             bar(size: 13, fixed: true)
-            bar(size: 13, fixed: false)
+            // Узкое место (рядом кнопка меток): сначала сжимаем поля, размер у всех подписей остаётся общим.
+            bar(size: 13, fixed: true, inset: 5)
+            bar(size: 12, fixed: true, inset: 4)
+            bar(size: 12, fixed: false)
         }
         .padding(4)
         .bloomSurface(Capsule())
         .bloomCardShadow()
     }
 
-    private func bar(size: CGFloat, fixed: Bool) -> some View {
+    private func bar(size: CGFloat, fixed: Bool, inset: CGFloat = 9) -> some View {
         HStack(spacing: 2) {
             ForEach(options, id: \.0) { value, title in
                 Button {
@@ -714,7 +717,7 @@ struct BloomSegmented<T: Hashable>: View {
                         }
                     }
                         .foregroundStyle(selection == value ? MarkPalette.aqua.ink : Color.bloomMuted)
-                        .padding(.horizontal, fixed ? 9 : 2)
+                        .padding(.horizontal, fixed ? inset : 2)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(selection == value ? MarkPalette.aqua.soft : .clear, in: Capsule())
                         .contentShape(Capsule())
