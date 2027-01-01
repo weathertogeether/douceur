@@ -513,8 +513,8 @@ private struct OnboardingCollectionExample: View {
     }
 }
 
-/// Pro: реплика Спуна и три плитки тарифов, как на экране Pro. Цен здесь нет: настоящие приходят из App Store
-/// и показаны на самом экране Pro. Скидка и пробный период берутся из StoreKit, когда он уже ответил.
+/// Pro: реплика Спуна и три плитки тарифов, как на экране Pro. Цены настоящие, из App Store;
+/// пока он не ответил, плитки без цены. Скидка и пробный период берутся из StoreKit, когда он уже ответил.
 private struct OnboardingProExample: View {
     private var store: ProStore { .shared }
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -567,12 +567,20 @@ private struct OnboardingProExample: View {
         let year = plan == .year
         let largeType = typeSize > .large
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let price = store.products[plan]?.displayPrice
         // Плитка «Год» светлая в обеих темах: текст на ней всегда тёмный.
         return VStack(alignment: .leading, spacing: 0) {
             Text(plan.title).font(.app(size: 15, weight: .semibold))
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(year ? Color(hex: 0x17161C) : Color.bloomInk)
-            Spacer(minLength: 8)
+            // Настоящая цена из App Store, как на экране Pro; пока её нет, плитка ниже и без пустого места (решение 01.01).
+            if let price {
+                Text(price).font(.app(size: 16, weight: .bold))
+                    .lineLimit(1).minimumScaleFactor(0.55)
+                    .foregroundStyle(year ? Color(hex: 0x17161C) : Color.bloomInk)
+                    .padding(.top, 6)
+            }
+            Spacer(minLength: 6)
             Text(caption).font(.app(size: 11, weight: .medium))
                 .foregroundStyle(year ? Color(hex: 0x4A4656) : Color.bloomMuted)
                 .lineLimit(3)
@@ -582,7 +590,7 @@ private struct OnboardingProExample: View {
         }
         .padding(11)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: year ? 122 : 106)
+        .frame(height: (year ? 122 : 106) - (price == nil ? 18 : 0))
         .background {
             if year {
                 LinearGradient(colors: BloomShader.lilac.lightGradient, startPoint: .topLeading, endPoint: .bottomTrailing)
