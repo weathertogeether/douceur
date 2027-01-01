@@ -57,8 +57,9 @@ extension Color {
     static let bloomAccent = Color(light: 0x93E2BF, dark: DarkTheme.limeHex)
     static let bloomAccentText = Color(light: 0x16141C, dark: DarkTheme.limeTextHex)
     /// ≤7 дней, метка «Срочно»: днём чернила с белым текстом, ночью прежний лайм.
-    static let bloomUrgent = Color(light: 0x16141C, dark: DarkTheme.limeHex)
-    static let bloomUrgentText = Color(light: 0xFFFFFF, dark: DarkTheme.limeTextHex)
+    /// «Срочно»: днём тёмная плашка с белым текстом, в тёмной теме наоборот (решение 01.01).
+    static let bloomUrgent = Color(light: 0x16141C, dark: 0xF4F4F2)
+    static let bloomUrgentText = Color(light: 0xFFFFFF, dark: 0x16141C)
     /// Значок на главной кнопке (галочка «Использовано сегодня»): мята на чёрной днём,
     /// ночью на молочной кнопке — тёмная оливка (контраст ~4:1).
     static let bloomActionAccent = Color(light: 0x93E2BF, dark: 0x4F6A00)

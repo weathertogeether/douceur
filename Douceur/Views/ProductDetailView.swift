@@ -1295,10 +1295,17 @@ struct ProductDetailView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(expiryAccessibility)
         } else if scheme == .light {
-            // 27.12: днём плитка срока белая, шкала аква.
+            // 01.01: днём плитка срока с мягким переливом аква в лаванду; у краёв светлее, чтобы не сливалась с тенью.
             expiryTileContent
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background {
+                    let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    shape.fill(LinearGradient(colors: [Color(hex: 0xD9F0EF), Color(hex: 0xE3E4F8)],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(shape.strokeBorder(Color.white.opacity(0.85), lineWidth: 10).blur(radius: 7))
+                        .clipShape(shape)
+                        .overlay(shape.strokeBorder(Color.white, lineWidth: 1))
+                }
                 .bloomCardShadow()
                 .frame(maxHeight: .infinity)
                 .accessibilityElement(children: .ignore)
