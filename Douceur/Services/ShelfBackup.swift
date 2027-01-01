@@ -226,6 +226,12 @@ final class ShelfStore: ObservableObject {
     /// Растёт после восстановления: приложение заново показывает заставку и читает новую базу.
     @Published private(set) var generation = 0
     let inMemory: Bool
+    /// Когда полку вернули из копии. Минуту после этого Спун на главной говорит «Полка вернулась!».
+    private(set) var restoredAt: Date?
+    var justRestored: Bool {
+        if ProcessInfo.processInfo.arguments.contains("-just-restored") { return true }
+        return restoredAt.map { Date.now.timeIntervalSince($0) < 60 } ?? false
+    }
 
     /// База лежит в папке приложения, как во всех прежних сборках, и сама в iCloud не синхронизируется.
     /// Без этих двух настроек SwiftData, увидев общую папку и контейнер iCloud, переносит базу и включает CloudKit.
@@ -273,6 +279,7 @@ final class ShelfStore: ObservableObject {
             try ShelfBackup.applyStaged(store: store)
             container = try Self.open(inMemory: false)
             ShelfBackup.confirm(store: store)
+            restoredAt = .now
         } catch {
             failure = error
             ShelfBackup.rollback(store: store)

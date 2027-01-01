@@ -193,7 +193,7 @@ struct AttentionView: View {
                 // Сборка 23 (r23, вариант «в» + хвостик «а»): облачко-реплика вырастает из Спуна,
                 // чтобы было видно, что это его слова. Ночью — такое же облачко, без кружочков «мыслей».
                 // r38: когда Спун волнуется из-за срока, реплика об этом, а не обычное пожелание.
-                SpoonWishBubble(text: steadyEmotion?.wish(at: mood) ?? mood.wish(), tailX: spoonX)
+                SpoonWishBubble(text: ShelfStore.shared.justRestored ? "Полка вернулась!" : (steadyEmotion?.wish(at: mood) ?? mood.wish()), tailX: spoonX)
                     .padding(.top, 2)
             }
         }

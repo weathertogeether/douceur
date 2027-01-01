@@ -32,6 +32,7 @@ shot "15-glavnaya-noch"          -appearance dark
 shot "16-polka-noch"             -appearance dark -tab-shelf
 shot "66-lyubimoe-noch"          -appearance dark -tab-favorites
 shot "67-kopiya-icloud"          -tab-profile -open-backup -backup-demo
+shot "68-polka-vernulas"         -just-restored
 shot "17-podborka-noch"          -appearance dark -screen collection-light
 shot "18-podborka-temnaya-noch"  -appearance dark -screen collection-dark
 shot "24-profil-noch"            -appearance dark -tab-profile
