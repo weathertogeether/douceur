@@ -316,7 +316,8 @@ enum CloudBackup {
     static func save(context: ModelContext) async throws -> ShelfBackup.Info {
         guard let root = await root() else { throw ShelfBackup.Failure.unavailable }
         try? context.save()
-        let count = (try? context.fetchCount(FetchDescriptor<Product>())) ?? 0
+        // Считаем как в профиле: только то, что стоит на полке, без архива.
+        let count = ((try? context.fetch(FetchDescriptor<Product>())) ?? []).filter(\.isOnShelf).count
         let info = ShelfBackup.Info(date: .now, build: ShelfStore.build, products: count, device: UIDevice.current.name)
         let store = ShelfStore.storeURL
         let folder = root.appendingPathComponent(deviceID, isDirectory: true)

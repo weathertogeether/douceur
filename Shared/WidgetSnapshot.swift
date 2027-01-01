@@ -27,6 +27,8 @@ struct WidgetSnapshot: Codable, Equatable {
     static let kind = "DouceurExpiryWidget"
     private static let fileName = "widget-snapshot.json"
     static let spunFileName = "widget-spun.png"
+    /// Грустный Спун: на полке есть средство с вышедшим сроком.
+    static let spunSadFileName = "widget-spun-sad.png"
 
     static var folder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
