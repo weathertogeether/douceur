@@ -36,11 +36,16 @@ enum WidgetBridge {
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.kind)
     }
 
-    /// Спун для виджета – готовой картинкой: в виджете его рисовать нечем.
+    /// Спун для виджета – готовыми картинками: в виджете его рисовать нечем. Обычный и грустный (срок вышел).
     private static func saveSpun() {
-        guard let url = WidgetSnapshot.folder?.appendingPathComponent(WidgetSnapshot.spunFileName),
+        save(WidgetSnapshot.spunFileName, MoodOrb(mood: .day, size: 64, still: true, prop: SpoonProp.none))
+        save(WidgetSnapshot.spunSadFileName, MoodOrb(mood: .day, size: 64, emotion: .sad, still: true, prop: SpoonProp.none))
+    }
+
+    private static func save(_ name: String, _ orb: MoodOrb) {
+        guard let url = WidgetSnapshot.folder?.appendingPathComponent(name),
               !FileManager.default.fileExists(atPath: url.path) else { return }
-        let renderer = ImageRenderer(content: MoodOrb(mood: .day, size: 64, still: true, prop: SpoonProp.none))
+        let renderer = ImageRenderer(content: orb)
         renderer.scale = 3
         if let data = renderer.uiImage?.pngData() { try? data.write(to: url, options: .atomic) }
     }

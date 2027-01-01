@@ -169,7 +169,7 @@ struct ExpiryWidgetView: View {
 
     private func small(hero: WidgetSnapshot.Item) -> some View {
         heroBlock(hero)
-            .overlay(alignment: .topTrailing) { Spun(size: 40).padding(.top, 26) }
+            .overlay(alignment: .topTrailing) { Spun(size: 40, sad: hero.days(now: entry.date) < 0).padding(.top, 26) }
     }
 
     private func medium(hero: WidgetSnapshot.Item, rest: [WidgetSnapshot.Item]) -> some View {
@@ -177,7 +177,7 @@ struct ExpiryWidgetView: View {
             heroBlock(hero).frame(width: 138)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
-                    Spun(size: 30)
+                    Spun(size: 30, sad: hero.days(now: entry.date) < 0)
                     Text(phrase(hero: hero))
                         .font(.widget(12.5, .medium))
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -236,11 +236,14 @@ struct ExpiryWidgetView: View {
 /// Спун – картинкой, которую приложение положило в общую папку. Пока её нет, лавандовый кружок.
 private struct Spun: View {
     var size: CGFloat
+    /// Срок вышел: Спун грустит, как на главной.
+    var sad = false
 
     var body: some View {
         Group {
-            if let url = WidgetSnapshot.folder?.appendingPathComponent(WidgetSnapshot.spunFileName),
-               let image = UIImage(contentsOfFile: url.path) {
+            if let folder = WidgetSnapshot.folder,
+               let image = (sad ? UIImage(contentsOfFile: folder.appendingPathComponent(WidgetSnapshot.spunSadFileName).path) : nil)
+                ?? UIImage(contentsOfFile: folder.appendingPathComponent(WidgetSnapshot.spunFileName).path) {
                 fullColor(Image(uiImage: image).resizable()).scaledToFit()
             } else {
                 Circle().fill(LinearGradient(colors: [Color(red: 0.78, green: 0.70, blue: 1), Color(red: 0.96, green: 0.72, blue: 0.86)],
