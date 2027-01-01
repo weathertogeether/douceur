@@ -87,6 +87,10 @@ struct FavoritesView: View {
                 .padding(.horizontal, 24)
                 // Запас под нижнее меню.
                 .padding(.bottom, BloomInsets.tabBar)
+                // Как у полки: днём пыльно-розовый, в тёмной теме лилово-фиолетовый.
+                .background(alignment: .top) {
+                    TopBackdrop { ShelfCalmBackdrop(day: "fav-calm.jpg", night: "fav-calm-night.jpg") }.frame(height: 250)
+                }
             }
             .background { BloomBackground() }
             .toolbar(.hidden, for: .navigationBar)

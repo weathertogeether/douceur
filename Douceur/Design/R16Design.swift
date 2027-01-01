@@ -174,9 +174,9 @@ struct BadgesSheet: View {
     private func row(_ mark: ProductMark) -> some View {
         HStack(spacing: 12) {
             MarkIcon(mark: mark, size: 36, ring: false)
-            Text(mark.longTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+            Text(mark.longTitle(for: product)).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
             Spacer()
-            Toggle(mark.longTitle, isOn: Binding(get: { mark.isOn(product) }, set: { _ in
+            Toggle(mark.longTitle(for: product), isOn: Binding(get: { mark.isOn(product) }, set: { _ in
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { mark.tap(product) { askPermanent = $0 } }
                 Haptics.selection()
             }))

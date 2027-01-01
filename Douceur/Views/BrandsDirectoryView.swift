@@ -512,7 +512,7 @@ struct BrandDetailView: View {
                 if product.state.isActive {
                     ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
                 } else {
-                    Text(product.state.title)
+                    Text(product.title(of: product.state))
                         .font(.app(size: 15))
                         .foregroundStyle(Color.bloomMuted)
                 }

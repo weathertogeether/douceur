@@ -19,6 +19,7 @@ struct ProductPhotoMenu: ViewModifier {
     @State private var isCutting = false
     @State private var cutFailed = false
     @AppStorage("web-photo-tried") private var webTried = false
+    @AppStorage("photo-cutout-tried") private var cutTried = false
 
     func body(content: Content) -> some View {
         content
@@ -63,7 +64,7 @@ struct ProductPhotoMenu: ViewModifier {
             row("Выбрать из галереи", icon: "photo.on.rectangle", choice: .library)
             if ProductPhoto.isCameraAvailable { row("Сфотографировать", icon: "camera", choice: .camera) }
             if photo != nil {
-                row("Убрать фон", icon: "wand.and.stars", choice: .cutout)
+                row("Убрать фон", icon: "wand.and.stars", choice: .cutout, isNew: !cutTried)
                 row("Удалить фото", icon: "trash", choice: .delete)
             }
         }
@@ -93,9 +94,7 @@ struct ProductPhotoMenu: ViewModifier {
                     .frame(width: 28).accessibilityHidden(true)
                 Text(title).font(.app(size: 17, weight: .medium))
                 if isNew {
-                    Text("попробуй!").font(.app(size: 13, weight: .semibold))
-                        .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8A6BF0), Color(hex: 0xE873A8)],
-                                                        startPoint: .leading, endPoint: .trailing))
+                    TryItLabel()
                 }
                 Spacer(minLength: 0)
             }
@@ -112,7 +111,7 @@ struct ProductPhotoMenu: ViewModifier {
         case .web: webTried = true; showsWeb = true
         case .library: showsLibrary = true
         case .camera: showsCamera = true
-        case .cutout: cutOut()
+        case .cutout: cutTried = true; cutOut()
         case .delete: onDelete()
         case nil: break
         }
@@ -126,5 +125,15 @@ struct ProductPhotoMenu: ViewModifier {
             isCutting = false
             if let result { Haptics.soft(); onPhoto(result) } else { cutFailed = true }
         }
+    }
+}
+
+/// Маленькое цветное «попробуйте!» у новой возможности, пока ею не воспользовались.
+struct TryItLabel: View {
+    var body: some View {
+        Text("попробуйте!").font(.app(size: 13, weight: .semibold))
+            .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8A6BF0), Color(hex: 0xE873A8)],
+                                            startPoint: .leading, endPoint: .trailing))
+            .lineLimit(1)
     }
 }

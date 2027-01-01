@@ -101,6 +101,14 @@ enum ProductMark: CaseIterable, Identifiable {
         }
     }
 
+    /// У косметики тот же значок называется «Ежедневный макияж» (решение 01.01.2027).
+    func longTitle(for product: Product) -> String {
+        self == .permanent ? product.permanentTitle : longTitle
+    }
+
+    /// В поиске один фильтр на уход и косметику.
+    var filterTitle: String { self == .permanent ? "На каждый день" : longTitle }
+
     func icon(on: Bool) -> String {
         switch self {
         case .favorite: on ? "heart.fill" : "heart"
@@ -261,7 +269,7 @@ struct MarkChip: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(on ? mark.palette.ink : Color.bloomChevron)
                     .symbolEffect(.bounce, value: on)
-                Text(mark.longTitle)
+                Text(mark.longTitle(for: product))
                     .font(.app(size: 15, weight: on ? .semibold : .regular))
                     .foregroundStyle(on ? Color.bloomInk : Color.bloomMuted)
             }
@@ -272,7 +280,7 @@ struct MarkChip: View {
         }
         .buttonStyle(.plain)
         .modifier(PermanentCareQuestion(product: $askPermanent))
-        .accessibilityLabel(mark.longTitle)
+        .accessibilityLabel(mark.longTitle(for: product))
         .accessibilityValue(on ? "да" : "нет")
     }
 }
@@ -387,7 +395,8 @@ extension Product {
         setPermanent(on, openToday: openToday)
         try? modelContext?.save()
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
-        let message = on ? (openToday ? "Постоянный уход · открыто сегодня" : "Постоянный уход") : "Постоянный уход снят"
+        let name = permanentTitle
+        let message = on ? (openToday ? "\(name) · \(isBrush ? "используется с сегодняшнего дня" : "открыто сегодня")" : name) : "\(name): снято"
         UndoCenter.shared.offer(message) { [weak self] in
             guard let self else { return }
             self.state = savedState
@@ -468,5 +477,20 @@ struct ResetOpeningQuestion: ViewModifier {
         } message: { _ in
             Text("Дата вскрытия будет убрана.")
         }
+    }
+}
+
+extension Product {
+    /// «Постоянный уход» у ухода, «Ежедневный макияж» у косметики. Сам статус в базе один.
+    var permanentTitle: String { zoneGroup == .makeup ? "Ежедневный макияж" : ProductState.permanentCare.title }
+
+    /// Название статуса с учётом типа: косметика и кисти называют его иначе.
+    func title(of state: ProductState) -> String {
+        if state == .permanentCare { return permanentTitle }
+        if isBrush {
+            if state == .open { return "Пользуюсь" }
+            if state == .refill { return "Пора обновить" }
+        }
+        return state.title
     }
 }

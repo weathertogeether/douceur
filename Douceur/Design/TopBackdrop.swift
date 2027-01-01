@@ -35,11 +35,13 @@ struct HomeGel: View {
 
 /// Верх полки: размытый гель, к низу уходит в цвет экрана.
 struct ShelfCalmBackdrop: View {
+    var day = "shelf-calm.jpg"
+    var night = "shelf-calm-night.jpg"
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Color.clear
-            .overlay { ArtImage(name: scheme == .dark ? "shelf-calm-night.jpg" : "shelf-calm.jpg").scaledToFill() }
+            .overlay { ArtImage(name: scheme == .dark ? night : day).scaledToFill() }
             .clipped()
             .mask { LinearGradient(colors: [.black, .black.opacity(0.75), .clear], startPoint: .top, endPoint: .bottom) }
     }

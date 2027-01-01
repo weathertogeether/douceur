@@ -713,7 +713,7 @@ struct ProductRow: View {
                     ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
                         .padding(.top, 3)
                 } else {
-                    Label(product.state.title, systemImage: product.state.systemImage)
+                    Label(product.title(of: product.state), systemImage: product.state.systemImage)
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
                 }

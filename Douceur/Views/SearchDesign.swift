@@ -263,7 +263,7 @@ struct SearchScreen: View {
             label("Значки").padding(.top, 4)
             FlowChips(spacing: 8) {
                 ForEach(ProductMark.allCases) { m in
-                    filterChip(m.longTitle, icon: m.icon(on: true), palette: m.palette, isOn: marks.contains(m),
+                    filterChip(m.filterTitle, icon: m.icon(on: true), palette: m.palette, isOn: marks.contains(m),
                                tilted: false) { toggle(&marks, m) }
                 }
             }
@@ -328,7 +328,7 @@ struct SearchScreen: View {
                     filterChip(p.title, icon: p.icon, palette: p.palette, isOn: true) { phases.remove(p) }
                 }
                 ForEach(ProductMark.allCases.filter { marks.contains($0) }) { m in
-                    filterChip(m.longTitle, icon: m.icon(on: true), palette: m.palette, isOn: true,
+                    filterChip(m.filterTitle, icon: m.icon(on: true), palette: m.palette, isOn: true,
                                tilted: false) { marks.remove(m) }
                 }
                 ForEach(SearchArea.allCases, id: \.self) { a in

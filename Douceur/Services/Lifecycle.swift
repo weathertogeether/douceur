@@ -432,7 +432,9 @@ enum Lifecycle {
     }
 
     static func usedUpTotal(_ products: [Product]) -> Int {
+        // Кисть не заканчивается: «Пора обновить» у неё в «До дна» не идёт (решение 01.01.2027).
         products.reduce(0) { sum, product in
+            guard !product.isBrush else { return sum }
             let history = product.packHistory
             if history.isEmpty { return sum + (product.state == .refill || product.state == .finished ? 1 : 0) }
             // Упаковка меньше дня (ошибка или пробник) в «До дна» не идёт — как и в среднем сроке.

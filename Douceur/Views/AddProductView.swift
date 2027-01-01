@@ -24,6 +24,7 @@ struct AddProductView: View {
     @State private var purchaseDate: Date?
     @State private var openingDate: Date?
     @State private var askPermanentOpen = false
+    @AppStorage("shop-link-tried") private var shopLinkTried = false
     @State private var expiryDate: Date?
     @State private var paoMonths = 0
     @State private var isFavorite = false
@@ -243,9 +244,14 @@ struct AddProductView: View {
                     quickPhotoCell
                     quickStatusCell
                 }
-                Button { focus = nil; showsShopImport = true } label: {
-                    Label("Взять из магазина по ссылке", systemImage: "link")
-                        .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Button { focus = nil; shopLinkTried = true; showsShopImport = true } label: {
+                    HStack(spacing: 8) {
+                        Label("Взять из магазина по ссылке", systemImage: "link")
+                            .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        if !shopLinkTried { TryItLabel() }
+                    }
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .bloomSurface(Capsule())
                 }
@@ -917,11 +923,15 @@ struct AddProductView: View {
     }
 
     // Сроки: статус, срок после вскрытия, вскрыто, годен до.
+    private var permanentTitle: String {
+        category?.group == .makeup ? "Ежедневный макияж" : ProductState.permanentCare.title
+    }
+
     @ViewBuilder private var datesPage: some View {
         fieldLabel("Статус")
         FlowChips(spacing: 8) {
             ForEach([ProductState.closed, .open, .testing, .permanentCare, .awaitingTesting]) { item in
-                BloomChip(title: item.title, isOn: state == item) {
+                BloomChip(title: item == .permanentCare ? permanentTitle : item.title, isOn: state == item) {
                     // Неудобство 6 (run 8): «Постоянный уход» на невскрытом — как значок, с вопросом.
                     if item == .permanentCare, state != .permanentCare, openingDate == nil {
                         askPermanentOpen = true
@@ -938,7 +948,7 @@ struct AddProductView: View {
             Button("Не вскрывать") { withAnimation(.snappy) { state = .permanentCare } }
             Button("Не сейчас", role: .cancel) {}
         } message: {
-            Text("«Постоянный уход» можно отметить и у невскрытого средства.")
+            Text("«\(permanentTitle)» можно отметить и у невскрытого средства.")
         }
 
         fieldLabel("Срок после вскрытия").padding(.top, 4)

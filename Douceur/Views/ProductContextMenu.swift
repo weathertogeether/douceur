@@ -140,7 +140,7 @@ struct ProductMenuPreview: View {
             if product.state.isActive, product.daysUntilExpiry != nil {
                 ExpiryChip(tone: product.expiryTone, text: product.expiryChipText)
             } else if !product.state.isActive {
-                ExpiryChip(tone: .neutral, text: product.state.title)
+                ExpiryChip(tone: .neutral, text: product.title(of: product.state))
             }
         }
         .padding(16)

@@ -84,10 +84,12 @@ struct StatsSummary {
         self.spend = spend
 
         // «До дна»: упаковки, которые закончились (не выброшены), в этот и в прошлый период.
-        let records = products.flatMap(\.packHistory).filter { !$0.discarded }
+        // Кисти сюда не входят: они не заканчиваются.
+        let usable = products.filter { !$0.isBrush }
+        let records = usable.flatMap(\.packHistory).filter { !$0.discarded }
         finished = records.filter { current.contains($0.end) }.count
         finishedPrevious = records.filter { previous.contains($0.end) }.count
-        finishedProducts = products
+        finishedProducts = usable
             .filter { $0.packHistory.contains { !$0.discarded && current.contains($0.end) } }
             .sorted { ($0.finishedAt ?? .distantPast) > ($1.finishedAt ?? .distantPast) }
 

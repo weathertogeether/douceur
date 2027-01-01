@@ -62,6 +62,7 @@
 		52C3F5B6CF162DF0C7A85363 /* cover-dark-stars.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D2D5D2F70437ECC432451235 /* cover-dark-stars.jpg */; };
 		55CD2E19B078132387A111DD /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36DD32F32A7059085C998AD9 /* Enums.swift */; };
 		58833235A05815872C1BCAAB /* shelf-calm-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E242CEBBC9F97F065D0518CF /* shelf-calm-night.jpg */; };
+		5D0F6EDD30A0EE7584FF0E41 /* fav-calm-night.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B94BAB93540B921843197A31 /* fav-calm-night.jpg */; };
 		5D44424EFFF6C775887459E2 /* empty-archive.png in Resources */ = {isa = PBXBuildFile; fileRef = E6161A189C148AF8C4CDDAEC /* empty-archive.png */; };
 		5FD85C605EB3DFC36254F623 /* RatingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49DEE0C4B8328E4CA58EAEC1 /* RatingsView.swift */; };
 		619C9E20DF72814181E7DF13 /* Product.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3478E822686E02B2D6F69E4 /* Product.swift */; };
@@ -151,6 +152,7 @@
 		F15020A9A13EAB1DC0B0A8B4 /* cover-dark-blue-gel.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C4F7889FAEF54FD605138722 /* cover-dark-blue-gel.jpg */; };
 		F17281F188261D4B3888EA18 /* CollectionCovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683452058D13C9859FFAC7FB /* CollectionCovers.swift */; };
 		F20C2C0F3E129B47C7E430E2 /* R24Collections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2497419B99EB3833A68835 /* R24Collections.swift */; };
+		F51DD39208C12F820AACFA76 /* fav-calm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 12E0D0414C2CB196CB00039D /* fav-calm.jpg */; };
 		F65B5254A654EF7254319440 /* section-care-body.png in Resources */ = {isa = PBXBuildFile; fileRef = CBE99C63ECF9A529578EC51F /* section-care-body.png */; };
 		F848A9DA02D2A173D0C23E0E /* WhatsNewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A70795ADD0F5F0E5A3798BE4 /* WhatsNewSheet.swift */; };
 		FB324888842BC9174FD47EAC /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = A553805CC301C9B6028CA7FB /* Brand.swift */; };
@@ -185,6 +187,7 @@
 		0EC439751957EA2A100314AE /* Taxonomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Taxonomy.swift; sourceTree = "<group>"; };
 		0FF8A00086F344C4EC8196BC /* WebPhotoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPhotoTests.swift; sourceTree = "<group>"; };
 		12D17D4A8B96E5A60E8D9DCD /* ProAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProAccess.swift; sourceTree = "<group>"; };
+		12E0D0414C2CB196CB00039D /* fav-calm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "fav-calm.jpg"; sourceTree = "<group>"; };
 		12EB38D0CCA63CA1FF9E5345 /* pro-bg.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pro-bg.jpg"; sourceTree = "<group>"; };
 		13D697C7056F1BCA8FBD120A /* AppDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDates.swift; sourceTree = "<group>"; };
 		15F4AB3F93143AF8DBABC939 /* glyph-sheetmask.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "glyph-sheetmask.png"; sourceTree = "<group>"; };
@@ -288,6 +291,7 @@
 		B58BF7235E3B6BF623C17840 /* AddShipmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddShipmentView.swift; sourceTree = "<group>"; };
 		B6E94F4EFF56F62D828D5B73 /* ProductMetricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductMetricsView.swift; sourceTree = "<group>"; };
 		B73B4A7C194975B2C7A8598C /* section-makeup-body.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-makeup-body.png"; sourceTree = "<group>"; };
+		B94BAB93540B921843197A31 /* fav-calm-night.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "fav-calm-night.jpg"; sourceTree = "<group>"; };
 		B9F2B18CCC95E57584BC1AFE /* section-makeup-hair.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "section-makeup-hair.png"; sourceTree = "<group>"; };
 		BD506F08D63FDA20B8A08FE5 /* ProInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProInfoView.swift; sourceTree = "<group>"; };
 		BF3E6921C16BDF00DAF2686D /* R20Tiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R20Tiles.swift; sourceTree = "<group>"; };
@@ -523,6 +527,8 @@
 				7034B8AAECF6BC594E75BFB3 /* empty-calendar.png */,
 				F2766FAF89A5D975BA53CD92 /* empty-favorites.png */,
 				0B17771DC8449657EF2A7913 /* empty-shelf.png */,
+				B94BAB93540B921843197A31 /* fav-calm-night.jpg */,
+				12E0D0414C2CB196CB00039D /* fav-calm.jpg */,
 				33004D776EAA856CFA9D80AF /* finished.png */,
 				2D32FD2980C49DE2E97BCE5E /* glyph-brush.png */,
 				767752F15993C58086719EDC /* glyph-comb.png */,
@@ -711,6 +717,8 @@
 				062ECE74A1CF1AAC14FE5780 /* empty-calendar.png in Resources */,
 				85604D1C30A84347E3773C15 /* empty-favorites.png in Resources */,
 				9CF4591F831E698BC1D6D118 /* empty-shelf.png in Resources */,
+				5D0F6EDD30A0EE7584FF0E41 /* fav-calm-night.jpg in Resources */,
+				F51DD39208C12F820AACFA76 /* fav-calm.jpg in Resources */,
 				19104596446A349B77E4DD80 /* finished.png in Resources */,
 				4E3F4FE6603B2694E0503DBD /* glyph-brush.png in Resources */,
 				9CCC52F2BD05082DC4B26153 /* glyph-comb.png in Resources */,

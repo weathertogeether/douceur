@@ -58,16 +58,25 @@ struct AttentionView: View {
             ScrollView {
                 // Пустая полка — по тому, что на полке, а не по всей базе с архивом (BUG-12).
                 if active.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        header.padding(.top, 8)
-                        WelcomeCard(addAction: { showAddProduct = true })
-                            .padding(.top, 24)
-                        if !refill.isEmpty {
-                            RefillHomeBlock(products: refill).padding(.top, 28)
+                    VStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            header.padding(.top, 8)
+                            WelcomeCard(addAction: { showAddProduct = true })
+                                .padding(.top, 24)
                         }
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 34 + 28)
+                        .background { TopBackdrop { HomeGel() } }
+                        VStack(spacing: 0) {
+                            if !refill.isEmpty { RefillHomeBlock(products: refill) }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 34)
+                        .padding(.bottom, BloomInsets.tabBar)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.bloomCanvas, in: UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous))
+                        .padding(.top, -34)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, BloomInsets.tabBar)
                 } else {
                     VStack(spacing: 0) {
                         gelTop

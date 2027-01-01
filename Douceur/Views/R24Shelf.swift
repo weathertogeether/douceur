@@ -891,7 +891,10 @@ struct R24ProductRow: View {
                 R24RemainingBar(product: product).padding(.top, 2)
             }
             Spacer(minLength: 6)
-            R24ExpiryLabel(product: product)
+            VStack(alignment: .trailing, spacing: 4) {
+                R24ExpiryLabel(product: product)
+                if product.rating > 0 { TileRatingMark(rating: product.rating) }
+            }
         }
         .padding(.vertical, 7)
         .contentShape(Rectangle())

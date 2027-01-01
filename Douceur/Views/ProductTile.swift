@@ -231,7 +231,7 @@ struct ProductTile: View {
     }
 
     /// В архиве и «Пора обновить» вместо срока — состояние («Закончилось»).
-    private var statusText: String { product.state.isActive ? product.tileStatus : product.state.title }
+    private var statusText: String { product.state.isActive ? product.tileStatus : product.title(of: product.state) }
     private var statusIsUrgent: Bool { product.state.isActive && (product.daysUntilExpiry ?? 999) <= 7 }
     private var statusColor: Color {
         guard product.state.isActive, let days = product.daysUntilExpiry else { return .bloomMuted }

@@ -871,7 +871,7 @@ struct ProductDetailView: View {
     // MARK: - Статус
 
     private func stateTitle(_ state: ProductState) -> String {
-        product.isBrush && state == .open ? "Пользуюсь" : state.title
+        product.title(of: state)
     }
 
     private enum Phase: Hashable { case new, open, finished }
@@ -1272,10 +1272,17 @@ struct ProductDetailView: View {
                 let days = max(calendar.dateComponents([.day], from: calendar.startOfDay(for: opened),
                                                        to: calendar.startOfDay(for: .now)).day ?? 0, 0)
                 tileValue(days == 0 ? "Сегодня" : "\(days) \(BloomFormat.days(days))")
-                tileLabel("Открыта")
+                if product.isBrush {
+                    // Кисть не «открыта»: считаем от первого использования.
+                    Text(days == 0 ? "Первое использование" : "С первого использования")
+                        .font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                        .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    tileLabel("Открыта")
+                }
             } else {
-                tileValue("Нет")
-                tileLabel("Не вскрыта")
+                tileValue(product.isBrush ? "Новая" : "Нет")
+                tileLabel(product.isBrush ? "Ещё не в деле" : "Не вскрыта")
             }
         }
         .accessibilityElement(children: .combine)

@@ -682,8 +682,21 @@ struct BloomSegmented<T: Hashable>: View {
     @Binding var selection: T
     /// Сегменты с маленьким замком (Pro): выбрать можно — экран сам покажет заглушку.
     var locked: Set<T> = []
+    /// Все подписи одного размера: если 15 не помещается, уменьшаются вместе, а длинной достаётся больше места.
     var body: some View {
-        HStack(spacing: 4) {
+        ViewThatFits(in: .horizontal) {
+            bar(size: 15, fixed: true)
+            bar(size: 14, fixed: true)
+            bar(size: 13, fixed: true)
+            bar(size: 13, fixed: false)
+        }
+        .padding(4)
+        .bloomSurface(Capsule())
+        .bloomCardShadow()
+    }
+
+    private func bar(size: CGFloat, fixed: Bool) -> some View {
+        HStack(spacing: 2) {
             ForEach(options, id: \.0) { value, title in
                 Button {
                     if selection != value { Haptics.selection() }
@@ -691,14 +704,16 @@ struct BloomSegmented<T: Hashable>: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text(title)
-                            .font(.app(size: 15, weight: selection == value ? .semibold : .regular))
+                            .font(.app(size: size, weight: selection == value ? .semibold : .regular))
                             .lineLimit(1).minimumScaleFactor(0.6)
+                            .fixedSize(horizontal: fixed, vertical: false)
                         if locked.contains(value) {
                             Image(systemName: "lock.fill").font(.system(size: 10, weight: .semibold))
                                 .accessibilityLabel("Pro")
                         }
                     }
                         .foregroundStyle(selection == value ? MarkPalette.aqua.ink : Color.bloomMuted)
+                        .padding(.horizontal, fixed ? 9 : 2)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(selection == value ? MarkPalette.aqua.soft : .clear, in: Capsule())
                         .contentShape(Capsule())
@@ -707,9 +722,6 @@ struct BloomSegmented<T: Hashable>: View {
                 .accessibilityAddTraits(selection == value ? .isSelected : [])
             }
         }
-        .padding(4)
-        .bloomSurface(Capsule())
-        .bloomCardShadow()
     }
 }
 
