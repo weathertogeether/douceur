@@ -25,11 +25,11 @@ enum ShelfBackup {
 
         var errorDescription: String? {
             switch self {
-            case .database: "Не получилось прочитать базу."
-            case .missing: "Копия не найдена."
-            case .newer: "Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова."
-            case .unavailable: "iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur."
-            case .slow: "Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз."
+            case .database: L("Не получилось прочитать базу.")
+            case .missing: L("Копия не найдена.")
+            case .newer: L("Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова.")
+            case .unavailable: L("iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.")
+            case .slow: L("Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз.")
             }
         }
     }

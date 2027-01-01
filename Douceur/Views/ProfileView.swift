@@ -61,71 +61,71 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !isTab {
                     HStack {
-                        RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                        RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                         Spacer()
                     }
                     .padding(.top, 8)
                 }
 
-                BloomTitle(title: "Профиль").padding(.top, isTab ? 8 : 16)
+                BloomTitle(title: L("Профиль")).padding(.top, isTab ? 8 : 16)
 
                 header.padding(.top, 20)
                 proTile.padding(.top, 16)
 
-                sectionTitle("Разделы")
+                sectionTitle(L("Разделы"))
                 VStack(spacing: 0) {
                     NavigationLink { BrandsDirectoryView(embedded: true) } label: {
-                        BloomRow(icon: "rosette", tint: .aqua, title: "Мои бренды", subtitle: myBrandsSubtitle) { EmptyView() }
+                        BloomRow(icon: "rosette", tint: .aqua, title: L("Мои бренды"), subtitle: myBrandsSubtitle) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     divider
                     NavigationLink { StatsView() } label: {
-                        BloomRow(icon: "chart.bar", tint: .aqua, title: "Статистика", subtitle: "Траты, пустые баночки, серия дней") { EmptyView() }
+                        BloomRow(icon: "chart.bar", tint: .aqua, title: L("Статистика"), subtitle: L("Траты, пустые баночки, серия дней")) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     divider
                     NavigationLink { CalendarView() } label: {
-                        BloomRow(icon: "calendar", tint: .aqua, title: "Календарь", subtitle: "Заметки и использование") { EmptyView() }
+                        BloomRow(icon: "calendar", tint: .aqua, title: L("Календарь"), subtitle: L("Заметки и использование")) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                 }
                 .bloomCard(radius: 24, padding: 16)
 
                 // 20.12: все настройки в одном месте — напоминания, оформление, валюта, «Пора обновить».
-                sectionTitle("Настройки")
+                sectionTitle(L("Настройки"))
                 VStack(spacing: 0) {
-                    rowButton("bell", .gold, "Напоминания", remindersSubtitle) { showNotifications = true }
+                    rowButton("bell", .gold, L("Напоминания"), remindersSubtitle) { showNotifications = true }
                     divider
-                    rowButton("icloud", .gold, "Копия в iCloud", backupSubtitle) { showBackup = true }
+                    rowButton("icloud", .gold, L("Копия в iCloud"), backupSubtitle) { showBackup = true }
                     divider
                     Menu {
-                        Picker("Оформление", selection: $appearance) {
+                        Picker(L("Оформление"), selection: $appearance) {
                             ForEach(AppAppearance.allCases) { Text($0.title).tag($0.rawValue) }
                         }
                     } label: {
-                        BloomRow(icon: "circle.lefthalf.filled", tint: .gold, title: "Оформление",
+                        BloomRow(icon: "circle.lefthalf.filled", tint: .gold, title: L("Оформление"),
                                  subtitle: (AppAppearance(rawValue: appearance) ?? .system).title) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-appearance")
                     divider
                     Menu {
-                        Picker("Валюта по умолчанию", selection: $currency) {
-                            Text("Как в телефоне").tag("")
+                        Picker(L("Валюта по умолчанию"), selection: $currency) {
+                            Text(L("Как в телефоне")).tag("")
                             ForEach(Lifecycle.currencyOptions, id: \.code) { Text($0.title).tag($0.code) }
                         }
                     } label: {
-                        BloomRow(icon: "banknote", tint: .gold, title: "Валюта по умолчанию", subtitle: currencySubtitle) { EmptyView() }
+                        BloomRow(icon: "banknote", tint: .gold, title: L("Валюта по умолчанию"), subtitle: currencySubtitle) { EmptyView() }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings-currency")
                     divider
                     Menu {
-                        Picker("Держать в «Пора обновить»", selection: $refillDays) {
+                        Picker(L("Держать в «Пора обновить»"), selection: $refillDays) {
                             ForEach(Lifecycle.refillOptions, id: \.self) { Text(Lifecycle.refillTitle($0)).tag($0) }
                         }
                     } label: {
-                        BloomRow(icon: "arrow.triangle.2.circlepath", tint: .gold, title: "«Пора обновить»",
+                        BloomRow(icon: "arrow.triangle.2.circlepath", tint: .gold, title: L("«Пора обновить»"),
                                  subtitle: refillSubtitle) {
                             if !ProAccess.isPro { ProTag() }
                         }
@@ -133,7 +133,7 @@ struct ProfileView: View {
                     .buttonStyle(.plain)
                     .disabled(!ProAccess.isPro)
                     divider
-                    rowButton("sparkles", .gold, "Экраны знакомства", "Показать снова") { showOnboarding = true }
+                    rowButton("sparkles", .gold, L("Экраны знакомства"), L("Показать снова")) { showOnboarding = true }
                     if showsTesterRow {
                         divider
                         testerRow
@@ -146,31 +146,31 @@ struct ProfileView: View {
                     AppAppearance.apply(AppAppearance(rawValue: value) ?? .system)
                 }
 
-                sectionTitle("Поддержка")
+                sectionTitle(L("Поддержка"))
                 VStack(spacing: 0) {
-                    rowButton("star", .aqua, "Оценить Douceur", "Это нам очень поможет") { rate() }
+                    rowButton("star", .aqua, L("Оценить Douceur"), L("Это нам очень поможет")) { rate() }
                     divider
-                    linkRow("envelope", .aqua, "Написать нам", "Идеи, ошибки, пожелания",
+                    linkRow("envelope", .aqua, L("Написать нам"), L("Идеи, ошибки, пожелания"),
                             url: ProfileLinks.feedbackEmail.flatMap(mailURL))
                     divider
                     if access.plan?.isSubscription == true {
-                        rowButton("creditcard", .aqua, "Управлять подпиской", "Сменить план или отменить") {
+                        rowButton("creditcard", .aqua, L("Управлять подпиской"), L("Сменить план или отменить")) {
                             showManageSubscription = true
                         }
                         divider
                     }
                     Button { restorePurchases() } label: {
-                        BloomRow(icon: "arrow.clockwise", tint: .aqua, title: "Восстановить покупки",
-                                 subtitle: "Если Pro уже был куплен") {
+                        BloomRow(icon: "arrow.clockwise", tint: .aqua, title: L("Восстановить покупки"),
+                                 subtitle: L("Если Pro уже был куплен")) {
                             if store.isRestoring { ProgressView().controlSize(.small) }
                         }
                     }
                     .buttonStyle(.plain)
                     .disabled(store.isBusy)
                     divider
-                    linkRow("lock", .aqua, "Политика конфиденциальности", nil, url: ProfileLinks.privacyPolicy)
+                    linkRow("lock", .aqua, L("Политика конфиденциальности"), nil, url: ProfileLinks.privacyPolicy)
                     divider
-                    linkRow("doc.text", .aqua, "Условия использования", nil, url: ProfileLinks.terms)
+                    linkRow("doc.text", .aqua, L("Условия использования"), nil, url: ProfileLinks.terms)
                 }
                 .bloomCard(radius: 24, padding: 16)
 
@@ -241,13 +241,13 @@ struct ProfileView: View {
     }
 
     private var currencySubtitle: String {
-        if currency.isEmpty { return "Как в телефоне · \(Lifecycle.defaultCurrency)" }
+        if currency.isEmpty { return L("Как в телефоне · \(Lifecycle.defaultCurrency)") }
         return Lifecycle.currencyOptions.first { $0.code == currency }?.title ?? currency
     }
 
     private var refillSubtitle: String {
-        guard ProAccess.isPro else { return "Месяц, потом в архив" }
-        return refillDays == 0 ? "Не убирать в архив" : "\(Lifecycle.refillTitle(refillDays)), потом в архив"
+        guard ProAccess.isPro else { return L("Месяц, потом в архив") }
+        return refillDays == 0 ? L("Не убирать в архив") : L("\(Lifecycle.refillTitle(refillDays)), потом в архив")
     }
 
     // MARK: Шапка
@@ -256,12 +256,12 @@ struct ProfileView: View {
         HStack(spacing: 14) {
             // Нажатие на аватар: выбрать фото, снять камерой или убрать.
             Menu {
-                Button { showsAvatarLibrary = true } label: { Label("Выбрать из фото", systemImage: "photo.on.rectangle") }
+                Button { showsAvatarLibrary = true } label: { Label(L("Выбрать из фото"), systemImage: "photo.on.rectangle") }
                 if ProductPhoto.isCameraAvailable {
-                    Button { showsAvatarCamera = true } label: { Label("Сделать фото", systemImage: "camera") }
+                    Button { showsAvatarCamera = true } label: { Label(L("Сделать фото"), systemImage: "camera") }
                 }
                 if avatarStore.image != nil {
-                    Button(role: .destructive) { avatarStore.remove() } label: { Label("Убрать фото", systemImage: "trash") }
+                    Button(role: .destructive) { avatarStore.remove() } label: { Label(L("Убрать фото"), systemImage: "trash") }
                 }
             } label: {
                 ProfileAvatar(name: name, size: 64, fill: BloomTint.lavender.soft)
@@ -276,18 +276,18 @@ struct ProfileView: View {
                             .offset(x: 2, y: 2)
                     }
             }
-            .accessibilityLabel("Фото профиля")
-            .accessibilityHint("Выбрать, снять или убрать")
+            .accessibilityLabel(L("Фото профиля"))
+            .accessibilityHint(L("Выбрать, снять или убрать"))
             VStack(alignment: .leading, spacing: 4) {
-                TextField("", text: $name, prompt: Text("Ваше имя").foregroundStyle(Color.bloomChevron))
+                TextField("", text: $name, prompt: Text(L("Ваше имя")).foregroundStyle(Color.bloomChevron))
                     .font(.app(size: 22, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .onSubmit { nameFocused = false }
                     .focused($nameFocused)
-                    .accessibilityLabel("Имя")
-                Text("\(activeCount) на полке · закончилось \(finishedCount)")
+                    .accessibilityLabel(L("Имя"))
+                Text(L("\(activeCount) на полке · закончилось \(finishedCount)"))
                     .font(.app(size: 14))
                     .foregroundStyle(Color.bloomMuted)
                     .lineLimit(1)
@@ -315,20 +315,20 @@ struct ProfileView: View {
         if ProAccess.forcedFree { return nil }
         if let plan = access.plan { return plan.title }
         // На снимках и в UI-тестах экран выглядит как в App Store: без тестовых пометок.
-        if access.isTestBuild, access.testerOn, !Self.isUITesting { return "Тестовый режим" }
+        if access.isTestBuild, access.testerOn, !Self.isUITesting { return L("Тестовый режим") }
         return nil
     }
 
     /// Строка под заголовком, когда Pro куплен: какой план и до какого дня.
     private var proPlanLine: String? {
         guard !ProAccess.forcedFree, let plan = access.plan else { return nil }
-        if plan == .lifetime { return "Pro с вами навсегда" }
-        guard let expiry = access.expiry else { return "Подписка активна" }
-        return "Подписка активна до \(BloomFormat.dayMonthYear(expiry))"
+        if plan == .lifetime { return L("Pro с вами навсегда") }
+        guard let expiry = access.expiry else { return L("Подписка активна") }
+        return L("Подписка активна до \(BloomFormat.dayMonthYear(expiry))")
     }
 
     private var proButtonTitle: String {
-        access.plan != nil && !ProAccess.forcedFree ? "Что входит в Pro" : "Подробнее о Pro"
+        access.plan != nil && !ProAccess.forcedFree ? L("Что входит в Pro") : L("Подробнее о Pro")
     }
 
     /// Строка «Тестовый режим Pro» есть только в тестовых сборках (отладка, симулятор, TestFlight).
@@ -339,8 +339,8 @@ struct ProfileView: View {
             HStack(spacing: 12) {
                 SoftIcon(systemName: "flask", tint: .gold, size: 36)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Тестовый режим Pro").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Видно только в тестовых сборках").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                    Text(L("Тестовый режим Pro")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Видно только в тестовых сборках")).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.85)
                 }
             }
@@ -351,8 +351,8 @@ struct ProfileView: View {
 
     private var remindersSubtitle: String {
         ProAccess.isPro && notificationStatus == .denied
-            ? "Уведомления выключены в Настройках"
-            : "Когда и о каких сроках напомним"
+            ? L("Уведомления выключены в Настройках")
+            : L("Когда и о каких сроках напомним")
     }
 
     private func refreshNotificationStatus() {
@@ -362,8 +362,8 @@ struct ProfileView: View {
     /// «Проверить напоминание»: настоящее уведомление о сроке через минуту. Только в тестовых сборках.
     private var reminderTestRow: some View {
         Button { testReminder() } label: {
-            BloomRow(icon: "bell.badge", tint: .gold, title: "Проверить напоминание",
-                     subtitle: reminderTestNote ?? "Пришлём уведомление о сроке через минуту") { EmptyView() }
+            BloomRow(icon: "bell.badge", tint: .gold, title: L("Проверить напоминание"),
+                     subtitle: reminderTestNote ?? L("Пришлём уведомление о сроке через минуту")) { EmptyView() }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-test-reminder")
@@ -371,12 +371,12 @@ struct ProfileView: View {
 
     private func testReminder() {
         guard let target = ExpiryReminders.debugTarget(in: products) else {
-            reminderTestNote = "Сначала добавьте средство"
+            reminderTestNote = L("Сначала добавьте средство")
             return
         }
         Task {
             let scheduled = await ExpiryReminders.shared.scheduleDebug(for: target, after: 60)
-            reminderTestNote = scheduled ? "Придёт через минуту. Сверните приложение" : "Уведомления выключены в Настройках"
+            reminderTestNote = scheduled ? L("Придёт через минуту. Сверните приложение") : L("Уведомления выключены в Настройках")
             notificationStatus = await ExpiryReminders.shared.authorizationStatus()
             if scheduled { Haptics.soft() }
         }
@@ -387,13 +387,13 @@ struct ProfileView: View {
             switch await store.restore() {
             case .restored:
                 Haptics.success()
-                UndoCenter.shared.inform("Покупки восстановлены")
+                UndoCenter.shared.inform(L("Покупки восстановлены"))
             case .nothingFound:
-                UndoCenter.shared.inform("Покупок не найдено")
+                UndoCenter.shared.inform(L("Покупок не найдено"))
             case .cancelled:
                 break
             case .failed:
-                UndoCenter.shared.inform("Не получилось восстановить покупки. Попробуйте позже")
+                UndoCenter.shared.inform(L("Не получилось восстановить покупки. Попробуйте позже"))
             }
         }
     }
@@ -424,9 +424,9 @@ struct ProfileView: View {
                     .padding(.top, 6)
             }
             VStack(alignment: .leading, spacing: 8) {
-                darkProPoint("Напоминания о сроках годности")
-                darkProPoint("Свои разделы и категории")
-                darkProPoint("Свои подборки и значки")
+                darkProPoint(L("Напоминания о сроках годности"))
+                darkProPoint(L("Свои разделы и категории"))
+                darkProPoint(L("Свои подборки и значки"))
             }
             .padding(.top, 14)
             Button { showPro = true } label: { Text(proButtonTitle) }
@@ -480,9 +480,9 @@ struct ProfileView: View {
                         .padding(.top, 6)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    proPoint("Напоминания о сроках годности")
-                    proPoint("Свои разделы и категории")
-                    proPoint("Свои подборки и значки")
+                    proPoint(L("Напоминания о сроках годности"))
+                    proPoint(L("Свои разделы и категории"))
+                    proPoint(L("Свои подборки и значки"))
                 }
                 .padding(.top, 14)
                 Button { showPro = true } label: {
@@ -525,7 +525,7 @@ struct ProfileView: View {
                     // Почта на телефоне не настроена: отдаём адрес, чтобы написать из любого приложения.
                     guard !accepted, url.scheme == "mailto", let email = ProfileLinks.feedbackEmail else { return }
                     UIPasteboard.general.string = email
-                    UndoCenter.shared.inform("Адрес \(email) скопирован")
+                    UndoCenter.shared.inform(L("Адрес \(email) скопирован"))
                 }
             } else {
                 withAnimation(.snappy) { soonRow = title }
@@ -536,7 +536,7 @@ struct ProfileView: View {
         } label: {
             BloomRow(icon: icon, tint: tint, title: title, subtitle: subtitle) {
                 if soonRow == title {
-                    Text("Скоро")
+                    Text(L("Скоро"))
                         .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
                         .padding(.horizontal, 10)
@@ -547,12 +547,12 @@ struct ProfileView: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityHint(url == nil ? "Появится в следующей версии" : "")
+        .accessibilityHint(url == nil ? L("Появится в следующей версии") : "")
     }
 
     private var backupSubtitle: String {
-        guard let date = CloudBackup.lastDate else { return "Полка сохранится в вашем iCloud" }
-        return "Сохранена \(BloomFormat.daysAgo(date))"
+        guard let date = CloudBackup.lastDate else { return L("Полка сохранится в вашем iCloud") }
+        return L("Сохранена \(BloomFormat.daysAgo(date))")
     }
 
     private var divider: some View {
@@ -580,7 +580,7 @@ struct ProfileView: View {
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = email
-        c.queryItems = [URLQueryItem(name: "subject", value: "Douceur: отзыв (\(versionText))")]
+        c.queryItems = [URLQueryItem(name: "subject", value: L("Douceur: отзыв (\(versionText))"))]
         return c.url
     }
 
@@ -641,7 +641,7 @@ struct R24HidesTabBar: ViewModifier {
 extension ProfileView {
     var myBrandsSubtitle: String {
         let n = Set(products.filter { $0.isOnShelf && !$0.brand.isEmpty }.map(\.brandKey)).count
-        return "\(n) \(BloomFormat.plural(n, "бренд", "бренда", "брендов")) на полке, справочник"
+        return L("\(n) \(BloomFormat.plural(n, "бренд|бренда|брендов")) на полке, справочник")
     }
 }
 
@@ -661,7 +661,7 @@ struct ProfileAvatar: View {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: size, height: size)
                     .clipShape(Circle())
-                    .accessibilityLabel("Фото профиля")
+                    .accessibilityLabel(L("Фото профиля"))
             } else {
                 // Первая буква имени; без имени — нейтральный человечек (не шарик, чтобы не путать со Спуном).
                 if let initial {

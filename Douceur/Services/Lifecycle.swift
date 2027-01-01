@@ -62,9 +62,9 @@ extension Product {
 
     /// Подпись в строке «Упаковки»: «сейчас 2-я · сегодня» / «сейчас 2-я · 5 дн»; не на полке — «было 3».
     func packSummary(now: Date = .now) -> String {
-        guard isOnShelf else { return "было \(packCount)" }
+        guard isOnShelf else { return L("было \(packCount)") }
         let days = currentPackDays(now: now)
-        return "сейчас \(packCount)-я · " + (days == 0 ? "сегодня" : "\(days) дн")
+        return L("сейчас \(packCount)-я · ") + (days == 0 ? L("сегодня") : L("\(days) дн"))
     }
 
     /// Сколько в среднем хватает упаковки (только допользованные), nil — ещё не было.
@@ -244,8 +244,8 @@ extension Product {
     var volumeText: String? {
         // У кисти объёма нет, даже если он остался от прежнего типа (R24-1).
         guard !isBrush, let volumeValue, volumeValue > 0 else { return nil }
-        let number = volumeValue.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "ru_RU")))
-        return "\(number) \(volumeUnit)"
+        let number = volumeValue.formatted(.number.precision(.fractionLength(0...1)).locale(AppLocale.current))
+        return "\(number) \(LD(volumeUnit))"
     }
 
     /// «1 290 ₽» или nil.
@@ -306,10 +306,10 @@ enum Lifecycle {
 
     static func refillTitle(_ days: Int) -> String {
         switch days {
-        case 0: "Никогда"
-        case 14: "2 недели"
-        case 30: "Месяц"
-        case 90: "3 месяца"
+        case 0: L("Никогда")
+        case 14: L("2 недели")
+        case 30: L("Месяц")
+        case 90: L("3 месяца")
         default: "\(days) \(BloomFormat.days(days))"
         }
     }
@@ -331,20 +331,23 @@ enum Lifecycle {
         guard let opening, let purchase else { return nil }
         let cal = Calendar.current
         guard cal.startOfDay(for: opening) < cal.startOfDay(for: purchase) else { return nil }
-        return "Дата вскрытия раньше даты покупки. Проверьте даты"
+        return L("Дата вскрытия раньше даты покупки. Проверьте даты")
     }
 
     /// Символ валюты как в меню выбора (QA X11: ru_RU не знает ₸, ₴, ₾ и др. — брали «KZT»).
     static func symbol(for code: String) -> String {
         if let option = currencyOptions.first(where: { $0.code == code }),
            let first = option.title.split(separator: " ").first { return String(first) }
-        let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = code; f.locale = Locale(identifier: "ru_RU")
+        let f = NumberFormatter(); f.numberStyle = .currency; f.currencyCode = code; f.locale = AppLocale.current
         return f.currencySymbol ?? code
     }
 
     /// «1 290 ₽», «990 ₸» — число по-русски и символ из `symbol(for:)`.
     static func money(_ value: Double, code: String) -> String {
-        let number = value.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "ru_RU")))
+        guard AppLocale.isRussian else {
+            return value.formatted(.currency(code: code).precision(.fractionLength(0...2)).locale(AppLocale.current))
+        }
+        let number = value.formatted(.number.precision(.fractionLength(0...2)).locale(AppLocale.current))
         return number + "\u{00A0}" + symbol(for: code)
     }
     /// Валюта новой цены (20.12): выбранная в настройках, иначе валюта телефона.
@@ -354,9 +357,9 @@ enum Lifecycle {
         return chosen.isEmpty ? (Locale.current.currency?.identifier ?? "RUB") : chosen
     }
     static let currencyOptions: [(code: String, title: String)] = [
-        ("RUB", "₽ Рубль"), ("USD", "$ Доллар"), ("EUR", "€ Евро"), ("KZT", "₸ Тенге"), ("UAH", "₴ Гривна"),
-        ("BYN", "Br Белорусский рубль"), ("GBP", "£ Фунт"), ("JPY", "¥ Иена"), ("CNY", "¥ Юань"), ("KRW", "₩ Вона"),
-        ("TRY", "₺ Лира"), ("PLN", "zł Злотый"), ("BRL", "R$ Реал"), ("GEL", "₾ Лари"), ("AED", "AED Дирхам"),
+        ("RUB", L("₽ Рубль")), ("USD", L("$ Доллар")), ("EUR", L("€ Евро")), ("KZT", L("₸ Тенге")), ("UAH", L("₴ Гривна")),
+        ("BYN", L("Br Белорусский рубль")), ("GBP", L("£ Фунт")), ("JPY", L("¥ Иена")), ("CNY", L("¥ Юань")), ("KRW", L("₩ Вона")),
+        ("TRY", L("₺ Лира")), ("PLN", L("zł Злотый")), ("BRL", L("R$ Реал")), ("GEL", L("₾ Лари")), ("AED", L("AED Дирхам")),
     ]
 
     /// Список для выбора валюты: известные плюс текущая, если её нет в списке (например, валюта региона телефона).
@@ -546,7 +549,7 @@ extension Product {
         Haptics.success()
         // r38: средство использовано до дна — Спун на Главной в восторге; «Отменить» снимает и восторг.
         SpoonMoments.shared.celebrate(.wow)
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в «Пора обновить»",
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(displayName))» в «Пора обновить»"),
                                 undo: { [weak self] in
                                     self?.restore(snap)
                                     SpoonMoments.shared.cancel(.wow)
@@ -562,7 +565,7 @@ extension Product {
         state = .archived
         finishedAt = .now
         try? modelContext?.save()
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в архиве") { [weak self] in self?.restore(snap) }
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(displayName))» в архиве")) { [weak self] in self?.restore(snap) }
     }
 
     /// «Выбросила» с возможностью отменить.
@@ -572,7 +575,7 @@ extension Product {
         markDiscarded()
         try? modelContext?.save()
         Haptics.success()
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» в архиве") { [weak self] in self?.restore(snap) }
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(displayName))» в архиве")) { [weak self] in self?.restore(snap) }
     }
 
     /// «Купить снова» с плашкой «Отменить»: прежняя упаковка возвращается целиком (R19-6).
@@ -587,7 +590,7 @@ extension Product {
         price = newPrice
         if newPrice != nil { currencyCode = currency }
         try? modelContext?.save()
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова на полке") { [weak self] in
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(displayName))» снова на полке")) { [weak self] in
             guard let self else { return }
             self.price = oldPrice
             self.currencyCode = oldCurrency
@@ -610,7 +613,7 @@ extension Product {
         returnToShelf()
         try? modelContext?.save()
         Haptics.success()
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова на полке") { [weak self] in
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(displayName))» снова на полке")) { [weak self] in
             guard let self else { return }
             self.restore(snap)
         }
@@ -693,7 +696,7 @@ extension Lifecycle {
         let pending = delete(product, context: context)
         ExpiryReminders.shared.scheduleSoon(context: context)
         Haptics.warning()
-        UndoCenter.shared.offer("«\(Lifecycle.short(name))» удалено") {
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(name))» удалено")) {
             pending.undo()
             ExpiryReminders.shared.scheduleSoon(context: context)
         }
@@ -713,7 +716,7 @@ extension Product {
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
         Haptics.soft()
         let name = Lifecycle.short(displayName)
-        UndoCenter.shared.offer(wasOpen ? "«\(name)» отмечено" : "«\(name)» открыто и отмечено") { [weak self] in
+        UndoCenter.shared.offer(wasOpen ? L("«\(name)» отмечено") : L("«\(name)» открыто и отмечено")) { [weak self] in
             guard let self else { return }
             self.usageLog = log
             self.lastUsedAt = last
@@ -737,7 +740,7 @@ extension Product {
         changeState(to: newState)
         try? modelContext?.save()
         guard dropsOpening else { return }
-        UndoCenter.shared.offer("«\(Lifecycle.short(displayName))» снова новое") { [weak self] in
+        UndoCenter.shared.offer(L("«\(Lifecycle.short(displayName))» снова новое")) { [weak self] in
             guard let self else { return }
             self.state = savedState
             self.openingDate = opened
@@ -757,7 +760,7 @@ extension Product {
         try? modelContext?.save()
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
         Haptics.selection()
-        UndoCenter.shared.offer("Отметка снята") { [weak self] in
+        UndoCenter.shared.offer(L("Отметка снята")) { [weak self] in
             guard let self else { return }
             self.usageLog = log
             self.lastUsedAt = last

@@ -1372,7 +1372,8 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     private func launch(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = args
+        // Тесты ищут элементы по русским подписям.
+        app.launchArguments = args + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         return app
     }

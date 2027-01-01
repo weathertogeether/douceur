@@ -167,7 +167,7 @@ struct SearchScreen: View {
                 Image(systemName: "magnifyingglass").accessibilityHidden(true)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.bloomMuted)
-                TextField("Средство, бренд или тип", text: $query)
+                TextField(L("Средство, бренд или тип"), text: $query)
                     .font(.app(size: 17))
                     .foregroundStyle(Color.bloomInk)
                     .submitLabel(.search)
@@ -179,14 +179,14 @@ struct SearchScreen: View {
                         Image(systemName: "xmark.circle.fill").font(.system(size: 17)).foregroundStyle(Color.bloomChevron)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Очистить")
+                    .accessibilityLabel(L("Очистить"))
                 }
             }
             .padding(.horizontal, 16)
             .frame(height: 48)
             .bloomSurface(Capsule())
             .bloomCardShadow()
-            Button("Отмена") { dismiss() }
+            Button(L("Отмена")) { dismiss() }
                 .font(.app(size: 17, weight: .medium))
                 .foregroundStyle(Color.bloomInk)
                 .buttonStyle(.plain)
@@ -209,9 +209,9 @@ struct SearchScreen: View {
     private var recentBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Недавние").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Недавние")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer()
-                Button("Очистить") { withAnimation(.snappy) { recentRaw = "" } }
+                Button(L("Очистить")) { withAnimation(.snappy) { recentRaw = "" } }
                     .font(.app(size: 15, weight: .medium))
                     .foregroundStyle(Color.bloomMuted)
                     .buttonStyle(.plain)
@@ -246,21 +246,21 @@ struct SearchScreen: View {
 
     private var filters: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Фильтры").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            label("Раздел")
+            Text(L("Фильтры")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            label(L("Раздел"))
             FlowChips(spacing: 8) {
                 ForEach(SearchArea.allCases, id: \.self) { a in
-                    filterChip(a.rawValue, icon: nil, palette: a == .care ? .aqua : a == .makeup ? .lavender : .mint,
+                    filterChip(LD(a.rawValue), icon: nil, palette: a == .care ? .aqua : a == .makeup ? .lavender : .mint,
                                isOn: area == a) { area = area == a ? nil : a }
                 }
             }
-            label("Статус").padding(.top, 4)
+            label(L("Статус")).padding(.top, 4)
             FlowChips(spacing: 8) {
                 ForEach(ShelfPhase.allCases, id: \.self) { p in
                     filterChip(p.title, icon: p.icon, palette: p.palette, isOn: phases.contains(p)) { toggle(&phases, p) }
                 }
             }
-            label("Значки").padding(.top, 4)
+            label(L("Значки")).padding(.top, 4)
             FlowChips(spacing: 8) {
                 ForEach(ProductMark.allCases) { m in
                     filterChip(m.filterTitle, icon: m.icon(on: true), palette: m.palette, isOn: marks.contains(m),
@@ -322,7 +322,7 @@ struct SearchScreen: View {
                         .overlay(Circle().strokeBorder(showsFilterPanel ? Color.clear : Color.bloomCardLine, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Фильтры")
+                .accessibilityLabel(L("Фильтры"))
                 // Включённые фильтры — первыми, чтобы их было видно сразу.
                 ForEach(ShelfPhase.allCases.filter { phases.contains($0) }, id: \.self) { p in
                     filterChip(p.title, icon: p.icon, palette: p.palette, isOn: true) { phases.remove(p) }
@@ -333,7 +333,7 @@ struct SearchScreen: View {
                 }
                 ForEach(SearchArea.allCases, id: \.self) { a in
                     if area == a || area == nil {
-                        filterChip(a.rawValue, icon: nil, palette: a == .care ? .aqua : a == .makeup ? .lavender : .mint,
+                        filterChip(LD(a.rawValue), icon: nil, palette: a == .care ? .aqua : a == .makeup ? .lavender : .mint,
                                    isOn: area == a) { area = area == a ? nil : a }
                     }
                 }
@@ -351,14 +351,14 @@ struct SearchScreen: View {
             VStack(spacing: 12) {
                 // Спун — для пустого результата.
                 MoodOrb(mood: .day, size: 72)
-                Text("Ничего не нашлось").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                Text("Попробуйте другое слово или снимите фильтр").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                Text(L("Ничего не нашлось")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Попробуйте другое слово или снимите фильтр")).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 60)
         } else {
             if !found.isEmpty {
-                sectionTitle("Средства", count: found.count).padding(.top, 20)
+                sectionTitle(L("Средства"), count: found.count).padding(.top, 20)
                 LazyVStack(spacing: 0) {
                     ForEach(Array(found.enumerated()), id: \.element.id) { i, p in
                         if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
@@ -376,7 +376,7 @@ struct SearchScreen: View {
                 .padding(.top, 10)
             }
             if !foundBrands.isEmpty {
-                sectionTitle("Бренды", count: foundBrands.count).padding(.top, 22)
+                sectionTitle(L("Бренды"), count: foundBrands.count).padding(.top, 22)
                 let shown = showsAllBrands ? foundBrands : Array(foundBrands.prefix(Self.brandPreview))
                 LazyVStack(spacing: 0) {
                     ForEach(Array(shown.enumerated()), id: \.element.0) { i, b in
@@ -391,7 +391,7 @@ struct SearchScreen: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(b.0).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                                     .lineLimit(2).minimumScaleFactor(0.8)
-                                Text(b.1 == 0 ? "Нет на полке" : "На полке: \(BloomFormat.products(b.1))")
+                                Text(b.1 == 0 ? L("Нет на полке") : L("На полке: \(BloomFormat.products(b.1))"))
                                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             }
                             Spacer()
@@ -408,7 +408,7 @@ struct SearchScreen: View {
                         Rectangle().fill(Color.bloomLine).frame(height: 1)
                         Button { withAnimation(.snappy) { showsAllBrands = true } } label: {
                             HStack {
-                                Text("Показать все (\(foundBrands.count))")
+                                Text(L("Показать все (\(foundBrands.count))"))
                                     .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                                 Spacer()
                                 Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))

@@ -15,36 +15,36 @@ struct ShipmentDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                     Spacer()
                 }
                 .padding(.top, 4)
 
-                BloomTitle(title: shipment.brandName.isEmpty ? "Получение" : shipment.brandName,
-                           subtitle: shipment.hasObligation ? "Сотрудничество" : "Подарок от бренда")
+                BloomTitle(title: shipment.brandName.isEmpty ? L("Получение") : shipment.brandName,
+                           subtitle: shipment.hasObligation ? L("Сотрудничество") : L("Подарок от бренда"))
                     .padding(.top, 14)
 
-                section("Бренд") {
-                    field("Название бренда", text: $shipment.brandName)
+                section(L("Бренд")) {
+                    field(L("Название бренда"), text: $shipment.brandName)
                     divider
-                    field("Контакт", text: $shipment.contact)
+                    field(L("Контакт"), text: $shipment.contact)
                     divider
-                    BloomDateRow(title: "Дата получения", date: receivedBinding, allowsClear: false)
+                    BloomDateRow(title: L("Дата получения"), date: receivedBinding, allowsClear: false)
                 }
 
-                section("Договорённости") {
-                    BloomToggleRow(title: "Есть обязательства", isOn: $shipment.hasObligation)
+                section(L("Договорённости")) {
+                    BloomToggleRow(title: L("Есть обязательства"), isOn: $shipment.hasObligation)
                     if shipment.hasObligation {
                         divider
-                        field("Что нужно сделать: обзор, сторис…", text: $shipment.obligationDetails, multiline: true)
+                        field(L("Что нужно сделать: обзор, сторис…"), text: $shipment.obligationDetails, multiline: true)
                         divider
-                        BloomDateRow(title: "Дедлайн", date: $shipment.deadline, empty: "Без дедлайна")
+                        BloomDateRow(title: L("Дедлайн"), date: $shipment.deadline, empty: L("Без дедлайна"))
                         divider
                         HStack(spacing: 12) {
-                            Text("Статус").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            Text(L("Статус")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             Spacer(minLength: 8)
                             Menu {
-                                Picker("Статус", selection: $shipment.status) {
+                                Picker(L("Статус"), selection: $shipment.status) {
                                     ForEach(ShipmentStatus.allCases) { Text($0.title).tag($0) }
                                 }
                             } label: {
@@ -57,16 +57,16 @@ struct ShipmentDetailView: View {
                         }
                         .frame(minHeight: 54)
                         divider
-                        field("Ссылка на публикацию", text: $shipment.publicationURL)
+                        field(L("Ссылка на публикацию"), text: $shipment.publicationURL)
                             .keyboardType(.URL)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                     }
                 }
 
-                section("Продукты · \(shipment.products.count)") {
+                section(L("Продукты · \(shipment.products.count)")) {
                     if shipment.products.isEmpty {
-                        Text("При добавлении средства отметьте «Подарок», и оно появится здесь.")
+                        Text(L("При добавлении средства отметьте «Подарок», и оно появится здесь."))
                             .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             .padding(.vertical, 14)
                     } else {
@@ -80,8 +80,8 @@ struct ShipmentDetailView: View {
                     }
                 }
 
-                section("Заметки") {
-                    field("Комментарий по договорённостям", text: $shipment.notes, multiline: true)
+                section(L("Заметки")) {
+                    field(L("Комментарий по договорённостям"), text: $shipment.notes, multiline: true)
                 }
             }
             .padding(.horizontal, 24)

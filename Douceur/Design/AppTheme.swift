@@ -166,16 +166,16 @@ struct BrandBar: View {
                     }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Напоминания")
+            .accessibilityLabel(L("Напоминания"))
             Button { showsPro = true } label: {
-                Text("М")
+                Text(L("М"))
                     .font(.app(size: 12, weight: .semibold))
                     .frame(width: 34, height: 34)
                     .background(Color.appBlush, in: Circle())
                     .overlay(Circle().stroke(.white, lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Профиль и Pro")
+            .accessibilityLabel(L("Профиль и Pro"))
         }
         .sheet(isPresented: $showsPro) { ProInfoView() }
         .foregroundStyle(Color.appInk)
@@ -186,7 +186,7 @@ struct BrandBar: View {
 struct AppHeader: View {
     let title: String
     let subtitle: String
-    var addLabel = "Добавить продукт"
+    var addLabel = L("Добавить продукт")
     var addAction: (() -> Void)?
     var searchAction: (() -> Void)?
     var notificationAction: (() -> Void)?
@@ -215,7 +215,7 @@ struct AppHeader: View {
                             .frame(width: 40, height: 40)
                             .background(Color.appPaper, in: Circle())
                     }
-                    .accessibilityLabel("Поиск средств")
+                    .accessibilityLabel(L("Поиск средств"))
                 }
                 if let addAction {
                     Button(action: addAction) {

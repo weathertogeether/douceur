@@ -14,12 +14,12 @@ struct CustomBadgesView: View {
     var body: some View {
         List {
             Section {
-                Text("До 3 личных признаков. Встроенные значки не входят в лимит. В тестовой версии функция доступна без оплаты.")
+                Text(L("До 3 личных признаков. Встроенные значки не входят в лимит. В тестовой версии функция доступна без оплаты."))
                     .font(.app(size: 13))
                     .foregroundStyle(Color.appSecondary)
             }
 
-            Section("Свои значки · PRO") {
+            Section(L("Свои значки · PRO")) {
                 ForEach(badges) { badge in
                     Toggle(isOn: binding(for: badge)) {
                         Label(badge.title, systemImage: badge.systemImage)
@@ -29,29 +29,29 @@ struct CustomBadgesView: View {
                     Button {
                         showsAdd = true
                     } label: {
-                        Label("Добавить значок · осталось \(3 - badges.count)", systemImage: "plus")
+                        Label(L("Добавить значок · осталось \(3 - badges.count)"), systemImage: "plus")
                     }
                 }
             }
 
             Section {
-                Text("После отключения Pro созданные значки должны остаться доступными для просмотра. Оплата и подписка в этой тестовой версии не подключены.")
+                Text(L("После отключения Pro созданные значки должны остаться доступными для просмотра. Оплата и подписка в этой тестовой версии не подключены."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Свои значки")
-        .alert("Новый значок", isPresented: $showsAdd) {
-            TextField("Название", text: $title)
-            Button("Добавить") { addBadge() }
+        .navigationTitle(L("Свои значки"))
+        .alert(L("Новый значок"), isPresented: $showsAdd) {
+            TextField(L("Название"), text: $title)
+            Button(L("Добавить")) { addBadge() }
                 .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Отмена", role: .cancel) { title = "" }
+            Button(L("Отмена"), role: .cancel) { title = "" }
         } message: {
-            Text("Например, «Взять в поездку».")
+            Text(L("Например, «Взять в поездку»."))
         }
         .toolbar {
             ToolbarItem(placement: .bottomBar) {
-                Picker("Символ нового значка", selection: $selectedSymbol) {
+                Picker(L("Символ нового значка"), selection: $selectedSymbol) {
                     ForEach(symbols, id: \.self) { symbol in
                         Image(systemName: symbol).tag(symbol)
                     }

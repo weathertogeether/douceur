@@ -12,9 +12,9 @@ enum ProLinks {
 extension ProPlan {
     var title: String {
         switch self {
-        case .month: "Месяц"
-        case .year: "Год"
-        case .lifetime: "Навсегда"
+        case .month: L("Месяц")
+        case .year: L("Год")
+        case .lifetime: L("Навсегда")
         }
     }
 
@@ -29,9 +29,9 @@ extension ProPlan {
 
     var periodWord: String {
         switch self {
-        case .month: "в месяц"
-        case .year: "в год"
-        case .lifetime: "один раз"
+        case .month: L("в месяц")
+        case .year: L("в год")
+        case .lifetime: L("один раз")
         }
     }
 }
@@ -49,31 +49,31 @@ struct ProFeature: Identifiable {
     static let all: [ProFeature] = ready + upcoming
 
     static let ready: [ProFeature] = [
-        ProFeature(icon: "bell.badge", palette: .aqua, title: "Напоминания о сроках",
-                   text: "Уведомление за 3, 7, 14 или 30 дней и ещё раз в день окончания, в удобное время"),
-        ProFeature(icon: "infinity", palette: .lavender, title: "Без ограничений",
-                   text: "Сколько угодно средств, разделов и своих категорий"),
-        ProFeature(icon: "square.stack.3d.up", palette: .mint, title: "Свои подборки",
-                   text: "Под образ, событие или спа-вечер, со своей обложкой. «Поездка» бесплатна всегда"),
-        ProFeature(icon: "chart.pie", palette: .gold, title: "Статистика",
-                   text: "Итоги года и что вы используете чаще всего"),
-        ProFeature(icon: "clock.arrow.circlepath", palette: .aqua, title: "История упаковок",
-                   text: "Какая по счёту и на сколько хватило"),
-        ProFeature(icon: "tag", palette: .lavender, title: "Свои значки",
-                   text: "До \(R24NewBadgeSheet.limit) личных меток на карточках средств"),
+        ProFeature(icon: "bell.badge", palette: .aqua, title: L("Напоминания о сроках"),
+                   text: L("Уведомление за 3, 7, 14 или 30 дней и ещё раз в день окончания, в удобное время")),
+        ProFeature(icon: "infinity", palette: .lavender, title: L("Без ограничений"),
+                   text: L("Сколько угодно средств, разделов и своих категорий")),
+        ProFeature(icon: "square.stack.3d.up", palette: .mint, title: L("Свои подборки"),
+                   text: L("Под образ, событие или спа-вечер, со своей обложкой. «Поездка» бесплатна всегда")),
+        ProFeature(icon: "chart.pie", palette: .gold, title: L("Статистика"),
+                   text: L("Итоги года и что вы используете чаще всего")),
+        ProFeature(icon: "clock.arrow.circlepath", palette: .aqua, title: L("История упаковок"),
+                   text: L("Какая по счёту и на сколько хватило")),
+        ProFeature(icon: "tag", palette: .lavender, title: L("Свои значки"),
+                   text: L("До \(R24NewBadgeSheet.limit) личных меток на карточках средств")),
     ]
 
     static let upcoming: [ProFeature] = [
-        ProFeature(icon: "apps.iphone", palette: .lavender, title: "Виджеты со Спуном",
-                   text: "Сроки и любимое прямо на экране «Домой»", soon: true),
-        ProFeature(icon: "icloud", palette: .aqua, title: "iCloud и общая полка",
-                   text: "На всех ваших устройствах и с близкими", soon: true),
+        ProFeature(icon: "apps.iphone", palette: .lavender, title: L("Виджеты со Спуном"),
+                   text: L("Сроки и любимое прямо на экране «Домой»"), soon: true),
+        ProFeature(icon: "icloud", palette: .aqua, title: L("iCloud и общая полка"),
+                   text: L("На всех ваших устройствах и с близкими"), soon: true),
     ]
 }
 
 /// Тексты цен для экрана Pro.
 enum ProPriceText {
-    private static let ru = Locale(identifier: "ru_RU")
+    private static let ru = AppLocale.current
 
     /// Число для плитки: «1 490», без валюты (её рисуем подписью ниже).
     static func digits(_ price: Decimal) -> String {
@@ -99,8 +99,8 @@ enum ProPriceText {
         switch period.unit {
         case .day: return "\(n) \(BloomFormat.days(n))"
         case .week: return "\(n * 7) \(BloomFormat.days(n * 7))"
-        case .month: return "\(n) \(BloomFormat.plural(n, "месяц", "месяца", "месяцев"))"
-        case .year: return "\(n) \(BloomFormat.plural(n, "год", "года", "лет"))"
+        case .month: return "\(n) \(BloomFormat.plural(n, "месяц|месяца|месяцев"))"
+        case .year: return "\(n) \(BloomFormat.plural(n, "год|года|лет"))"
         @unknown default: return "\(n) \(BloomFormat.days(n))"
         }
     }
@@ -154,7 +154,7 @@ private struct ProPurchaseBar: View {
             // Непрозрачная подложка: сквозь выключенную кнопку не должен читаться список под ней.
             .background(Color.bloomCanvas, in: Capsule())
             .disabled(!isEnabled || isWorking)
-            .accessibilityLabel(isWorking ? "Подождите" : title)
+            .accessibilityLabel(isWorking ? L("Подождите") : title)
             .accessibilityIdentifier("pro-buy")
             Text(disclosure)
                 .font(.app(size: 11))
@@ -167,21 +167,21 @@ private struct ProPurchaseBar: View {
                     if isRestoring {
                         ProgressView().controlSize(.small)
                     } else {
-                        Text("Восстановить покупки")
+                        Text(L("Восстановить покупки"))
                     }
                 }
                 .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
                 .frame(minHeight: 32)
                 .disabled(isRestoring || isWorking)
-                .accessibilityLabel("Восстановить покупки")
+                .accessibilityLabel(L("Восстановить покупки"))
                 Text("  ·  ").font(.app(size: 13)).foregroundStyle(Color.bloomChevron)
-                Button("Условия") { openURL(ProLinks.terms) }
+                Button(L("Условия")) { openURL(ProLinks.terms) }
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
                     .frame(minHeight: 32)
                 Text("  ·  ").font(.app(size: 13)).foregroundStyle(Color.bloomChevron)
-                Button("Конфиденциальность") { openURL(ProLinks.privacy) }
+                Button(L("Конфиденциальность")) { openURL(ProLinks.privacy) }
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
                     .frame(minHeight: 32)
@@ -216,7 +216,7 @@ private struct AccentTag: View {
 
 private struct SoonTag: View {
     var body: some View {
-        Text("Скоро")
+        Text(L("Скоро"))
             .font(.app(size: 11, weight: .bold))
             .foregroundStyle(Color.bloomMuted)
             .padding(.horizontal, 8)
@@ -276,50 +276,50 @@ struct ProPaywallA: View {
 
     private var note: String {
         guard let product = product(plan) else {
-            return isLoading ? "Загружаем цены" : "Покупка скоро появится"
+            return isLoading ? L("Загружаем цены") : L("Покупка скоро появится")
         }
         switch plan {
         case .month:
-            return "Отмена в любой момент"
+            return L("Отмена в любой момент")
         case .year:
             let perMonth = ProPriceText.money(ProPricing.monthlyEquivalent(yearly: product.price), like: product)
-            if let trial { return "\(trial) бесплатно, потом \(product.displayPrice) в год" }
-            if let discount { return "\(perMonth) в месяц, −\(discount)%" }
-            return "\(perMonth) в месяц"
+            if let trial { return L("\(trial) бесплатно, потом \(product.displayPrice) в год") }
+            if let discount { return L("\(perMonth) в месяц, −\(discount)%") }
+            return L("\(perMonth) в месяц")
         case .lifetime:
-            return "Один раз, без подписки"
+            return L("Один раз, без подписки")
         }
     }
 
     private var ownsSelected: Bool { access.plan == plan || access.plan == .lifetime }
 
     private var cta: String {
-        if access.plan == .lifetime { return "Pro уже с вами навсегда" }
-        if access.plan == plan { return "Это ваш текущий план" }
-        guard let product = product(plan) else { return plan == .lifetime ? "Купить навсегда" : "Оформить" }
+        if access.plan == .lifetime { return L("Pro уже с вами навсегда") }
+        if access.plan == plan { return L("Это ваш текущий план") }
+        guard let product = product(plan) else { return plan == .lifetime ? L("Купить навсегда") : L("Оформить") }
         switch plan {
-        case .month: return "Оформить за \(product.displayPrice) в месяц"
+        case .month: return L("Оформить за \(product.displayPrice) в месяц")
         case .year:
-            if let trial { return "Попробовать \(trial) бесплатно" }
-            return "Оформить за \(product.displayPrice) в год"
-        case .lifetime: return "Купить навсегда за \(product.displayPrice)"
+            if let trial { return L("Попробовать \(trial) бесплатно") }
+            return L("Оформить за \(product.displayPrice) в год")
+        case .lifetime: return L("Купить навсегда за \(product.displayPrice)")
         }
     }
 
     /// Обязательное пояснение под кнопкой: автопродление и где отменить; для «Навсегда» разовая покупка.
     private var disclosure: String {
-        let price = product(plan).map { " за \($0.displayPrice)" } ?? ""
-        let cancel = "пока вы её не отмените. Отменить можно в настройках Apple ID."
+        let price = product(plan).map { L(" за \($0.displayPrice)") } ?? ""
+        let cancel = L("пока вы её не отмените. Отменить можно в настройках Apple ID.")
         switch plan {
         case .month:
-            return "Подписка продлевается автоматически каждый месяц\(price), \(cancel)"
+            return L("Подписка продлевается автоматически каждый месяц\(price), \(cancel)")
         case .year:
-            let lead = trial.map { "Первые \($0) бесплатно. Потом подписка" } ?? "Подписка"
-            return "\(lead) продлевается автоматически каждый год\(price), \(cancel)"
+            let lead = trial.map { L("Первые \($0) бесплатно. Потом подписка") } ?? L("Подписка")
+            return L("\(lead) продлевается автоматически каждый год\(price), \(cancel)")
         case .lifetime:
             let extra = access.plan?.isSubscription == true
-                ? " Текущую подписку нужно отменить отдельно в настройках Apple ID." : ""
-            return "Разовая покупка без подписки и автопродления. Pro остаётся с вами навсегда." + extra
+                ? L(" Текущую подписку нужно отменить отдельно в настройках Apple ID.") : ""
+            return L("Разовая покупка без подписки и автопродления. Pro остаётся с вами навсегда.") + extra
         }
     }
 
@@ -330,20 +330,20 @@ struct ProPaywallA: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Spacer()
-                        RoundIconButton(systemName: "xmark", label: "Закрыть") { dismiss() }
+                        RoundIconButton(systemName: "xmark", label: L("Закрыть")) { dismiss() }
                     }
                     .padding(.top, 4)
 
                     BloomTitle(title: "Douceur Pro",
-                               subtitle: "Всё главное бесплатно. Pro для тех, кто ведёт коллекцию всерьёз.")
+                               subtitle: L("Всё главное бесплатно. Pro для тех, кто ведёт коллекцию всерьёз."))
                         .padding(.top, 6)
 
                     ShaderTile(shader: .lilac, radius: 28, padding: 16) {
                         HStack(spacing: 14) {
                             MoodOrb(emotion: .wink, size: 58)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("Спун").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color(light: 0x4B3F7A, dark: 0xE4DCFF))
-                                Text("С Pro я сам напомню тебе о сроках. Ничего не пропадёт.")
+                                Text(L("Спун")).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color(light: 0x4B3F7A, dark: 0xE4DCFF))
+                                Text(L("С Pro я сам напомню тебе о сроках. Ничего не пропадёт."))
                                     .font(.app(size: 15, weight: .medium))
                                     .foregroundStyle(Color.bloomInk)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -352,7 +352,7 @@ struct ProPaywallA: View {
                     }
                     .padding(.top, 18)
 
-                    Text("План").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("План")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .padding(.top, 24)
                     // Решение r14: плитки цен из варианта B — «Год» выше остальных, на ауре, с меткой скидки.
                     HStack(alignment: .bottom, spacing: 10) {
@@ -369,7 +369,7 @@ struct ProPaywallA: View {
                         .contentTransition(.opacity)
                         .accessibilityIdentifier("pro-plan-note")
 
-                    Text("Что даёт Pro").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Что даёт Pro")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .padding(.top, 26)
                     VStack(spacing: 0) {
                         ForEach(Array(ProFeature.all.enumerated()), id: \.element.id) { i, f in
@@ -387,7 +387,7 @@ struct ProPaywallA: View {
                             }
                             .padding(.vertical, 10)
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(f.soon ? "\(f.title), скоро. \(f.text)" : "\(f.title). \(f.text)")
+                            .accessibilityLabel(f.soon ? L("\(f.title), скоро. \(f.text)") : "\(f.title). \(f.text)")
                         }
                     }
                     .padding(.horizontal, 16)
@@ -396,7 +396,7 @@ struct ProPaywallA: View {
                     .bloomCardShadow()
                     .padding(.top, 10)
 
-                    Text("Если Pro закончится, ничего не удалится: всё добавленное останется с вами.")
+                    Text(L("Если Pro закончится, ничего не удалится: всё добавленное останется с вами."))
                         .font(.app(size: 12))
                         .foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -479,7 +479,7 @@ struct ProPaywallA: View {
     }
 
     private func tileLabel(_ p: ProPlan) -> String {
-        guard let product = product(p) else { return "\(p.title), цена пока недоступна" }
+        guard let product = product(p) else { return L("\(p.title), цена пока недоступна") }
         return "\(p.title), \(product.displayPrice) \(p.periodWord)"
     }
 
@@ -502,13 +502,13 @@ struct ProPaywallA: View {
             case .success:
                 Haptics.success()
                 dismiss()
-                UndoCenter.shared.inform("Douceur Pro подключён")
+                UndoCenter.shared.inform(L("Douceur Pro подключён"))
             case .cancelled:
                 break
             case .pending:
-                show("Покупка ждёт подтверждения. Pro включится, как только её одобрят")
+                show(L("Покупка ждёт подтверждения. Pro включится, как только её одобрят"))
             case .failed:
-                show("Не получилось оформить покупку. Попробуйте ещё раз")
+                show(L("Не получилось оформить покупку. Попробуйте ещё раз"))
             }
         }
     }
@@ -519,13 +519,13 @@ struct ProPaywallA: View {
             case .restored:
                 Haptics.success()
                 dismiss()
-                UndoCenter.shared.inform("Покупки восстановлены")
+                UndoCenter.shared.inform(L("Покупки восстановлены"))
             case .nothingFound:
-                show("Покупок не найдено")
+                show(L("Покупок не найдено"))
             case .cancelled:
                 break
             case .failed:
-                show("Не получилось восстановить покупки. Попробуйте позже")
+                show(L("Не получилось восстановить покупки. Попробуйте позже"))
             }
         }
     }

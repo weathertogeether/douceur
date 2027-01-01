@@ -41,9 +41,9 @@ enum ShelfPhase: CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .new: "Новое"
-        case .open: "Открыто"
-        case .finished: "Закончилось"
+        case .new: L("Новое")
+        case .open: L("Открыто")
+        case .finished: L("Закончилось")
         }
     }
 
@@ -51,9 +51,9 @@ enum ShelfPhase: CaseIterable, Hashable {
     func title(brush: Bool) -> String {
         guard brush else { return title }
         switch self {
-        case .new: return "Новое"
-        case .open: return "Пользуюсь"
-        case .finished: return "Пора обновить"
+        case .new: return L("Новое")
+        case .open: return L("Пользуюсь")
+        case .finished: return L("Пора обновить")
         }
     }
 
@@ -85,19 +85,19 @@ enum ProductMark: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .favorite: "Любимое"
-        case .permanent: "Постоянный уход"
-        case .gift: "Подарок"
-        case .review: "Обзор"
+        case .favorite: L("Любимое")
+        case .permanent: L("Постоянный уход")
+        case .gift: L("Подарок")
+        case .review: L("Обзор")
         }
     }
 
     var longTitle: String {
         switch self {
-        case .favorite: "Любимое"
-        case .permanent: "Постоянный уход"
-        case .gift: "Подарок от бренда"
-        case .review: "Сделать обзор"
+        case .favorite: L("Любимое")
+        case .permanent: L("Постоянный уход")
+        case .gift: L("Подарок от бренда")
+        case .review: L("Сделать обзор")
         }
     }
 
@@ -107,7 +107,7 @@ enum ProductMark: CaseIterable, Identifiable {
     }
 
     /// В поиске один фильтр на уход и косметику.
-    var filterTitle: String { self == .permanent ? "На каждый день" : longTitle }
+    var filterTitle: String { self == .permanent ? L("На каждый день") : longTitle }
 
     func icon(on: Bool) -> String {
         switch self {
@@ -181,7 +181,7 @@ struct HeartBadge: View {
             .frame(width: size, height: size)
             .bloomSurface(Circle())
             .shadow(color: Color.bloomShadow.opacity(0.08), radius: 4, y: 2)
-            .accessibilityLabel("Любимое")
+            .accessibilityLabel(L("Любимое"))
     }
 }
 
@@ -191,7 +191,7 @@ struct PhasePill: View {
     var compact = false
     /// Выброшенное в архиве — «Выбросила» вместо «Закончилось» (QA run 10, B8).
     var discarded = false
-    private var title: String { discarded && phase == .finished ? "Выброшено" : phase.title }
+    private var title: String { discarded && phase == .finished ? L("Выброшено") : phase.title }
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: discarded && phase == .finished ? "trash" : phase.icon)
@@ -203,7 +203,7 @@ struct PhasePill: View {
         .frame(height: compact ? 20 : 22)
         .background(phase.palette.soft, in: Capsule())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Статус: \(title)")
+        .accessibilityLabel(L("Статус: \(title)"))
     }
 }
 
@@ -281,7 +281,7 @@ struct MarkChip: View {
         .buttonStyle(.plain)
         .modifier(PermanentCareQuestion(product: $askPermanent))
         .accessibilityLabel(mark.longTitle(for: product))
-        .accessibilityValue(on ? "да" : "нет")
+        .accessibilityValue(on ? L("да") : L("нет"))
     }
 }
 
@@ -311,7 +311,7 @@ struct PhaseChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(phase.title)
-        .accessibilityHint("Статус средства")
+        .accessibilityHint(L("Статус средства"))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -328,11 +328,11 @@ struct CardMarksB: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Статус").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
+            Text(L("Статус")).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
             HStack(spacing: 8) {
                 ForEach(ShelfPhase.allCases, id: \.self) { PhaseChip(phase: $0, selection: $phase) }
             }
-            Text("Значки").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
+            Text(L("Значки")).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
                 .padding(.top, 6)
             FlowChips(spacing: 8) {
                 ForEach(ProductMark.allCases) { MarkChip(mark: $0, product: product) }
@@ -341,12 +341,12 @@ struct CardMarksB: View {
                     BadgeChip(title: badge.title, icon: badge.systemImage, tint: .lavender, isOn: true) {
                         product.customBadgeIDs.removeAll { $0 == badge.id }
                     }
-                    .accessibilityHint("Снять значок")
+                    .accessibilityHint(L("Снять значок"))
                 }
                 NavigationLink(destination: CustomBadgesView(product: product)) {
                     HStack(spacing: 6) {
                         Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 12, weight: .bold))
-                        Text("Свой").font(.app(size: 15, weight: .medium))
+                        Text(L("Свой")).font(.app(size: 15, weight: .medium))
                         if !ProAccess.isPro { ProTag() }
                     }
                     .foregroundStyle(Color.bloomMuted)
@@ -396,7 +396,7 @@ extension Product {
         try? modelContext?.save()
         if let context = modelContext { ExpiryReminders.shared.scheduleSoon(context: context) }
         let name = permanentTitle
-        let message = on ? (openToday ? "\(name) · \(isBrush ? "используется с сегодняшнего дня" : "открыто сегодня")" : name) : "\(name): снято"
+        let message = on ? (openToday ? "\(name) · \(isBrush ? L("используется с сегодняшнего дня") : L("открыто сегодня"))" : name) : L("\(name): снято")
         UndoCenter.shared.offer(message) { [weak self] in
             guard let self else { return }
             self.state = savedState
@@ -414,14 +414,14 @@ struct PermanentCareQuestion: ViewModifier {
     @Binding var product: Product?
 
     func body(content: Content) -> some View {
-        content.alert("Открыть сегодня?",
+        content.alert(L("Открыть сегодня?"),
                       isPresented: Binding(get: { product != nil }, set: { if !$0 { product = nil } }),
                       presenting: product) { p in
-            Button("Открыть сегодня") { withAnimation(.snappy) { p.setPermanentWithUndo(true, openToday: true) }; product = nil }
-            Button("Не вскрывать") { withAnimation(.snappy) { p.setPermanentWithUndo(true, openToday: false) }; product = nil }
-            Button("Не сейчас", role: .cancel) { product = nil }
+            Button(L("Открыть сегодня")) { withAnimation(.snappy) { p.setPermanentWithUndo(true, openToday: true) }; product = nil }
+            Button(L("Не вскрывать")) { withAnimation(.snappy) { p.setPermanentWithUndo(true, openToday: false) }; product = nil }
+            Button(L("Не сейчас"), role: .cancel) { product = nil }
         } message: { _ in
-            Text("Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня.")
+            Text(L("Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня."))
         }
     }
 }
@@ -454,11 +454,11 @@ struct DiscardQuestion: ViewModifier {
     var onConfirm: () -> Void
 
     func body(content: Content) -> some View {
-        content.alert("Выбросить «\(Lifecycle.short(product.displayName))»?", isPresented: $isPresented) {
-            Button("Выбросить", role: .destructive) { onConfirm() }
-            Button("Не сейчас", role: .cancel) {}
+        content.alert(L("Выбросить «\(Lifecycle.short(product.displayName))»?"), isPresented: $isPresented) {
+            Button(L("Выбросить"), role: .destructive) { onConfirm() }
+            Button(L("Не сейчас"), role: .cancel) {}
         } message: {
-            Text("Средство уйдёт в архив и не засчитается как «до дна».")
+            Text(L("Средство уйдёт в архив и не засчитается как «до дна»."))
         }
     }
 }
@@ -469,27 +469,27 @@ struct ResetOpeningQuestion: ViewModifier {
     var onConfirm: (ProductState) -> Void
 
     func body(content: Content) -> some View {
-        content.alert("Сделать снова невскрытым?",
+        content.alert(L("Сделать снова невскрытым?"),
                       isPresented: Binding(get: { target != nil }, set: { if !$0 { target = nil } }),
                       presenting: target) { state in
-            Button("Сделать невскрытым", role: .destructive) { onConfirm(state) }
-            Button("Не сейчас", role: .cancel) {}
+            Button(L("Сделать невскрытым"), role: .destructive) { onConfirm(state) }
+            Button(L("Не сейчас"), role: .cancel) {}
         } message: { _ in
-            Text("Дата вскрытия будет убрана.")
+            Text(L("Дата вскрытия будет убрана."))
         }
     }
 }
 
 extension Product {
     /// «Постоянный уход» у ухода, «Ежедневный макияж» у косметики. Сам статус в базе один.
-    var permanentTitle: String { zoneGroup == .makeup ? "Ежедневный макияж" : ProductState.permanentCare.title }
+    var permanentTitle: String { zoneGroup == .makeup ? L("Ежедневный макияж") : ProductState.permanentCare.title }
 
     /// Название статуса с учётом типа: косметика и кисти называют его иначе.
     func title(of state: ProductState) -> String {
         if state == .permanentCare { return permanentTitle }
         if isBrush {
-            if state == .open { return "Пользуюсь" }
-            if state == .refill { return "Пора обновить" }
+            if state == .open { return L("Пользуюсь") }
+            if state == .refill { return L("Пора обновить") }
         }
         return state.title
     }

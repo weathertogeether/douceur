@@ -21,23 +21,23 @@ struct OnboardingView: View {
     }
 
     private let pages: [Page] = [
-        Page(title: "Вся косметика на одной полке",
-             text: "Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+\u{00A0}Новое»: с Pro можно создать свою.",
+        Page(title: L("Вся косметика на одной полке"),
+             text: L("Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+\u{00A0}Новое»: с Pro можно создать свою."),
              tints: [0xBFE6E7]),
-        Page(title: "Знакомьтесь, это Спун",
-             text: "Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко.",
+        Page(title: L("Знакомьтесь, это Спун"),
+             text: L("Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко."),
              tints: [0xDCD0FF]),
-        Page(title: "Вы добавляете, Douceur считает",
-             text: "Хватит названия: бренд и тип приложение подскажет. А ещё посчитает сроки, траты и то, что использовано до дна.",
+        Page(title: L("Вы добавляете, Douceur считает"),
+             text: L("Хватит названия: бренд и тип приложение подскажет. А ещё посчитает сроки, траты и то, что использовано до дна."),
              tints: [0xC6EFDD]),
-        Page(title: "Фото без фотосессии",
-             text: "Нажмите на камеру у фото и выберите «Найти в интернете». Название уже вписано, останется выбрать подходящий снимок.",
+        Page(title: L("Фото без фотосессии"),
+             text: L("Нажмите на камеру у фото и выберите «Найти в интернете». Название уже вписано, останется выбрать подходящий снимок."),
              tints: [0xBFE6E7, 0xDCD0FF]),
-        Page(title: "Подборки на любой случай",
-             text: "Зажмите карточку на полке, отметьте остальные и нажмите «В подборку». «Поездка» уже ждёт, а свои подборки открывает Pro.",
+        Page(title: L("Подборки на любой случай"),
+             text: L("Зажмите карточку на полке, отметьте остальные и нажмите «В подборку». «Поездка» уже ждёт, а свои подборки открывает Pro."),
              tints: [0xF5EBC8]),
         Page(title: "Douceur Pro",
-             text: "Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои категории и подборки, статистику за год.",
+             text: L("Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои категории и подборки, статистику за год."),
              tints: [0xDCD0FF, 0xBFE6E7])
     ]
 
@@ -57,7 +57,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Button("Пропустить") { finish() }
+                    Button(L("Пропустить")) { finish() }
                         .font(.app(size: 15, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
                         .frame(minHeight: 44)
@@ -116,7 +116,7 @@ struct OnboardingView: View {
                         finish()
                     }
                 } label: {
-                    Text(isLast ? "Начать" : "Дальше")
+                    Text(isLast ? L("Начать") : L("Дальше"))
                 }
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .padding(.horizontal, 24)
@@ -128,7 +128,7 @@ struct OnboardingView: View {
                         UserDefaults.standard.set(true, forKey: "onboarding-seen")
                         showsPro = true
                     } label: {
-                        Text("Посмотреть Pro")
+                        Text(L("Посмотреть Pro"))
                             .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -250,7 +250,7 @@ private struct OnboardingShelfExample: View {
             return product
         }
         let cleanser = make("Gentle Cleanser", "CeraVe", .cleanser)
-        let travel = make("Дорожный тонер", "celimax", .toner)
+        let travel = make(L("Дорожный тонер"), "celimax", .toner)
         let toner = make("Noni Toner", "celimax", .toner, state: .closed, favorite: true)
         toner.photoData = DemoData.demoBottle(body: (0.30, 0.62, 0.42), cap: (0.95, 0.95, 0.93))
         let ampoule = make("Noni Energy Ampoule", "celimax", .serum, favorite: true, remaining: 65)
@@ -264,12 +264,12 @@ private struct OnboardingShelfExample: View {
     /// Ряд категорий с «+ Новое» в конце, как на вкладках «Уход» и «Косметичка».
     private var categoryRow: some View {
         HStack(spacing: 7) {
-            chip("Лицо", isOn: true)
-            chip("Волосы")
-            chip("Тело")
+            chip(L("Лицо"), isOn: true)
+            chip(L("Волосы"))
+            chip(L("Тело"))
             HStack(spacing: 4) {
                 Image(systemName: "plus").font(.system(size: 10, weight: .bold))
-                Text("Новое").font(.app(size: 13, weight: .semibold))
+                Text(L("Новое")).font(.app(size: 13, weight: .semibold))
             }
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 12)
@@ -318,7 +318,7 @@ private struct OnboardingSpoonExample: View {
     var body: some View {
         VStack(spacing: 22) {
             MoodOrb(mood: .day, size: 120, emotion: .joy)
-            Text("Привет! Я Спун, буду рядом")
+            Text(L("Привет! Я Спун, буду рядом"))
                 .font(.app(size: 15, weight: .medium))
                 .foregroundStyle(Color.bloomInk)
                 .lineLimit(1)
@@ -350,7 +350,7 @@ private struct OnboardingAddExample: View {
             // Тип определился сам.
             HStack(spacing: 6) {
                 Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
-                Text("Сыворотка").font(.app(size: 13, weight: .semibold))
+                Text(L("Сыворотка")).font(.app(size: 13, weight: .semibold))
             }
             .foregroundStyle(Color.bloomAccentText)
             .padding(.horizontal, 11)
@@ -362,7 +362,7 @@ private struct OnboardingAddExample: View {
 
             HStack(spacing: 10) {
                 SoftIcon(systemName: "chart.bar", tint: .aqua, size: 26)
-                Text("Статистика").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Статистика")).font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.bloomChevron)
             }
@@ -381,9 +381,9 @@ private struct OnboardingAddExample: View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Ближайший срок").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+                Text(L("Ближайший срок")).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
                 Spacer(minLength: 8)
-                ExpiryChip(tone: .soon, text: "Срочно").scaleEffect(0.8, anchor: .trailing)
+                ExpiryChip(tone: .soon, text: L("Срочно")).scaleEffect(0.8, anchor: .trailing)
             }
             .frame(height: 20)
             HStack(alignment: .bottom, spacing: 8) {
@@ -473,7 +473,7 @@ private struct OnboardingCollectionExample: View {
             CollectionCoverImage(image: CollectionCover.find(CollectionCover.tripID).image)
                 .frame(height: Self.coverHeight)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Поездка")
+                Text(L("Поездка"))
                     .font(.display(size: 26))
                     .foregroundStyle(Color.bloomInk)
                 Text(BloomFormat.products(4))
@@ -526,23 +526,23 @@ private struct OnboardingProExample: View {
            let percent = ProPricing.discountPercent(monthly: month.price, yearly: year.price) {
             return "−\(percent)%"
         }
-        return "Выгодно"
+        return L("Выгодно")
     }
 
     /// Подпись годового тарифа: пробный период из App Store; пока он не ответил, неделя из текста экрана.
     private var yearCaption: String {
-        guard let year = store.products[.year] else { return "7 дней бесплатно" }
+        guard let year = store.products[.year] else { return L("7 дней бесплатно") }
         if store.yearlyTrialEligible, let offer = year.subscription?.introductoryOffer, offer.paymentMode == .freeTrial {
-            return "\(ProPriceText.period(offer.period)) бесплатно"
+            return L("\(ProPriceText.period(offer.period)) бесплатно")
         }
-        return "Выгоднее, чем по месяцам"
+        return L("Выгоднее, чем по месяцам")
     }
 
     var body: some View {
         VStack(spacing: 22) {
             HStack(spacing: 10) {
                 MoodOrb(mood: .day, size: 46, emotion: .wink)
-                Text("С Pro я сам напомню тебе о сроках")
+                Text(L("С Pro я сам напомню тебе о сроках"))
                     .font(.app(size: 14, weight: .medium))
                     .foregroundStyle(Color.bloomInk)
                     .lineLimit(2)
@@ -553,9 +553,9 @@ private struct OnboardingProExample: View {
                 Spacer(minLength: 0)
             }
             HStack(alignment: .bottom, spacing: 8) {
-                tile(.month, caption: "Отмена в любой момент")
+                tile(.month, caption: L("Отмена в любой момент"))
                 tile(.year, caption: yearCaption)
-                tile(.lifetime, caption: "Один раз, без подписки")
+                tile(.lifetime, caption: L("Один раз, без подписки"))
             }
         }
         .padding(.horizontal, 14)

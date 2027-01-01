@@ -8,18 +8,18 @@ struct ShelfSection: Identifiable, Hashable {
 
     var title: String {
         switch (group, area) {
-        case (.care, .face): "Уход для лица"
-        case (.care, .body): "Уход для тела"
-        case (.care, .hair): "Уход для волос"
-        case (.care, .lips): "Уход за губами"
-        case (.care, .brows): "Брови и ресницы"
-        case (.makeup, .face): "Макияж лица"
-        case (.makeup, .eyes): "Макияж глаз"
-        case (.makeup, .lips): "Макияж губ"
-        case (.makeup, .brows): "Брови"
-        case (.makeup, .body): "Макияж тела"
-        case (.makeup, .hair): "Цвет и блеск волос"
-        default: "Другое"
+        case (.care, .face): L("Уход для лица")
+        case (.care, .body): L("Уход для тела")
+        case (.care, .hair): L("Уход для волос")
+        case (.care, .lips): L("Уход за губами")
+        case (.care, .brows): L("Брови и ресницы")
+        case (.makeup, .face): L("Макияж лица")
+        case (.makeup, .eyes): L("Макияж глаз")
+        case (.makeup, .lips): L("Макияж губ")
+        case (.makeup, .brows): L("Брови")
+        case (.makeup, .body): L("Макияж тела")
+        case (.makeup, .hair): L("Цвет и блеск волос")
+        default: L("Другое")
         }
     }
 
@@ -27,15 +27,15 @@ struct ShelfSection: Identifiable, Hashable {
     var inlineTitle: String {
         guard group == .care else { return area.inlineTitle }
         switch area {
-        case .lips: return "уход за губами"
-        case .brows: return "брови и ресницы"
+        case .lips: return L("уход за губами")
+        case .brows: return L("брови и ресницы")
         default: return area.inlineTitle
         }
     }
 
     /// Короткое название зоны внутри раздела: «Лицо», «Глаза», «Губы»…
     /// 1.2 (19): в уходе зона бровей — «Брови и ресницы» (как внутри раздела).
-    var shortTitle: String { group == .care && area == .brows ? "Брови и ресницы" : area.title }
+    var shortTitle: String { group == .care && area == .brows ? L("Брови и ресницы") : area.title }
 
     var systemImage: String {
         switch (group, area) {

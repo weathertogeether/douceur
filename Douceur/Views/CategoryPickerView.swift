@@ -20,10 +20,10 @@ struct CategoryPickerView: View {
                 dismiss()
             } label: {
                 HStack {
-                    Text("Выбрать позже")
+                    Text(L("Выбрать позже"))
                     Spacer()
                     if selection == nil && customCategoryID.isEmpty {
-                        Image(systemName: "checkmark").accessibilityLabel("Выбрано")
+                        Image(systemName: "checkmark").accessibilityLabel(L("Выбрано"))
                             .foregroundStyle(Color.bloomInk)
                     }
                 }
@@ -31,7 +31,7 @@ struct CategoryPickerView: View {
             .foregroundStyle(Color.bloomInk)
 
             if !fullKeys.isEmpty {
-                Text("«\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)»: в типе уже максимум средств без Pro.")
+                Text(L("«\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)»: в типе уже максимум средств без Pro."))
                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
             }
 
@@ -53,13 +53,13 @@ struct CategoryPickerView: View {
                 }
             }
 
-            Section("Другое") {
+            Section(L("Другое")) {
                 ForEach(ProductCategory.allCases.filter { $0.group == .other }) { category in
                     categoryRow(category)
                 }
             }
         }
-        .navigationTitle("Раздел и категория")
+        .navigationTitle(L("Раздел и категория"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -73,9 +73,9 @@ struct CategoryPickerView: View {
             HStack {
                 Text(category.title)
                 Spacer()
-                if full { Text("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)") }
+                if full { Text(L("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)")) }
                 if selection == category && customCategoryID.isEmpty {
-                    Image(systemName: "checkmark").accessibilityLabel("Выбрано")
+                    Image(systemName: "checkmark").accessibilityLabel(L("Выбрано"))
                         .foregroundStyle(Color.bloomInk)
                 }
             }
@@ -94,9 +94,9 @@ struct CategoryPickerView: View {
             HStack {
                 Text(custom.title)
                 Spacer()
-                if full { Text("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)") }
+                if full { Text(L("\(Lifecycle.freeLimit) из \(Lifecycle.freeLimit)")) }
                 if customCategoryID == custom.id {
-                    Image(systemName: "checkmark").accessibilityLabel("Выбрано")
+                    Image(systemName: "checkmark").accessibilityLabel(L("Выбрано"))
                         .foregroundStyle(Color.bloomInk)
                 }
             }

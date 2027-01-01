@@ -25,15 +25,15 @@ struct EditProductSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    BloomSheetHeader(title: "Изменить", doneTitle: "Сохранить", onCancel: { dismiss() }) { save() }
+                    BloomSheetHeader(title: L("Изменить"), doneTitle: L("Сохранить"), onCancel: { dismiss() }) { save() }
                     photoRow
-                    label("Название")
-                    field("Название", text: $name, field: .name)
-                    label("Бренд").padding(.top, 4)
-                    field("Бренд", text: $brand, field: .brand)
+                    label(L("Название"))
+                    field(L("Название"), text: $name, field: .name)
+                    label(L("Бренд")).padding(.top, 4)
+                    field(L("Бренд"), text: $brand, field: .brand)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                    label("Тип").padding(.top, 4)
+                    label(L("Тип")).padding(.top, 4)
                     NavigationLink {
                         CategoryPickerView(selection: $category, customCategoryID: $customCategoryID, fullKeys: fullKeys,
                                            otherSection: otherSection)
@@ -41,7 +41,7 @@ struct EditProductSheet: View {
                         HStack {
                             Text(typeTitle).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                             Spacer()
-                            Text("Изменить").font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                            Text(L("Изменить")).font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
                             Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.bloomChevron)
                         }
@@ -51,9 +51,9 @@ struct EditProductSheet: View {
                     }
                     .buttonStyle(.plain)
                     HStack {
-                        Text("Количество").font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+                        Text(L("Количество")).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                         Spacer()
-                        Stepper("\(quantity) шт.", value: $quantity, in: 1...20)
+                        Stepper(L("\(quantity) шт."), value: $quantity, in: 1...20)
                             .font(.app(size: 15))
                             .fixedSize()
                     }
@@ -61,7 +61,7 @@ struct EditProductSheet: View {
                     .frame(minHeight: 56)
                     .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .padding(.top, 4)
-                    Text("Оценки, заметка и даты останутся как были.")
+                    Text(L("Оценки, заметка и даты останутся как были."))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .padding(.horizontal, 4)
                 }
@@ -101,7 +101,7 @@ struct EditProductSheet: View {
                 }
                 .frame(width: 56, height: 56)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text(photo == nil ? "Добавить фото" : "Сменить или удалить фото")
+                Text(photo == nil ? L("Добавить фото") : L("Сменить или удалить фото"))
                     .font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
@@ -112,7 +112,7 @@ struct EditProductSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(photo == nil ? "Добавить фото" : "Сменить или удалить фото")
+        .accessibilityLabel(photo == nil ? L("Добавить фото") : L("Сменить или удалить фото"))
         .accessibilityIdentifier("edit-photo")
     }
 
@@ -125,7 +125,7 @@ struct EditProductSheet: View {
 
     private var typeTitle: String {
         if let custom = customCategories.first(where: { $0.id == customCategoryID }) { return custom.title }
-        return category?.title ?? "Без типа"
+        return category?.title ?? L("Без типа")
     }
 
     private func label(_ text: String) -> some View {

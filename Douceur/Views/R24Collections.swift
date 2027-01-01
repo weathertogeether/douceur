@@ -28,14 +28,14 @@ struct CollectionsShelfRow: View {
             .filter { ($0.daysUntilEvent ?? -1) >= 0 }
             .min { ($0.daysUntilEvent ?? 0) < ($1.daysUntilEvent ?? 0) }
         if let upcoming, let chip = upcoming.eventChipText { return "\(count) · \(upcoming.name) \(chip)" }
-        return "\(count) \(BloomFormat.plural(count, "подборка", "подборки", "подборок"))"
+        return "\(count) \(BloomFormat.plural(count, "подборка|подборки|подборок"))"
     }
 
     var body: some View {
         HStack(spacing: 12) {
             CollectionCoverStack(collections: collections)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Подборки").font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Подборки")).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Text(caption).font(.app(size: 12.5, weight: .medium)).foregroundStyle(Color.bloomMuted).lineLimit(1)
             }
             Spacer(minLength: 8)
@@ -47,7 +47,7 @@ struct CollectionsShelfRow: View {
         .bloomCardShadow()
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Подборки, \(caption)")
+        .accessibilityLabel(L("Подборки, \(caption)"))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -69,14 +69,14 @@ struct CollectionsListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                     Spacer()
                 }
                 .padding(.top, 4)
                 HStack(alignment: .center, spacing: 12) {
-                    BloomTitle(title: "Подборки")
+                    BloomTitle(title: L("Подборки"))
                     // Быстрый путь к новой подборке: кнопка внизу списка остаётся (решение 01.01).
-                    RoundIconButton(systemName: "plus", label: ProAccess.isPro ? "Создать подборку" : "Создать подборку, функция Pro") {
+                    RoundIconButton(systemName: "plus", label: ProAccess.isPro ? L("Создать подборку") : L("Создать подборку, функция Pro")) {
                         if ProAccess.isPro { showNew = true } else { showPro = true }
                     }
                 }
@@ -94,7 +94,7 @@ struct CollectionsListView: View {
                             Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                                 .frame(width: 44, height: 44)
                                 .background(Color.bloomPlate, in: Circle())
-                            Text("Новая подборка").font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            Text(L("Новая подборка")).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             Spacer(minLength: 8)
                             if !ProAccess.isPro { ProTag() }
                         }
@@ -102,14 +102,14 @@ struct CollectionsListView: View {
                         .frame(minHeight: 68).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(ProAccess.isPro ? "Новая подборка" : "Новая подборка, функция Pro")
+                    .accessibilityLabel(ProAccess.isPro ? L("Новая подборка") : L("Новая подборка, функция Pro"))
                     .bloomSurface(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .bloomCardShadow()
                 }
                 .padding(.top, 18)
 
                 if !archived.isEmpty {
-                    Text("Завершённые").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
+                    Text(L("Завершённые")).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted)
                         .padding(.top, 24).padding(.bottom, 8).padding(.leading, 4)
                     VStack(spacing: 0) {
                         ForEach(Array(archived.enumerated()), id: \.element.uid) { i, c in
@@ -164,7 +164,7 @@ struct CollectionsListView: View {
         .bloomCardShadow()
         .contentShape(shape)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Подборка \(c.name), \(caption)")
+        .accessibilityLabel(L("Подборка \(c.name), \(caption)"))
     }
 
     private func row(_ c: ProductCollection) -> some View {
@@ -180,7 +180,7 @@ struct CollectionsListView: View {
         }
         .frame(minHeight: 68).contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Подборка \(c.name), \(caption)")
+        .accessibilityLabel(L("Подборка \(c.name), \(caption)"))
     }
 }
 
@@ -227,8 +227,8 @@ struct R24CollectionView: View {
         var parts: [String] = []
         if let date = collection.eventDate { parts.append(BloomFormat.weekdayDate(date)) }
         parts.append(BloomFormat.products(items.count))
-        if (collection.daysUntilEvent ?? 0) < 0 { parts.append("прошло") }
-        if collection.isArchived { parts.append("завершена") }
+        if (collection.daysUntilEvent ?? 0) < 0 { parts.append(L("прошло")) }
+        if collection.isArchived { parts.append(L("завершена")) }
         return parts.joined(separator: " · ")
     }
 
@@ -247,7 +247,7 @@ struct R24CollectionView: View {
         context.delete(collection)
         try? context.save()
         dismiss()
-        UndoCenter.shared.offer("Подборка «\(Lifecycle.short(name))» разобрана") {
+        UndoCenter.shared.offer(L("Подборка «\(Lifecycle.short(name))» разобрана")) {
             let restored = ProductCollection(name: name, eventDate: date, coverID: cover)
             restored.uid = uid
             restored.createdAt = created
@@ -296,20 +296,20 @@ struct R24CollectionView: View {
         .sheet(isPresented: $showEdit) { CollectionEditSheet(editing: collection) }
         .sheet(isPresented: $showAdd) { CollectionProductPicker(collection: collection) }
         .sheet(isPresented: $showPro) { CollectionsProSheet() }
-        .confirmationDialog("Разобрать подборку?", isPresented: $confirmUngroup, titleVisibility: .visible) {
-            Button("Разобрать", role: .destructive) {
+        .confirmationDialog(L("Разобрать подборку?"), isPresented: $confirmUngroup, titleVisibility: .visible) {
+            Button(L("Разобрать"), role: .destructive) {
                 ungroup()
             }
         } message: {
-            Text("Подборка исчезнет, все средства останутся на полке.")
+            Text(L("Подборка исчезнет, все средства останутся на полке."))
         }
-        .confirmationDialog("Очистить подборку?", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("Очистить", role: .destructive) {
+        .confirmationDialog(L("Очистить подборку?"), isPresented: $confirmClear, titleVisibility: .visible) {
+            Button(L("Очистить"), role: .destructive) {
                 withAnimation(.snappy) { collection.productUIDs = [] }
                 try? modelContext.save()
             }
         } message: {
-            Text("Подборка станет пустой, все средства останутся на полке.")
+            Text(L("Подборка станет пустой, все средства останутся на полке."))
         }
         .onAppear {
             if CollectionScreenArg.opensCoverPicker {
@@ -331,8 +331,8 @@ struct R24CollectionView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { showCover = true }
                 .accessibilityElement()
-                .accessibilityLabel("Обложка подборки")
-                .accessibilityHint("Открывает выбор обложки")
+                .accessibilityLabel(L("Обложка подборки"))
+                .accessibilityHint(L("Открывает выбор обложки"))
                 .accessibilityAddTraits(.isButton)
                 .preference(key: CollectionScrollOffset.self, value: minY)
         }
@@ -355,35 +355,35 @@ struct R24CollectionView: View {
     private var backButton: some View {
         Button { dismiss() } label: { CoverCircleLabel(systemName: "chevron.left") }
             .buttonStyle(.plain)
-            .accessibilityLabel("Назад")
+            .accessibilityLabel(L("Назад"))
     }
 
     private var moreMenu: some View {
         Menu {
             if !collection.isArchived {
-                Button("Добавить средства", systemImage: "plus") { if canEdit { showAdd = true } else { showPro = true } }
+                Button(L("Добавить средства"), systemImage: "plus") { if canEdit { showAdd = true } else { showPro = true } }
             }
-            Button("Обложка", systemImage: "photo") { showCover = true }
+            Button(L("Обложка"), systemImage: "photo") { showCover = true }
             if !collection.isBuiltIn {
-                Button("Название и дата", systemImage: "pencil") { if canEdit { showEdit = true } else { showPro = true } }
+                Button(L("Название и дата"), systemImage: "pencil") { if canEdit { showEdit = true } else { showPro = true } }
             }
             Divider()
             if collection.isBuiltIn {
                 if !collection.productUIDs.isEmpty {
-                    Button("Очистить подборку", systemImage: "xmark.circle", role: .destructive) { confirmClear = true }
+                    Button(L("Очистить подборку"), systemImage: "xmark.circle", role: .destructive) { confirmClear = true }
                 }
             } else {
-                Button(collection.isArchived ? "Вернуть в подборки" : "Завершить",
+                Button(collection.isArchived ? L("Вернуть в подборки") : L("Завершить"),
                        systemImage: collection.isArchived ? "arrow.uturn.backward" : "archivebox") {
                     collection.isArchived.toggle()
                     try? modelContext.save()
                     Haptics.soft()
                     if collection.isArchived { dismiss() }
                 }
-                Button("Разобрать подборку", systemImage: "square.stack.3d.down.right", role: .destructive) { confirmUngroup = true }
+                Button(L("Разобрать подборку"), systemImage: "square.stack.3d.down.right", role: .destructive) { confirmUngroup = true }
             }
         } label: { CoverCircleLabel(systemName: "ellipsis") }
-        .accessibilityLabel("Ещё: добавить средства, обложка, завершить")
+        .accessibilityLabel(L("Ещё: добавить средства, обложка, завершить"))
     }
 
     // MARK: Лист
@@ -416,8 +416,8 @@ struct R24CollectionView: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "exclamationmark.circle.fill").accessibilityHidden(true).font(.system(size: 17))
                     Text(expiresBeforeEvent.count == 1
-                         ? "У «\(late.displayName)» срок закончится раньше события"
-                         : "У \(BloomFormat.plural(expiresBeforeEvent.count, "\(expiresBeforeEvent.count) средства", "\(expiresBeforeEvent.count) средств", "\(expiresBeforeEvent.count) средств")) срок закончится раньше события")
+                         ? L("У «\(late.displayName)» срок закончится раньше события")
+                         : L("У \(expiresBeforeEvent.count) \(BloomFormat.plural(expiresBeforeEvent.count, "средства|средств|средств")) срок закончится раньше события"))
                         .font(.app(size: 14, weight: .medium))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -431,8 +431,8 @@ struct R24CollectionView: View {
 
             if items.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("В подборке пока пусто").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе.")
+                    Text(L("В подборке пока пусто")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе."))
                         .font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -447,7 +447,7 @@ struct R24CollectionView: View {
                         NavigationLink(value: R24Route.product(p.uid)) { ProductTile(product: p, footer: .none, showsFavorite: false) }
                             .buttonStyle(.plain)
                             .contextMenu {
-                                Button("Убрать из подборки", systemImage: "minus.circle") {
+                                Button(L("Убрать из подборки"), systemImage: "minus.circle") {
                                     withAnimation(.snappy) { collection.remove(p.uid) }
                                     try? modelContext.save()
                                 }
@@ -461,7 +461,7 @@ struct R24CollectionView: View {
                 Button { if canEdit { showAdd = true } else { showPro = true } } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 15, weight: .semibold))
-                        Text("Добавить средства").font(.app(size: 15, weight: .semibold))
+                        Text(L("Добавить средства")).font(.app(size: 15, weight: .semibold))
                     }
                     .foregroundStyle(Color.bloomInk)
                     .frame(maxWidth: .infinity, minHeight: 54)
@@ -519,9 +519,9 @@ struct CollectionProductPicker: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BloomSheetHeader(title: "Добавить средства", onCancel: { dismiss() }) { apply() }
+                BloomSheetHeader(title: L("Добавить средства"), onCancel: { dismiss() }) { apply() }
                 if shelf.isEmpty {
-                    Text("На полке пока нет средств. Добавьте первое кнопкой «+».")
+                    Text(L("На полке пока нет средств. Добавьте первое кнопкой «+»."))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 } else {
                     VStack(spacing: 0) {
@@ -586,7 +586,7 @@ struct CollectionEditSheet: View {
 
     private var coverID: String { pickedCoverID ?? CollectionCover.next(existingCount: collections.count).id }
 
-    private static let presets = ["Отпуск", "Праздник", "Съёмка", "Посылка от бренда"]
+    private static let presets = [L("Отпуск"), L("Праздник"), L("Съёмка"), L("Посылка от бренда")]
 
     init(editing: ProductCollection? = nil, productUIDs: [String] = [], onCreated: @escaping (ProductCollection) -> Void = { _ in }) {
         self.editing = editing
@@ -603,7 +603,7 @@ struct CollectionEditSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    TextField("Название, например «Поездка в Сочи»", text: $name)
+                    TextField(L("Название, например «Поездка в Сочи»"), text: $name)
                         .focused($nameFocused)
                         .font(.app(size: 17))
                         .padding(.horizontal, 16).frame(height: 54)
@@ -628,8 +628,8 @@ struct CollectionEditSheet: View {
                     VStack(spacing: 0) {
                         Toggle(isOn: $hasDate.animation(.snappy)) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Дата события").font(.app(size: 16, weight: .medium)).foregroundStyle(Color.bloomInk)
-                                Text("По желанию. Подскажем, если срок средства закончится раньше")
+                                Text(L("Дата события")).font(.app(size: 16, weight: .medium)).foregroundStyle(Color.bloomInk)
+                                Text(L("По желанию. Подскажем, если срок средства закончится раньше"))
                                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -637,7 +637,7 @@ struct CollectionEditSheet: View {
                         .frame(minHeight: 64)
                         if hasDate {
                             Rectangle().fill(Color.bloomLine).frame(height: 1)
-                            DatePicker("Когда", selection: $date, displayedComponents: .date)
+                            DatePicker(L("Когда"), selection: $date, displayedComponents: .date)
                                 .font(.app(size: 16)).frame(height: 52)
                         }
                     }
@@ -650,8 +650,8 @@ struct CollectionEditSheet: View {
                             Image(systemName: "tag").accessibilityHidden(true).font(.system(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                                 .frame(width: 34, height: 34).background(Color.bloomPlate, in: Circle())
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("Хотите просто пометить средство?").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                Text("Для этого есть значки: «Для сухой кожи», «Пробник». Значок остаётся у средства, пока вы его не снимете")
+                                Text(L("Хотите просто пометить средство?")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                Text(L("Для этого есть значки: «Для сухой кожи», «Пробник». Значок остаётся у средства, пока вы его не снимете"))
                                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -667,7 +667,7 @@ struct CollectionEditSheet: View {
             .background(Color.bloomCanvas)
             .safeAreaInset(edge: .bottom) {
                 Button(action: save) {
-                    Text(editing == nil ? "Создать" : "Сохранить").font(.app(size: 17, weight: .semibold))
+                    Text(editing == nil ? L("Создать") : L("Сохранить")).font(.app(size: 17, weight: .semibold))
                 }
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .disabled(cleanName.isEmpty)
@@ -676,11 +676,11 @@ struct CollectionEditSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(editing == nil ? "Новая подборка" : "Название и дата").font(.app(size: 17, weight: .semibold))
+                    Text(editing == nil ? L("Новая подборка") : L("Название и дата")).font(.app(size: 17, weight: .semibold))
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark").foregroundStyle(Color.bloomInk) }
-                        .accessibilityLabel("Закрыть")
+                        .accessibilityLabel(L("Закрыть"))
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -697,7 +697,7 @@ struct CollectionEditSheet: View {
     /// Обложку выбирают сразу при создании: лента из всех готовых, сначала светлые.
     private var coverRow: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Обложка").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(L("Обложка")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal) {
                     HStack(spacing: 12) {
@@ -720,7 +720,7 @@ struct CollectionEditSheet: View {
                             }
                             .buttonStyle(.plain)
                             .id(cover.id)
-                            .accessibilityLabel("Обложка «\(cover.title)»")
+                            .accessibilityLabel(L("Обложка «\(cover.title)»"))
                             .accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }
@@ -731,7 +731,7 @@ struct CollectionEditSheet: View {
                 .padding(.horizontal, -20)
                 .onAppear { proxy.scrollTo(coverID, anchor: .center) }
             }
-            Text("Своё фото можно поставить позже, в самой подборке")
+            Text(L("Своё фото можно поставить позже, в самой подборке"))
                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
         }
     }
@@ -779,7 +779,7 @@ struct R24AddToCollectionSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(single
                          ? (products.first { $0.uid == productUIDs[0] }?.displayName ?? "")
-                         : "Выбрано: \(BloomFormat.products(productUIDs.count))")
+                         : L("Выбрано: \(BloomFormat.products(productUIDs.count))"))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                     VStack(spacing: 0) {
                         ForEach(active) { c in
@@ -809,7 +809,7 @@ struct R24AddToCollectionSheet: View {
                                 .frame(minHeight: 68).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Подборка \(c.name)")
+                            .accessibilityLabel(L("Подборка \(c.name)"))
                             .accessibilityAddTraits(on ? .isSelected : [])
                             Rectangle().fill(Color.bloomLine).frame(height: 1).padding(.leading, 78)
                         }
@@ -818,14 +818,14 @@ struct R24AddToCollectionSheet: View {
                                 Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                                     .frame(width: 66, height: 44)
                                     .background(Color.bloomPlate, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                Text("Новая подборка").font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                                Text(L("Новая подборка")).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
                                 Spacer(minLength: 8)
                                 if !ProAccess.isPro { ProTag() }
                             }
                             .frame(minHeight: 68).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(ProAccess.isPro ? "Новая подборка" : "Новая подборка, функция Pro")
+                        .accessibilityLabel(ProAccess.isPro ? L("Новая подборка") : L("Новая подборка, функция Pro"))
                     }
                     .padding(.horizontal, 12)
                     .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -838,7 +838,7 @@ struct R24AddToCollectionSheet: View {
             .background(Color.bloomCanvas)
             .safeAreaInset(edge: .bottom) {
                 Button(action: apply) {
-                    Text("Готово").font(.app(size: 17, weight: .semibold))
+                    Text(L("Готово")).font(.app(size: 17, weight: .semibold))
                         .foregroundStyle(Color.bloomOnAction)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Color.bloomAction, in: Capsule())
@@ -848,7 +848,7 @@ struct R24AddToCollectionSheet: View {
                 .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
             .toolbar {
-                ToolbarItem(placement: .principal) { Text("В подборку").font(.app(size: 17, weight: .semibold)) }
+                ToolbarItem(placement: .principal) { Text(L("В подборку")).font(.app(size: 17, weight: .semibold)) }
             }
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showNew) {
@@ -898,7 +898,7 @@ struct CollectionsProSheet: View {
                         .frame(width: 44, height: 44).bloomSurface(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Закрыть")
+                .accessibilityLabel(L("Закрыть"))
             }
             HStack(spacing: 10) {
                 ForEach(["periwinkle-serum", "dark-glass-flower"], id: \.self) { id in
@@ -908,25 +908,25 @@ struct CollectionsProSheet: View {
                 }
             }
             HStack(spacing: 8) {
-                Text("Подборки").font(.display(size: 30)).foregroundStyle(Color.bloomInk)
+                Text(L("Подборки")).font(.display(size: 30)).foregroundStyle(Color.bloomInk)
                 R24ProChip()
             }
             .padding(.top, 6)
             VStack(alignment: .leading, spacing: 12) {
-                point("square.stack.3d.up", "Собирайте средства под событие: поездку, образ, спа-вечер")
-                point("list.bullet", "Готовый список того, что нужно к образу или в дорогу")
-                point("calendar.badge.clock", "Дата события и подсказка, если срок закончится раньше")
-                point("archivebox", "После события завершите подборку, средства останутся на полке")
+                point("square.stack.3d.up", L("Собирайте средства под событие: поездку, образ, спа-вечер"))
+                point("list.bullet", L("Готовый список того, что нужно к образу или в дорогу"))
+                point("calendar.badge.clock", L("Дата события и подсказка, если срок закончится раньше"))
+                point("archivebox", L("После события завершите подборку, средства останутся на полке"))
             }
             Spacer()
             Button { showsPro = true } label: {
-                Text("Подробнее о Pro").font(.app(size: 17, weight: .semibold))
+                Text(L("Подробнее о Pro")).font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Color.bloomAction, in: Capsule())
             }
             .buttonStyle(.plain)
-            Text("«Поездка» остаётся бесплатной").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+            Text(L("«Поездка» остаётся бесплатной")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                 .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 24)
@@ -955,7 +955,7 @@ struct R24NewBadgeSheet: View {
     @State private var name = ""
     @State private var icon = "leaf"
     @State private var showsPro = false
-    private let presets: [(String, String)] = [("Для сухой кожи", "drop"), ("Веган", "leaf"), ("Не подошло", "hand.thumbsdown"), ("Пробник", "testtube.2")]
+    private let presets: [(String, String)] = [(L("Для сухой кожи"), "drop"), (L("Веган"), "leaf"), (L("Не подошло"), "hand.thumbsdown"), (L("Пробник"), "testtube.2")]
     private let icons = ["leaf", "drop", "sun.max", "moon", "hand.thumbsdown", "testtube.2", "sparkles", "heart", "star", "flame", "snowflake", "tag"]
     static let limit = 10
 
@@ -974,8 +974,8 @@ struct R24NewBadgeSheet: View {
                             Text("Hydrating Serum").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             HStack(spacing: 6) {
                                 Text("CeraVe").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
-                                R24BadgeChip(model: .init(title: cleanName.isEmpty ? "Значок" : cleanName, icon: icon,
-                                                          tint: BloomTint.stable(for: cleanName.isEmpty ? "Значок" : cleanName)))
+                                R24BadgeChip(model: .init(title: cleanName.isEmpty ? L("Значок") : cleanName, icon: icon,
+                                                          tint: BloomTint.stable(for: cleanName.isEmpty ? L("Значок") : cleanName)))
                             }
                         }
                         Spacer()
@@ -983,12 +983,12 @@ struct R24NewBadgeSheet: View {
                     .padding(14)
                     .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
-                    TextField("Название значка", text: $name)
+                    TextField(L("Название значка"), text: $name)
                         .font(.app(size: 17))
                         .padding(.horizontal, 16).frame(height: 54)
                         .bloomSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
-                    Text("Заготовки").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted).padding(.leading, 4)
+                    Text(L("Заготовки")).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted).padding(.leading, 4)
                     R24Flow(spacing: 8) {
                         ForEach(presets, id: \.0) { title, symbol in
                             let tint = BloomTint.stable(for: title)
@@ -1006,7 +1006,7 @@ struct R24NewBadgeSheet: View {
                         }
                     }
 
-                    Text("Значок").font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted).padding(.leading, 4)
+                    Text(L("Значок")).font(.app(size: 13, weight: .semibold)).foregroundStyle(Color.bloomMuted).padding(.leading, 4)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
                         ForEach(icons, id: \.self) { s in
                             Button { icon = s } label: {
@@ -1026,8 +1026,8 @@ struct R24NewBadgeSheet: View {
                         Image(systemName: "square.stack.3d.up").accessibilityHidden(true).font(.system(size: 16, weight: .medium)).foregroundStyle(Color.bloomInk)
                             .frame(width: 34, height: 34).background(Color.bloomPlate, in: Circle())
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Собираете набор к событию?").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                            Text("Для этого есть подборки: выделите средства на полке, а после события завершите подборку одним нажатием")
+                            Text(L("Собираете набор к событию?")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            Text(L("Для этого есть подборки: выделите средства на полке, а после события завершите подборку одним нажатием"))
                                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -1036,7 +1036,7 @@ struct R24NewBadgeSheet: View {
                     .background(Color.bloomCard.opacity(0.6), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                     HStack(spacing: 6) {
-                        Text("Свои значки: \(badges.count) из \(Self.limit)").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                        Text(L("Свои значки: \(badges.count) из \(Self.limit)")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         R24ProChip()
                     }
                     .padding(.leading, 4)
@@ -1047,7 +1047,7 @@ struct R24NewBadgeSheet: View {
             .background(Color.bloomCanvas)
             .safeAreaInset(edge: .bottom) {
                 Button(action: create) {
-                    Text("Создать значок").font(.app(size: 17, weight: .semibold))
+                    Text(L("Создать значок")).font(.app(size: 17, weight: .semibold))
                         .foregroundStyle(Color.bloomOnAction)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Color.bloomAction, in: Capsule())
@@ -1059,10 +1059,10 @@ struct R24NewBadgeSheet: View {
                 .background(Color.bloomCanvas.ignoresSafeArea(edges: .bottom))
             }
             .toolbar {
-                ToolbarItem(placement: .principal) { Text("Новый значок").font(.app(size: 17, weight: .semibold)) }
+                ToolbarItem(placement: .principal) { Text(L("Новый значок")).font(.app(size: 17, weight: .semibold)) }
                 ToolbarItem(placement: .topBarLeading) {
                     Button { dismiss() } label: { Image(systemName: "xmark").foregroundStyle(Color.bloomInk) }
-                        .accessibilityLabel("Закрыть")
+                        .accessibilityLabel(L("Закрыть"))
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

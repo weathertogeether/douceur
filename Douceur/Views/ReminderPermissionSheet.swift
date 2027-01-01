@@ -94,7 +94,7 @@ struct ReminderPermissionSheet: View {
             MoodOrb(mood: .day, size: 64, emotion: .joy)
                 .padding(.top, 28)
 
-            Text("Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря")
+            Text(L("Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря"))
                 .font(.app(size: 17, weight: .medium))
                 .foregroundStyle(Color.bloomInk)
                 .multilineTextAlignment(.center)
@@ -105,7 +105,7 @@ struct ReminderPermissionSheet: View {
                 .background(SpoonBubbleFill(), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.top, 12)
 
-            Text("Только о сроках годности, без рекламы")
+            Text(L("Только о сроках годности, без рекламы"))
                 .font(.app(size: 13))
                 .foregroundStyle(Color.bloomMuted)
                 .multilineTextAlignment(.center)
@@ -113,11 +113,11 @@ struct ReminderPermissionSheet: View {
 
             Spacer(minLength: 16)
 
-            Button("Разрешить напоминания") { allow() }
+            Button(L("Разрешить напоминания")) { allow() }
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .accessibilityIdentifier("reminder-permission-allow")
             Button { dismiss() } label: {
-                Text("Не сейчас").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomMuted)
+                Text(L("Не сейчас")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomMuted)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(Rectangle())
             }

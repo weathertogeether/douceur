@@ -21,11 +21,11 @@ final class ExpiryReminders {
     static let leadOptions: [Int] = [0, 3, 7, 14, 30]
 
     static func leadTitle(_ days: Int) -> String {
-        days == 0 ? "В день окончания" : "За \(days) \(BloomFormat.days(days))"
+        days == 0 ? L("В день окончания") : L("За \(days) \(BloomFormat.days(days))")
     }
 
     static func shortLeadTitle(_ days: Int) -> String {
-        days == 0 ? "в день окончания" : "за \(days) дн"
+        days == 0 ? L("в день окончания") : L("за \(days) дн")
     }
 
     // MARK: Разрешение
@@ -109,7 +109,7 @@ final class ExpiryReminders {
         let calendar = Calendar.current
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: fireDate),
                                            to: calendar.startOfDay(for: product.effectiveExpiry ?? fireDate)).day ?? 0
-        let when = days <= 0 ? "срок заканчивается сегодня" : "срок через \(days) \(BloomFormat.days(days))"
+        let when = days <= 0 ? L("срок заканчивается сегодня") : L("срок через \(days) \(BloomFormat.days(days))")
         return "\(product.displayName): \(when)"
     }
 
@@ -148,7 +148,7 @@ final class ExpiryReminders {
         for (product, date, isLastDay) in planned {
             if product.uid.isEmpty { product.uid = UUID().uuidString }
             let content = UNMutableNotificationContent()
-            content.title = "Срок годности"
+            content.title = L("Срок годности")
             content.body = Self.body(for: product, fireDate: date)
             content.sound = .default
             content.userInfo = ["productUID": product.uid]
@@ -171,7 +171,7 @@ extension ExpiryReminders {
         guard await requestPermissionIfNeeded() else { return false }
         if product.uid.isEmpty { product.uid = UUID().uuidString }
         let content = UNMutableNotificationContent()
-        content.title = "Срок годности"
+        content.title = L("Срок годности")
         let fire = Date.now.addingTimeInterval(seconds)
         // Сколько дней до срока на самом деле осталось в момент показа.
         content.body = Self.body(for: product, fireDate: fire)
@@ -231,7 +231,7 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     /// Кнопка «Закончилось» под напоминанием о сроке.
     static func registerActions() {
-        let finish = UNNotificationAction(identifier: finishAction, title: "Закончилось", options: [])
+        let finish = UNNotificationAction(identifier: finishAction, title: L("Закончилось"), options: [])
         UNUserNotificationCenter.current().setNotificationCategories([
             UNNotificationCategory(identifier: expiryCategory, actions: [finish], intentIdentifiers: [])
         ])

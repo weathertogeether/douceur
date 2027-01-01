@@ -15,7 +15,7 @@ extension Font {
 /// Шапка листа, как у «Оттенка»: заголовок Playfair слева, чёрная капсула «Готово» справа.
 struct BloomSheetHeader: View {
     var title: String
-    var doneTitle = "Готово"
+    var doneTitle = L("Готово")
     var doneDisabled = false
     /// Крестик «Закрыть» слева от кнопки (QA run 10: из листа выходили только свайпом).
     var onCancel: (() -> Void)? = nil
@@ -40,7 +40,7 @@ struct BloomSheetHeader: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Закрыть")
+                .accessibilityLabel(L("Закрыть"))
             }
             Button(action: onDone) {
                 Text(doneTitle)
@@ -126,7 +126,7 @@ struct RatingDots: View {
     var value: Int
     var dot: CGFloat = 10
     var spacing: CGFloat = 8
-    var title = "Оценка"
+    var title = L("Оценка")
     /// nil — только показ.
     var onChange: ((Int) -> Void)? = nil
 
@@ -156,7 +156,7 @@ struct RatingDots: View {
                 .padding(.horizontal, -6)
                 .accessibilityElement()
                 .accessibilityLabel(title)
-                .accessibilityValue(value == 0 ? "нет" : "\(value) из 5")
+                .accessibilityValue(value == 0 ? L("нет") : L("\(value) из 5"))
                 .accessibilityAdjustableAction { direction in
                     switch direction {
                     case .increment: onChange(min(value + 1, 5))
@@ -168,7 +168,7 @@ struct RatingDots: View {
             dots
                 .accessibilityElement()
                 .accessibilityLabel(title)
-                .accessibilityValue(value == 0 ? "нет" : "\(value) из 5")
+                .accessibilityValue(value == 0 ? L("нет") : L("\(value) из 5"))
         }
     }
 }
@@ -186,13 +186,13 @@ struct RatingInline: View {
             RatingStars(value: Int(rating.rounded()), size: dot * 1.6, spacing: -2)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Оценка \(BloomFormat.rating(rating)) из 5")
+        .accessibilityLabel(L("Оценка \(BloomFormat.rating(rating)) из 5"))
     }
 }
 
 extension BloomFormat {
     static func rating(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "ru_RU")))
+        value.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current))
     }
 }
 

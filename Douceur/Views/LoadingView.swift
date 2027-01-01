@@ -59,7 +59,7 @@ struct LoadingView: View {
                     .accessibilityLabel("Douceur")
 
                 // На волне — только фраза: приглушённым серым, не чёрным (20.12); ночью — светлый серый.
-                Text("Вся косметика – в одном месте")
+                Text(L("Вся косметика – в одном месте"))
                     .font(.display(size: 22))
                     .padding(.horizontal, 32)
                     .multilineTextAlignment(.center)
@@ -101,13 +101,13 @@ struct LoadingView: View {
         VStack(spacing: 12) {
             ProgressLine(progress: progress)
                 .frame(width: 120, height: 3)
-            Text("Загружаем вашу полку")
+            Text(L("Загружаем вашу полку"))
                 .font(.app(size: 13, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Загружаем вашу полку")
-        .accessibilityValue("\(Int(progress * 100)) процентов")
+        .accessibilityLabel(L("Загружаем вашу полку"))
+        .accessibilityValue(L("\(Int(progress * 100)) процентов"))
     }
 
     /// Волна дышит, чуть плывёт и поворачивается, цвета медленно переливаются,

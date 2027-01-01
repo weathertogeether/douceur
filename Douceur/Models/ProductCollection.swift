@@ -57,10 +57,10 @@ final class ProductCollection {
     /// «через 9 дн», «сегодня», «завтра», «прошло».
     var eventChipText: String? {
         guard let days = daysUntilEvent else { return nil }
-        if days < 0 { return "прошло" }
-        if days == 0 { return "сегодня" }
-        if days == 1 { return "завтра" }
-        return "через \(days) дн"
+        if days < 0 { return L("прошло") }
+        if days == 0 { return L("сегодня") }
+        if days == 1 { return L("завтра") }
+        return L("через \(days) дн")
     }
 
     /// Подпись в списках: «6 средств · через 9 дн».
@@ -106,26 +106,26 @@ struct CollectionCover: Identifiable, Hashable {
     static let legacyAutoStarsID = "auto-stars"
 
     static let light: [CollectionCover] = [
-        .init(id: "aqua-gel", isDark: false, title: "Аква-гель"),
-        .init(id: "cream", isDark: false, title: "Розовый крем"),
-        .init(id: "periwinkle-serum", isDark: false, title: "Голубая сыворотка"),
-        .init(id: "mint-mousse", isDark: false, title: "Мятный мусс"),
-        .init(id: "duo-gel-cream", isDark: false, title: "Гель и крем"),
-        .init(id: "lavender-balm", isDark: false, title: "Лавандовый бальзам"),
-        .init(id: "foundation", isDark: false, title: "Тональные оттенки"),
-        .init(id: "lipstick", isDark: false, title: "Помада"),
-        .init(id: "lip-gloss", isDark: false, title: "Блеск для губ"),
-        .init(id: "stars-light", isDark: false, title: "Светлое небо со звёздами"),
+        .init(id: "aqua-gel", isDark: false, title: L("Аква-гель")),
+        .init(id: "cream", isDark: false, title: L("Розовый крем")),
+        .init(id: "periwinkle-serum", isDark: false, title: L("Голубая сыворотка")),
+        .init(id: "mint-mousse", isDark: false, title: L("Мятный мусс")),
+        .init(id: "duo-gel-cream", isDark: false, title: L("Гель и крем")),
+        .init(id: "lavender-balm", isDark: false, title: L("Лавандовый бальзам")),
+        .init(id: "foundation", isDark: false, title: L("Тональные оттенки")),
+        .init(id: "lipstick", isDark: false, title: L("Помада")),
+        .init(id: "lip-gloss", isDark: false, title: L("Блеск для губ")),
+        .init(id: "stars-light", isDark: false, title: L("Светлое небо со звёздами")),
     ]
 
     static let dark: [CollectionCover] = [
-        .init(id: "dark-blue-gel", isDark: true, title: "Синий гель"),
-        .init(id: "dark-glass-flower", isDark: true, title: "Стеклянный цветок"),
-        .init(id: "dark-flowers", isDark: true, title: "Цветы на тёмном"),
-        .init(id: "dark-chrome-butterflies", isDark: true, title: "Бабочки"),
-        .init(id: "dark-stars", isDark: true, title: "Ночное небо"),
-        .init(id: "dark-newyear-ornaments", isDark: true, title: "Ёлочные шары"),
-        .init(id: "dark-newyear-bunnies", isDark: true, title: "Новогодние зайцы"),
+        .init(id: "dark-blue-gel", isDark: true, title: L("Синий гель")),
+        .init(id: "dark-glass-flower", isDark: true, title: L("Стеклянный цветок")),
+        .init(id: "dark-flowers", isDark: true, title: L("Цветы на тёмном")),
+        .init(id: "dark-chrome-butterflies", isDark: true, title: L("Бабочки")),
+        .init(id: "dark-stars", isDark: true, title: L("Ночное небо")),
+        .init(id: "dark-newyear-ornaments", isDark: true, title: L("Ёлочные шары")),
+        .init(id: "dark-newyear-bunnies", isDark: true, title: L("Новогодние зайцы")),
     ]
 
     static let all = light + dark
@@ -194,7 +194,7 @@ enum CollectionMigration {
             }
             return existing
         }
-        let trip = ProductCollection(name: "Поездка", coverID: CollectionCover.tripID, isBuiltIn: true)
+        let trip = ProductCollection(name: L("Поездка"), coverID: CollectionCover.tripID, isBuiltIn: true)
         defaults.set(true, forKey: autoCoverFlag)
         let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
         trip.productUIDs = products.filter(\.isTravel).map(\.uid)
@@ -216,14 +216,14 @@ enum CollectionDemo {
         let shelf = products.filter(\.isOnShelf).sorted { $0.name < $1.name }
         guard let trip = CollectionMigration.ensureTrip(context: context) else { return }
         if trip.productUIDs.isEmpty { trip.productUIDs = shelf.prefix(4).map(\.uid) }
-        let party = ProductCollection(name: "Образ на Новый год", eventDate: day(9), coverID: "dark-glass-flower")
+        let party = ProductCollection(name: L("Образ на Новый год"), eventDate: day(9), coverID: "dark-glass-flower")
         let makeup = shelf.filter { $0.zoneGroup == .makeup }
         party.productUIDs = makeup.prefix(5).map(\.uid) + shelf.filter { $0.category == .serum }.prefix(1).map(\.uid)
         if let noni = shelf.first(where: { $0.name == "Noni Energy Ampoule" }) {
             party.add([noni.uid]); trip.add([noni.uid])
         }
         context.insert(party)
-        let spa = ProductCollection(name: "Спа-вечер", coverID: "mint-mousse")
+        let spa = ProductCollection(name: L("Спа-вечер"), coverID: "mint-mousse")
         spa.productUIDs = shelf.filter { [.mask, .bodyScrub, .hairMask, .bodyCream, .faceOil].contains($0.category) }.prefix(4).map(\.uid)
         context.insert(spa)
         try? context.save()

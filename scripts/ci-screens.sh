@@ -9,7 +9,7 @@ xcrun simctl install "$UDID" "$APP"
 shot() {
   local name="$1"; shift
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
-  xcrun simctl launch "$UDID" "$BUNDLE" -ui-testing -demo-data "$@" >/dev/null
+  xcrun simctl launch "$UDID" "$BUNDLE" -ui-testing -demo-data -AppleLanguages "(${APP_LANG:-ru})" -AppleLocale "${APP_LOCALE:-ru_RU}" "$@" >/dev/null
   sleep "${WAIT:-9}"
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null 2>&1 && echo "ok  $name" || echo "ERR $name"
 }

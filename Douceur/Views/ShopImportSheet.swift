@@ -21,7 +21,7 @@ struct ShopImportSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                TextField("Ссылка на средство", text: $text)
+                TextField(L("Ссылка на средство"), text: $text)
                     .font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .submitLabel(.go)
@@ -35,23 +35,23 @@ struct ShopImportSheet: View {
                         .frame(width: 44, height: 44).bloomSurface(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Закрыть")
+                .accessibilityLabel(L("Закрыть"))
             }
             .padding(16)
             if let url {
                 ShopWebView(url: url, loads: loads, browser: browser, isLoading: $isLoading, onMove: moved) {
                     failed = true
-                    message = "Страница не открылась. Проверьте ссылку и интернет"
+                    message = L("Страница не открылась. Проверьте ссылку и интернет")
                 }
                     .overlay(alignment: .top) { if isLoading { ProgressView().padding(24) } }
             } else {
                 ScrollView {
                 VStack(spacing: 10) {
-                    Text("Скопируйте ссылку в магазине и вставьте её сюда")
+                    Text(L("Скопируйте ссылку в магазине и вставьте её сюда"))
                         .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Откроется страница средства. С неё можно взять название, бренд и фото. Работает с «Золотым Яблоком», «Летуаль» и Sephora, в других магазинах может не сработать.")
+                    Text(L("Откроется страница средства. С неё можно взять название, бренд и фото. Работает с «Золотым Яблоком», «Летуаль» и Sephora, в других магазинах может не сработать."))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
-                    Button("Открыть", action: open).buttonStyle(BloomPrimaryButtonStyle())
+                    Button(L("Открыть"), action: open).buttonStyle(BloomPrimaryButtonStyle())
                         .disabled(WebPhoto.link(in: text) == nil)
                         .padding(.top, 10)
                 }
@@ -76,7 +76,7 @@ struct ShopImportSheet: View {
                 Text(message).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
-            Button(isReading ? "Читаем страницу…" : "Взять с этой страницы", action: take)
+            Button(isReading ? L("Читаем страницу…") : L("Взять с этой страницы"), action: take)
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .disabled(isLoading || isReading || failed)
                 .accessibilityIdentifier("shop-take")
@@ -110,7 +110,7 @@ struct ShopImportSheet: View {
             defer { isReading = false }
             guard let page = await browser.readWhenReady() else {
                 guard !Task.isCancelled else { return }
-                message = "Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится"
+                message = L("Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится")
                 return
             }
             var photo: Data?

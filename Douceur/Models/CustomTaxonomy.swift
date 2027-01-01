@@ -89,7 +89,7 @@ enum CustomTaxonomy {
         let id = category.id, title = category.title, section = category.sectionKey
         let symbol = category.symbol, created = category.createdAt, inside = category.insideZone
         delete(category: category, products: products, context: context)
-        UndoCenter.shared.offer("Категория «\(title)» удалена") {
+        UndoCenter.shared.offer(L("Категория «\(title)» удалена")) {
             let restored = CustomCategory(title: title, sectionKey: section, insideZone: inside)
             restored.id = id
             restored.symbol = symbol

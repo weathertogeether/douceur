@@ -19,19 +19,19 @@ struct ProductMetricsView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Показатели")
+                    Text(L("Показатели"))
                         .font(.app(size: 17, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    Text("потяните ползунок")
+                    Text(L("потяните ползунок"))
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
                 }
                 .padding(.bottom, 6)
 
                 if definitions.isEmpty {
-                    Text("Выберите тип средства, и появятся показатели")
+                    Text(L("Выберите тип средства, и появятся показатели"))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                         .padding(.vertical, 12)
                 }
@@ -56,7 +56,7 @@ struct ProductMetricsView: View {
     private var overall: some View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Общая оценка")
+                Text(L("Общая оценка"))
                     .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Color.bloomMuted)
                 // Точечная цифра, как на плитках; Playfair — только у заголовков экрана.
@@ -69,7 +69,7 @@ struct ProductMetricsView: View {
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 4) {
-                RatingStars(value: product.rating, size: 26, spacing: 6, title: "Общая оценка", showsSpoon: true, spoonBelow: true) { value in
+                RatingStars(value: product.rating, size: 26, spacing: 6, title: L("Общая оценка"), showsSpoon: true, spoonBelow: true) { value in
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.6)) { product.rating = value }
                 }
                 // 20.12: полный сброс — только этой кнопкой, с плашкой «Отменить».
@@ -78,12 +78,12 @@ struct ProductMetricsView: View {
                         let previous = product.rating
                         withAnimation(.snappy) { product.rating = 0 }
                         try? product.modelContext?.save()
-                        UndoCenter.shared.offer("Оценка сброшена") {
+                        UndoCenter.shared.offer(L("Оценка сброшена")) {
                             product.rating = previous
                             try? product.modelContext?.save()
                         }
                     } label: {
-                        Text("Сбросить")
+                        Text(L("Сбросить"))
                             .font(.app(size: 13, weight: .medium))
                             .foregroundStyle(Color.bloomMuted)
                             .padding(.horizontal, 10)
@@ -91,7 +91,7 @@ struct ProductMetricsView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Сбросить общую оценку")
+                    .accessibilityLabel(L("Сбросить общую оценку"))
                     .transition(.opacity)
                 }
             }
@@ -181,7 +181,7 @@ struct MetricSliderRow: View {
                         .foregroundStyle(Color.bloomInk)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     if definition.isNegative {
-                        Text("чем меньше, тем лучше").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+                        Text(L("чем меньше, тем лучше")).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
                     }
                 }
                 Spacer(minLength: 8)
@@ -191,7 +191,7 @@ struct MetricSliderRow: View {
                         let saved = percent
                         onChange(nil)
                         Haptics.selection()
-                        UndoCenter.shared.offer("«\(definition.title)»: оценка сброшена") { onChange(saved) }
+                        UndoCenter.shared.offer(L("«\(definition.title)»: оценка сброшена")) { onChange(saved) }
                     } label: {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 12, weight: .semibold))
@@ -200,7 +200,7 @@ struct MetricSliderRow: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Сбросить оценку")
+                    .accessibilityLabel(L("Сбросить оценку"))
                 }
                 HStack(spacing: 4) {
                     if isGreat {
@@ -237,9 +237,9 @@ struct MetricSliderRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(definition.title + (definition.isNegative ? ", чем меньше, тем лучше" : ""))
-        .accessibilityValue(shown.map { "\($0) процентов" } ?? "не оценено")
-        .accessibilityAction(named: "Сбросить оценку") { if percent != nil { onChange(nil) } }
+        .accessibilityLabel(definition.title + (definition.isNegative ? L(", чем меньше, тем лучше") : ""))
+        .accessibilityValue(shown.map { L("\($0) процентов") } ?? L("не оценено"))
+        .accessibilityAction(named: L("Сбросить оценку")) { if percent != nil { onChange(nil) } }
         .accessibilityAdjustableAction { direction in
             let current = percent ?? (definition.isNegative ? 0 : 50)
             switch direction {
@@ -359,7 +359,7 @@ struct RatingStars: View {
     var value: Int
     var size: CGFloat = 22
     var spacing: CGFloat = 4
-    var title = "Оценка"
+    var title = L("Оценка")
     /// После пятой звезды рядом на пару секунд выглядывает влюблённый Спун (30.12).
     var showsSpoon = false
     /// Спун под звёздами: сверху его закрыла бы закреплённая панель разделов (R21-7).
@@ -413,7 +413,7 @@ struct RatingStars: View {
         }
         .accessibilityElement()
         .accessibilityLabel(title)
-        .accessibilityValue(value == 0 ? "нет" : "\(value) из 5")
+        .accessibilityValue(value == 0 ? L("нет") : L("\(value) из 5"))
         .accessibilityAdjustableAction { direction in
             guard let onChange else { return }
             switch direction {

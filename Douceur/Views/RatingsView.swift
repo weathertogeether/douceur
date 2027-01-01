@@ -31,12 +31,12 @@ struct RatingsView: View {
             AppBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("\(category.title) · по вашим оценкам")
+                    Text(L("\(category.title) · по вашим оценкам"))
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(Color.appSecondary)
 
                     if !definitions.isEmpty {
-                        Picker("Показатель", selection: metricSelection) {
+                        Picker(L("Показатель"), selection: metricSelection) {
                             ForEach(definitions) { definition in
                                 Text(definition.title).tag(definition.key)
                             }
@@ -49,9 +49,9 @@ struct RatingsView: View {
 
                     if ratedProducts.isEmpty {
                         ContentUnavailableView(
-                            "Пока нет оценок",
+                            L("Пока нет оценок"),
                             systemImage: "chart.bar",
-                            description: Text("Откройте карточку средства и оцените его в разделе «Оценка»")
+                            description: Text(L("Откройте карточку средства и оцените его в разделе «Оценка»"))
                         )
                         .frame(minHeight: 350)
                     } else {
@@ -68,7 +68,7 @@ struct RatingsView: View {
                     }
 
                     if selectedDefinition?.lowerIsBetter == true {
-                        Label("Для этого показателя выше оказываются средства с меньшим баллом.", systemImage: "arrow.up.arrow.down")
+                        Label(L("Для этого показателя выше оказываются средства с меньшим баллом."), systemImage: "arrow.up.arrow.down")
                             .font(.app(size: 12))
                             .foregroundStyle(Color.appSecondary)
                             .padding(14)
@@ -80,19 +80,19 @@ struct RatingsView: View {
                 .padding(.bottom, 24)
             }
         }
-        .navigationTitle("Лучшие средства")
+        .navigationTitle(L("Лучшие средства"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             if ratedProducts.count >= 1,
                let image = ShareCardView.render(
-                    title: "Мои любимые: \(category.title.lowercased())",
-                    subtitle: selectedDefinition?.title ?? "Лучшее на полке",
+                    title: L("Мои любимые: \(category.title.lowercased())"),
+                    subtitle: selectedDefinition?.title ?? L("Лучшее на полке"),
                     products: ratedProducts) {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: image, preview: SharePreview("Мои лучшие средства", image: image)) {
+                    ShareLink(item: image, preview: SharePreview(L("Мои лучшие средства"), image: image)) {
                         Image(systemName: "square.and.arrow.up")
                     }
-                    .accessibilityLabel("Поделиться")
+                    .accessibilityLabel(L("Поделиться"))
                 }
             }
         }

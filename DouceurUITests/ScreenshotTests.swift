@@ -11,7 +11,7 @@ final class ScreenshotTests: XCTestCase {
     func testCaptureScreens() throws {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-demo-data"] + extraArgs
+        app.launchArguments = ["-ui-testing", "-demo-data"] + extraArgs + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Главная"].waitForExistence(timeout: 15))
         sleep(1)
@@ -134,7 +134,7 @@ final class ScreenshotTests: XCTestCase {
     func testCaptureCelebration() throws {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-demo-data", "-demo-celebration"]
+        app.launchArguments = ["-ui-testing", "-demo-data", "-demo-celebration"] + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         _ = app.staticTexts["Главная"].waitForExistence(timeout: 15)
         sleep(2)
@@ -145,7 +145,7 @@ final class ScreenshotTests: XCTestCase {
     func testCaptureEmptyHome() throws {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"]
+        app.launchArguments = ["-ui-testing"] + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         _ = app.staticTexts["Ваша косметика — в одном месте"].waitForExistence(timeout: 15)
         sleep(1)
@@ -156,7 +156,7 @@ final class ScreenshotTests: XCTestCase {
     func testCaptureOnboarding() throws {
         try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-show-onboarding"]
+        app.launchArguments = ["-ui-testing", "-show-onboarding"] + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         XCTAssertTrue(app.buttons["Дальше"].waitForExistence(timeout: 10))
         sleep(1)

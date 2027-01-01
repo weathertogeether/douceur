@@ -8,8 +8,8 @@ struct ProductListView: View {
     var customCategoryID: String = ""
     var brand: String = ""
     var emptyArt: String = "empty-shelf"
-    var emptyTitle: String = "Пока нет средств"
-    var emptyMessage: String = "Добавьте первое средство кнопкой +"
+    var emptyTitle: String = L("Пока нет средств")
+    var emptyMessage: String = L("Добавьте первое средство кнопкой +")
     /// Чипы «Все N / Тестирую N» (для «Все средства»).
     var showsTestingFilter = false
     /// Персонаж в пустом состоянии — только там, где ещё ничего нет.
@@ -43,7 +43,7 @@ struct ProductListView: View {
                         ShelfBackButton()
                         Spacer()
                         if products.count > 1 { ShelfSortMenu(sort: $sort) }
-                        RoundIconButton(systemName: "plus", label: "Добавить средство") { showsAdd = true }
+                        RoundIconButton(systemName: "plus", label: L("Добавить средство")) { showsAdd = true }
                         ProfileHeaderButton()
                     }
                     .padding(.top, 4)
@@ -53,12 +53,12 @@ struct ProductListView: View {
                     if showsTestingFilter {
                         ScrollView(.horizontal) {
                         HStack(spacing: 8) {
-                            BloomChip(title: "Все \(products.count)", isOn: filter == .all) { filter = .all }
+                            BloomChip(title: L("Все \(products.count)"), isOn: filter == .all) { filter = .all }
                             if !testing.isEmpty {
-                                BloomChip(title: "Тестирую \(testing.count)", isOn: filter == .testing) { filter = .testing }
+                                BloomChip(title: L("Тестирую \(testing.count)"), isOn: filter == .testing) { filter = .testing }
                             }
                             if !refillProducts.isEmpty {
-                                BloomChip(title: "Пора обновить \(refillProducts.count)", isOn: filter == .refill) { filter = .refill }
+                                BloomChip(title: L("Пора обновить \(refillProducts.count)"), isOn: filter == .refill) { filter = .refill }
                             }
                         }
                         .padding(.horizontal, 24)
@@ -71,11 +71,11 @@ struct ProductListView: View {
                     if let category {
                         NavigationLink(destination: RatingsView(category: category)) {
                             ShelfCard {
-                                BloomRow(icon: "chart.bar", tint: .mint, title: "Лучшие средства") { EmptyView() }
+                                BloomRow(icon: "chart.bar", tint: .mint, title: L("Лучшие средства")) { EmptyView() }
                             }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Лучшие средства")
+                        .accessibilityLabel(L("Лучшие средства"))
                         .padding(.top, 14)
                     }
 
@@ -101,8 +101,8 @@ struct ProductListView: View {
 struct ShelfProductGrid: View {
     let products: [Product]
     var emptyArt: String = "empty-shelf"
-    var emptyTitle: String = "Пока нет средств"
-    var emptyMessage: String = "Добавьте первое средство кнопкой +"
+    var emptyTitle: String = L("Пока нет средств")
+    var emptyMessage: String = L("Добавьте первое средство кнопкой +")
     var showsOrb = false
     var onAdd: (() -> Void)?
 
@@ -117,7 +117,7 @@ struct ShelfProductGrid: View {
                     QuietEmptyState(title: emptyTitle, message: emptyMessage)
                 }
                 if let onAdd {
-                    Button("Добавить средство", action: onAdd)
+                    Button(L("Добавить средство"), action: onAdd)
                         .buttonStyle(BloomPrimaryButtonStyle())
                         .padding(.horizontal, 24)
                         .padding(.bottom, 20)

@@ -5,21 +5,21 @@ func productCountTitle(_ count: Int) -> String {
     let last = count % 10
     let word: String
     if (11...14).contains(lastTwo) {
-        word = "средств"
+        word = L("средств")
     } else if last == 1 {
-        word = "средство"
+        word = L("средство")
     } else if (2...4).contains(last) {
-        word = "средства"
+        word = L("средства")
     } else {
-        word = "средств"
+        word = L("средств")
     }
     return "\(count) \(word)"
 }
 
 func expiryCaption(_ days: Int) -> String {
-    if days < 0 { return "Срок уже прошёл" }
-    if days == 0 { return "Ближайший срок сегодня" }
-    return "Ближайший через \(days) дн."
+    if days < 0 { return L("Срок уже прошёл") }
+    if days == 0 { return L("Ближайший срок сегодня") }
+    return L("Ближайший через \(days) дн.")
 }
 
 
@@ -28,7 +28,7 @@ extension Date {
     var ruLong: String { Date.ruLongFormatter.string(from: self) }
 
     private static let ruLongFormatter: DateFormatter = {
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMM yyyy"  // единый формат дат: «19 дек. 2026» (QA W8)
+        let f = AppLocale.dateFormatter(ru: "d MMM yyyy", template: "dMMMyyyy")  // единый формат дат: «19 дек. 2026» (QA W8)
         return f
     }()
 }

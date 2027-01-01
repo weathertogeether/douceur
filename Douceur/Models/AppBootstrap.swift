@@ -180,7 +180,7 @@ enum AppBootstrap {
     static func migrateTravelSection(context: ModelContext) {
         let sections = (try? context.fetch(FetchDescriptor<CustomSection>())) ?? []
         let travelSections = sections.filter {
-            Brand.key(for: $0.title) == Brand.key(for: "Путешествия") || Brand.key(for: $0.title) == Brand.key(for: "Путешествие")
+            Brand.key(for: $0.title) == Brand.key(for: L("Путешествия")) || Brand.key(for: $0.title) == Brand.key(for: L("Путешествие"))
         }
         guard !travelSections.isEmpty else { return }
         let categories = (try? context.fetch(FetchDescriptor<CustomCategory>())) ?? []

@@ -12,7 +12,7 @@ final class ReminderFlowTests: XCTestCase {
     @MainActor
     func testNotificationBannerOpensCard() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-demo-data", "-tab-shelf", "-debug-reminder-in", "45"]
+        app.launchArguments = ["-ui-testing", "-demo-data", "-tab-shelf", "-debug-reminder-in", "45"] + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.alerts.buttons.matching(NSPredicate(format: "label IN {'Разрешить', 'Allow'}")).firstMatch
@@ -39,7 +39,7 @@ final class ReminderFlowTests: XCTestCase {
     @MainActor
     func testTabLensAndDateEditor() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing", "-demo-data"]
+        app.launchArguments = ["-ui-testing", "-demo-data"] + ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
         app.launch()
         let shelf = app.buttons["Полка"].firstMatch
         XCTAssertTrue(shelf.waitForExistence(timeout: 40))

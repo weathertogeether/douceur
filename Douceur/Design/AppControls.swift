@@ -28,7 +28,7 @@ struct AppToggleStyle: ToggleStyle {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isToggle)
-        .accessibilityValue(configuration.isOn ? "включено" : "выключено")
+        .accessibilityValue(configuration.isOn ? L("включено") : L("выключено"))
     }
 }
 
@@ -43,8 +43,8 @@ struct AppStepper: View {
             Text(title).foregroundStyle(Color.appInk)
             Spacer(minLength: 12)
             HStack(spacing: 10) {
-                stepButton("minus", label: "Уменьшить", enabled: value > range.lowerBound) { value -= 1 }
-                stepButton("plus", label: "Увеличить", enabled: value < range.upperBound) { value += 1 }
+                stepButton("minus", label: L("Уменьшить"), enabled: value > range.lowerBound) { value -= 1 }
+                stepButton("plus", label: L("Увеличить"), enabled: value < range.upperBound) { value += 1 }
             }
         }
         .frame(minHeight: 44)

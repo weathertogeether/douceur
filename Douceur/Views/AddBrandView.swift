@@ -18,23 +18,23 @@ struct AddBrandView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Название бренда", text: $name)
+                    TextField(L("Название бренда"), text: $name)
                         .textInputAutocapitalization(.words)
                 } header: {
-                    Text("Свой бренд")
+                    Text(L("Свой бренд"))
                 } footer: {
-                    Text("Бесплатно. Название появится в общем списке и подсказках при создании карточек.")
+                    Text(L("Бесплатно. Название появится в общем списке и подсказках при создании карточек."))
                 }
             }
-            .navigationTitle("Добавить бренд")
+            .navigationTitle(L("Добавить бренд"))
             .keyboardDoneBar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { dismiss() }
+                    Button(L("Отмена")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Добавить") { addBrand() }
+                    Button(L("Добавить")) { addBrand() }
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }

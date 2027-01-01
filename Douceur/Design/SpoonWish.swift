@@ -160,7 +160,7 @@ struct SpoonWishBubble: View {
                 if onScreen { playIfNeeded(replay: true) }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Спун говорит: \(text)")
+            .accessibilityLabel(L("Спун говорит: \(text)"))
             .accessibilityIdentifier("spoon-wish")
     }
 
@@ -210,9 +210,9 @@ extension SpoonEmotion {
     /// ночью одна из двух фраз (чередуются по дням), в остальное время одна. На «ты», без рода, без длинных тире.
     func wish(at mood: OrbMood, on date: Date = .now) -> String? {
         guard self == .worry else { return nil }
-        guard mood == .night else { return "Загляни в сроки, там кое-что скоро закончится" }
-        let night = ["Не спится. У одного средства срок совсем близко",
-                     "Я посторожу полку, но загляни в сроки, ладно?"]
+        guard mood == .night else { return L("Загляни в сроки, там кое-что скоро закончится") }
+        let night = [L("Не спится. У одного средства срок совсем близко"),
+                     L("Я посторожу полку, но загляни в сроки, ладно?")]
         let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
         return night[day % night.count]
     }

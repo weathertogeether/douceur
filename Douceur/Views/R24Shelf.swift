@@ -14,11 +14,11 @@ enum R24Filter: String, CaseIterable, Hashable {
     case soon, opened, new, gift, review
     var title: String {
         switch self {
-        case .soon: "Скоро срок"
-        case .opened: "Открыто"
-        case .new: "Новое"
-        case .gift: "Подарок"
-        case .review: "Сделать обзор"
+        case .soon: L("Скоро срок")
+        case .opened: L("Открыто")
+        case .new: L("Новое")
+        case .gift: L("Подарок")
+        case .review: L("Сделать обзор")
         }
     }
     func matches(_ p: Product) -> Bool {
@@ -36,10 +36,10 @@ enum R24Sort: String, CaseIterable, Hashable {
     case stages, expiry, newest, alpha
     var title: String {
         switch self {
-        case .stages: "По этапам ухода"
-        case .expiry: "По сроку"
-        case .newest: "Сначала новые"
-        case .alpha: "По алфавиту"
+        case .stages: L("По этапам ухода")
+        case .expiry: L("По сроку")
+        case .newest: L("Сначала новые")
+        case .alpha: L("По алфавиту")
         }
     }
 }
@@ -106,7 +106,7 @@ enum R24Stage {
                 section = sectionTitle(p.zoneGroup)
             } else {
                 // «Другое» у ухода и у косметички раздельно: на экране категории не смешиваются.
-                key = "other-" + p.zoneGroup.rawValue; title = "Другое"; order = 5000
+                key = "other-" + p.zoneGroup.rawValue; title = L("Другое"); order = 5000
                 icon = ProductCategory.other.iconName
                 section = sectionTitle(p.zoneGroup)
             }
@@ -118,8 +118,8 @@ enum R24Stage {
 
     static func sectionTitle(_ group: BeautyGroup) -> String {
         switch group {
-        case .care: "Уход"
-        case .makeup: "Косметичка"
+        case .care: L("Уход")
+        case .makeup: L("Косметичка")
         default: ""
         }
     }
@@ -273,12 +273,12 @@ struct R24ShelfView: View {
                         if !selecting {
                             // Закончившиеся и архив: тихие строки под списком, как на прежней полке.
                             if !refill.isEmpty {
-                                quietLink("Пора обновить", count: refill.count, route: .refill)
-                                    .accessibilityLabel("Пора обновить: \(BloomFormat.products(refill.count))")
+                                quietLink(L("Пора обновить"), count: refill.count, route: .refill)
+                                    .accessibilityLabel(L("Пора обновить: \(BloomFormat.products(refill.count))"))
                                     .padding(.top, 16)
                             }
                             if archivedCount > 0 {
-                                quietLink("Архив", count: archivedCount, route: .archive)
+                                quietLink(L("Архив"), count: archivedCount, route: .archive)
                                     .padding(.top, refill.isEmpty ? 16 : 10)
                             }
                         }
@@ -303,12 +303,12 @@ struct R24ShelfView: View {
                 case .collection(let uid):
                     if let c = collections.first(where: { $0.uid == uid }) { R24CollectionView(collection: c) }
                 case .all:
-                    ProductListView(title: "Все средства", products: shelf, emptyTitle: "Полка пустая", emptyMessage: "",
+                    ProductListView(title: L("Все средства"), products: shelf, emptyTitle: L("Полка пустая"), emptyMessage: "",
                                     showsTestingFilter: true, refillProducts: refill)
                 case .refill:
                     RefillListView()
                 case .archive:
-                    ProductListView(title: "Архив", products: products.filter { $0.state.isArchived }, emptyTitle: "Архив пуст", emptyMessage: "")
+                    ProductListView(title: L("Архив"), products: products.filter { $0.state.isArchived }, emptyTitle: L("Архив пуст"), emptyMessage: "")
                 case .customSections:
                     ShelfCustomSectionsView()
                 case .product(let uid):
@@ -423,7 +423,7 @@ struct R24ShelfView: View {
         // Новые средства группой не вскрываем: от даты вскрытия считается срок. Но говорим об этом (R18-2).
         let skipped = shelf.filter { selected.contains($0.uid) && $0.isUnopened }.count
         guard !targets.isEmpty else {
-            UndoCenter.shared.inform(skipped > 0 ? "Новые средства сначала откройте в карточке" : "Уже отмечено сегодня")
+            UndoCenter.shared.inform(skipped > 0 ? L("Новые средства сначала откройте в карточке") : L("Уже отмечено сегодня"))
             if skipped == 0 { endSelection() }
             return
         }
@@ -432,7 +432,7 @@ struct R24ShelfView: View {
         try? modelContext.save()
         ExpiryReminders.shared.scheduleSoon(context: modelContext)
         Haptics.soft()
-        UndoCenter.shared.offer("Отмечено: \(BloomFormat.products(targets.count))" + (skipped > 0 ? ". Новые пропущены: \(skipped)" : "")) { [modelContext] in
+        UndoCenter.shared.offer(L("Отмечено: \(BloomFormat.products(targets.count))") + (skipped > 0 ? L(". Новые пропущены: \(skipped)") : "")) { [modelContext] in
             for (p, log, last) in before { p.usageLog = log; p.lastUsedAt = last }
             try? modelContext.save()
         }
@@ -445,22 +445,22 @@ struct R24ShelfView: View {
         HStack(alignment: .center, spacing: 10) {
             if selecting {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Выбрано: \(selected.count)").font(.app(size: 34, weight: .medium)).foregroundStyle(Color.bloomInk)
+                    Text(L("Выбрано: \(selected.count)")).font(.app(size: 34, weight: .medium)).foregroundStyle(Color.bloomInk)
                 }
                 Spacer()
                 Button { endSelection() } label: {
-                    Text("Готово").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Готово")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .padding(.horizontal, 16).frame(height: 44)
                         .bloomSurface(Capsule())
                 }
                 .buttonStyle(.plain)
             } else {
-                Text("Полка")
+                Text(L("Полка"))
                     .font(.app(size: 34, weight: .medium))
                     .foregroundStyle(Color.bloomInk)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                RoundIconButton(systemName: "magnifyingglass", label: "Поиск по полке") { showSearch = true }
+                RoundIconButton(systemName: "magnifyingglass", label: L("Поиск по полке")) { showSearch = true }
                 Button { showFilters = true } label: {
                     RoundIconLabel(systemName: "line.3.horizontal.decrease")
                         .overlay(alignment: .topTrailing) {
@@ -475,7 +475,7 @@ struct R24ShelfView: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Сортировка и фильтры")
+                .accessibilityLabel(L("Сортировка и фильтры"))
             }
         }
         .frame(minHeight: 48)
@@ -485,7 +485,7 @@ struct R24ShelfView: View {
 
     /// Один переключатель разделов вместо трёх кнопок-пилюль.
     private var segments: some View {
-        BloomSwitch(options: [(R24Segment.all, "Все"), (.care, "Уход"), (.makeup, "Косметичка")],
+        BloomSwitch(options: [(R24Segment.all, L("Все")), (.care, L("Уход")), (.makeup, L("Косметичка"))],
                     selection: Binding(get: { segment }, set: { segment = $0; zone = nil }))
     }
 
@@ -493,14 +493,14 @@ struct R24ShelfView: View {
     private var zoneRow: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 0) {
-                zoneChip(id: nil, title: "Все средства")
+                zoneChip(id: nil, title: L("Все средства"))
                 ForEach(zoneChips, id: \.id) { chip in
                     if let custom = customCategories.first(where: { "custom-" + $0.id == chip.id }) {
                         // Свою категорию можно изменить или удалить долгим нажатием.
                         zoneChip(id: chip.id, title: chip.title)
                             .contextMenu {
-                                Button("Изменить", systemImage: "pencil") { zoneCategoryToEdit = custom }
-                                Button("Удалить", systemImage: "trash", role: .destructive) { deleteCustom(custom) }
+                                Button(L("Изменить"), systemImage: "pencil") { zoneCategoryToEdit = custom }
+                                Button(L("Удалить"), systemImage: "trash", role: .destructive) { deleteCustom(custom) }
                             }
                     } else {
                         zoneChip(id: chip.id, title: chip.title)
@@ -521,7 +521,7 @@ struct R24ShelfView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "plus").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
-                Text("Новое").font(.app(size: 14, weight: .semibold))
+                Text(L("Новое")).font(.app(size: 14, weight: .semibold))
                 if !ProAccess.isPro { ProTag() }
             }
             .foregroundStyle(Color.bloomInk)
@@ -530,7 +530,7 @@ struct R24ShelfView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(ProAccess.isPro ? "Новая категория" : "Новая категория, функция Pro")
+        .accessibilityLabel(ProAccess.isPro ? L("Новая категория") : L("Новая категория, функция Pro"))
     }
 
     /// Куда попадёт новая категория: в выбранную зону, иначе в первую зону раздела.
@@ -568,7 +568,7 @@ struct R24ShelfView: View {
             }
             .frame(height: 20, alignment: .leading)
             Spacer(minLength: 10)
-            Text("Новое").font(.app(size: 14, weight: .medium)).lineLimit(1)
+            Text(L("Новое")).font(.app(size: 14, weight: .medium)).lineLimit(1)
         }
         .foregroundStyle(Color.bloomInk)
         .padding(12)
@@ -586,7 +586,7 @@ struct R24ShelfView: View {
                     NavigationLink(value: R24Route.group(g.id)) { R24CategoryCard(group: g) }
                         .buttonStyle(.plain)
                         .disabled(selecting)
-                        .accessibilityLabel("\(g.title), \(BloomFormat.products(g.products.count)). Открыть категорию")
+                        .accessibilityLabel(L("\(g.title), \(BloomFormat.products(g.products.count)). Открыть категорию"))
                         .modifier(CustomCategoryMenu(category: customCategories.first { "custom-" + $0.id == g.id && $0.insideZone },
                                                      edit: { zoneCategoryToEdit = $0 }, delete: deleteCustom))
                 }
@@ -596,7 +596,7 @@ struct R24ShelfView: View {
                     } label: { newNestedCard }
                         .buttonStyle(.plain)
                         .disabled(selecting)
-                        .accessibilityLabel(ProAccess.isPro ? "Новая категория в этой зоне" : "Новая категория в этой зоне, функция Pro")
+                        .accessibilityLabel(ProAccess.isPro ? L("Новая категория в этой зоне") : L("Новая категория в этой зоне, функция Pro"))
                 }
             }
             .padding(.horizontal, 20)
@@ -618,9 +618,9 @@ struct R24ShelfView: View {
                 }
                 if !brandKeys.isEmpty {
                     let names = shelf.filter { brandKeys.contains($0.brandKey) }.map(\.brand)
-                    removable(Set(names).count == 1 ? names[0] : "Бренды: \(brandKeys.count)") { brandKeys = [] }
+                    removable(Set(names).count == 1 ? names[0] : L("Бренды: \(brandKeys.count)")) { brandKeys = [] }
                 }
-                Button("Сбросить") { withAnimation(.snappy) { filters = []; badgeIDs = []; brandKeys = []; sort = .stages } }
+                Button(L("Сбросить")) { withAnimation(.snappy) { filters = []; badgeIDs = []; brandKeys = []; sort = .stages } }
                     .font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
                     .padding(.horizontal, 6)
             }
@@ -654,8 +654,8 @@ struct R24ShelfView: View {
                 HStack(spacing: 14) {
                     MoodOrb(mood: .evening, size: 48)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Здесь пока пусто").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        Text("Добавьте первое средство кнопкой «+».").font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
+                        Text(L("Здесь пока пусто")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(L("Добавьте первое средство кнопкой «+».")).font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
@@ -703,8 +703,8 @@ struct R24ShelfView: View {
         if let b = badges.first(where: { p.customBadgeIDs.contains($0.id) }) {
             return .init(title: b.title, icon: b.systemImage, tint: BloomTint.stable(for: b.title))
         }
-        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .aqua) }
-        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .lavender) }
+        if p.needsReview { return .init(title: L("Обзор"), icon: "video", tint: .aqua) }
+        if p.isBrandGift { return .init(title: L("Подарок"), icon: "gift", tint: .lavender) }
         return nil
     }
 
@@ -741,7 +741,7 @@ struct R24ShelfView: View {
             Button { showAddToCollection = true } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "square.stack.3d.up").accessibilityHidden(true).font(.system(size: 15, weight: .semibold))
-                    Text("В подборку").font(.app(size: 17, weight: .semibold))
+                    Text(L("В подборку")).font(.app(size: 17, weight: .semibold))
                 }
                 .foregroundStyle(Color.bloomOnAction)
                 .frame(maxWidth: .infinity, minHeight: 56)
@@ -758,7 +758,7 @@ struct R24ShelfView: View {
             }
             .buttonStyle(.plain)
             .disabled(selected.isEmpty)
-            .accessibilityLabel("Отметить сегодня")
+            .accessibilityLabel(L("Отметить сегодня"))
             // «Готово» в шапке уезжает при прокрутке, выход должен быть под рукой (R18-10).
             Button { endSelection() } label: {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold))
@@ -768,7 +768,7 @@ struct R24ShelfView: View {
                     .bloomCardShadow()
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Закончить выбор")
+            .accessibilityLabel(L("Закончить выбор"))
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
@@ -784,7 +784,7 @@ struct R24ProChip: View {
             .foregroundStyle(Color(light: 0x16141C, dark: DarkTheme.limeTextHex))
             .padding(.horizontal, 8).frame(height: 22)
             .background(Color(light: 0xC9B6FF, dark: DarkTheme.limeHex), in: Capsule())
-            .accessibilityLabel("Функция Pro")
+            .accessibilityLabel(L("Функция Pro"))
     }
 }
 
@@ -800,10 +800,10 @@ struct R24ExpiryLabel: View {
         if let days = product.daysUntilExpiry {
             let tone = product.expiryTone
             let text: String = {
-                if days < 0 { return "срок вышел" }
-                if days == 0 { return "последний день" }
-                if days <= 30 { return "ещё \(days) \(BloomFormat.days(days))" }
-                if let d = product.effectiveExpiry { return "до \(BloomFormat.untilShort(d))" }
+                if days < 0 { return L("срок вышел") }
+                if days == 0 { return L("последний день") }
+                if days <= 30 { return L("ещё \(days) \(BloomFormat.days(days))") }
+                if let d = product.effectiveExpiry { return L("до \(BloomFormat.untilShort(d))") }
                 return ""
             }()
             // Срок вышел: плашка в обеих темах (решение 01.01).
@@ -828,7 +828,7 @@ struct R24RemainingBar: View {
         if product.isBrush {
             Text(product.tileStatus).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
         } else if product.isUnopened {
-            Text("новое, не вскрыто").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+            Text(L("новое, не вскрыто")).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
         } else {
             HStack(spacing: 6) {
                 ZStack(alignment: .leading) {
@@ -837,11 +837,11 @@ struct R24RemainingBar: View {
                         .frame(width: width * CGFloat(product.remainingPercent) / 100)
                 }
                 .frame(width: width, height: 4)
-                Text("осталось \(product.remainingPercent)%").font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
+                Text(L("осталось \(product.remainingPercent)%")).font(.app(size: 12)).foregroundStyle(Color.bloomMuted)
                     .lineLimit(1).fixedSize()
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Осталось \(product.remainingPercent) процентов")
+            .accessibilityLabel(L("Осталось \(product.remainingPercent) процентов"))
         }
     }
 }
@@ -852,7 +852,7 @@ struct R24SelectMark: View {
         Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
             .font(.system(size: 22, weight: .regular))
             .foregroundStyle(isOn ? Color.bloomInk : Color.bloomChevron)
-            .accessibilityLabel(isOn ? "Выбрано" : "Не выбрано")
+            .accessibilityLabel(isOn ? L("Выбрано") : L("Не выбрано"))
     }
 }
 
@@ -870,7 +870,7 @@ struct R24ProductRow: View {
                 .overlay(alignment: .bottomTrailing) {
                     // Не больше одного значка: сердце важнее остальных.
                     if product.isFavorite {
-                        Image(systemName: "heart.fill").accessibilityLabel("В любимом").font(.system(size: 9, weight: .bold)).foregroundStyle(Color.heartOn)
+                        Image(systemName: "heart.fill").accessibilityLabel(L("В любимом")).font(.system(size: 9, weight: .bold)).foregroundStyle(Color.heartOn)
                             .frame(width: 18, height: 18).bloomSurface(Circle())
                             .offset(x: 4, y: 4)
                     }
@@ -942,8 +942,8 @@ private struct CustomCategoryMenu: ViewModifier {
     func body(content: Content) -> some View {
         if let category {
             content.contextMenu {
-                Button("Изменить", systemImage: "pencil") { edit(category) }
-                Button("Удалить", systemImage: "trash", role: .destructive) { delete(category) }
+                Button(L("Изменить"), systemImage: "pencil") { edit(category) }
+                Button(L("Удалить"), systemImage: "trash", role: .destructive) { delete(category) }
             }
         } else {
             content
@@ -969,7 +969,7 @@ struct R24CategoryView: View {
     private var fallbackTitle: String {
         if let c = customCategories.first(where: { "custom-" + $0.id == groupID }) { return c.title }
         if let c = ProductCategory(rawValue: groupID) { return c.title }
-        return "Другое"
+        return L("Другое")
     }
 
     var body: some View {
@@ -996,7 +996,7 @@ struct R24CategoryView: View {
                     .accessibilityIdentifier("category-subtitle")
 
                 if items.isEmpty {
-                    Text("В этой категории сейчас нет средств на полке")
+                    Text(L("В этой категории сейчас нет средств на полке"))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                         .padding(18)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1041,17 +1041,17 @@ struct R24CategoryView: View {
 
     @ViewBuilder private var addButton: some View {
         VStack(spacing: 4) {
-            Button("Добавить средство") { showsAdd = true }
+            Button(L("Добавить средство")) { showsAdd = true }
                 .buttonStyle(BloomPrimaryButtonStyle())
                 .disabled(isFull)
                 .accessibilityIdentifier("category-add")
             if isFull {
-                Text("Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro")
+                Text(L("Здесь уже \(Lifecycle.freeLimit) средств, это максимум без Pro"))
                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .multilineTextAlignment(.center)
                     .padding(.top, 6)
                 Button { showsPro = true } label: {
-                    Text("Подробнее о Pro").font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Подробнее о Pro")).font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -1079,8 +1079,8 @@ struct R24CategoryView: View {
         if let b = badges.first(where: { p.customBadgeIDs.contains($0.id) }) {
             return .init(title: b.title, icon: b.systemImage, tint: BloomTint.stable(for: b.title))
         }
-        if p.needsReview { return .init(title: "Обзор", icon: "video", tint: .aqua) }
-        if p.isBrandGift { return .init(title: "Подарок", icon: "gift", tint: .lavender) }
+        if p.needsReview { return .init(title: L("Обзор"), icon: "video", tint: .aqua) }
+        if p.isBrandGift { return .init(title: L("Подарок"), icon: "gift", tint: .lavender) }
         return nil
     }
 }
@@ -1092,13 +1092,13 @@ struct R24EmptyShelf: View {
     var body: some View {
         VStack(spacing: 14) {
             MoodOrb(mood: .day, size: 72)
-            Text("Полка пока пуста").font(.app(size: 20, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            Text("Начните с названия, остальное Спун подскажет. Срок годности, остаток и подборки появятся здесь.")
+            Text(L("Полка пока пуста")).font(.app(size: 20, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(L("Начните с названия, остальное Спун подскажет. Срок годности, остаток и подборки появятся здесь."))
                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: add) {
-                Text("Добавить первое средство").font(.app(size: 17, weight: .semibold))
+                Text(L("Добавить первое средство")).font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(Color.bloomAction, in: Capsule())
@@ -1106,9 +1106,9 @@ struct R24EmptyShelf: View {
             .buttonStyle(.plain)
             .padding(.top, 4)
             VStack(alignment: .leading, spacing: 10) {
-                hint("drop", "Уход и косметичка в одном списке")
-                hint("calendar", "Напомним, когда срок подходит к концу")
-                hint("square.stack.3d.up", "Подборки под поездку или образ")
+                hint("drop", L("Уход и косметичка в одном списке"))
+                hint("calendar", L("Напомним, когда срок подходит к концу"))
+                hint("square.stack.3d.up", L("Подборки под поездку или образ"))
             }
             .padding(.top, 10)
         }
@@ -1132,10 +1132,10 @@ struct R24EmptyFilter: View {
         HStack(spacing: 14) {
             MoodOrb(mood: .evening, size: 48)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Ничего не нашлось").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                Text("С такими фильтрами пусто. Спун поискал везде.").font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
+                Text(L("Ничего не нашлось")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("С такими фильтрами пусто. Спун поискал везде.")).font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Сбросить фильтры", action: reset)
+                Button(L("Сбросить фильтры"), action: reset)
                     .font(.app(size: 14, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .padding(.top, 4)
             }
@@ -1174,10 +1174,10 @@ struct R24FilterSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    title("Вид")
-                    BloomSegmented(options: [(R24Layout.grid, "Плитка"), (.list, "Список")], selection: $layout)
+                    title(L("Вид"))
+                    BloomSegmented(options: [(R24Layout.grid, L("Плитка")), (.list, L("Список"))], selection: $layout)
 
-                    title("Сортировка")
+                    title(L("Сортировка"))
                     VStack(spacing: 0) {
                         ForEach(R24Sort.allCases, id: \.self) { s in
                             if s != .stages { Rectangle().fill(Color.bloomLine).frame(height: 1) }
@@ -1185,7 +1185,7 @@ struct R24FilterSheet: View {
                                 HStack {
                                     Text(s.title).font(.app(size: 16)).foregroundStyle(Color.bloomInk)
                                     Spacer()
-                                    if sort == s { Image(systemName: "checkmark").accessibilityLabel("Выбрано").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk) }
+                                    if sort == s { Image(systemName: "checkmark").accessibilityLabel(L("Выбрано")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk) }
                                 }
                                 .frame(height: 48).contentShape(Rectangle())
                             }
@@ -1195,7 +1195,7 @@ struct R24FilterSheet: View {
                     .padding(.horizontal, 16)
                     .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
-                    title("Показать")
+                    title(L("Показать"))
                     R24Flow(spacing: 8) {
                         ForEach([R24Filter.soon, .opened, .new], id: \.self) { f in
                             BloomChip(title: f.title, isOn: filters.contains(f)) {
@@ -1205,7 +1205,7 @@ struct R24FilterSheet: View {
                     }
 
                     // Значки на полке живут только здесь, в фильтре.
-                    title("Значки")
+                    title(L("Значки"))
                     R24Flow(spacing: 8) {
                         ForEach([R24Filter.gift, .review], id: \.self) { f in
                             badgeChip(f == .gift ? "gift" : "video", f.title, f == .gift ? .lavender : .aqua, filters.contains(f)) {
@@ -1220,7 +1220,7 @@ struct R24FilterSheet: View {
                         Button(action: newBadge) {
                             HStack(spacing: 5) {
                                 Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 12, weight: .semibold))
-                                Text("Свой значок").font(.app(size: 14, weight: .medium))
+                                Text(L("Свой значок")).font(.app(size: 14, weight: .medium))
                             }
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 14).frame(height: 38)
@@ -1229,7 +1229,7 @@ struct R24FilterSheet: View {
                         .buttonStyle(.plain)
                     }
 
-                    title("Бренд")
+                    title(L("Бренд"))
                     VStack(spacing: 0) {
                         ForEach(Array(brands.prefix(showsAllBrands ? brands.count : 7).enumerated()), id: \.element.key) { i, b in
                             if i > 0 { Rectangle().fill(Color.bloomLine).frame(height: 1) }
@@ -1240,7 +1240,7 @@ struct R24FilterSheet: View {
                                     Text(b.name).font(.app(size: 16)).foregroundStyle(Color.bloomInk)
                                     Text("\(b.count)").font(.app(size: 14)).foregroundStyle(Color.bloomMuted)
                                     Spacer()
-                                    Image(systemName: brandKeys.contains(b.key) ? "checkmark.circle.fill" : "circle").accessibilityLabel(brandKeys.contains(b.key) ? "Выбрано" : "Не выбрано")
+                                    Image(systemName: brandKeys.contains(b.key) ? "checkmark.circle.fill" : "circle").accessibilityLabel(brandKeys.contains(b.key) ? L("Выбрано") : L("Не выбрано"))
                                         .font(.system(size: 20)).foregroundStyle(brandKeys.contains(b.key) ? Color.bloomInk : Color.bloomChevron)
                                 }
                                 .frame(height: 46).contentShape(Rectangle())
@@ -1251,7 +1251,7 @@ struct R24FilterSheet: View {
                             Rectangle().fill(Color.bloomLine).frame(height: 1)
                             Button { withAnimation(.snappy) { showsAllBrands = true } } label: {
                                 HStack {
-                                    Text("Все бренды · \(brands.count)").font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
+                                    Text(L("Все бренды · \(brands.count)")).font(.app(size: 15, weight: .medium)).foregroundStyle(Color.bloomInk)
                                     Spacer()
                                     Image(systemName: "chevron.down").accessibilityHidden(true).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                                 }
@@ -1263,11 +1263,11 @@ struct R24FilterSheet: View {
                     .padding(.horizontal, 16)
                     .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
-                    title("Ещё")
+                    title(L("Ещё"))
                     VStack(spacing: 0) {
-                        moreRow("Свои разделы", nil, action: openSections)
+                        moreRow(L("Свои разделы"), nil, action: openSections)
                         Rectangle().fill(Color.bloomLine).frame(height: 1)
-                        moreRow("Архив", archivedCount > 0 ? "\(archivedCount)" : nil, action: openArchive)
+                        moreRow(L("Архив"), archivedCount > 0 ? "\(archivedCount)" : nil, action: openArchive)
                     }
                     .padding(.horizontal, 16)
                     .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -1278,7 +1278,7 @@ struct R24FilterSheet: View {
             .background(Color.bloomCanvas)
             .safeAreaInset(edge: .bottom) {
                 Button { dismiss() } label: {
-                    Text("Показать \(BloomFormat.products(resultCount()))").font(.app(size: 17, weight: .semibold))
+                    Text(L("Показать \(BloomFormat.products(resultCount()))")).font(.app(size: 17, weight: .semibold))
                         .foregroundStyle(Color.bloomOnAction)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Color.bloomAction, in: Capsule())
@@ -1289,10 +1289,10 @@ struct R24FilterSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Сортировка и фильтры").font(.app(size: 17, weight: .semibold))
+                    Text(L("Сортировка и фильтры")).font(.app(size: 17, weight: .semibold))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Сбросить") { filters = []; badgeIDs = []; brandKeys = []; sort = .stages }
+                    Button(L("Сбросить")) { filters = []; badgeIDs = []; brandKeys = []; sort = .stages }
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 }
             }

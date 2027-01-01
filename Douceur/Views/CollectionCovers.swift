@@ -97,11 +97,11 @@ struct CoverPickerSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center) {
-                    Text("Обложка").font(.display(size: 26)).foregroundStyle(Color.bloomInk)
+                    Text(L("Обложка")).font(.display(size: 26)).foregroundStyle(Color.bloomInk)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 12)
                     Button { dismiss() } label: {
-                        Text("Готово").font(.app(size: 14, weight: .semibold))
+                        Text(L("Готово")).font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Color.bloomOnAction)
                             .padding(.horizontal, 18).frame(height: 38)
                             .background(Color.bloomAction, in: Capsule())
@@ -111,7 +111,7 @@ struct CoverPickerSheet: View {
                     .buttonStyle(.plain)
                 }
 
-                BloomSwitch(options: [(Tone.light, "Светлые"), (.dark, "Тёмные")], selection: toneBinding).padding(.top, 16)
+                BloomSwitch(options: [(Tone.light, L("Светлые")), (.dark, L("Тёмные"))], selection: toneBinding).padding(.top, 16)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
                     ForEach(covers) { cover in
@@ -129,7 +129,7 @@ struct CoverPickerSheet: View {
                                 .padding(-5)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Обложка «\(cover.title)»")
+                        .accessibilityLabel(L("Обложка «\(cover.title)»"))
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
@@ -142,7 +142,7 @@ struct CoverPickerSheet: View {
                                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.bloomInk, lineWidth: 2).padding(-3))
                                 .padding(.leading, 3)
                         }
-                        Text(usesCustom ? "Заменить своё фото" : "Своё фото").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(usesCustom ? L("Заменить своё фото") : L("Своё фото")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         Spacer(minLength: 8)
                         if !ProAccess.isPro {
                             ProTag()
@@ -157,7 +157,7 @@ struct CoverPickerSheet: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(ProAccess.isPro ? "Своё фото" : "Своё фото, функция Pro")
+                .accessibilityLabel(ProAccess.isPro ? L("Своё фото") : L("Своё фото, функция Pro"))
                 .padding(.top, 18)
             }
             .padding(.horizontal, 20)

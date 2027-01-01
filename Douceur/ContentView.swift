@@ -194,12 +194,12 @@ struct ContentView: View {
                 foundCopy = copy
             }
         }
-        .alert("В iCloud есть копия полки", isPresented: Binding(get: { foundCopy != nil }, set: { if !$0 { foundCopy = nil } }),
+        .alert(L("В iCloud есть копия полки"), isPresented: Binding(get: { foundCopy != nil }, set: { if !$0 { foundCopy = nil } }),
                presenting: foundCopy) { copy in
-            Button("Восстановить") { restoreOffered(copy) }
-            Button("Не сейчас", role: .cancel) { UserDefaults.standard.set(true, forKey: "cloudBackup.offered") }
+            Button(L("Восстановить")) { restoreOffered(copy) }
+            Button(L("Не сейчас"), role: .cancel) { UserDefaults.standard.set(true, forKey: "cloudBackup.offered") }
         } message: { copy in
-            Text("Копия от \(BloomFormat.dateTime(copy.date)), в ней \(BloomFormat.products(copy.products)). Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud».")
+            Text(L("Копия от \(BloomFormat.dateTime(copy.date)), в ней \(BloomFormat.products(copy.products)). Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud»."))
         }
         // Пока копия загружается, экран закрыт: добавленное в эти минуты пропало бы при замене полки.
         .overlay {
@@ -208,9 +208,9 @@ struct ContentView: View {
                     Color.bloomCanvas.opacity(0.96).ignoresSafeArea()
                     VStack(spacing: 14) {
                         ProgressView().controlSize(.large)
-                        Text("Загружаем копию из iCloud…")
+                        Text(L("Загружаем копию из iCloud…"))
                             .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        Text("Это может занять пару минут. Не закрывайте приложение.")
+                        Text(L("Это может занять пару минут. Не закрывайте приложение."))
                             .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                             .multilineTextAlignment(.center)
                     }
@@ -220,10 +220,10 @@ struct ContentView: View {
                 .accessibilityAddTraits(.isModal)
             }
         }
-        .alert("Не получилось восстановить копию", isPresented: Binding(get: { restoreError != nil }, set: { if !$0 { restoreError = nil } })) {
-            Button("Понятно", role: .cancel) {}
+        .alert(L("Не получилось восстановить копию"), isPresented: Binding(get: { restoreError != nil }, set: { if !$0 { restoreError = nil } })) {
+            Button(L("Понятно"), role: .cancel) {}
         } message: {
-            Text("\(restoreError ?? "") Попробовать снова можно в профиле, в разделе «Копия в iCloud».")
+            Text(L("\(restoreError ?? "") Попробовать снова можно в профиле, в разделе «Копия в iCloud»."))
         }
         // Нажатие на виджет: карточка средства с ближайшим сроком или главная.
         .onOpenURL { url in
@@ -367,10 +367,10 @@ extension ContentView {
             NotificationsView()
         case "toast-demo":
             // Только для снимков: плашка «Отменить» поверх «Всех средств».
-            NavigationStack { ProductListView(title: "Все средства", products: debugProducts.filter(\.isOnShelf)) }
+            NavigationStack { ProductListView(title: L("Все средства"), products: debugProducts.filter(\.isOnShelf)) }
                 .onAppear {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                        UndoCenter.shared.offer("«Noni Toner» удалено") {}
+                        UndoCenter.shared.offer(L("«Noni Toner» удалено")) {}
                     }
                 }
         case "stats":

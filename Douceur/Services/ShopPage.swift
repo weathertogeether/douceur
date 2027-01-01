@@ -63,8 +63,8 @@ struct ShopPage: Equatable {
     /// «goldapple.ru» → «Золотое Яблоко», остальные магазины как называют себя сами.
     static func shopName(host: String, siteName: String?) -> String {
         let host = host.lowercased().replacingOccurrences(of: "www.", with: "")
-        if host.hasPrefix("goldapple.") || host.contains(".goldapple.") { return "Золотое Яблоко" }
-        if host == "letu.ru" || host.hasSuffix(".letu.ru") { return "Летуаль" }
+        if host.hasPrefix("goldapple.") || host.contains(".goldapple.") { return L("Золотое Яблоко") }
+        if host == "letu.ru" || host.hasSuffix(".letu.ru") { return L("Летуаль") }
         if host.split(separator: ".").contains("sephora") { return "Sephora" }
         let site = siteName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return site.isEmpty ? host : site

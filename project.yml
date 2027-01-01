@@ -2,6 +2,8 @@ name: Douceur
 options:
   bundleIdPrefix: com.weathertogeether
   createIntermediateGroups: true
+  # Язык по умолчанию – английский: его видят все, чьего языка в приложении нет. Ключи переводов – русские фразы из кода.
+  developmentLanguage: en
 
 # Локальная конфигурация StoreKit: товары Pro для запуска из Xcode без App Store Connect.
 fileGroups:
@@ -67,6 +69,9 @@ targets:
     sources:
       - path: DouceurWidget
       - path: Shared
+      # Переводы те же, что у приложения.
+      - path: Douceur/Resources/L10n
+        buildPhase: resources
       - path: Douceur/Resources/Fonts/Manrope.ttf
         buildPhase: resources
       - path: Douceur/Resources/Art/cover-aqua-gel.jpg
@@ -140,6 +145,9 @@ schemes:
       storeKitConfiguration: Douceur.storekit
     test:
       config: Debug
+      # Тесты сверяют русские тексты.
+      language: ru
+      region: RU
       targets:
         - DouceurTests
         - DouceurUITests

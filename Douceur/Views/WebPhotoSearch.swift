@@ -24,20 +24,20 @@ struct WebPhotoSearchSheet: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Color.bloomMuted).accessibilityHidden(true)
-                    TextField("Бренд и название", text: $text)
+                    TextField(L("Бренд и название"), text: $text)
                         .font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                         .submitLabel(.search)
                         .autocorrectionDisabled()
                         .focused($focused)
                         .onSubmit(search)
-                        .accessibilityLabel("Поиск фото")
+                        .accessibilityLabel(L("Поиск фото"))
                     if !text.isEmpty {
                         Button { text = ""; focused = true } label: {
                             Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(Color.bloomChevron)
                                 .frame(width: 32, height: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Очистить")
+                        .accessibilityLabel(L("Очистить"))
                     }
                 }
                 .padding(.horizontal, 14)
@@ -48,11 +48,11 @@ struct WebPhotoSearchSheet: View {
                         .frame(width: 44, height: 44).bloomSurface(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Закрыть")
+                .accessibilityLabel(L("Закрыть"))
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
-            Text("Нажмите на подходящее фото")
+            Text(L("Нажмите на подходящее фото"))
                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                 .padding(.vertical, 8)
             ZStack {
@@ -64,18 +64,18 @@ struct WebPhotoSearchSheet: View {
                         ProgressView().controlSize(.large)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .background(Color.bloomCanvas)
-                            .accessibilityLabel("Поиск открывается")
+                            .accessibilityLabel(L("Поиск открывается"))
                     }
                 } else {
-                    Text("Введите бренд и название, чтобы найти фото")
+                    Text(L("Введите бренд и название, чтобы найти фото"))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                         .multilineTextAlignment(.center).padding(32)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 if pageFailed {
                     VStack(spacing: 14) {
-                        Text("Поиск не открылся. Проверьте интернет").font(.app(size: 15)).foregroundStyle(Color.bloomInk)
-                        Button("Повторить", action: search).buttonStyle(BloomPrimaryButtonStyle()).frame(maxWidth: 220)
+                        Text(L("Поиск не открылся. Проверьте интернет")).font(.app(size: 15)).foregroundStyle(Color.bloomInk)
+                        Button(L("Повторить"), action: search).buttonStyle(BloomPrimaryButtonStyle()).frame(maxWidth: 220)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.bloomCanvas)
@@ -100,8 +100,8 @@ struct WebPhotoSearchSheet: View {
     }
 
     private var preview: some View {
-        WebPhotoPreview(photo: photo, message: failed ? "Это фото не загрузилось. Выберите другое" : nil,
-                        cancelTitle: "Выбрать другое") {
+        WebPhotoPreview(photo: photo, message: failed ? L("Это фото не загрузилось. Выберите другое") : nil,
+                        cancelTitle: L("Выбрать другое")) {
             if let photo { onPhoto(photo) }
             dismiss()
         } onCancel: {
@@ -149,24 +149,24 @@ private struct WebPhotoPreview: View {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .accessibilityLabel("Выбранное фото")
+                        .accessibilityLabel(L("Выбранное фото"))
                 } else if let message {
                     Text(message)
                         .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                         .multilineTextAlignment(.center)
                 } else {
-                    ProgressView().accessibilityLabel("Фото загружается")
+                    ProgressView().accessibilityLabel(L("Фото загружается"))
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 240)
             if let image {
                 if WebPhoto.isSmall(image) {
-                    Text("Фото небольшое, в карточке может выглядеть нечётко")
+                    Text(L("Фото небольшое, в карточке может выглядеть нечётко"))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Button("Поставить в карточку", action: onUse).buttonStyle(BloomPrimaryButtonStyle())
+                Button(L("Поставить в карточку"), action: onUse).buttonStyle(BloomPrimaryButtonStyle())
             }
             Button(action: onCancel) {
                 Text(cancelTitle).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)

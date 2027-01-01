@@ -20,22 +20,22 @@ enum CategoryIcons {
 
     /// 16 простых значков: уход, макияж, сезоны, поводы. Цвет у каждого свой и постоянный.
     static let all: [CategoryIcon] = [
-        CategoryIcon(symbol: "sparkles", name: "Сияние", paletteKey: 0),
-        CategoryIcon(symbol: "drop", name: "Капля", paletteKey: 4),
-        CategoryIcon(symbol: "leaf", name: "Лист", paletteKey: 3),
-        CategoryIcon(symbol: "sun.max", name: "Солнце", paletteKey: 6),
-        CategoryIcon(symbol: "moon.stars", name: "Ночь", paletteKey: 5),
-        CategoryIcon(symbol: "heart", name: "Сердце", paletteKey: 1),
-        CategoryIcon(symbol: "star", name: "Звезда", paletteKey: 6),
-        CategoryIcon(symbol: "gift", name: "Подарок", paletteKey: 5),
-        CategoryIcon(symbol: "paintbrush.pointed", name: "Кисть", paletteKey: 1),
-        CategoryIcon(symbol: "eye", name: "Глаза", paletteKey: 0),
-        CategoryIcon(symbol: "bubbles.and.sparkles", name: "Очищение", paletteKey: 4),
-        CategoryIcon(symbol: "snowflake", name: "Холод", paletteKey: 7),
-        CategoryIcon(symbol: "flame", name: "Тепло", paletteKey: 2),
-        CategoryIcon(symbol: "testtube.2", name: "Пробники", paletteKey: 3),
-        CategoryIcon(symbol: "suitcase.rolling", name: "Поездки", paletteKey: 7),
-        CategoryIcon(symbol: "crown", name: "Люкс", paletteKey: 2),
+        CategoryIcon(symbol: "sparkles", name: L("Сияние"), paletteKey: 0),
+        CategoryIcon(symbol: "drop", name: L("Капля"), paletteKey: 4),
+        CategoryIcon(symbol: "leaf", name: L("Лист"), paletteKey: 3),
+        CategoryIcon(symbol: "sun.max", name: L("Солнце"), paletteKey: 6),
+        CategoryIcon(symbol: "moon.stars", name: L("Ночь"), paletteKey: 5),
+        CategoryIcon(symbol: "heart", name: L("Сердце"), paletteKey: 1),
+        CategoryIcon(symbol: "star", name: L("Звезда"), paletteKey: 6),
+        CategoryIcon(symbol: "gift", name: L("Подарок"), paletteKey: 5),
+        CategoryIcon(symbol: "paintbrush.pointed", name: L("Кисть"), paletteKey: 1),
+        CategoryIcon(symbol: "eye", name: L("Глаза"), paletteKey: 0),
+        CategoryIcon(symbol: "bubbles.and.sparkles", name: L("Очищение"), paletteKey: 4),
+        CategoryIcon(symbol: "snowflake", name: L("Холод"), paletteKey: 7),
+        CategoryIcon(symbol: "flame", name: L("Тепло"), paletteKey: 2),
+        CategoryIcon(symbol: "testtube.2", name: L("Пробники"), paletteKey: 3),
+        CategoryIcon(symbol: "suitcase.rolling", name: L("Поездки"), paletteKey: 7),
+        CategoryIcon(symbol: "crown", name: L("Люкс"), paletteKey: 2),
     ]
 
     static let fallback = "sparkles"
@@ -153,9 +153,9 @@ struct SubcategoryEditorSheet: View {
         case .create(_, let value): inside = value
         case .edit(let c): inside = c.insideZone
         }
-        guard inside else { return isEdit ? "Стоит на полке рядом с зонами раздела." : "Появится на полке рядом с зонами раздела." }
+        guard inside else { return isEdit ? L("Стоит на полке рядом с зонами раздела.") : L("Появится на полке рядом с зонами раздела.") }
         let zone = TaxonomyCatalog.section(id: sectionKey)?.shortTitle
-        return zone.map { "\(isEdit ? "Стоит" : "Появится") внутри зоны «\($0)»." } ?? "Появится рядом с типами этой зоны."
+        return zone.map { L("\(isEdit ? L("Стоит") : L("Появится")) внутри зоны «\($0)».") } ?? L("Появится рядом с типами этой зоны.")
     }
     private var canSave: Bool { !clean.isEmpty && !isDuplicate && clean.count <= CustomTaxonomy.maxTitleLength }
 
@@ -164,15 +164,15 @@ struct SubcategoryEditorSheet: View {
             BloomBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BloomSheetHeader(title: isEdit ? "Изменить" : "Своя категория",
-                                     doneTitle: isEdit ? "Сохранить" : "Создать", doneDisabled: !canSave) { save() }
+                    BloomSheetHeader(title: isEdit ? L("Изменить") : L("Своя категория"),
+                                     doneTitle: isEdit ? L("Сохранить") : L("Создать"), doneDisabled: !canSave) { save() }
                         .opacity(1)
 
                     // Как будет выглядеть: значок и название рядом с типами зоны.
                     HStack(spacing: 14) {
                         CategoryIconPlate(symbol: symbol, size: 56)
                             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: symbol)
-                        TextField("Например, Кушоны", text: $title)
+                        TextField(L("Например, Кушоны"), text: $title)
                             .font(.app(size: 20, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .submitLabel(.done)
@@ -194,8 +194,8 @@ struct SubcategoryEditorSheet: View {
                     .padding(.top, 18)
 
                     HStack(alignment: .firstTextBaseline) {
-                        Text(isDuplicate ? "Такая категория уже есть"
-                             : hitLimit ? "Не больше \(CustomTaxonomy.maxTitleLength) знаков"
+                        Text(isDuplicate ? L("Такая категория уже есть")
+                             : hitLimit ? L("Не больше \(CustomTaxonomy.maxTitleLength) знаков")
                              : placeHint)
                             .font(.app(size: 13, weight: isDuplicate || hitLimit ? .semibold : .regular))
                             .foregroundStyle(isDuplicate || hitLimit ? Color.bloomExpText : Color.bloomMuted)
@@ -204,13 +204,13 @@ struct SubcategoryEditorSheet: View {
                             Text("\(title.count)/\(CustomTaxonomy.maxTitleLength)")
                                 .font(.app(size: 13, weight: .medium).monospacedDigit())
                                 .foregroundStyle(hitLimit ? Color.bloomExpText : Color.bloomMuted)
-                                .accessibilityLabel("\(title.count) из \(CustomTaxonomy.maxTitleLength) знаков")
+                                .accessibilityLabel(L("\(title.count) из \(CustomTaxonomy.maxTitleLength) знаков"))
                         }
                     }
                     .padding(.top, 8)
                     .padding(.horizontal, 4)
 
-                    Text("Значок").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Значок")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .padding(.top, 22)
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(CategoryIcons.all) { icon in
@@ -242,7 +242,7 @@ struct SubcategoryEditorSheet: View {
                             Haptics.warning()
                             confirmsDelete = true
                         } label: {
-                            Text("Удалить категорию")
+                            Text(L("Удалить категорию"))
                                 .font(.app(size: 15, weight: .semibold))
                                 .foregroundStyle(Color.bloomExpText)
                                 .frame(maxWidth: .infinity, minHeight: 50)
@@ -250,7 +250,7 @@ struct SubcategoryEditorSheet: View {
                         }
                         .buttonStyle(.plain)
                         .padding(.top, 18)
-                        Text("Средства не удалятся: останутся в этом разделе, в «Другом».")
+                        Text(L("Средства не удалятся: останутся в этом разделе, в «Другом»."))
                             .font(.app(size: 13))
                             .foregroundStyle(Color.bloomMuted)
                             .multilineTextAlignment(.center)
@@ -270,13 +270,13 @@ struct SubcategoryEditorSheet: View {
             guard !Task.isCancelled else { return }
             focused = true
         }
-        .confirmationDialog("Удалить свою категорию?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Удалить категорию", role: .destructive) {
+        .confirmationDialog(L("Удалить свою категорию?"), isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button(L("Удалить категорию"), role: .destructive) {
                 if case .edit(let c) = mode { onDelete?(c) }
                 dismiss()
             }
         } message: {
-            Text("Средства не удалятся: останутся в этом разделе, в «Другом».")
+            Text(L("Средства не удалятся: останутся в этом разделе, в «Другом»."))
         }
     }
 

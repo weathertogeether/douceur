@@ -40,10 +40,10 @@ extension WidgetSnapshot {
     static var sample: WidgetSnapshot {
         let day: (Int) -> Date = { Calendar.current.date(byAdding: .day, value: $0, to: .now) ?? .now }
         return WidgetSnapshot(isPro: true, items: [
-            .init(uid: "1", name: "Увлажняющий крем", brand: "Douceur", expiry: day(5)),
-            .init(uid: "2", name: "Сыворотка", brand: "Douceur", expiry: day(12)),
-            .init(uid: "3", name: "Тонер", brand: "Douceur", expiry: day(24)),
-            .init(uid: "4", name: "Шампунь", brand: "Douceur", expiry: day(41)),
+            .init(uid: "1", name: L("Увлажняющий крем"), brand: "Douceur", expiry: day(5)),
+            .init(uid: "2", name: L("Сыворотка"), brand: "Douceur", expiry: day(12)),
+            .init(uid: "3", name: L("Тонер"), brand: "Douceur", expiry: day(24)),
+            .init(uid: "4", name: L("Шампунь"), brand: "Douceur", expiry: day(41)),
         ])
     }
 }
@@ -56,8 +56,8 @@ struct ExpiryWidget: Widget {
             ExpiryWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetGel() }
         }
-        .configurationDisplayName("Ближайший срок")
-        .description("Сколько дней осталось у средства, которое закончится первым.")
+        .configurationDisplayName(L("Ближайший срок"))
+        .description(L("Сколько дней осталось у средства, которое закончится первым."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -105,12 +105,12 @@ struct ExpiryWidgetView: View {
                         small(hero: hero)
                     }
                 } else {
-                    message(title: "Сроков пока нет", text: "Укажите срок в карточке средства")
+                    message(title: L("Сроков пока нет"), text: L("Укажите срок в карточке средства"))
                 }
             } else if entry.snapshot != nil {
-                message(title: "Виджет в Pro", text: "Откройте Douceur, чтобы посмотреть")
+                message(title: L("Виджет в Pro"), text: L("Откройте Douceur, чтобы посмотреть"))
             } else {
-                message(title: "Douceur", text: "Откройте приложение, и здесь появятся сроки")
+                message(title: "Douceur", text: L("Откройте приложение, и здесь появятся сроки"))
             }
         }
         .foregroundStyle(Ink.main(scheme))
@@ -129,11 +129,11 @@ struct ExpiryWidgetView: View {
     private func heroBlock(_ hero: WidgetSnapshot.Item) -> some View {
         let days = hero.days(now: entry.date)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(days < 0 ? "Срок вышел" : "Ближайший срок")
+            Text(days < 0 ? L("Срок вышел") : L("Ближайший срок"))
                 .font(.widget(12.5, .medium)).foregroundStyle(Ink.muted(scheme))
             Group {
                 let digits = "\(abs(days))"
-                let label = Text(days == 0 ? "сегодня" : (days < 0 ? "\(WidgetSnapshot.daysWord(days)) назад" : WidgetSnapshot.daysWord(days)))
+                let label = Text(days == 0 ? L("сегодня") : (days < 0 ? L("\(WidgetSnapshot.daysWord(days)) назад") : WidgetSnapshot.daysWord(days)))
                     .font(.widget(13, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 if digits.count > 2 {
                     // Три цифры и больше: число мельче, подпись под ним, иначе не помещается рядом со Спуном.
@@ -162,9 +162,9 @@ struct ExpiryWidgetView: View {
 
     private func heroAccessibility(_ hero: WidgetSnapshot.Item, days: Int) -> String {
         let name = hero.brand.isEmpty ? hero.name : "\(hero.name), \(hero.brand)"
-        if days < 0 { return "Срок вышел \(-days) \(WidgetSnapshot.daysWord(days)) назад: \(name)" }
-        if days == 0 { return "Срок выходит сегодня: \(name)" }
-        return "Ближайший срок через \(days) \(WidgetSnapshot.daysWord(days)): \(name)"
+        if days < 0 { return L("Срок вышел \(-days) \(WidgetSnapshot.daysWord(days)) назад: \(name)") }
+        if days == 0 { return L("Срок выходит сегодня: \(name)") }
+        return L("Ближайший срок через \(days) \(WidgetSnapshot.daysWord(days)): \(name)")
     }
 
     private func small(hero: WidgetSnapshot.Item) -> some View {
@@ -187,7 +187,7 @@ struct ExpiryWidgetView: View {
                 }
                 .padding(.bottom, 7)
                 if rest.isEmpty {
-                    Text("Других сроков в ближайшее время нет")
+                    Text(L("Других сроков в ближайшее время нет"))
                         .font(.widget(12.5)).foregroundStyle(Ink.muted(scheme))
                         .padding(.top, 6)
                 } else {
@@ -201,9 +201,9 @@ struct ExpiryWidgetView: View {
     /// Спун говорит на «ты».
     private func phrase(hero: WidgetSnapshot.Item) -> String {
         let days = hero.days(now: entry.date)
-        if days < 0 { return "Тут срок вышел" }
-        if days <= 7 { return "Загляни в сроки" }
-        return "Всё спокойно"
+        if days < 0 { return L("Тут срок вышел") }
+        if days <= 7 { return L("Загляни в сроки") }
+        return L("Всё спокойно")
     }
 
     private func row(_ item: WidgetSnapshot.Item) -> some View {
@@ -214,7 +214,7 @@ struct ExpiryWidgetView: View {
                 // Только название: бренд в строку не помещается.
                 Text(item.name).font(.widget(13.5, .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
-                Text(days < 0 ? "вышел" : (days == 0 ? "сегодня" : "\(days) дн"))
+                Text(days < 0 ? L("вышел") : (days == 0 ? L("сегодня") : L("\(days) дн")))
                     .font(.widget(12.5, .medium)).foregroundStyle(Ink.muted(scheme))
                     .fixedSize()
             }

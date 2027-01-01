@@ -45,27 +45,27 @@ struct ProductPhotoMenu: ViewModifier {
                     ProgressView().padding(24)
                         .background(Color.bloomCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .bloomCardShadow()
-                        .accessibilityLabel("Убираем фон")
+                        .accessibilityLabel(L("Убираем фон"))
                 }
             }
-            .alert("Фон не убран", isPresented: $cutFailed) {
-                Button("Понятно", role: .cancel) {}
+            .alert(L("Фон не убран"), isPresented: $cutFailed) {
+                Button(L("Понятно"), role: .cancel) {}
             } message: {
-                Text("Не получилось отделить средство от фона. Попробуйте фото, где баночка видна целиком.")
+                Text(L("Не получилось отделить средство от фона. Попробуйте фото, где баночка видна целиком."))
             }
     }
 
     private var menu: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Фото средства").font(.app(size: 22, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(L("Фото средства")).font(.app(size: 22, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 10)
-            row("Найти в интернете", icon: "magnifyingglass", choice: .web, isNew: !webTried)
-            row("Выбрать из галереи", icon: "photo.on.rectangle", choice: .library)
-            if ProductPhoto.isCameraAvailable { row("Сфотографировать", icon: "camera", choice: .camera) }
+            row(L("Найти в интернете"), icon: "magnifyingglass", choice: .web, isNew: !webTried)
+            row(L("Выбрать из галереи"), icon: "photo.on.rectangle", choice: .library)
+            if ProductPhoto.isCameraAvailable { row(L("Сфотографировать"), icon: "camera", choice: .camera) }
             if photo != nil {
-                row("Убрать фон", icon: "wand.and.stars", choice: .cutout, isNew: !cutTried)
-                row("Удалить фото", icon: "trash", choice: .delete)
+                row(L("Убрать фон"), icon: "wand.and.stars", choice: .cutout, isNew: !cutTried)
+                row(L("Удалить фото"), icon: "trash", choice: .delete)
             }
         }
         .padding(.horizontal, 24)
@@ -131,7 +131,7 @@ struct ProductPhotoMenu: ViewModifier {
 /// Маленькое цветное «попробуйте!» у новой возможности, пока ею не воспользовались.
 struct TryItLabel: View {
     var body: some View {
-        Text("попробуйте!").font(.app(size: 13, weight: .semibold))
+        Text(L("попробуйте!")).font(.app(size: 13, weight: .semibold))
             .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8A6BF0), Color(hex: 0xE873A8)],
                                             startPoint: .leading, endPoint: .trailing))
             .lineLimit(1)

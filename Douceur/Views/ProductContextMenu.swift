@@ -28,11 +28,11 @@ struct ProductContextMenu: ViewModifier {
                             }
                         }
                     } label: {
-                        Label("Статус: \(ShelfPhase(product).title(brush: product.isBrush))", systemImage: ShelfPhase(product).icon)
+                        Label(L("Статус: \(ShelfPhase(product).title(brush: product.isBrush))"), systemImage: ShelfPhase(product).icon)
                     }
                 }
                 if product.canReturnToShelf {
-                    Button("Вернуть на полку", systemImage: "arrow.uturn.backward") {
+                    Button(L("Вернуть на полку"), systemImage: "arrow.uturn.backward") {
                         let target = product
                         let context = modelContext
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -44,7 +44,7 @@ struct ProductContextMenu: ViewModifier {
                         }
                     }
                 }
-                Button(product.isFavorite ? "Убрать из любимого" : "Любимое",
+                Button(product.isFavorite ? L("Убрать из любимого") : L("Любимое"),
                        systemImage: product.isFavorite ? "heart.slash" : "heart") {
                     product.isFavorite.toggle()
                     save()
@@ -52,11 +52,11 @@ struct ProductContextMenu: ViewModifier {
                 if product.isOnShelf {
                     // 1.2 (19): отметку можно снять; у «Нового» подпись прямо говорит, что оно откроется.
                     if product.usedToday {
-                        Button("Снять отметку за сегодня", systemImage: "arrow.uturn.backward.circle") {
+                        Button(L("Снять отметку за сегодня"), systemImage: "arrow.uturn.backward.circle") {
                             product.unmarkUsedWithUndo(on: .now)
                         }
                     } else {
-                        Button(product.usageWillOpen ? "Открыть и отметить сегодня" : "Отметить сегодня",
+                        Button(product.usageWillOpen ? L("Открыть и отметить сегодня") : L("Отметить сегодня"),
                                systemImage: "checkmark.circle") {
                             // QA run 9, B10: у «Нового» — тот же вопрос, что на главной и в карточке.
                             if product.usageWillOpen {
@@ -70,11 +70,11 @@ struct ProductContextMenu: ViewModifier {
                 Divider()
                 if product.isOnShelf {
                     // 20.12: «Выбросила» с полки — с вопросом и «Отменить».
-                    Button("Выбросить", systemImage: "trash.slash", role: .destructive) {
+                    Button(L("Выбросить"), systemImage: "trash.slash", role: .destructive) {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDiscard = true }
                     }
                 }
-                Button("Удалить", systemImage: "trash", role: .destructive) {
+                Button(L("Удалить"), systemImage: "trash", role: .destructive) {
                     let context = modelContext
                     let target = product
                     // Меню закрывается с анимацией — удаляем после неё, с плашкой «Отменить».
@@ -95,11 +95,11 @@ struct ProductContextMenu: ViewModifier {
                 product.discardWithUndo()
                 save()
             })
-            .alert("Открыть сегодня и отметить?", isPresented: $askOpenAndMark) {
-                Button("Открыть и отметить") { product.markUsedWithUndo(); feedback += 1 }
-                Button("Не сейчас", role: .cancel) {}
+            .alert(L("Открыть сегодня и отметить?"), isPresented: $askOpenAndMark) {
+                Button(L("Открыть и отметить")) { product.markUsedWithUndo(); feedback += 1 }
+                Button(L("Не сейчас"), role: .cancel) {}
             } message: {
-                Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.")
+                Text(L("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок."))
             }
     }
 

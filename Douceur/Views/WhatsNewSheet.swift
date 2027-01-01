@@ -20,22 +20,22 @@ struct WhatsNewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     HStack(alignment: .center) {
-                        BloomTitle(title: "Что нового")
+                        BloomTitle(title: L("Что нового"))
                         Spacer(minLength: 8)
                         MoodOrb(mood: .day, size: 60, emotion: .wow, prop: SpoonProp.none)
                             .frame(width: 76, height: 70).accessibilityHidden(true)
                     }
-                    row("icloud", .aqua, "Копия полки в iCloud", "Полка с фото и оценками сохраняется сама, раз в день. Вернуть её на новом телефоне можно в профиле, в разделе «Копия в iCloud».")
-                    row("square.grid.2x2", .lavender, "Виджет «Ближайший срок»", "Добавьте его на экран «Домой»: он покажет, у какого средства срок подходит раньше всех. Виджет входит в Pro.")
-                    row("magnifyingglass", .mint, "Фото из интернета", "Нажмите на камеру у фото и выберите «Найти в интернете». Там же можно убрать фон.")
-                    row("link", .gold, "Средство по ссылке из магазина", "При добавлении вставьте ссылку из «Золотого Яблока», «Летуаль» или Sephora: название, бренд и фото подставятся со страницы.")
+                    row("icloud", .aqua, L("Копия полки в iCloud"), L("Полка с фото и оценками сохраняется сама, раз в день. Вернуть её на новом телефоне можно в профиле, в разделе «Копия в iCloud»."))
+                    row("square.grid.2x2", .lavender, L("Виджет «Ближайший срок»"), L("Добавьте его на экран «Домой»: он покажет, у какого средства срок подходит раньше всех. Виджет входит в Pro."))
+                    row("magnifyingglass", .mint, L("Фото из интернета"), L("Нажмите на камеру у фото и выберите «Найти в интернете». Там же можно убрать фон."))
+                    row("link", .gold, L("Средство по ссылке из магазина"), L("При добавлении вставьте ссылку из «Золотого Яблока», «Летуаль» или Sephora: название, бренд и фото подставятся со страницы."))
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 32)
                 .padding(.bottom, 16)
             }
             .scrollIndicators(.hidden)
-            Button("Понятно") { dismiss() }.buttonStyle(BloomPrimaryButtonStyle())
+            Button(L("Понятно")) { dismiss() }.buttonStyle(BloomPrimaryButtonStyle())
                 .padding(.horizontal, 24).padding(.vertical, 12)
         }
         .background { BloomBackground() }

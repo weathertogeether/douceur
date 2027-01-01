@@ -26,7 +26,7 @@ struct HeroPlaceholder: View {
                     .accessibilityHidden(true)
                 HStack(spacing: 6) {
                     Image(systemName: "camera").font(.system(size: 13, weight: .semibold))
-                    Text("Добавить фото").font(.app(size: 15, weight: .semibold))
+                    Text(L("Добавить фото")).font(.app(size: 15, weight: .semibold))
                 }
                 .foregroundStyle(Color.bloomInk)
                 .padding(.horizontal, 16)

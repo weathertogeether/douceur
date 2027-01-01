@@ -34,7 +34,7 @@ struct OptionalDatePicker: View {
 struct BloomDateRow: View {
     let title: String
     @Binding var date: Date?
-    var empty = "Не указана"
+    var empty = L("Не указана")
     var allowsClear = true
     @State private var expanded = false
 
@@ -52,12 +52,12 @@ struct BloomDateRow: View {
                     .datePickerStyle(.graphical)
                     .labelsHidden()
                     .tint(Color.bloomInk)
-                    .environment(\.locale, Locale(identifier: "ru_RU"))
+                    .environment(\.locale, AppLocale.current)
                 if allowsClear {
                     Button {
                         withAnimation(.snappy) { date = nil; expanded = false }
                     } label: {
-                        Text("Убрать дату")
+                        Text(L("Убрать дату"))
                             .font(.app(size: 13, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 14)
@@ -101,7 +101,7 @@ struct BloomCompactDatePicker: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityValue(emptyTitle ?? BloomFormat.dayMonthYear(selection))
-        .accessibilityHint("Открывает календарь")
+        .accessibilityHint(L("Открывает календарь"))
         .accessibilityIdentifier("date-capsule")
         .sheet(isPresented: $showsCalendar) {
             DateSheet(title: title, selection: $selection, range: range, upTo: upTo, requiresPick: requiresPick)
@@ -134,7 +134,7 @@ struct DateSheet: View {
                         selection = Calendar.current.startOfDay(for: .now)
                         dismiss()
                     } label: {
-                        Text("Сегодня")
+                        Text(L("Сегодня"))
                             .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 14)
@@ -144,7 +144,7 @@ struct DateSheet: View {
                     .buttonStyle(.plain)
                     .frame(minHeight: 44)
                 }
-                Button("Готово") {
+                Button(L("Готово")) {
                     selection = draft
                     dismiss()
                 }
@@ -152,7 +152,7 @@ struct DateSheet: View {
                 .foregroundStyle(canFinish ? Color.bloomInk : Color.bloomMuted)
                 .frame(minHeight: 44)
                 .disabled(!canFinish)
-                .accessibilityHint(canFinish ? "" : "Сначала выберите день")
+                .accessibilityHint(canFinish ? "" : L("Сначала выберите день"))
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -168,7 +168,7 @@ struct DateSheet: View {
                     .datePickerStyle(.graphical)
                     .labelsHidden()
                     .tint(Color.bloomInk)
-                    .environment(\.locale, Locale(identifier: "ru_RU"))
+                    .environment(\.locale, AppLocale.current)
                     .padding(.horizontal, 12)
             }
             Spacer(minLength: 0)
@@ -207,7 +207,7 @@ struct EmptyStartCalendar: UIViewRepresentable {
     func makeUIView(context: Context) -> UICalendarView {
         let view = UICalendarView()
         view.calendar = Calendar.current
-        view.locale = Locale(identifier: "ru_RU")
+        view.locale = AppLocale.current
         view.tintColor = UIColor(Color.bloomInk)
         view.visibleDateComponents = Calendar.current.dateComponents([.calendar, .year, .month], from: visible)
         view.selectionBehavior = UICalendarSelectionSingleDate(delegate: context.coordinator)

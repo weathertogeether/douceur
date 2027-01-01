@@ -27,15 +27,15 @@ enum ProductState: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .closed, .purchased: "Новое"
-        case .open: "Открыто"
-        case .awaitingTesting: "Ждёт тестирования"
-        case .testing, .inUse: "Тестирую"
-        case .permanentCare: "Постоянный уход"
-        case .toGift: "Подарить"
-        case .toDiscard: "Выбросить"
-        case .finished, .gone, .archived: "Архив"
-        case .refill: "Пора обновить"
+        case .closed, .purchased: L("Новое")
+        case .open: L("Открыто")
+        case .awaitingTesting: L("Ждёт тестирования")
+        case .testing, .inUse: L("Тестирую")
+        case .permanentCare: L("Постоянный уход")
+        case .toGift: L("Подарить")
+        case .toDiscard: L("Выбросить")
+        case .finished, .gone, .archived: L("Архив")
+        case .refill: L("Пора обновить")
         }
     }
 
@@ -98,11 +98,11 @@ enum Attitude: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .undecided: "Пока непонятно"
-        case .favorite: "Любимое"
-        case .staple: "Постоянный уход"
-        case .neutral: "Нейтрально"
-        case .notSuitable: "Не подошло"
+        case .undecided: L("Пока непонятно")
+        case .favorite: L("Любимое")
+        case .staple: L("Постоянный уход")
+        case .neutral: L("Нейтрально")
+        case .notSuitable: L("Не подошло")
         }
     }
 }
@@ -116,9 +116,9 @@ enum BeautyGroup: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .care: "Уход"
-        case .makeup: "Макияж"
-        case .other: "Ещё"
+        case .care: L("Уход")
+        case .makeup: L("Макияж")
+        case .other: L("Ещё")
         }
     }
 }
@@ -138,13 +138,13 @@ enum BeautyArea: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .face: "Лицо"
-        case .body: "Тело"
-        case .hair: "Волосы"
-        case .eyes: "Глаза"
-        case .lips: "Губы"
-        case .brows: "Брови"
-        case .extra: "Тело и волосы"
+        case .face: L("Лицо")
+        case .body: L("Тело")
+        case .hair: L("Волосы")
+        case .eyes: L("Глаза")
+        case .lips: L("Губы")
+        case .brows: L("Брови")
+        case .extra: L("Тело и волосы")
         }
     }
 
@@ -238,69 +238,69 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .cream: "Крем"
-        case .serum: "Сыворотка"
-        case .toner: "Тонер"
-        case .mask: "Маски"
-        case .cleanser: "Очищение"
-        case .eyeCream: "Крем для глаз"
-        case .faceOil: "Масло для лица"
-        case .faceScrub: "Скраб и пилинг"
+        case .cream: L("Крем")
+        case .serum: L("Сыворотка")
+        case .toner: L("Тонер")
+        case .mask: L("Маски")
+        case .cleanser: L("Очищение")
+        case .eyeCream: L("Крем для глаз")
+        case .faceOil: L("Масло для лица")
+        case .faceScrub: L("Скраб и пилинг")
         case .spf: "SPF"
-        case .shampoo: "Шампунь"
-        case .hairCare: "Уход за волосами"
-        case .conditioner: "Кондиционер"
-        case .hairMask: "Маска"
-        case .leaveInCare: "Несмываемый уход"
-        case .hairOil: "Масло для волос"
-        case .scalpCare: "Пилинг"
-        case .bodyCare: "Уход за телом"
-        case .bodyCleanser: "Очищение"
-        case .bodyCream: "Крем и лосьон"
-        case .bodyScrub: "Скраб"
-        case .bodyOil: "Масло"
-        case .bodySPF: "SPF для тела"
-        case .decorative: "Макияж"
-        case .primer: "База под макияж"
-        case .foundation: "Тональное средство"
-        case .concealer: "Консилер"
-        case .powder: "Пудра"
-        case .blush: "Румяна"
-        case .bronzer: "Бронзер"
-        case .highlighter: "Хайлайтер"
-        case .browMakeup: "Карандаш"
-        case .eyeshadow: "Сухие тени"
-        case .mascara: "Тушь"
-        case .eyeliner: "Подводка"
-        case .lipstick: "Помада"
-        case .lipGloss: "Блеск"
-        case .settingSpray: "Фиксатор макияжа"
-        case .bodyMakeup: "Тон для тела"
-        case .bodyHighlighter: "Хайлайтер для тела"
-        case .bodyGlitter: "Блёстки для тела"
-        case .hairColor: "Краска для волос"
-        case .hairTint: "Оттеночное средство"
-        case .hairGlitter: "Блёстки и цветной спрей"
-        case .fragrance: "Парфюм"
-        case .other: "Другое"
-        case .eyeshadowPalette: "Палетка теней"
-        case .lipLiner: "Карандаш"
-        case .lipTint: "Тинт"
-        case .colorCorrector: "Корректор"
-        case .browGel: "Гель"
-        case .faceActives: "Активы"
-        case .lipScrub: "Скраб"
-        case .lipBalm: "Бальзам"
-        case .lipCareOil: "Масло"
-        case .lashBrowSerum: "Сыворотка"
-        case .lashBrowOil: "Масло"
-        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: "Кисти"
-        case .eyeshadowBase: "База под тени"
-        case .creamEyeshadow: "Кремовые тени"
-        case .eyePencil: "Карандаш"
-        case .lipOil: "Масло"
-        case .browMascara: "Тушь"
-        case .browShadow: "Тени"
+        case .shampoo: L("Шампунь")
+        case .hairCare: L("Уход за волосами")
+        case .conditioner: L("Кондиционер")
+        case .hairMask: L("Маска")
+        case .leaveInCare: L("Несмываемый уход")
+        case .hairOil: L("Масло для волос")
+        case .scalpCare: L("Пилинг")
+        case .bodyCare: L("Уход за телом")
+        case .bodyCleanser: L("Очищение")
+        case .bodyCream: L("Крем и лосьон")
+        case .bodyScrub: L("Скраб")
+        case .bodyOil: L("Масло")
+        case .bodySPF: L("SPF для тела")
+        case .decorative: L("Макияж")
+        case .primer: L("База под макияж")
+        case .foundation: L("Тональное средство")
+        case .concealer: L("Консилер")
+        case .powder: L("Пудра")
+        case .blush: L("Румяна")
+        case .bronzer: L("Бронзер")
+        case .highlighter: L("Хайлайтер")
+        case .browMakeup: L("Карандаш")
+        case .eyeshadow: L("Сухие тени")
+        case .mascara: L("Тушь")
+        case .eyeliner: L("Подводка")
+        case .lipstick: L("Помада")
+        case .lipGloss: L("Блеск")
+        case .settingSpray: L("Фиксатор макияжа")
+        case .bodyMakeup: L("Тон для тела")
+        case .bodyHighlighter: L("Хайлайтер для тела")
+        case .bodyGlitter: L("Блёстки для тела")
+        case .hairColor: L("Краска для волос")
+        case .hairTint: L("Оттеночное средство")
+        case .hairGlitter: L("Блёстки и цветной спрей")
+        case .fragrance: L("Парфюм")
+        case .other: L("Другое")
+        case .eyeshadowPalette: L("Палетка теней")
+        case .lipLiner: L("Карандаш")
+        case .lipTint: L("Тинт")
+        case .colorCorrector: L("Корректор")
+        case .browGel: L("Гель")
+        case .faceActives: L("Активы")
+        case .lipScrub: L("Скраб")
+        case .lipBalm: L("Бальзам")
+        case .lipCareOil: L("Масло")
+        case .lashBrowSerum: L("Сыворотка")
+        case .lashBrowOil: L("Масло")
+        case .faceBrushes, .eyeBrushes, .lipBrushes, .browBrushes: L("Кисти")
+        case .eyeshadowBase: L("База под тени")
+        case .creamEyeshadow: L("Кремовые тени")
+        case .eyePencil: L("Карандаш")
+        case .lipOil: L("Масло")
+        case .browMascara: L("Тушь")
+        case .browShadow: L("Тени")
         }
     }
 
@@ -357,9 +357,9 @@ enum ProductSource: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .bought: "Куплено"
-        case .gifted: "Подарили"
-        case .brandPR: "От бренда"
+        case .bought: L("Куплено")
+        case .gifted: L("Подарили")
+        case .brandPR: L("От бренда")
         }
     }
 }
@@ -375,10 +375,10 @@ enum ShipmentStatus: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .notStarted: "Не начато"
-        case .testing: "Тестирую"
-        case .contentReady: "Контент готов"
-        case .published: "Опубликовано"
+        case .notStarted: L("Не начато")
+        case .testing: L("Тестирую")
+        case .contentReady: L("Контент готов")
+        case .published: L("Опубликовано")
         }
     }
 }

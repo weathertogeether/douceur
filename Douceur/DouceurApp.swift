@@ -37,7 +37,7 @@ struct DouceurApp: App {
             RootView()
                 // После восстановления копии приложение начинает с заставки и новой базы.
                 .id(store.generation)
-                .environment(\.locale, Locale(identifier: "ru_RU"))
+                .environment(\.locale, AppLocale.current)
                 .toggleStyle(AppToggleStyle())
                 .tint(Color.bloomInk)
                 .onAppear { TapToDismissKeyboard.install(); AppAppearance.apply() }

@@ -27,18 +27,18 @@ struct ShadePreset: Identifiable, Hashable {
     var id: String { hex }
 
     static let all: [ShadePreset] = [
-        ShadePreset(name: "Нюд", hex: "#E3BCA3"),
-        ShadePreset(name: "Бежевый", hex: "#D6AE8B"),
-        ShadePreset(name: "Песочный", hex: "#C29A74"),
-        ShadePreset(name: "Персиковый", hex: "#F3A98C"),
-        ShadePreset(name: "Коралловый", hex: "#EE7B67"),
-        ShadePreset(name: "Розовый", hex: "#E79AB0"),
-        ShadePreset(name: "Пыльная роза", hex: "#BF7E86"),
-        ShadePreset(name: "Красный", hex: "#C62B3B"),
-        ShadePreset(name: "Ягодный", hex: "#8E2B52"),
-        ShadePreset(name: "Сливовый", hex: "#6A2E4B"),
-        ShadePreset(name: "Коричневый", hex: "#7A4B34"),
-        ShadePreset(name: "Бронзовый", hex: "#A86C3F")
+        ShadePreset(name: L("Нюд"), hex: "#E3BCA3"),
+        ShadePreset(name: L("Бежевый"), hex: "#D6AE8B"),
+        ShadePreset(name: L("Песочный"), hex: "#C29A74"),
+        ShadePreset(name: L("Персиковый"), hex: "#F3A98C"),
+        ShadePreset(name: L("Коралловый"), hex: "#EE7B67"),
+        ShadePreset(name: L("Розовый"), hex: "#E79AB0"),
+        ShadePreset(name: L("Пыльная роза"), hex: "#BF7E86"),
+        ShadePreset(name: L("Красный"), hex: "#C62B3B"),
+        ShadePreset(name: L("Ягодный"), hex: "#8E2B52"),
+        ShadePreset(name: L("Сливовый"), hex: "#6A2E4B"),
+        ShadePreset(name: L("Коричневый"), hex: "#7A4B34"),
+        ShadePreset(name: L("Бронзовый"), hex: "#A86C3F")
     ]
 }
 
@@ -65,20 +65,20 @@ struct ShadeSwatch: View {
 struct ShadeRow: View {
     var shade: String
     var shadeHex: String
-    var placeholder = "Не выбран"
+    var placeholder = L("Не выбран")
     var titleSize: CGFloat = 15
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Text("Оттенок").font(.app(size: titleSize, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Оттенок")).font(.app(size: titleSize, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .fixedSize()
                 Spacer(minLength: 8)
                 if !shade.isEmpty || !shadeHex.isEmpty {
                     ShadeSwatch(hex: shadeHex, size: 20)
                 }
-                Text(shade.isEmpty ? (shadeHex.isEmpty ? placeholder : "Свой цвет") : shade)
+                Text(shade.isEmpty ? (shadeHex.isEmpty ? placeholder : L("Свой цвет")) : shade)
                     .font(.app(size: 15))
                     .foregroundStyle(Color.bloomMuted)
                     .lineLimit(1)
@@ -89,8 +89,8 @@ struct ShadeRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Оттенок")
-        .accessibilityValue(shade.isEmpty ? (shadeHex.isEmpty ? placeholder : "свой цвет") : shade)
+        .accessibilityLabel(L("Оттенок"))
+        .accessibilityValue(shade.isEmpty ? (shadeHex.isEmpty ? placeholder : L("свой цвет")) : shade)
     }
 }
 
@@ -113,11 +113,11 @@ struct ShadePickerSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BloomSheetHeader(title: "Оттенок") { dismiss() }
+                BloomSheetHeader(title: L("Оттенок")) { dismiss() }
 
                 HStack(spacing: 14) {
                     ShadeSwatch(hex: shadeHex, size: 40)
-                    TextField("", text: $shade, prompt: Text("Название или номер, например 02 Nude Beige")
+                    TextField("", text: $shade, prompt: Text(L("Название или номер, например 02 Nude Beige"))
                         .foregroundStyle(Color(hex: 0xA7A3B3)))
                         .font(.app(size: 17))
                         .foregroundStyle(Color.bloomInk)
@@ -125,13 +125,13 @@ struct ShadePickerSheet: View {
                         .submitLabel(.done)
                         .onSubmit { nameFocused = false }
                         .autocorrectionDisabled()
-                        .accessibilityLabel("Название оттенка")
+                        .accessibilityLabel(L("Название оттенка"))
                 }
                 .padding(.horizontal, 14)
                 .frame(minHeight: 64)
                 .bloomSurface(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
-                Text("Цвет")
+                Text(L("Цвет"))
                     .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Color.bloomMuted)
 
@@ -143,7 +143,7 @@ struct ShadePickerSheet: View {
                     }
                     Rectangle().fill(Color.bloomLine).frame(height: 1)
                     HStack(spacing: 10) {
-                        Text("Свой цвет").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(L("Свой цвет")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         Spacer()
                         // Свой кружок 28 pt с «+» вместо радужного системного кольца;
                         // сам ColorPicker лежит поверх почти прозрачным и ловит нажатие.
@@ -157,7 +157,7 @@ struct ShadePickerSheet: View {
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(custom ? Color.bloomOnInk : Color.bloomInk)
                                 .shadow(color: custom ? .black.opacity(0.25) : .clear, radius: 1)
-                            ColorPicker("Свой цвет", selection: customColor, supportsOpacity: false)
+                            ColorPicker(L("Свой цвет"), selection: customColor, supportsOpacity: false)
                                 .labelsHidden()
                                 .scaleEffect(1.6)
                                 .frame(width: 44, height: 44)
@@ -177,7 +177,7 @@ struct ShadePickerSheet: View {
                         shadeHex = ""
                         Haptics.selection()
                     } label: {
-                        Text("Сбросить оттенок")
+                        Text(L("Сбросить оттенок"))
                             .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 18)

@@ -46,7 +46,7 @@ struct CalendarView: View {
 
     private var monthDays: [Date?] {
         var calendar = Calendar.current
-        calendar.locale = Locale(identifier: "ru_RU")
+        calendar.locale = AppLocale.current
         calendar.firstWeekday = 2
         let components = calendar.dateComponents([.year, .month], from: displayedMonth)
         guard let start = calendar.date(from: components),
@@ -61,11 +61,11 @@ struct CalendarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                     Spacer()
                 }
                 .padding(.top, 4)
-                Text("Календарь")
+                Text(L("Календарь"))
                     .font(.app(size: 34, weight: .medium))
                     .foregroundStyle(Color.bloomInk)
                     .accessibilityAddTraits(.isHeader)
@@ -116,15 +116,15 @@ struct CalendarView: View {
                 editingNote = notes(on: selectedDate).first ?? notes.first
             }
         }
-        .confirmationDialog("Удалить заметку?",
+        .confirmationDialog(L("Удалить заметку?"),
                             isPresented: Binding(get: { noteToDelete != nil }, set: { if !$0 { noteToDelete = nil } }),
                             titleVisibility: .visible) {
-            Button("Удалить", role: .destructive) {
+            Button(L("Удалить"), role: .destructive) {
                 if let note = noteToDelete { modelContext.delete(note); try? modelContext.save() }
                 noteToDelete = nil
                 Haptics.warning()
             }
-            Button("Отмена", role: .cancel) { noteToDelete = nil }
+            Button(L("Отмена"), role: .cancel) { noteToDelete = nil }
         }
     }
 
@@ -146,14 +146,14 @@ struct CalendarView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(Self.monthName(displayedMonth)), выбрать месяц и год")
+                .accessibilityLabel(L("\(Self.monthName(displayedMonth)), выбрать месяц и год"))
                 .accessibilityIdentifier("calendar-month-title")
                 Spacer()
-                monthArrow("chevron.left", label: "Предыдущий месяц") { changeMonth(by: -1) }
-                monthArrow("chevron.right", label: "Следующий месяц") { changeMonth(by: 1) }
+                monthArrow("chevron.left", label: L("Предыдущий месяц")) { changeMonth(by: -1) }
+                monthArrow("chevron.right", label: L("Следующий месяц")) { changeMonth(by: 1) }
             }
             HStack(spacing: 0) {
-                ForEach(["пн", "вт", "ср", "чт", "пт", "сб", "вс"], id: \.self) { day in
+                ForEach([L("пн"), L("вт"), L("ср"), L("чт"), L("пт"), L("сб"), L("вс")], id: \.self) { day in
                     Text(day)
                         .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
@@ -236,10 +236,10 @@ struct CalendarView: View {
 
     private func dayAccessibility(_ date: Date, expires: Bool, used: Bool, note: Bool) -> String {
         var parts = [date.dayTitle]
-        if date.isSameDay(as: .now) { parts.append("сегодня") }
-        if expires { parts.append("кончается срок") }
-        if used { parts.append("использовали") }
-        if note { parts.append("есть заметка") }
+        if date.isSameDay(as: .now) { parts.append(L("сегодня")) }
+        if expires { parts.append(L("кончается срок")) }
+        if used { parts.append(L("использовали")) }
+        if note { parts.append(L("есть заметка")) }
         return parts.joined(separator: ", ")
     }
 
@@ -248,15 +248,15 @@ struct CalendarView: View {
         HStack(spacing: 12) {
             HStack(spacing: 5) {
                 Circle().strokeBorder(Self.lilac, lineWidth: 1.6).frame(width: 10, height: 10)
-                Text("срок")
+                Text(L("срок"))
             }
             HStack(spacing: 5) {
                 Circle().fill(Color(light: 0x93E2BF, dark: 0x93E2BF)).frame(width: 7, height: 7)
-                Text("использовали")
+                Text(L("использовали"))
             }
             HStack(spacing: 4) {
                 Image(systemName: "pencil").accessibilityHidden(true).font(.system(size: 9, weight: .bold))
-                Text("заметка")
+                Text(L("заметка"))
             }
             Spacer(minLength: 0)
         }
@@ -271,7 +271,7 @@ struct CalendarView: View {
     private var dayHeader: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(selectedDate.isSameDay(as: .now) ? "Сегодня" : selectedDate.dayTitle)
+                Text(selectedDate.isSameDay(as: .now) ? L("Сегодня") : selectedDate.dayTitle)
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                 if selectedDate.isSameDay(as: .now) {
@@ -280,7 +280,7 @@ struct CalendarView: View {
             }
             Spacer()
             Button { showAdd = true } label: {
-                Label("Заметка", systemImage: "plus")
+                Label(L("Заметка"), systemImage: "plus")
                     .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     .padding(.horizontal, 14)
@@ -289,7 +289,7 @@ struct CalendarView: View {
                     .bloomCardShadow()
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Добавить заметку")
+            .accessibilityLabel(L("Добавить заметку"))
         }
     }
 
@@ -305,7 +305,7 @@ struct CalendarView: View {
 
     private var markUsedButton: some View {
         Button { showsMarkUsed = true } label: {
-            Label("Отметить средства", systemImage: "checkmark")
+            Label(L("Отметить средства"), systemImage: "checkmark")
                 .font(.app(size: 15, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
                 .frame(maxWidth: .infinity, minHeight: 48)
@@ -325,12 +325,12 @@ struct CalendarView: View {
         } else {
             VStack(alignment: .leading, spacing: 18) {
                 if !exp.isEmpty {
-                    group("Кончается срок") {
+                    group(L("Кончается срок")) {
                         ForEach(Array(exp.enumerated()), id: \.element.id) { i, p in
                             if i > 0 { line }
                             NavigationLink { ProductDetailView(product: p) } label: {
                                 productRow(p) {
-                                    Text("срок").font(.app(size: 13, weight: .medium))
+                                    Text(L("срок")).font(.app(size: 13, weight: .medium))
                                         .foregroundStyle(Color.bloomLavenderInk)
                                         .padding(.horizontal, 10).frame(height: 26)
                                         .background(BloomTint.lavender.soft, in: Capsule())
@@ -341,7 +341,7 @@ struct CalendarView: View {
                     }
                 }
                 if !use.isEmpty {
-                    group("Использовали") {
+                    group(L("Использовали")) {
                         ForEach(Array(use.enumerated()), id: \.element.id) { i, p in
                             if i > 0 { line }
                             HStack(spacing: 8) {
@@ -364,13 +364,13 @@ struct CalendarView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Снять отметку: \(p.displayName)")
+                                .accessibilityLabel(L("Снять отметку: \(p.displayName)"))
                             }
                         }
                     }
                 }
                 if !dayNotes.isEmpty {
-                    group("Заметки") {
+                    group(L("Заметки")) {
                         ForEach(Array(dayNotes.enumerated()), id: \.element.id) { i, note in
                             if i > 0 { line }
                             HStack(alignment: .top, spacing: 8) {
@@ -389,7 +389,7 @@ struct CalendarView: View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityHint("Изменить заметку")
+                                .accessibilityHint(L("Изменить заметку"))
                                 Button { noteToDelete = note } label: {
                                     Image(systemName: "trash")
                                         .font(.system(size: 14, weight: .medium))
@@ -398,7 +398,7 @@ struct CalendarView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Удалить заметку")
+                                .accessibilityLabel(L("Удалить заметку"))
                             }
                             .padding(.vertical, 6)
                         }
@@ -444,12 +444,12 @@ struct CalendarView: View {
             MoodOrb(mood: .evening, size: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(selectedDate < Calendar.current.startOfDay(for: .now)
-                     ? "Тут тихо. Значит, полка отдыхала вместе с тобой"
-                     : "Пока ничего не запланировано. Я присмотрю")
+                     ? L("Тут тихо. Значит, полка отдыхала вместе с тобой")
+                     : L("Пока ничего не запланировано. Я присмотрю"))
                     .font(.app(size: 15, weight: .medium))
                     .foregroundStyle(Color.bloomInk)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Спун").font(.app(size: 12, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                Text(L("Спун")).font(.app(size: 12, weight: .medium)).foregroundStyle(Color.bloomMuted)
             }
             Spacer(minLength: 0)
         }
@@ -461,7 +461,7 @@ struct CalendarView: View {
 
     /// «Декабрь 2026» — именительный падеж, без «г.».
     private static func monthName(_ date: Date) -> String {
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "LLLL yyyy"
+        let f = AppLocale.dateFormatter(ru: "LLLL yyyy", template: "LLLLyyyy")
         let s = f.string(from: date)
         return s.prefix(1).uppercased() + s.dropFirst()
     }
@@ -483,8 +483,8 @@ struct DayUsageSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BloomSheetHeader(title: "Чем пользовались", onCancel: { dismiss() }, onDone: save)
-            Text(date.isSameDay(as: .now) ? "Сегодня" : date.dayTitle)
+            BloomSheetHeader(title: L("Чем пользовались"), onCancel: { dismiss() }, onDone: save)
+            Text(date.isSameDay(as: .now) ? L("Сегодня") : date.dayTitle)
                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .padding(.top, 4)
             ScrollView {
@@ -519,7 +519,7 @@ struct DayUsageSheet: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(p.displayName).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk).lineLimit(2)
                     // Отметка закрытого средства вскрывает его, об этом говорим заранее.
-                    Text(p.usageWillOpen(on: date) && isOn ? "Будет открыто этим днём" : (p.brand.isEmpty ? p.typeTitle : p.brand))
+                    Text(p.usageWillOpen(on: date) && isOn ? L("Будет открыто этим днём") : (p.brand.isEmpty ? p.typeTitle : p.brand))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
                 }
                 .multilineTextAlignment(.leading)
@@ -558,9 +558,9 @@ struct MonthYearPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var year: Int = Calendar.current.component(.year, from: .now)
 
-    private static let names = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
-    private static let fullNames = ["январь", "февраль", "март", "апрель", "май", "июнь",
-                                    "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"]
+    private static let names = [L("янв"), L("фев"), L("мар"), L("апр"), L("май"), L("июн"), L("июл"), L("авг"), L("сен"), L("окт"), L("ноя"), L("дек")]
+    private static let fullNames = [L("январь"), L("февраль"), L("март"), L("апрель"), L("май"), L("июнь"),
+                                    L("июль"), L("август"), L("сентябрь"), L("октябрь"), L("ноябрь"), L("декабрь")]
 
     var body: some View {
         let cal = Calendar.current
@@ -569,7 +569,7 @@ struct MonthYearPicker: View {
         VStack(spacing: 18) {
             HStack {
                 Button { onToday(); dismiss() } label: {
-                    Text("Сегодня").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Сегодня")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .padding(.horizontal, 16).frame(height: 40)
                         .background(Color.bloomCanvas, in: Capsule())
                 }
@@ -580,15 +580,15 @@ struct MonthYearPicker: View {
                         .frame(width: 40, height: 40).background(Color.bloomCanvas, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Закрыть")
+                .accessibilityLabel(L("Закрыть"))
             }
             HStack {
-                yearArrow("chevron.left", label: "Предыдущий год") { year -= 1 }
+                yearArrow("chevron.left", label: L("Предыдущий год")) { year -= 1 }
                 Spacer()
                 Text(String(year)).font(.display(size: 28)).foregroundStyle(Color.bloomInk)
                     .accessibilityIdentifier("picker-year")
                 Spacer()
-                yearArrow("chevron.right", label: "Следующий год") { year += 1 }
+                yearArrow("chevron.right", label: L("Следующий год")) { year += 1 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                 ForEach(1...12, id: \.self) { m in
@@ -667,13 +667,13 @@ struct AddNoteView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                BloomSheetHeader(title: note == nil ? "Новая запись" : "Заметка",
-                                 doneTitle: "Сохранить", doneDisabled: !canSave) { save() }
+                BloomSheetHeader(title: note == nil ? L("Новая запись") : L("Заметка"),
+                                 doneTitle: L("Сохранить"), doneDisabled: !canSave) { save() }
 
-                BloomFormSection(title: "Запись") {
-                    BloomDateRow(title: "День", date: dayBinding, allowsClear: false)
+                BloomFormSection(title: L("Запись")) {
+                    BloomDateRow(title: L("День"), date: dayBinding, allowsClear: false)
                     BloomFormDivider()
-                    BloomFormField(prompt: "Заметка", text: $text, multiline: true)
+                    BloomFormField(prompt: L("Заметка"), text: $text, multiline: true)
                 }
 
                 if note != nil {
@@ -681,7 +681,7 @@ struct AddNoteView: View {
                         Haptics.warning()
                         confirmsDelete = true
                     } label: {
-                        Text("Удалить заметку")
+                        Text(L("Удалить заметку"))
                             .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Color.bloomExpText)
                             .frame(maxWidth: .infinity, minHeight: 50)
@@ -699,12 +699,12 @@ struct AddNoteView: View {
         .background { BloomBackground() }
         .presentationDragIndicator(.visible)
         .keyboardDoneBar()
-        .confirmationDialog("Удалить заметку?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Удалить", role: .destructive) {
+        .confirmationDialog(L("Удалить заметку?"), isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button(L("Удалить"), role: .destructive) {
                 if let note { modelContext.delete(note); try? modelContext.save() }
                 dismiss()
             }
-            Button("Отмена", role: .cancel) {}
+            Button(L("Отмена"), role: .cancel) {}
         }
     }
 
@@ -717,7 +717,7 @@ struct AddNoteView: View {
             note.text = clean
             note.day = day.dayKey
             try? context.save()
-            UndoCenter.shared.offer("Заметка изменена") {
+            UndoCenter.shared.offer(L("Заметка изменена")) {
                 note.text = oldText
                 note.day = oldDay
                 try? context.save()
@@ -726,7 +726,7 @@ struct AddNoteView: View {
             let created = DayNote(day: day.dayKey, text: clean)
             context.insert(created)
             try? context.save()
-            UndoCenter.shared.offer("Заметка сохранена") {
+            UndoCenter.shared.offer(L("Заметка сохранена")) {
                 context.delete(created)
                 try? context.save()
             }
@@ -749,6 +749,6 @@ private struct CalendarBackButton: View {
             Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
         }
-        .accessibilityLabel("Назад")
+        .accessibilityLabel(L("Назад"))
     }
 }

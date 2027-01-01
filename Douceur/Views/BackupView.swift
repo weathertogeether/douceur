@@ -20,9 +20,9 @@ struct BackupView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BloomSheetHeader(title: "Копия в iCloud") { dismiss() }
+                    BloomSheetHeader(title: L("Копия в iCloud")) { dismiss() }
 
-                    Text("Полка с фото и оценками сохраняется в вашем iCloud. Копия пригодится, если вы смените телефон или удалите приложение.")
+                    Text(L("Полка с фото и оценками сохраняется в вашем iCloud. Копия пригодится, если вы смените телефон или удалите приложение."))
                         .font(.app(size: 15))
                         .foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -30,9 +30,9 @@ struct BackupView: View {
 
                     if available == false {
                         card {
-                            Text("iCloud недоступен")
+                            Text(L("iCloud недоступен"))
                                 .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                            Text("Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.")
+                            Text(L("Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur."))
                                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -41,10 +41,10 @@ struct BackupView: View {
                             Text(lastText)
                                 .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("Douceur обновляет копию сам, раз в день.")
+                            Text(L("Douceur обновляет копию сам, раз в день."))
                                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                             Button { save() } label: {
-                                Text(busy ? "Сохраняем…" : "Сохранить сейчас")
+                                Text(busy ? L("Сохраняем…") : L("Сохранить сейчас"))
                             }
                             .buttonStyle(BloomPrimaryButtonStyle())
                             .disabled(busy || available == nil || products.isEmpty)
@@ -52,7 +52,7 @@ struct BackupView: View {
                         }
 
                         if !copies.isEmpty {
-                            Text("Восстановить")
+                            Text(L("Восстановить"))
                                 .font(.app(size: 17, weight: .semibold))
                                 .foregroundStyle(Color.bloomInk)
                                 .accessibilityAddTraits(.isHeader)
@@ -89,24 +89,24 @@ struct BackupView: View {
         .task { await reload() }
         .confirmationDialog(askTitle, isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                             titleVisibility: .visible) {
-            Button("Заменить полку копией", role: .destructive) { if let asking { restore(asking) } }
-            Button("Отмена", role: .cancel) {}
+            Button(L("Заменить полку копией"), role: .destructive) { if let asking { restore(asking) } }
+            Button(L("Отмена"), role: .cancel) {}
         } message: {
-            Text("Сейчас на полке: \(BloomFormat.products(products.count)). Всё, что добавлено после копии, пропадёт.")
+            Text(L("Сейчас на полке: \(BloomFormat.products(products.count)). Всё, что добавлено после копии, пропадёт."))
         }
     }
 
     private var lastText: String {
         if let own = copies.first(where: { copy in CloudBackup.lastDate.map { abs($0.timeIntervalSince(copy.date)) < 2 } ?? false }) ?? (demo ? copies.first : nil) {
-            return "Последняя копия: \(BloomFormat.dateTime(own.date)), \(BloomFormat.products(own.products))"
+            return L("Последняя копия: \(BloomFormat.dateTime(own.date)), \(BloomFormat.products(own.products))")
         }
-        if let date = CloudBackup.lastDate { return "Последняя копия: \(BloomFormat.dateTime(date))" }
-        return "Копии с этого телефона пока нет"
+        if let date = CloudBackup.lastDate { return L("Последняя копия: \(BloomFormat.dateTime(date))") }
+        return L("Копии с этого телефона пока нет")
     }
 
     private var askTitle: String {
         guard let asking else { return "" }
-        return "Восстановить копию от \(BloomFormat.dateTime(asking.date))? В ней \(BloomFormat.products(asking.products))."
+        return L("Восстановить копию от \(BloomFormat.dateTime(asking.date))? В ней \(BloomFormat.products(asking.products)).")
     }
 
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
@@ -134,7 +134,7 @@ struct BackupView: View {
         .frame(minHeight: 64)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Восстановить эту копию")
+        .accessibilityHint(L("Восстановить эту копию"))
     }
 
     private func reload() async {
@@ -155,9 +155,9 @@ struct BackupView: View {
         Task {
             do {
                 _ = try await CloudBackup.save(context: modelContext)
-                message = "Копия сохранена. В iCloud она загрузится, когда телефон будет в сети."
+                message = L("Копия сохранена. В iCloud она загрузится, когда телефон будет в сети.")
             } catch {
-                message = "Не получилось сохранить копию. \(error.localizedDescription)"
+                message = L("Не получилось сохранить копию. \(error.localizedDescription)")
             }
             await reload()
             busy = false
@@ -166,13 +166,13 @@ struct BackupView: View {
 
     private func restore(_ copy: ShelfBackup.Info) {
         busy = true
-        message = "Загружаем копию из iCloud…"
+        message = L("Загружаем копию из iCloud…")
         Task {
             do {
                 try await CloudBackup.restore(copy)
                 // Приложение уже показывает заставку с восстановленной полкой, этот лист закрылся вместе с экраном.
             } catch {
-                message = "Не получилось восстановить копию, полка осталась прежней. \(error.localizedDescription)"
+                message = L("Не получилось восстановить копию, полка осталась прежней. \(error.localizedDescription)")
                 busy = false
             }
         }

@@ -19,14 +19,14 @@ struct StatsView: View {
     /// «Год» — Pro; без Pro показываем заглушку вместо цифр года.
     private var yearLocked: Bool { period == .year && !ProAccess.isPro }
 
-    private static let ru = Locale(identifier: "ru_RU")
+    private static let ru = AppLocale.current
 
     var body: some View {
         let s = stats
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                     Spacer(minLength: 0)
                     BloomSegmented(options: StatsSummary.Period.allCases.map { ($0, $0.title) }, selection: $period,
                                    locked: ProAccess.isPro ? [] : [.year])
@@ -34,12 +34,12 @@ struct StatsView: View {
                 }
                 .padding(.top, 4)
 
-                BloomTitle(title: "Статистика", subtitle: periodTitle(s.interval.start))
+                BloomTitle(title: L("Статистика"), subtitle: periodTitle(s.interval.start))
                     .padding(.top, 14)
 
                 if yearLocked {
-                    proTeaser(title: "Итоги года (Pro)",
-                              text: "Сколько потрачено за год, сколько баночек до дна и что вы используете чаще всего.")
+                    proTeaser(title: L("Итоги года (Pro)"),
+                              text: L("Сколько потрачено за год, сколько баночек до дна и что вы используете чаще всего."))
                         .padding(.top, 20)
                 } else if s.isSparse {
                     sparse.padding(.top, 20)
@@ -48,10 +48,10 @@ struct StatsView: View {
                     HStack(spacing: 12) {
                         Button { list = .finished } label: { finishedTile(s) }
                             .buttonStyle(.plain)
-                            .accessibilityHint("Открыть список")
+                            .accessibilityHint(L("Открыть список"))
                         Button { list = .expired } label: { expiredTile(s) }
                             .buttonStyle(.plain)
-                            .accessibilityHint("Открыть список")
+                            .accessibilityHint(L("Открыть список"))
                             .frame(width: 128)
                     }
                     .frame(height: 164)
@@ -62,8 +62,8 @@ struct StatsView: View {
                         if ProAccess.isPro {
                             mostUsedCard(s).padding(.top, 12)
                         } else {
-                            proTeaser(title: "Чаще всего (Pro)",
-                                      text: "Три средства, которые вы отмечаете чаще остальных.")
+                            proTeaser(title: L("Чаще всего (Pro)"),
+                                      text: L("Три средства, которые вы отмечаете чаще остальных."))
                                 .padding(.top, 12)
                         }
                     }
@@ -87,11 +87,11 @@ struct StatsView: View {
             }
         }
         .navigationDestination(item: $list) { kind in
-            StatsProductList(title: kind == .finished ? "До дна" : "Выброшено",
+            StatsProductList(title: kind == .finished ? L("До дна") : L("Выброшено"),
                              subtitle: periodTitle(stats.interval.start),
                              products: kind == .finished ? stats.finishedProducts : stats.expiredProducts,
-                             empty: kind == .finished ? "За этот период ничего не закончилось"
-                                                      : "За этот период ничего не выброшено")
+                             empty: kind == .finished ? L("За этот период ничего не закончилось")
+                                                      : L("За этот период ничего не выброшено"))
         }
     }
 
@@ -109,7 +109,7 @@ struct StatsView: View {
                     Text(text).font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
-                        Text("Подробнее о Pro").font(.app(size: 15, weight: .semibold))
+                        Text(L("Подробнее о Pro")).font(.app(size: 15, weight: .semibold))
                         Image(systemName: "arrow.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(Color.bloomOnAction)
@@ -123,7 +123,7 @@ struct StatsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
-        .accessibilityHint("Открыть экран Pro")
+        .accessibilityHint(L("Открыть экран Pro"))
     }
 
     // MARK: - Форматирование
@@ -149,17 +149,17 @@ struct StatsView: View {
         ShaderTile(shader: .warm, radius: 30, padding: 20, neon: true) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(period == .month ? "Потрачено за месяц" : "Потрачено за год")
+                    Text(period == .month ? L("Потрачено за месяц") : L("Потрачено за год"))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                     Spacer(minLength: 8)
                     if !spend.otherCurrencies.isEmpty {
-                        Text("по валютам").font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
+                        Text(L("по валютам")).font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                     }
                 }
                 if spend.isEmpty {
-                    Text("Цен пока нет")
+                    Text(L("Цен пока нет"))
                         .font(.app(size: 17, weight: .semibold)).padding(.top, 18)
-                    Text("Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь.")
+                    Text(L("Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь."))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
@@ -175,15 +175,15 @@ struct StatsView: View {
                         splitBar(spend).padding(.top, 20)
                         HStack {
                             // Пустую часть не показываем: «Уход · 0 ₽» только путает.
-                            if spend.care > 0 { legend(scheme == .dark ? (DarkTheme.graphite ? .bloomAqua : Color(hex: 0xFF6FA0)) : .bloomAquaDeep, "Уход · \(money(spend.care, spend.mainCurrency))") }
+                            if spend.care > 0 { legend(scheme == .dark ? (DarkTheme.graphite ? .bloomAqua : Color(hex: 0xFF6FA0)) : .bloomAquaDeep, L("Уход · \(money(spend.care, spend.mainCurrency))")) }
                             Spacer(minLength: 8)
-                            if spend.makeup > 0 { legend(makeupColors[0], "Косметичка · \(money(spend.makeup, spend.mainCurrency))") }
+                            if spend.makeup > 0 { legend(makeupColors[0], L("Косметичка · \(money(spend.makeup, spend.mainCurrency))")) }
                         }
                         .padding(.top, 10)
                     }
                     if !spend.otherCurrencies.isEmpty {
                         // Курсов в приложении нет — другие валюты отдельно, без пересчёта.
-                        Text("Ещё " + spend.otherCurrencies.map { money($0.total, $0.code) }.joined(separator: ", ") + ", без пересчёта")
+                        Text(L("Ещё ") + spend.otherCurrencies.map { money($0.total, $0.code) }.joined(separator: ", ") + L(", без пересчёта"))
                             .font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
@@ -230,11 +230,11 @@ struct StatsView: View {
     private func finishedTile(_ s: StatsSummary) -> some View {
         ShaderTile(shader: .cool, radius: 30, padding: 18) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("До дна").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                Text(L("До дна")).font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                 Spacer(minLength: 8)
                 HStack(alignment: .bottom, spacing: 8) {
                     DotNumber(text: "\(s.finished)", size: 44)
-                    Text(BloomFormat.plural(s.finished, "закончилось", "закончились", "закончились"))
+                    Text(BloomFormat.plural(s.finished, "закончилось|закончились|закончились"))
                         .font(.app(size: 15, weight: .medium)).padding(.bottom, -2)
                 }
                 Text(comparison(s))
@@ -249,28 +249,28 @@ struct StatsView: View {
     }
 
     private func comparison(_ s: StatsSummary) -> String {
-        let prev = period == .month ? "в прошлом месяце" : "в прошлом году"
+        let prev = period == .month ? L("в прошлом месяце") : L("в прошлом году")
         let diff = s.finished - s.finishedPrevious
-        if diff == 0 { return s.finished == 0 ? "Пока ни одной пустой баночки" : "Столько же, сколько \(prev)" }
+        if diff == 0 { return s.finished == 0 ? L("Пока ни одной пустой баночки") : L("Столько же, сколько \(prev)") }
         let n = abs(diff)
-        return "\(n == 1 ? "на одно" : "на \(n)") \(diff > 0 ? "больше" : "меньше"), чем \(prev)"
+        return L("\(n == 1 ? L("на одно") : L("на \(n)")) \(diff > 0 ? L("больше") : L("меньше")), чем \(prev)")
     }
 
     private func expiredTile(_ s: StatsSummary) -> some View {
         ShaderTile(shader: .lilac, radius: 30, padding: 18) {
             VStack(alignment: .leading, spacing: 0) {
                 // Приёмка 21, R12-2: всё выброшенное за период (и до срока, и просрочка).
-                Text("Выброшено").font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
+                Text(L("Выброшено")).font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                 Spacer(minLength: 8)
                 DotNumber(text: "\(s.expired)", size: 44)
-                Text(BloomFormat.plural(s.expired, "средство", "средства", "средств"))
+                Text(BloomFormat.plural(s.expired, "средство|средства|средств"))
                     .font(.app(size: 15, weight: .medium)).padding(.top, 8)
             }
             .frame(maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(maxHeight: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Выброшено: \(BloomFormat.products(s.expired))")
+        .accessibilityLabel(L("Выброшено: \(BloomFormat.products(s.expired))"))
     }
 
     // MARK: - Дней подряд
@@ -281,16 +281,16 @@ struct StatsView: View {
             HStack(spacing: 16) {
                 CareRing(value: s.daysWithCareLastWeek, total: 7)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(s.daysWithCareLastWeek) из 7 дней").font(.app(size: 22, weight: .semibold))
+                    Text(L("\(s.daysWithCareLastWeek) из 7 дней")).font(.app(size: 22, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
-                    Text("с уходом за последние 7 дней").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    Text(L("с уходом за последние 7 дней")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     Text(careLine(s.daysWithCareLastWeek)).font(.app(size: 13)).foregroundStyle(Color.bloomInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2)
                 }
             }
             .accessibilityElement(children: .combine)
-            let days = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
+            let days = [L("пн"), L("вт"), L("ср"), L("чт"), L("пт"), L("сб"), L("вс")]
             VStack(spacing: 10) {
                 HStack(spacing: 0) {
                     ForEach(days, id: \.self) { d in
@@ -319,10 +319,10 @@ struct StatsView: View {
 
     private func careLine(_ n: Int) -> String {
         switch n {
-        case 7: "Каждый день, так держать"
-        case 4...6: "Почти каждый день"
-        case 1...3: "Хорошее начало"
-        default: "Отмечайте средства, и кольцо заполнится"
+        case 7: L("Каждый день, так держать")
+        case 4...6: L("Почти каждый день")
+        case 1...3: L("Хорошее начало")
+        default: L("Отмечайте средства, и кольцо заполнится")
         }
     }
 
@@ -351,9 +351,9 @@ struct StatsView: View {
         let maxCount = max(s.topBrands.first?.count ?? 1, 1)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Любимые бренды").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Любимые бренды")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
-                Text("по числу средств").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                Text(L("по числу средств")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
             }
             ForEach(Array(s.topBrands.enumerated()), id: \.offset) { i, brand in
                 HStack(spacing: 12) {
@@ -381,9 +381,9 @@ struct StatsView: View {
     private func mostUsedCard(_ s: StatsSummary) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Чаще всего").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Чаще всего")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
-                Text("по отметкам").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                Text(L("по отметкам")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             ForEach(Array(s.mostUsed.enumerated()), id: \.element.id) { i, item in
@@ -400,7 +400,7 @@ struct StatsView: View {
                         }
                         Spacer(minLength: 8)
                         (Text("\(item.count) ").font(.app(size: 17, weight: .semibold)).foregroundColor(Color.bloomInk)
-                         + Text(BloomFormat.plural(item.count, "раз", "раза", "раз")).font(.app(size: 13)).foregroundColor(Color.bloomMuted))
+                         + Text(BloomFormat.plural(item.count, "раз|раза|раз")).font(.app(size: 13)).foregroundColor(Color.bloomMuted))
                     }
                     .frame(minHeight: 64)
                     .contentShape(Rectangle())
@@ -418,13 +418,13 @@ struct StatsView: View {
     private var sparse: some View {
         VStack(spacing: 14) {
             MoodOrb(mood: .current(), size: 72)
-            Text("Пока считать почти нечего")
+            Text(L("Пока считать почти нечего"))
                 .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-            Text("Отмечай средства, добавляй цены, и я соберу тут твою статистику.")
+            Text(L("Отмечай средства, добавляй цены, и я соберу тут твою статистику."))
                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Спун").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+            Text(L("Спун")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
         }
         .padding(24)
         .frame(maxWidth: .infinity)
@@ -447,7 +447,7 @@ struct StatsProductList: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                     Spacer()
                 }
                 .padding(.top, 4)
@@ -520,7 +520,7 @@ struct StatsEntryRow: View {
                     .background(BloomTint.neutral.soft, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Статистика").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Статистика")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Text(subtitle(s)).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(2).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 8)
@@ -534,13 +534,13 @@ struct StatsEntryRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Статистика")
+        .accessibilityLabel(L("Статистика"))
         .accessibilityValue(subtitle(s))
     }
 
     private func subtitle(_ s: StatsSummary) -> String {
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "LLLL"
+        let f = AppLocale.dateFormatter(ru: "LLLL", template: "LLLL")
         let month = f.string(from: s.interval.start)
-        return "\(month.prefix(1).uppercased() + month.dropFirst()) · до дна \(s.finished) · уход \(s.daysWithCareLastWeek) из 7"
+        return L("\(month.prefix(1).uppercased() + month.dropFirst()) · до дна \(s.finished) · уход \(s.daysWithCareLastWeek) из 7")
     }
 }

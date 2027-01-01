@@ -531,20 +531,20 @@ extension Product {
     /// Короткая подпись срока для чипа: «5 дн», «Срок вышел 3 дек», «Не вскрыто».
     var expiryChipText: String {
         if let days = daysUntilExpiry {
-            if days < 0, let date = effectiveExpiry { return "Срок вышел \(BloomFormat.dayMonthShort(date))" }
-            if days == 0 { return "Сегодня" }
-            if days <= 30, let date = effectiveExpiry { return "\(days) дн · до \(BloomFormat.dayMonthShort(date))" }
-            if let date = effectiveExpiry { return "до \(BloomFormat.untilShort(date))" }
+            if days < 0, let date = effectiveExpiry { return L("Срок вышел \(BloomFormat.dayMonthShort(date))") }
+            if days == 0 { return L("Сегодня") }
+            if days <= 30, let date = effectiveExpiry { return L("\(days) дн · до \(BloomFormat.dayMonthShort(date))") }
+            if let date = effectiveExpiry { return L("до \(BloomFormat.untilShort(date))") }
         }
-        return isOpened ? "Без срока" : "Не вскрыто"
+        return isOpened ? L("Без срока") : L("Не вскрыто")
     }
 }
 
 enum BloomFormat {
-    private static let ru = Locale(identifier: "ru_RU")
+    private static let ru = AppLocale.current
 
     static func dayMonthShort(_ date: Date) -> String {
-        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM"
+        let f = AppLocale.dateFormatter(ru: "d MMM", template: "dMMM")
         return f.string(from: date).replacingOccurrences(of: ".", with: "")
     }
 
@@ -555,14 +555,14 @@ enum BloomFormat {
     }
 
     static func dayMonth(_ date: Date) -> String {
-        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMMM"
+        let f = AppLocale.dateFormatter(ru: "d MMMM", template: "dMMMM")
         return f.string(from: date)
     }
 
     /// QA V14: с годом, если год не текущий («15 сент 2027»).
     /// Единый формат даты с годом: «19 дек. 2026» (без «г.»). Со временем — «18 апр. 2027, 10:00» (QA W8).
     static func dayMonthShortYear(_ date: Date) -> String {
-        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM yyyy"
+        let f = AppLocale.dateFormatter(ru: "d MMM yyyy", template: "dMMMyyyy")
         return f.string(from: date)
     }
 
@@ -573,38 +573,33 @@ enum BloomFormat {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
                                            to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
-        case ...0: return "сегодня"
-        case 1: return "вчера"
-        default: return "\(days) \(Self.days(days)) назад"
+        case ...0: return L("сегодня")
+        case 1: return L("вчера")
+        default: return L("\(days) \(Self.days(days)) назад")
         }
     }
 
     static func dateTime(_ date: Date) -> String {
-        let f = DateFormatter(); f.locale = ru; f.dateFormat = "d MMM yyyy, HH:mm"
+        let f = AppLocale.dateFormatter(ru: "d MMM yyyy, HH:mm", template: "dMMMyyyyjmm")
         return f.string(from: date)
     }
 
     static func weekdayDate(_ date: Date) -> String {
-        let f = DateFormatter(); f.locale = ru; f.dateFormat = "EEEE, d MMMM"
+        let f = AppLocale.dateFormatter(ru: "EEEE, d MMMM", template: "EEEEdMMMM")
         let s = f.string(from: date)
         return s.prefix(1).uppercased() + s.dropFirst()
     }
 
     /// «1 средство», «2 средства», «5 средств».
-    static func products(_ n: Int) -> String { "\(n) \(plural(n, "средство", "средства", "средств"))" }
-    static func days(_ n: Int) -> String { plural(n, "день", "дня", "дней") }
+    static func products(_ n: Int) -> String { "\(n) \(plural(n, "средство|средства|средств"))" }
+    static func days(_ n: Int) -> String { plural(n, "день|дня|дней") }
     /// QA X17: «У 1 средства вышел срок», «У 2 средств…» — родительный падеж.
     static func expiredCount(_ n: Int) -> String {
-        let word = (abs(n) % 10 == 1 && abs(n) % 100 != 11) ? "средства" : "средств"
-        return "У \(n) \(word) вышел срок"
+        L("У \(n) \(AppLocale.plural(n, LD("средства|средств|средств"))) вышел срок")
     }
 
-    static func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
-        let n10 = abs(n) % 10, n100 = abs(n) % 100
-        if n10 == 1 && n100 != 11 { return one }
-        if (2...4).contains(n10) && !(12...14).contains(n100) { return few }
-        return many
-    }
+    /// Формы слова через «|»: по-русски «средство|средства|средств». Перевод даёт формы своего языка.
+    static func plural(_ n: Int, _ forms: String) -> String { AppLocale.plural(n, LD(forms)) }
 }
 
 /// Чип срока: тёмный «5 дн» (ночью лаймовый), нейтральный текст «12 дн», красная плашка «Срок вышел».
@@ -855,7 +850,7 @@ struct ProductThumb: View {
                 TypeIcon(name: product?.typeSymbol ?? "type-serum", size: min(size.width, size.height) * 0.3, weight: .light)
                     .foregroundStyle(Color.bloomPlateIcon)
                     // VoiceOver: тип средства по-русски, а не имя системного значка (QA W6).
-                    .accessibilityLabel(product.map { $0.hasCategory ? $0.typeTitle : "Средство" } ?? "Средство")
+                    .accessibilityLabel(product.map { $0.hasCategory ? $0.typeTitle : L("Средство") } ?? L("Средство"))
             }
         }
         .frame(width: size.width, height: size.height)
@@ -919,10 +914,10 @@ enum BloomTab: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .home: "Главная"
-        case .shelf: "Полка"
-        case .favorites: "Любимое"
-        case .profile: "Профиль"
+        case .home: L("Главная")
+        case .shelf: L("Полка")
+        case .favorites: L("Любимое")
+        case .profile: L("Профиль")
         }
     }
 
@@ -1233,7 +1228,7 @@ struct NeonPlusButton: View {
                 .shadow(color: Color.bloomShadow.opacity(0.3), radius: 10, y: 6)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Добавить средство")
+        .accessibilityLabel(L("Добавить средство"))
     }
 }
 
@@ -1319,7 +1314,7 @@ extension View {
                 Button {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 } label: {
-                    Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Готово")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 }
             }
         }

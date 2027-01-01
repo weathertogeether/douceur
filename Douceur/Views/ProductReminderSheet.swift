@@ -16,7 +16,7 @@ struct ProductReminderSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BloomSheetHeader(title: "Напоминание") { dismiss() }
+                BloomSheetHeader(title: L("Напоминание")) { dismiss() }
 
                 Text(product.displayName)
                     .font(.app(size: 15))
@@ -26,12 +26,12 @@ struct ProductReminderSheet: View {
 
                 // Срок и переключатель
                 VStack(spacing: 0) {
-                    BloomValueRow(title: "Годен до", value: expiryText, chevron: false)
+                    BloomValueRow(title: L("Годен до"), value: expiryText, chevron: false)
                     divider
                     HStack(spacing: 12) {
-                        Text("Напомнить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(L("Напомнить")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         Spacer(minLength: 8)
-                        Toggle("Напомнить", isOn: enabledBinding).toggleStyle(InkToggleStyle())
+                        Toggle(L("Напомнить"), isOn: enabledBinding).toggleStyle(InkToggleStyle())
                     }
                     .frame(minHeight: 54)
                 }
@@ -39,7 +39,7 @@ struct ProductReminderSheet: View {
                 .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
                 if product.effectiveExpiry == nil {
-                    Text("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить.")
+                    Text(L("Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить."))
                         .font(.app(size: 13))
                         .foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -47,7 +47,7 @@ struct ProductReminderSheet: View {
                 }
 
                 if product.reminderEnabled {
-                    Text("Напомнить за")
+                    Text(L("Напомнить за"))
                         .font(.app(size: 13, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
                         .padding(.leading, 4)
@@ -80,11 +80,11 @@ struct ProductReminderSheet: View {
 
                     VStack(spacing: 0) {
                         Menu {
-                            Picker("Время", selection: $product.reminderHour) {
+                            Picker(L("Время"), selection: $product.reminderHour) {
                                 ForEach(hours, id: \.self) { Text(hourText($0)).tag($0) }
                             }
                         } label: {
-                            BloomValueRow(title: "Время", value: hourText(product.reminderHour))
+                            BloomValueRow(title: L("Время"), value: hourText(product.reminderHour))
                         }
                         .buttonStyle(.plain)
                     }
@@ -96,14 +96,14 @@ struct ProductReminderSheet: View {
 
                 if status == .denied {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Уведомления для Douceur выключены в Настройках, напоминание не придёт.")
+                        Text(L("Уведомления для Douceur выключены в Настройках, напоминание не придёт."))
                             .font(.app(size: 15))
                             .foregroundStyle(Color.bloomInk)
                             .fixedSize(horizontal: false, vertical: true)
                         Button {
                             if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                         } label: {
-                            Text("Открыть Настройки")
+                            Text(L("Открыть Настройки"))
                                 .font(.app(size: 15, weight: .semibold))
                                 .foregroundStyle(Color.bloomOnAction)
                                 .padding(.horizontal, 18)
@@ -117,7 +117,7 @@ struct ProductReminderSheet: View {
                     .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
 
-                Text("Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно.")
+                Text(L("Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно."))
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
                     .padding(.horizontal, 4)
@@ -162,8 +162,8 @@ struct ProductReminderSheet: View {
     }
 
     private var expiryText: String {
-        guard let date = product.effectiveExpiry else { return "Не указан" }
-        let f = DateFormatter(); f.locale = Locale(identifier: "ru_RU"); f.dateFormat = "d MMM yyyy"
+        guard let date = product.effectiveExpiry else { return L("Не указан") }
+        let f = AppLocale.dateFormatter(ru: "d MMM yyyy", template: "dMMMyyyy")
         return f.string(from: date)
     }
 
@@ -177,7 +177,7 @@ struct ProductReminderSheet: View {
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Напомним \(BloomFormat.dayMonthYear(date)) в \(ExpiryReminders.timeText(date))")
+                    Text(L("Напомним \(BloomFormat.dayMonthYear(date)) в \(ExpiryReminders.timeText(date))"))
                         .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
                     Text(ExpiryReminders.body(for: product, fireDate: date))
@@ -189,8 +189,8 @@ struct ProductReminderSheet: View {
             .padding(.horizontal, 4)
         } else if product.effectiveExpiry != nil {
             Text(product.daysUntilExpiry == 0
-                 ? "Срок заканчивается сегодня, а время напоминания уже прошло."
-                 : "Срок уже прошёл, напоминать не о чем.")
+                 ? L("Срок заканчивается сегодня, а время напоминания уже прошло.")
+                 : L("Срок уже прошёл, напоминать не о чем."))
                 .font(.app(size: 13))
                 .foregroundStyle(Color.bloomMuted)
                 .padding(.horizontal, 4)

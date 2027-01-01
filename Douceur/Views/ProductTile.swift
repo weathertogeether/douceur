@@ -32,7 +32,7 @@ struct TileRatingStars: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Оценка \(rating) из 5")
+        .accessibilityLabel(L("Оценка \(rating) из 5"))
     }
 
     private func row(_ color: @escaping (Int) -> Color) -> some View {
@@ -60,7 +60,7 @@ struct TileRatingMark: View {
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Оценка \(rating) из 5")
+        .accessibilityLabel(L("Оценка \(rating) из 5"))
     }
 
     private var fill: AnyShapeStyle {
@@ -73,14 +73,14 @@ extension Product {
     /// Короткая строка статуса для плитки: срок, если он близко, иначе «новое» или остаток.
     var tileStatus: String {
         if let days = daysUntilExpiry, days <= 30 {
-            if days < 0 { return "срок вышел" }
-            if days == 0 { return "последний день" }
-            return "ещё \(days) \(BloomFormat.days(days))"
+            if days < 0 { return L("срок вышел") }
+            if days == 0 { return L("последний день") }
+            return L("ещё \(days) \(BloomFormat.days(days))")
         }
-        if isBrush { return isUnopened ? "новое" : "пользуюсь" }
-        if isUnopened { return "новое, не вскрыто" }
-        if remainingPercent >= 100, let date = effectiveExpiry { return "до \(BloomFormat.untilShort(date))" }
-        return "осталось \(remainingPercent)%"
+        if isBrush { return isUnopened ? L("новое") : L("пользуюсь") }
+        if isUnopened { return L("новое, не вскрыто") }
+        if remainingPercent >= 100, let date = effectiveExpiry { return L("до \(BloomFormat.untilShort(date))") }
+        return L("осталось \(remainingPercent)%")
     }
 }
 
@@ -96,7 +96,7 @@ struct AwaitingPhotoFill: View {
             .overlay {
                 VStack(spacing: 6) {
                     Image(systemName: "photo").font(.system(size: iconSize, weight: .light))
-                    Text("Ждёт фото").font(.app(size: 12, weight: .medium))
+                    Text(L("Ждёт фото")).font(.app(size: 12, weight: .medium))
                 }
                 .foregroundStyle(Color.bloomMuted)
                 .opacity(contentOpacity)
@@ -187,7 +187,7 @@ struct ProductTile: View {
                         .frame(width: 26, height: 26)
                         .background(Color.bloomCard, in: Circle())
                         .padding(8)
-                        .accessibilityLabel("В любимом")
+                        .accessibilityLabel(L("В любимом"))
                 }
             }
             .overlay(alignment: .bottomLeading) {

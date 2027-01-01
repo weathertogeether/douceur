@@ -79,16 +79,16 @@ struct ProductDetailView: View {
 
     var body: some View {
         mainBody
-            .alert("Ещё одна такая уже на полке", isPresented: $showsSpareConfirmation) {
-                Button("Готово") {}
+            .alert(L("Ещё одна такая уже на полке"), isPresented: $showsSpareConfirmation) {
+                Button(L("Готово")) {}
             } message: {
-                Text("Закрытая карточка с тем же названием, оттенком и оценками. Даты и цену можно внести отдельно.")
+                Text(L("Закрытая карточка с тем же названием, оттенком и оценками. Даты и цену можно внести отдельно."))
             }
-            .alert("Закончилось?", isPresented: $showsFinishedPrompt) {
-                Button("Да, закончилось") { finish() }
-                Button("Ещё есть", role: .cancel) { product.remainingPercent = 5 }
+            .alert(L("Закончилось?"), isPresented: $showsFinishedPrompt) {
+                Button(L("Да, закончилось")) { finish() }
+                Button(L("Ещё есть"), role: .cancel) { product.remainingPercent = 5 }
             } message: {
-                Text("Перенесём в «Пора обновить», купить снова можно одним нажатием.")
+                Text(L("Перенесём в «Пора обновить», купить снова можно одним нажатием."))
             }
             .sheet(isPresented: $showsBuyAgain) { BuyAgainSheet(product: product) }
             .sheet(isPresented: $showsEdit) { EditProductSheet(product: product) }
@@ -250,7 +250,7 @@ struct ProductDetailView: View {
                 HStack {
                     Spacer()
                     Button { focusedField = nil } label: {
-                        Text("Готово").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(L("Готово")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 18)
                             .frame(height: 40)
                             .background(.regularMaterial, in: Capsule())
@@ -273,7 +273,7 @@ struct ProductDetailView: View {
         .toolbarColorScheme(sheetUnderBar ? nil : heroScheme, for: .navigationBar)
         .hidesBloomTabBar()
         .sheet(isPresented: $showsExpirySheet) {
-            DateSheet(title: "Годен до",
+            DateSheet(title: L("Годен до"),
                       // Срока ещё нет: в колесе стоит дата через год, а не сегодня, чтобы «Готово» не делало средство срочным (R14-1).
                       selection: Binding(get: { product.expiryDate ?? Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now },
                                          set: { product.expiryDate = $0 }),
@@ -313,8 +313,8 @@ struct ProductDetailView: View {
         }
         .modifier(ProductPhotoMenu(isPresented: $showsPhotoOptions, photo: product.photoData,
                                    query: WebPhoto.query(brand: product.brand, name: product.name),
-                                   onPhoto: { changePhoto(to: $0, message: "Фото изменено") },
-                                   onDelete: { changePhoto(to: nil, message: "Фото удалено") }))
+                                   onPhoto: { changePhoto(to: $0, message: L("Фото изменено")) },
+                                   onDelete: { changePhoto(to: nil, message: L("Фото удалено")) }))
         .sheet(isPresented: $showsReminders) { ProductReminderSheet(product: product) }
         .sheet(isPresented: $showsPro) { ProInfoView() }
         // Сменили тип на «Кисти» из раздела «Сроки»: его больше нет (R24-3).
@@ -479,7 +479,7 @@ struct ProductDetailView: View {
     private var backButton: some View {
         Button { dismiss() } label: { CoverCircleLabel(systemName: "chevron.left") }
             .buttonStyle(.plain)
-            .accessibilityLabel("Назад")
+            .accessibilityLabel(L("Назад"))
     }
 
     private var barTitle: some View {
@@ -521,13 +521,13 @@ struct ProductDetailView: View {
         Menu {
             if !product.isOnShelf {
                 Button { showsBuyAgain = true } label: {
-                    Label("Купить снова", systemImage: "arrow.triangle.2.circlepath")
+                    Label(L("Купить снова"), systemImage: "arrow.triangle.2.circlepath")
                 }
                 if product.canReturnToShelf {
                     Button {
                         returnToShelf()
                     } label: {
-                        Label("Вернуть на полку", systemImage: "arrow.uturn.backward")
+                        Label(L("Вернуть на полку"), systemImage: "arrow.uturn.backward")
                     }
                 }
                 if product.state == .refill {
@@ -535,7 +535,7 @@ struct ProductDetailView: View {
                         withAnimation(.snappy) { product.discardWithUndo() }
                         try? modelContext.save()
                     } label: {
-                        Label("Выбросить", systemImage: "trash")
+                        Label(L("Выбросить"), systemImage: "trash")
                     }
                 }
             } else {
@@ -552,33 +552,33 @@ struct ProductDetailView: View {
                     }
                 }
             } label: {
-                Label("Статус: \(stateTitle(product.state))", systemImage: product.state.systemImage)
+                Label(L("Статус: \(stateTitle(product.state))"), systemImage: product.state.systemImage)
             }
             // 20.12: выбросить с полки сразу, не через «Закончилось».
             Button(role: .destructive) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDiscard = true }
             } label: {
-                Label("Выбросить", systemImage: "trash.slash")
+                Label(L("Выбросить"), systemImage: "trash.slash")
             }
             }
             Button {
                 showsEdit = true
             } label: {
-                Label("Изменить", systemImage: "pencil")
+                Label(L("Изменить"), systemImage: "pencil")
             }
             Button {
                 showsCollections = true
             } label: {
-                Label("В подборку", systemImage: "square.stack.3d.up")
+                Label(L("В подборку"), systemImage: "square.stack.3d.up")
             }
             Button {
                 addSpare()
             } label: {
-                Label("Ещё одна такая", systemImage: "plus.square.on.square")
+                Label(L("Ещё одна такая"), systemImage: "plus.square.on.square")
             }
             if let shareImage {
                 ShareLink(item: shareImage, preview: SharePreview(product.displayName, image: shareImage)) {
-                    Label("Поделиться", systemImage: "square.and.arrow.up")
+                    Label(L("Поделиться"), systemImage: "square.and.arrow.up")
                 }
             }
             Divider()
@@ -589,12 +589,12 @@ struct ProductDetailView: View {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Lifecycle.deleteWithUndo(target, context: context) }
             } label: {
-                Label("Удалить средство", systemImage: "trash")
+                Label(L("Удалить средство"), systemImage: "trash")
             }
         } label: {
             CoverCircleLabel(systemName: "ellipsis")
         }
-        .accessibilityLabel("Ещё")
+        .accessibilityLabel(L("Ещё"))
     }
 
     // MARK: - Фото и название
@@ -636,9 +636,9 @@ struct ProductDetailView: View {
             }
             .onTapGesture { if product.photoData == nil { showsPhotoOptions = true } }
             .accessibilityElement()
-            .accessibilityLabel(product.photoData == nil ? "Добавить фото" : "Фото средства")
+            .accessibilityLabel(product.photoData == nil ? L("Добавить фото") : L("Фото средства"))
             .accessibilityAddTraits(product.photoData == nil ? .isButton : .isImage)
-            .accessibilityAction(named: "В любимое") { product.isFavorite = true }
+            .accessibilityAction(named: L("В любимое")) { product.isFavorite = true }
             .overlay(alignment: .topLeading) {
                 if !(product.activeMarks.isEmpty && customIcons.isEmpty) {
                     PhotoMarksRow(product: product, customIcons: customIcons)
@@ -661,7 +661,7 @@ struct ProductDetailView: View {
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Изменить фото")
+                    .accessibilityLabel(L("Изменить фото"))
                     .padding(.trailing, 22)
                     .padding(.bottom, 12)
                 }
@@ -701,7 +701,7 @@ struct ProductDetailView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(([product.brand, categoryTitle] + (product.quantity > 1 ? ["\(product.quantity) шт."] : [])
+            Text(([product.brand, categoryTitle] + (product.quantity > 1 ? [L("\(product.quantity) шт.")] : [])
                    + [product.volumeText].compactMap { $0 })
                     .filter { !$0.isEmpty }.joined(separator: " · "))
                 .font(.app(size: 15))
@@ -712,7 +712,7 @@ struct ProductDetailView: View {
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
                     .lineLimit(1)
-                    .accessibilityLabel("Цена и магазин: \(line)")
+                    .accessibilityLabel(L("Цена и магазин: \(line)"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -725,12 +725,12 @@ struct ProductDetailView: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .pao: "Срок после вскрытия"
-            case .expiry: "Годен до"
-            case .price: "Цена и магазин"
-            case .volume: "Объём"
-            case .shade: "Оттенок"
-            case .photo: "Фото"
+            case .pao: L("Срок после вскрытия")
+            case .expiry: L("Годен до")
+            case .price: L("Цена и магазин")
+            case .volume: L("Объём")
+            case .shade: L("Оттенок")
+            case .photo: L("Фото")
             }
         }
     }
@@ -766,16 +766,16 @@ struct ProductDetailView: View {
             let done = items.count - missing.count
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 6) {
-                    Text("Дополнить карточку").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Дополнить карточку")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    Text("\(done) из \(items.count)").font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
+                    Text(L("\(done) из \(items.count)")).font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
                         .monospacedDigit()
-                        .accessibilityLabel("Заполнено \(done) из \(items.count)")
+                        .accessibilityLabel(L("Заполнено \(done) из \(items.count)"))
                     Button {
                         withAnimation(.snappy) { product.hidesCompletionHints = true }
                         try? modelContext.save()
-                        UndoCenter.shared.offer("Блок «Дополнить карточку» скрыт") {
+                        UndoCenter.shared.offer(L("Блок «Дополнить карточку» скрыт")) {
                             withAnimation(.snappy) { product.hidesCompletionHints = false }
                             try? modelContext.save()
                         }
@@ -789,7 +789,7 @@ struct ProductDetailView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(.trailing, -8)
-                    .accessibilityLabel("Скрыть блок «Дополнить карточку»")
+                    .accessibilityLabel(L("Скрыть блок «Дополнить карточку»"))
                 }
                 .frame(height: 28)
                 Capsule().fill(Color.bloomLine).frame(height: 3)
@@ -803,7 +803,7 @@ struct ProductDetailView: View {
                 FlowChips(spacing: 8) {
                     ForEach(missing) { item in completionChip(item) }
                 }
-                Text("Нажмите на пункт: откроется только одно поле")
+                Text(L("Нажмите на пункт: откроется только одно поле"))
                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
             }
             .padding(16)
@@ -818,16 +818,16 @@ struct ProductDetailView: View {
             // Срок после вскрытия выбирается прямо из чипа, тем же списком, что в разделе «Сроки».
             Menu {
                 ForEach([3, 6, 9, 12, 18, 24, 36], id: \.self) { months in
-                    Button("\(months) мес") { withAnimation(.snappy) { product.paoMonths = months } }
+                    Button(L("\(months) мес")) { withAnimation(.snappy) { product.paoMonths = months } }
                 }
             } label: {
                 completionChipLabel(item.title)
             }
-            .accessibilityLabel("Добавить: \(item.title)")
+            .accessibilityLabel(L("Добавить: \(item.title)"))
         } else {
             Button { fill(item) } label: { completionChipLabel(item.title) }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Добавить: \(item.title)")
+                .accessibilityLabel(L("Добавить: \(item.title)"))
         }
     }
 
@@ -865,7 +865,7 @@ struct ProductDetailView: View {
 
     private var categoryTitle: String {
         customCategories.first { $0.id == product.customCategoryID }?.title
-            ?? (product.hasCategory ? product.category.title : "Средство")
+            ?? (product.hasCategory ? product.category.title : L("Средство"))
     }
 
     // MARK: - Статус
@@ -911,7 +911,7 @@ struct ProductDetailView: View {
     }
 
     private var statusSegmented: some View {
-        BloomSegmented(options: [(Phase.new, "Новое"), (.open, product.isBrush ? "Пользуюсь" : "Открыто"), (.finished, product.isBrush ? "Пора обновить" : "Закончилось")],
+        BloomSegmented(options: [(Phase.new, L("Новое")), (.open, product.isBrush ? L("Пользуюсь") : L("Открыто")), (.finished, product.isBrush ? L("Пора обновить") : L("Закончилось"))],
                        selection: phase)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -950,14 +950,14 @@ struct ProductDetailView: View {
         let refill = product.state == .refill
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(refill ? "Купить снова?" : "В архиве")
+                Text(refill ? L("Купить снова?") : L("В архиве"))
                     .font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Text(lifecycleSubtitle).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
                 Button { showsBuyAgain = true } label: {
-                    Text("Купить снова").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
+                    Text(L("Купить снова")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomOnAction)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Color.bloomAction, in: Capsule())
                 }
@@ -967,7 +967,7 @@ struct ProductDetailView: View {
                         withAnimation(.snappy) { product.discardWithUndo() }
                         try? modelContext.save()
                     } label: {
-                        Text("Выбросить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(L("Выбросить")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Color.bloomCanvas, in: Capsule())
                     }
@@ -979,12 +979,12 @@ struct ProductDetailView: View {
                 Button {
                     returnToShelf()
                 } label: {
-                    Label("Вернуть на полку", systemImage: "arrow.uturn.backward")
+                    Label(L("Вернуть на полку"), systemImage: "arrow.uturn.backward")
                         .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Отменит окончание: прежний статус и даты, без новой упаковки")
+                .accessibilityHint(L("Отменит окончание: прежний статус и даты, без новой упаковки"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -995,16 +995,16 @@ struct ProductDetailView: View {
         var parts: [String] = []
         // Выброшенное — «Выбросила», без обещания «вернётся с новыми датами» (QA run 10, B8).
         if product.wasDiscarded {
-            parts.append("Выброшено \(BloomFormat.dayMonth(product.discardedAt ?? product.finishedAt ?? .now))")
+            parts.append(L("Выброшено \(BloomFormat.dayMonth(product.discardedAt ?? product.finishedAt ?? .now))"))
             return parts.joined(separator: " · ")
         }
-        if let finished = product.finishedAt { parts.append("\(product.isBrush ? "Пора обновить с" : "Закончилось") \(BloomFormat.dayMonth(finished))") }
+        if let finished = product.finishedAt { parts.append("\(product.isBrush ? L("Пора обновить с") : L("Закончилось")) \(BloomFormat.dayMonth(finished))") }
         if product.state == .refill {
             if let left = product.daysUntilAutoArchive {
-                parts.append(left == 0 ? "сегодня уйдёт в архив" : "в архив через \(left) \(BloomFormat.days(left))")
+                parts.append(left == 0 ? L("сегодня уйдёт в архив") : L("в архив через \(left) \(BloomFormat.days(left))"))
             }
         } else {
-            parts.append("карточка вернётся на полку с новыми датами")
+            parts.append(L("карточка вернётся на полку с новыми датами"))
         }
         return parts.joined(separator: " · ")
     }
@@ -1014,7 +1014,7 @@ struct ProductDetailView: View {
     private var remainingCard: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Сколько осталось").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Сколько осталось")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer()
                 Text("\(product.remainingPercent)%").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .monospacedDigit()
@@ -1043,7 +1043,7 @@ struct ProductDetailView: View {
     private var purchaseCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Text("Откуда").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Откуда")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer(minLength: 8)
                 SourceSegmented(isGift: sourceBinding)
                     .frame(width: 190)
@@ -1052,22 +1052,22 @@ struct ProductDetailView: View {
             if !product.isBrush {
             divider
             HStack(spacing: 10) {
-                Text("Объём").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Объём")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 // Подсказка исчезает при фокусе: иначе курсор стоит после неё (справа), будто поле не пустое.
-                TextField("", text: $volumeText, prompt: focusedField == .volume ? nil : Text("не указан").foregroundStyle(Color.bloomMuted))
+                TextField("", text: $volumeText, prompt: focusedField == .volume ? nil : Text(L("не указан")).foregroundStyle(Color.bloomMuted))
                     .keyboardType(.decimalPad)
                     .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .volume)
                     .onChange(of: volumeText) { _, text in product.volumeValue = Self.number(text) }
-                    .accessibilityLabel("Объём")
+                    .accessibilityLabel(L("Объём"))
                 Menu {
-                    Picker("Единица", selection: $product.volumeUnit) {
-                        ForEach(VolumeUnit.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                    Picker(L("Единица"), selection: $product.volumeUnit) {
+                        ForEach(VolumeUnit.allCases) { Text(LD($0.rawValue)).tag($0.rawValue) }
                     }
                 } label: {
                     HStack(spacing: 3) {
-                        Text(product.volumeUnit).font(.app(size: 15, weight: .semibold))
+                        Text(LD(product.volumeUnit)).font(.app(size: 15, weight: .semibold))
                         Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
                     }
                     .foregroundStyle(Color.bloomInk)
@@ -1075,7 +1075,7 @@ struct ProductDetailView: View {
                     .frame(height: 32)
                     .background(Color.bloomCanvas, in: Capsule())
                 }
-                .accessibilityLabel("Единица объёма: \(product.volumeUnit)")
+                .accessibilityLabel(L("Единица объёма: \(LD(product.volumeUnit))"))
             }
             .frame(minHeight: 54)
             }
@@ -1083,8 +1083,8 @@ struct ProductDetailView: View {
             if !product.isBrandGift {
             divider
             HStack(spacing: 10) {
-                Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                TextField("", text: $priceText, prompt: focusedField == .price ? nil : Text("только для вас").foregroundStyle(Color.bloomMuted))
+                Text(L("Цена")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                TextField("", text: $priceText, prompt: focusedField == .price ? nil : Text(L("только для вас")).foregroundStyle(Color.bloomMuted))
                     .keyboardType(.decimalPad)
                     .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
@@ -1094,10 +1094,10 @@ struct ProductDetailView: View {
                         if product.currencyCode.isEmpty { product.currencyCode = Lifecycle.defaultCurrency }
                     }
 
-                    .accessibilityLabel("Цена")
+                    .accessibilityLabel(L("Цена"))
                 // Своя валюта у каждого средства; выбранная становится валютой по умолчанию для следующих.
                 Menu {
-                    Picker("Валюта", selection: currencyBinding) {
+                    Picker(L("Валюта"), selection: currencyBinding) {
                         ForEach(Lifecycle.currencyOptions(including: currencyCode), id: \.code) { Text($0.title).tag($0.code) }
                     }
                 } label: {
@@ -1110,19 +1110,19 @@ struct ProductDetailView: View {
                     .frame(height: 32)
                     .background(Color.bloomCanvas, in: Capsule())
                 }
-                .accessibilityLabel("Валюта: \(currencySymbol)")
+                .accessibilityLabel(L("Валюта: \(currencySymbol)"))
             }
             .frame(minHeight: 54)
             divider
             HStack(spacing: 12) {
-                Text("Магазин").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                TextField("", text: $product.shop, prompt: focusedField == .shop ? nil : Text("где купили").foregroundStyle(Color.bloomMuted))
+                Text(L("Магазин")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                TextField("", text: $product.shop, prompt: focusedField == .shop ? nil : Text(L("где купили")).foregroundStyle(Color.bloomMuted))
                     .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                     .multilineTextAlignment(.trailing)
                     .focused($focusedField, equals: .shop)
                     .submitLabel(.done)
                     .onSubmit { focusedField = nil }
-                    .accessibilityLabel("Магазин")
+                    .accessibilityLabel(L("Магазин"))
             }
             .frame(minHeight: 54)
             }
@@ -1160,7 +1160,7 @@ struct ProductDetailView: View {
                 withAnimation(.snappy) { showsPacks.toggle() }
             } label: {
                 HStack(spacing: 8) {
-                    Text("Упаковки").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Упаковки")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     if !ProAccess.isPro { ProTag() }
                     Spacer(minLength: 8)
                     Text(packSummary).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
@@ -1178,25 +1178,25 @@ struct ProductDetailView: View {
                     if product.isOnShelf {
                         divider
                         packRow(number: product.packCount,
-                                dates: "с \(BloomFormat.dayMonthShort(product.currentPackStart))",
-                                note: "сейчас", price: product.isBrandGift ? nil : product.priceText)
+                                dates: L("с \(BloomFormat.dayMonthShort(product.currentPackStart))"),
+                                note: L("сейчас"), price: product.isBrandGift ? nil : product.priceText)
                     }
                     ForEach(product.packHistory.sorted { $0.number > $1.number }, id: \.number) { pack in
                         divider
                         packRow(number: pack.number,
                                 dates: "\(BloomFormat.dayMonthShort(pack.start)) – \(BloomFormat.dayMonthShort(pack.end))",
-                                note: pack.discarded ? "выброшено" : (pack.days < 1 ? "меньше дня" : "хватило на \(pack.days) \(BloomFormat.days(pack.days))"),
+                                note: pack.discarded ? L("выброшено") : (pack.days < 1 ? L("меньше дня") : L("хватило на \(pack.days) \(BloomFormat.days(pack.days))")),
                                 price: pack.priceText)
                     }
                     if let average = product.averagePackDays {
                         divider
-                        Text("В среднем упаковки хватает на ~\(average) \(BloomFormat.days(average))")
+                        Text(L("В среднем упаковки хватает на ~\(average) \(BloomFormat.days(average))"))
                             .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                             .padding(.vertical, 12)
                     }
                 } else {
                     divider
-                    Text("История упаковок и сколько хватило каждой доступны в Pro")
+                    Text(L("История упаковок и сколько хватило каждой доступны в Pro"))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .padding(.vertical, 12)
                 }
@@ -1210,7 +1210,7 @@ struct ProductDetailView: View {
     /// Строка упаковки: номер, даты, сколько хватило и цена (если указана).
     private func packRow(number: Int, dates: String, note: String, price: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("\(number)-я").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(L("\(number)-я")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 .frame(width: 36, alignment: .leading)
             Text(dates).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 .lineLimit(1).minimumScaleFactor(0.85)
@@ -1271,18 +1271,18 @@ struct ProductDetailView: View {
                 let calendar = Calendar.current
                 let days = max(calendar.dateComponents([.day], from: calendar.startOfDay(for: opened),
                                                        to: calendar.startOfDay(for: .now)).day ?? 0, 0)
-                tileValue(days == 0 ? "Сегодня" : "\(days) \(BloomFormat.days(days))")
+                tileValue(days == 0 ? L("Сегодня") : "\(days) \(BloomFormat.days(days))")
                 if product.isBrush {
                     // Кисть не «открыта»: считаем от первого использования.
-                    Text(days == 0 ? "Первое использование" : "С первого использования")
+                    Text(days == 0 ? L("Первое использование") : L("С первого использования"))
                         .font(.app(size: 13, weight: .medium)).foregroundStyle(Color.bloomMuted)
                         .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    tileLabel("Открыта")
+                    tileLabel(L("Открыта"))
                 }
             } else {
-                tileValue(product.isBrush ? "Новая" : "Нет")
-                tileLabel(product.isBrush ? "Ещё не в деле" : "Не вскрыта")
+                tileValue(product.isBrush ? L("Новая") : L("Нет"))
+                tileLabel(product.isBrush ? L("Ещё не в деле") : L("Не вскрыта"))
             }
         }
         .accessibilityElement(children: .combine)
@@ -1323,18 +1323,18 @@ struct ProductDetailView: View {
         let neutral = product.effectiveExpiry == nil
         return VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
-                    Text(days.map { $0 < 0 } == true ? "Срок вышел" : "До конца срока")
+                    Text(days.map { $0 < 0 } == true ? L("Срок вышел") : L("До конца срока"))
                         .font(.app(size: 13, weight: .medium)).foregroundStyle(neutral || scheme == .light ? Color.bloomMuted : Color.bloomAuraText)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
-                    if let days, days >= 0, days <= 7 { ExpiryChip(tone: .soon, text: "Срочно") }
+                    if let days, days >= 0, days <= 7 { ExpiryChip(tone: .soon, text: L("Срочно")) }
                 }
                 .frame(height: 24)
                 Spacer(minLength: 4)
                 if let days, days >= 0 {
                     HStack(alignment: .bottom, spacing: 8) {
                         if days == 0 {
-                            Text("Сегодня").font(.app(size: 22, weight: .semibold))
+                            Text(L("Сегодня")).font(.app(size: 22, weight: .semibold))
                         } else {
                             DotNumber(text: "\(days)", size: days > 999 ? 26 : (days > 99 ? 34 : 46))
                             Text(BloomFormat.days(days)).font(.app(size: 15, weight: .semibold))
@@ -1344,7 +1344,7 @@ struct ProductDetailView: View {
                 } else if let date = product.effectiveExpiry {
                     ExpiryChip(tone: .expired, text: BloomFormat.dayMonthShortYear(date))
                 } else {
-                    Text("Не указан").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Не указан")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 }
                 Spacer(minLength: 4)
                 if !neutral {
@@ -1358,10 +1358,10 @@ struct ProductDetailView: View {
     }
 
     private var expiryAccessibility: String {
-        guard let days = product.daysUntilExpiry else { return "Срок не указан" }
-        if days < 0 { return "Срок вышел" }
-        if days == 0 { return "Срок истекает сегодня" }
-        return "До конца срока \(days) \(BloomFormat.days(days))"
+        guard let days = product.daysUntilExpiry else { return L("Срок не указан") }
+        if days < 0 { return L("Срок вышел") }
+        if days == 0 { return L("Срок истекает сегодня") }
+        return L("До конца срока \(days) \(BloomFormat.days(days))")
     }
 
     /// Плитка оценки: значение и пять точек — по точкам можно сразу оценить, остальное ведёт к показателям.
@@ -1372,14 +1372,14 @@ struct ProductDetailView: View {
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     tileValue(product.rating > 0 ? "\(product.rating),0" : "–")
-                    tileLabel(product.rating > 0 ? "оценка" : "оценить")
+                    tileLabel(product.rating > 0 ? L("оценка") : L("оценить"))
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Перейти к оценке и показателям")
-            RatingStars(value: product.rating, size: 15, spacing: 0, title: "Общая оценка", showsSpoon: true) { value in
+            .accessibilityHint(L("Перейти к оценке и показателям"))
+            RatingStars(value: product.rating, size: 15, spacing: 0, title: L("Общая оценка"), showsSpoon: true) { value in
                 withAnimation(.snappy) { product.rating = value }
             }
             .frame(height: 26)
@@ -1392,13 +1392,13 @@ struct ProductDetailView: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Тестирую").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                    Text("Пробую новое средство. Потом отмечу, подошло ли")
+                    Text(L("Тестирую")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Пробую новое средство. Потом отмечу, подошло ли"))
                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
-                Toggle("Тестирую", isOn: testingBinding)
+                Toggle(L("Тестирую"), isOn: testingBinding)
                     .toggleStyle(InkToggleStyle())
             }
             .padding(.vertical, 8)
@@ -1406,10 +1406,10 @@ struct ProductDetailView: View {
             divider
 
             HStack(spacing: 12) {
-                Text("Где лежит").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Где лежит")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .fixedSize()
                 TextField("", text: $product.storageLocation,
-                          prompt: focusedField == .location ? nil : Text("Не указано").foregroundStyle(Color.bloomChevron))
+                          prompt: focusedField == .location ? nil : Text(L("Не указано")).foregroundStyle(Color.bloomChevron))
                     .font(.app(size: 15))
                     // QA неудобство 8: значение — тёмное, подсказка «Не указано» — светло-серая, не путаются.
                     .foregroundStyle(Color.bloomInk)
@@ -1417,7 +1417,7 @@ struct ProductDetailView: View {
                     .focused($focusedField, equals: .location)
                     .submitLabel(.done)
                     .onSubmit { focusedField = nil }
-                    .accessibilityLabel("Где лежит")
+                    .accessibilityLabel(L("Где лежит"))
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
                     .accessibilityHidden(true)
             }
@@ -1443,7 +1443,7 @@ struct ProductDetailView: View {
             // Без Pro напоминания не ставятся — не обещаем дату, показываем замок Pro (NEW-05).
             Button { if ProAccess.isPro { showsReminders = true } else { showsPro = true } } label: {
                 HStack(spacing: 12) {
-                    Text("Напоминание").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Напоминание")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer(minLength: 8)
                     if ProAccess.isPro {
                         Text(reminderValue).font(.app(size: 15)).foregroundStyle(Color.bloomMuted).lineLimit(1)
@@ -1470,7 +1470,7 @@ struct ProductDetailView: View {
             if let lastUsedText {
                 // Сведение, а не действие: не путать с кнопкой «Использовала сегодня» внизу (QA W7).
                 HStack {
-                    Text("Последний раз").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Последний раз")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer()
                     Text(lastUsedText).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                 }
@@ -1481,12 +1481,12 @@ struct ProductDetailView: View {
 
             HStack(alignment: .top, spacing: 12) {
                 TextField("", text: $product.reviewText,
-                          prompt: Text("Добавить заметку").foregroundStyle(Color.bloomInk), axis: .vertical)
+                          prompt: Text(L("Добавить заметку")).foregroundStyle(Color.bloomInk), axis: .vertical)
                     .lineLimit(1...8)
                     .font(.app(size: 15, weight: product.reviewText.isEmpty ? .semibold : .regular))
                     .foregroundStyle(Color.bloomInk)
                     .focused($focusedField, equals: .note)
-                    .accessibilityLabel("Заметка")
+                    .accessibilityLabel(L("Заметка"))
                 if product.reviewText.isEmpty {
                     Image(systemName: "plus").font(.system(size: 15, weight: .medium)).foregroundStyle(Color.bloomChevron)
                         .accessibilityHidden(true)
@@ -1504,9 +1504,9 @@ struct ProductDetailView: View {
                     let names = r24Collections.filter { !$0.isArchived && $0.contains(product) }.map(\.name)
                     Group {
                         if names.isEmpty {
-                            Text("Добавить в подборку").font(.app(size: 15, weight: .semibold)).foregroundColor(Color.bloomInk)
+                            Text(L("Добавить в подборку")).font(.app(size: 15, weight: .semibold)).foregroundColor(Color.bloomInk)
                         } else {
-                            Text("В подборках: ").font(.app(size: 15, weight: .semibold)).foregroundColor(Color.bloomInk)
+                            Text(L("В подборках: ")).font(.app(size: 15, weight: .semibold)).foregroundColor(Color.bloomInk)
                             + Text(names.joined(separator: ", ")).font(.app(size: 15)).foregroundColor(Color.bloomMuted)
                         }
                     }
@@ -1575,10 +1575,10 @@ struct ProductDetailView: View {
     }
 
     private var reminderValue: String {
-        guard product.reminderEnabled else { return "Выкл" }
-        guard product.effectiveExpiry != nil else { return "Нет срока" }
+        guard product.reminderEnabled else { return L("Выкл") }
+        guard product.effectiveExpiry != nil else { return L("Нет срока") }
         guard let date = ExpiryReminders.fireDate(for: product) else {
-            return product.daysUntilExpiry == 0 ? "Срок сегодня" : "Срок прошёл"
+            return product.daysUntilExpiry == 0 ? L("Срок сегодня") : L("Срок прошёл")
         }
         return BloomFormat.dateTime(date)
     }
@@ -1589,26 +1589,26 @@ struct ProductDetailView: View {
     /// «Убрать дату» — очищает.
     private var datesCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Сроки и даты").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(L("Сроки и даты")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 .padding(.top, 16).padding(.bottom, 4)
-            dateRow(.purchase, title: "Дата покупки", date: $product.purchaseDate, empty: "Не указана")
+            dateRow(.purchase, title: L("Дата покупки"), date: $product.purchaseDate, empty: L("Не указана"))
             divider
-            dateRow(.opening, title: "Дата вскрытия", date: $product.openingDate, empty: "Не вскрыто")
+            dateRow(.opening, title: L("Дата вскрытия"), date: $product.openingDate, empty: L("Не вскрыто"))
             if let warning = Lifecycle.openingBeforePurchaseWarning(opening: product.openingDate, purchase: product.purchaseDate) {
                 SoftDateWarning(text: warning).padding(.bottom, 10)
             }
             divider
-            dateRow(.expiry, title: "Годен до", date: $product.expiryDate, empty: "Не указан")
+            dateRow(.expiry, title: L("Годен до"), date: $product.expiryDate, empty: L("Не указан"))
             divider
             Menu {
-                Picker("После вскрытия", selection: $product.paoMonths) {
-                    Text("Не указано").tag(0)
-                    ForEach([3, 6, 9, 12, 18, 24, 36], id: \.self) { Text("\($0) мес").tag($0) }
+                Picker(L("После вскрытия"), selection: $product.paoMonths) {
+                    Text(L("Не указано")).tag(0)
+                    ForEach([3, 6, 9, 12, 18, 24, 36], id: \.self) { Text(L("\($0) мес")).tag($0) }
                 }
             } label: {
-                BloomValueRow(title: "После вскрытия",
-                              value: product.paoMonths > 0 ? "\(product.paoMonths) мес" : "Не указано",
-                              subtitle: product.paoExpiryDate.map { "годно до \(BloomFormat.dayMonthShortYear($0))" })
+                BloomValueRow(title: L("После вскрытия"),
+                              value: product.paoMonths > 0 ? L("\(product.paoMonths) мес") : L("Не указано"),
+                              subtitle: product.paoExpiryDate.map { L("годно до \(BloomFormat.dayMonthShortYear($0))") })
             }
             .buttonStyle(.plain)
         }
@@ -1640,7 +1640,7 @@ struct ProductDetailView: View {
                     BloomCompactDatePicker(title: title,
                                            selection: Binding(get: { date.wrappedValue ?? (field == .expiry ? (Calendar.current.date(byAdding: .year, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now) : .now) }, set: { date.wrappedValue = $0 }),
                                            upTo: field == .expiry ? nil : .now,
-                                           emptyTitle: date.wrappedValue == nil ? "Выбрать дату" : nil,
+                                           emptyTitle: date.wrappedValue == nil ? L("Выбрать дату") : nil,
                                            requiresPick: field == .expiry && date.wrappedValue == nil)
                     Spacer()
                     if date.wrappedValue != nil {
@@ -1650,7 +1650,7 @@ struct ProductDetailView: View {
                             editingDate = nil
                         }
                     } label: {
-                        Text("Убрать дату")
+                        Text(L("Убрать дату"))
                             .font(.app(size: 13, weight: .semibold))
                             .foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 14)
@@ -1681,15 +1681,15 @@ struct ProductDetailView: View {
             HStack(spacing: 8) {
                 // Галочка «Использовано»: мята (ночью оливка на молочной кнопке).
                 Image(systemName: "checkmark").accessibilityHidden(true).foregroundStyle(Color.bloomActionAccent)
-                Text(product.usedToday ? "Отмечено сегодня" : "Отметить сегодня")
+                Text(product.usedToday ? L("Отмечено сегодня") : L("Отметить сегодня"))
             }
         }
         // QA неудобство 5: на iOS 26 confirmationDialog стал поповером без «Не сейчас» — alert с явными кнопками.
-        .alert("Открыть сегодня и отметить?", isPresented: $showsOpenConfirm) {
-            Button("Открыть и отметить") { product.markUsedWithUndo() }
-            Button("Не сейчас", role: .cancel) {}
+        .alert(L("Открыть сегодня и отметить?"), isPresented: $showsOpenConfirm) {
+            Button(L("Открыть и отметить")) { product.markUsedWithUndo() }
+            Button(L("Не сейчас"), role: .cancel) {}
         } message: {
-            Text("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.")
+            Text(L("Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок."))
         }
         .buttonStyle(BloomPrimaryButtonStyle())
         .padding(.horizontal, 24)
@@ -1698,7 +1698,7 @@ struct ProductDetailView: View {
         .background(
             LinearGradient(colors: [Color.bloomCanvas.opacity(0), Color.bloomCanvas], startPoint: .top, endPoint: .center)
         )
-        .accessibilityHint(product.usedToday ? "Нажмите ещё раз, чтобы снять отметку" : "Отметить, что средство использовано сегодня")
+        .accessibilityHint(product.usedToday ? L("Нажмите ещё раз, чтобы снять отметку") : L("Отметить, что средство использовано сегодня"))
     }
 
     // MARK: - Действия
@@ -1777,10 +1777,10 @@ enum CardSection: Int, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .main: "Главное"
-        case .dates: "Сроки"
-        case .rating: "Оценка"
-        case .purchase: "Покупка"
+        case .main: L("Главное")
+        case .dates: L("Сроки")
+        case .rating: L("Оценка")
+        case .purchase: L("Покупка")
         }
     }
 }

@@ -20,37 +20,37 @@ struct AddShipmentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    RoundIconButton(systemName: "xmark", label: "Отмена") { dismiss() }
+                    RoundIconButton(systemName: "xmark", label: L("Отмена")) { dismiss() }
                     Spacer()
                 }
                 .padding(.top, 4)
 
-                BloomTitle(title: "Новое получение", subtitle: hasObligation ? "Сотрудничество" : "Подарок от бренда")
+                BloomTitle(title: L("Новое получение"), subtitle: hasObligation ? L("Сотрудничество") : L("Подарок от бренда"))
                     .padding(.top, 14)
 
-                BloomFormSection(title: "Бренд") {
-                    BloomFormField(prompt: "Название бренда", text: $brandName)
+                BloomFormSection(title: L("Бренд")) {
+                    BloomFormField(prompt: L("Название бренда"), text: $brandName)
                     BloomFormDivider()
-                    BloomFormField(prompt: "Контакт", text: $contact)
+                    BloomFormField(prompt: L("Контакт"), text: $contact)
                     BloomFormDivider()
-                    BloomDateRow(title: "Дата получения", date: $receivedDate, allowsClear: false)
+                    BloomDateRow(title: L("Дата получения"), date: $receivedDate, allowsClear: false)
                 }
 
-                BloomFormSection(title: "Договорённости") {
-                    BloomToggleRow(title: "Есть обязательства", isOn: $hasObligation.animation(.snappy))
+                BloomFormSection(title: L("Договорённости")) {
+                    BloomToggleRow(title: L("Есть обязательства"), isOn: $hasObligation.animation(.snappy))
                     if hasObligation {
                         BloomFormDivider()
-                        BloomFormField(prompt: "Что нужно сделать: обзор, сторис…", text: $obligationDetails, multiline: true)
+                        BloomFormField(prompt: L("Что нужно сделать: обзор, сторис…"), text: $obligationDetails, multiline: true)
                         BloomFormDivider()
-                        BloomDateRow(title: "Дедлайн", date: $deadline, empty: "Без дедлайна")
+                        BloomDateRow(title: L("Дедлайн"), date: $deadline, empty: L("Без дедлайна"))
                     }
                 }
 
-                BloomFormSection(title: "Заметки") {
-                    BloomFormField(prompt: "Комментарий", text: $notes, multiline: true)
+                BloomFormSection(title: L("Заметки")) {
+                    BloomFormField(prompt: L("Комментарий"), text: $notes, multiline: true)
                 }
 
-                Button("Сохранить") { save() }
+                Button(L("Сохранить")) { save() }
                     .buttonStyle(BloomPrimaryButtonStyle())
                     .disabled(!canSave)
                     .padding(.top, 28)

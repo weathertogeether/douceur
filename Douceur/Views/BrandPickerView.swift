@@ -33,13 +33,13 @@ struct BrandPickerView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BloomSheetHeader(title: "Бренд") { dismiss() }
+                BloomSheetHeader(title: L("Бренд")) { dismiss() }
 
                 searchField
 
                 if searchText.isEmpty, !favoriteBrands.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        sectionHeader("Любимые")
+                        sectionHeader(L("Любимые"))
                         ScrollView(.horizontal) {
                             HStack(spacing: 8) {
                                 ForEach(favoriteBrands) { brand in
@@ -63,7 +63,7 @@ struct BrandPickerView: View {
                                 .foregroundStyle(Color.bloomInk)
                                 .frame(width: 32, height: 32)
                                 .background(Color.bloomCanvas, in: Circle())
-                            Text("Без бренда").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            Text(L("Без бренда")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             Spacer()
                             if selectedBrand.isEmpty { checkmark }
                         }
@@ -78,7 +78,7 @@ struct BrandPickerView: View {
                 .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
                 if filteredBrands.isEmpty {
-                    QuietEmptyState(title: "Не найдено", message: "Добавьте его как свой бренд")
+                    QuietEmptyState(title: L("Не найдено"), message: L("Добавьте его как свой бренд"))
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(groups, id: \.0) { letter, items in
@@ -91,7 +91,7 @@ struct BrandPickerView: View {
                             }
                         }
                         if filteredBrands.count > 200 {
-                            Text("Уточните запрос, чтобы сократить список")
+                            Text(L("Уточните запрос, чтобы сократить список"))
                                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                                 .padding(.vertical, 14)
                         }
@@ -119,7 +119,7 @@ struct BrandPickerView: View {
             Image(systemName: "magnifyingglass").accessibilityHidden(true)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
-            TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
+            TextField("", text: $searchText, prompt: Text(L("Найти бренд")).foregroundStyle(Color.bloomMuted))
                 .submitLabel(.search)
                 .font(.app(size: 16))
                 .foregroundStyle(Color.bloomInk)
@@ -141,7 +141,7 @@ struct BrandPickerView: View {
     private var divider: some View { Rectangle().fill(Color.bloomLine).frame(height: 1) }
 
     private var checkmark: some View {
-        Image(systemName: "checkmark").accessibilityLabel("Выбрано").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
+        Image(systemName: "checkmark").accessibilityLabel(L("Выбрано")).font(.system(size: 14, weight: .bold)).foregroundStyle(Color.bloomInk)
     }
 
     private func row(_ brand: Brand) -> some View {
@@ -152,7 +152,7 @@ struct BrandPickerView: View {
                 .foregroundStyle(Color.bloomInk)
                 .lineLimit(1)
             if brand.isCustom {
-                Text("свой").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                Text(L("свой")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
             }
             Spacer(minLength: 8)
             if Brand.key(for: selectedBrand) == brand.key { checkmark }
@@ -172,7 +172,7 @@ struct BrandPickerView: View {
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 32, height: 32)
                     .background(Color.bloomCanvas, in: Circle())
-                Text("Свой бренд").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(L("Свой бренд")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer()
                 Image(systemName: "chevron.right").accessibilityHidden(true).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.bloomChevron)
             }

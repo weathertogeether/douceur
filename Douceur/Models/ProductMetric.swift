@@ -25,30 +25,30 @@ struct MetricDefinition: Identifiable, Hashable {
 }
 
 enum MetricCatalog {
-    private static let hydration = MetricDefinition(key: "hydration", title: "Увлажнение", lowerIsBetter: false)
-    private static let nourishment = MetricDefinition(key: "nourishment", title: "Питание", lowerIsBetter: false)
-    private static let comfort = MetricDefinition(key: "comfort", title: "Комфорт", lowerIsBetter: false)
-    private static let cleansing = MetricDefinition(key: "cleansing", title: "Очищение", lowerIsBetter: false)
-    private static let tightness = MetricDefinition(key: "tightness", title: "Стянутость", lowerIsBetter: true)
-    private static let density = MetricDefinition(key: "density", title: "Плотность", lowerIsBetter: false)
-    private static let coverage = MetricDefinition(key: "coverage", title: "Покрытие", lowerIsBetter: false)
-    private static let longevity = MetricDefinition(key: "longevity", title: "Стойкость", lowerIsBetter: false)
-    private static let pigmentation = MetricDefinition(key: "pigmentation", title: "Пигментация", lowerIsBetter: false)
-    private static let blending = MetricDefinition(key: "blending", title: "Растушёвка", lowerIsBetter: false)
-    private static let volume = MetricDefinition(key: "volume", title: "Объём", lowerIsBetter: false)
-    private static let length = MetricDefinition(key: "length", title: "Удлинение", lowerIsBetter: false)
-    private static let softness = MetricDefinition(key: "softness", title: "Мягкость волос", lowerIsBetter: false)
-    private static let whiteCast = MetricDefinition(key: "whiteCast", title: "Белые следы", lowerIsBetter: true)
-    private static let protection = MetricDefinition(key: "protection", title: "Защита", lowerIsBetter: false)
-    private static let sillage = MetricDefinition(key: "sillage", title: "Шлейф", lowerIsBetter: false)
+    private static let hydration = MetricDefinition(key: "hydration", title: L("Увлажнение"), lowerIsBetter: false)
+    private static let nourishment = MetricDefinition(key: "nourishment", title: L("Питание"), lowerIsBetter: false)
+    private static let comfort = MetricDefinition(key: "comfort", title: L("Комфорт"), lowerIsBetter: false)
+    private static let cleansing = MetricDefinition(key: "cleansing", title: L("Очищение"), lowerIsBetter: false)
+    private static let tightness = MetricDefinition(key: "tightness", title: L("Стянутость"), lowerIsBetter: true)
+    private static let density = MetricDefinition(key: "density", title: L("Плотность"), lowerIsBetter: false)
+    private static let coverage = MetricDefinition(key: "coverage", title: L("Покрытие"), lowerIsBetter: false)
+    private static let longevity = MetricDefinition(key: "longevity", title: L("Стойкость"), lowerIsBetter: false)
+    private static let pigmentation = MetricDefinition(key: "pigmentation", title: L("Пигментация"), lowerIsBetter: false)
+    private static let blending = MetricDefinition(key: "blending", title: L("Растушёвка"), lowerIsBetter: false)
+    private static let volume = MetricDefinition(key: "volume", title: L("Объём"), lowerIsBetter: false)
+    private static let length = MetricDefinition(key: "length", title: L("Удлинение"), lowerIsBetter: false)
+    private static let softness = MetricDefinition(key: "softness", title: L("Мягкость волос"), lowerIsBetter: false)
+    private static let whiteCast = MetricDefinition(key: "whiteCast", title: L("Белые следы"), lowerIsBetter: true)
+    private static let protection = MetricDefinition(key: "protection", title: L("Защита"), lowerIsBetter: false)
+    private static let sillage = MetricDefinition(key: "sillage", title: L("Шлейф"), lowerIsBetter: false)
     // Оба «меньше — лучше», как «Стянутость»: звёздочки при 0–10 %.
-    private static let irritation = MetricDefinition(key: "irritation", title: "Раздражение", lowerIsBetter: true)
-    private static let oiliness = MetricDefinition(key: "oiliness", title: "Жирный блеск", lowerIsBetter: true)
+    private static let irritation = MetricDefinition(key: "irritation", title: L("Раздражение"), lowerIsBetter: true)
+    private static let oiliness = MetricDefinition(key: "oiliness", title: L("Жирный блеск"), lowerIsBetter: true)
 
     // Кисти (30.12): набор основательницы.
-    private static let bristle = MetricDefinition(key: "bristle", title: "Качество ворса", lowerIsBetter: false)
-    private static let packing = MetricDefinition(key: "packing", title: "Плотность набива", lowerIsBetter: false)
-    private static let shedding = MetricDefinition(key: "shedding", title: "Осыпаемость", lowerIsBetter: true)
+    private static let bristle = MetricDefinition(key: "bristle", title: L("Качество ворса"), lowerIsBetter: false)
+    private static let packing = MetricDefinition(key: "packing", title: L("Плотность набива"), lowerIsBetter: false)
+    private static let shedding = MetricDefinition(key: "shedding", title: L("Осыпаемость"), lowerIsBetter: true)
 
     static let all: [MetricDefinition] = [
         hydration, nourishment, comfort, cleansing, tightness, density, coverage,

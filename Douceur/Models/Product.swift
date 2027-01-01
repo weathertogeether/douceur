@@ -72,7 +72,7 @@ final class Product {
 
     /// Объём: необязательный, по умолчанию пусто. Единица — `VolumeUnit.rawValue`.
     var volumeValue: Double?
-    var volumeUnit: String = "мл"
+    var volumeUnit: String = L("мл")
 
     /// Цена и магазин — только для себя: одна серая строка в карточке.
     var price: Double?
@@ -115,7 +115,7 @@ final class Product {
     }
 
     var displayName: String {
-        name.isEmpty ? "Без названия" : name
+        name.isEmpty ? L("Без названия") : name
     }
 
 

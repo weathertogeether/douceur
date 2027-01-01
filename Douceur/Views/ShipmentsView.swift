@@ -12,18 +12,18 @@ struct ShipmentsView: View {
                 AppBackground()
                 VStack(spacing: 0) {
                     AppHeader(
-                        title: "Бренды",
-                        subtitle: "Получения и планы",
-                        addLabel: "Добавить получение",
+                        title: L("Бренды"),
+                        subtitle: L("Получения и планы"),
+                        addLabel: L("Добавить получение"),
                         addAction: { showAdd = true },
                         notificationAction: { showNotifications = true }
                     )
                     ScrollView {
                         if shipments.isEmpty {
                             ContentUnavailableView(
-                                "Пока нет получений",
+                                L("Пока нет получений"),
                                 systemImage: "shippingbox",
-                                description: Text("Здесь появятся посылки и продукты от брендов")
+                                description: Text(L("Здесь появятся посылки и продукты от брендов"))
                             )
                             .frame(minHeight: 420)
                         } else {
@@ -60,7 +60,7 @@ struct ShipmentRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
-                Text(shipment.brandName.isEmpty ? "Бренд" : shipment.brandName)
+                Text(shipment.brandName.isEmpty ? L("Бренд") : shipment.brandName)
                     .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.appInk)
                 Spacer()
@@ -74,12 +74,12 @@ struct ShipmentRow: View {
                 Label("\(shipment.products.count)", systemImage: "cube.box")
                 if shipment.hasObligation {
                     if let days = shipment.daysUntilDeadline {
-                        Label(days < 0 ? "дедлайн прошёл" : "осталось \(days) дн.", systemImage: "calendar.badge.clock")
+                        Label(days < 0 ? L("дедлайн прошёл") : L("осталось \(days) дн."), systemImage: "calendar.badge.clock")
                     } else {
-                        Label("есть обязательства", systemImage: "checklist")
+                        Label(L("есть обязательства"), systemImage: "checklist")
                     }
                 } else {
-                    Label("подарок без обязательств", systemImage: "gift")
+                    Label(L("подарок без обязательств"), systemImage: "gift")
                 }
             }
             .font(.app(size: 11))

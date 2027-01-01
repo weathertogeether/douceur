@@ -6,7 +6,7 @@ struct StatsSummary {
     enum Period: String, CaseIterable, Identifiable {
         case month, year
         var id: String { rawValue }
-        var title: String { self == .month ? "Месяц" : "Год" }
+        var title: String { self == .month ? L("Месяц") : L("Год") }
     }
 
     struct Spend {

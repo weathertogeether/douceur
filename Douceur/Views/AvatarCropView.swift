@@ -50,18 +50,18 @@ struct AvatarCropView: View {
                     .position(x: geo.size.width / 2, y: geo.size.height / 2)
                     .allowsHitTesting(false)
                 VStack {
-                    Text("Переместите и масштабируйте")
+                    Text(L("Переместите и масштабируйте"))
                         .font(.app(size: 15, weight: .medium))
                         .foregroundStyle(.white.opacity(0.85))
                         .padding(.top, 24)
                     Spacer()
                     HStack {
-                        Button("Отмена") { dismiss() }
+                        Button(L("Отмена")) { dismiss() }
                             .font(.app(size: 17, weight: .medium))
                             .foregroundStyle(.white)
                             .frame(minWidth: 44, minHeight: 44)
                         Spacer()
-                        Button("Готово") {
+                        Button(L("Готово")) {
                             if let cropped = crop(side: side, base: base) { onDone(cropped) }
                             dismiss()
                         }

@@ -30,16 +30,16 @@ struct NotificationsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BloomSheetHeader(title: "Напоминания") { dismiss() }
+                    BloomSheetHeader(title: L("Напоминания")) { dismiss() }
 
                     if ProAccess.isPro, status == .denied {
-                        permissionCard(text: "Уведомления выключены в Настройках, напоминания не придут.",
-                                       button: "Открыть Настройки") {
+                        permissionCard(text: L("Уведомления выключены в Настройках, напоминания не придут."),
+                                       button: L("Открыть Настройки")) {
                             if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                         }
                     } else if ProAccess.isPro, status == .notDetermined {
-                        permissionCard(text: "Чтобы напоминания приходили, разрешите Douceur присылать уведомления.",
-                                       button: "Разрешить напоминания") {
+                        permissionCard(text: L("Чтобы напоминания приходили, разрешите Douceur присылать уведомления."),
+                                       button: L("Разрешить напоминания")) {
                             Task {
                                 if await ExpiryReminders.shared.requestPermissionIfNeeded() {
                                     ExpiryReminders.shared.scheduleSoon(context: modelContext)
@@ -52,13 +52,13 @@ struct NotificationsView: View {
                     if !ProAccess.isPro { proCard }
 
                     if ProAccess.isPro && expiring.isEmpty && scheduled.isEmpty {
-                        QuietEmptyState(title: "Напоминаний нет",
-                                        message: "Здесь появятся сроки годности")
+                        QuietEmptyState(title: L("Напоминаний нет"),
+                                        message: L("Здесь появятся сроки годности"))
                             .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .padding(.top, 20)
                     }
                     if !expiring.isEmpty {
-                        section("Скоро заканчивается срок") {
+                        section(L("Скоро заканчивается срок")) {
                             ForEach(Array(expiring.enumerated()), id: \.element.id) { i, product in
                                 if i > 0 { divider }
                                 NavigationLink(destination: ProductDetailView(product: product)) {
@@ -69,7 +69,7 @@ struct NotificationsView: View {
                         }
                     }
                     if !scheduled.isEmpty {
-                        section("Запланированы") {
+                        section(L("Запланированы")) {
                             ForEach(Array(scheduled.prefix(20).enumerated()), id: \.element.0.id) { i, item in
                                 if i > 0 { divider }
                                 NavigationLink(destination: ProductDetailView(product: item.0)) {
@@ -81,7 +81,7 @@ struct NotificationsView: View {
                                             Text("\(BloomFormat.dayMonthYear(item.1)), \(ExpiryReminders.timeText(item.1))")
                                                 .font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                                             if ExpiryReminders.fireDates(for: item.0).count > 1 {
-                                                Text("и в день окончания срока")
+                                                Text(L("и в день окончания срока"))
                                                     .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                                             }
                                         }
@@ -124,17 +124,17 @@ struct NotificationsView: View {
                     .background(Color.bloomCanvas, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Напоминания о сроках входят в Pro")
+                    Text(L("Напоминания о сроках входят в Pro"))
                         .font(.app(size: 17, weight: .semibold))
                         .foregroundStyle(Color.bloomInk)
-                    Text("Уведомление придёт заранее и ещё раз в день окончания срока.")
+                    Text(L("Уведомление придёт заранее и ещё раз в день окончания срока."))
                         .font(.app(size: 15))
                         .foregroundStyle(Color.bloomMuted)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
             Button { showsPro = true } label: {
-                Text("Подробнее о Pro")
+                Text(L("Подробнее о Pro"))
                     .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
                     .frame(maxWidth: .infinity)

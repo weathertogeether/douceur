@@ -59,8 +59,8 @@ struct BrandsDirectoryView: View {
             let starts = ranked.filter { $0.rank <= 1 }.map(\.brand)
             let rest = ranked.filter { $0.rank > 1 }.map(\.brand)
             var groups: [BrandGroup] = []
-            if !starts.isEmpty { groups.append(BrandGroup(id: "Начинаются с «\(searchText.trimmingCharacters(in: .whitespaces))»", brands: starts)) }
-            if !rest.isEmpty { groups.append(BrandGroup(id: starts.isEmpty ? "Подходят" : "Ещё совпадения", brands: rest)) }
+            if !starts.isEmpty { groups.append(BrandGroup(id: L("Начинаются с «\(searchText.trimmingCharacters(in: .whitespaces))»"), brands: starts)) }
+            if !rest.isEmpty { groups.append(BrandGroup(id: starts.isEmpty ? L("Подходят") : L("Ещё совпадения"), brands: rest)) }
             return groups
         }
         return Dictionary(grouping: visibleDirectory, by: groupKey)
@@ -91,15 +91,15 @@ struct BrandsDirectoryView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         if embedded {
-                            HStack { RoundIconButton(systemName: "chevron.left", label: "Назад") { dismissScreen() }; Spacer() }
+                            HStack { RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismissScreen() }; Spacer() }
                                 .padding(.top, 8)
                         }
-                        BloomTitle(title: embedded ? "Мои бренды" : "Бренды")
+                        BloomTitle(title: embedded ? L("Мои бренды") : L("Бренды"))
                             .padding(.top, embedded ? 8 : 8)
                         searchField
                         if searchText.isEmpty { favoritesSection }
-                        BloomSegmented(options: [(BrandsMode.directory, "Все бренды · \(brands.count)"),
-                                                 (.mine, "Мои · \(ownedBrands.count)")],
+                        BloomSegmented(options: [(BrandsMode.directory, L("Все бренды · \(brands.count)")),
+                                                 (.mine, L("Мои · \(ownedBrands.count)"))],
                                        selection: $mode)
 
                         if mode == .mine {
@@ -133,7 +133,7 @@ struct BrandsDirectoryView: View {
             Image(systemName: "magnifyingglass").accessibilityHidden(true)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(Color.bloomMuted)
-            TextField("", text: $searchText, prompt: Text("Найти бренд").foregroundStyle(Color.bloomMuted))
+            TextField("", text: $searchText, prompt: Text(L("Найти бренд")).foregroundStyle(Color.bloomMuted))
                 .submitLabel(.search)
                 .font(.app(size: 16))
                 .foregroundStyle(Color.bloomInk)
@@ -146,7 +146,7 @@ struct BrandsDirectoryView: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Очистить поиск")
+                .accessibilityLabel(L("Очистить поиск"))
             }
         }
         .padding(.leading, 18)
@@ -171,7 +171,7 @@ struct BrandsDirectoryView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Буква \(group.id)")
+                .accessibilityLabel(L("Буква \(group.id)"))
             }
         }
         .padding(.trailing, 2)
@@ -181,12 +181,12 @@ struct BrandsDirectoryView: View {
 
     private var favoritesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Любимые бренды")
+            Text(L("Любимые бренды"))
                 .font(.app(size: 17, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
                 .accessibilityAddTraits(.isHeader)
             if favoriteBrands.isEmpty {
-                Text("Нажмите на сердечко у бренда, и он появится здесь и первым в подсказках.")
+                Text(L("Нажмите на сердечко у бренда, и он появится здесь и первым в подсказках."))
                     .font(.app(size: 15))
                     .foregroundStyle(Color.bloomMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -233,7 +233,7 @@ struct BrandsDirectoryView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(brand.isFavorite ? "Убрать \(brand.name) из любимых" : "Добавить \(brand.name) в любимые")
+        .accessibilityLabel(brand.isFavorite ? L("Убрать \(brand.name) из любимых") : L("Добавить \(brand.name) в любимые"))
     }
 
     /// Строка бренда: переход на страницу бренда и отдельная кнопка-сердечко.
@@ -253,7 +253,7 @@ struct BrandsDirectoryView: View {
     private var mineList: some View {
         VStack(spacing: 0) {
             if visibleMine.isEmpty {
-                emptyText(searchText.isEmpty ? "Пока пусто" : "Не найдено")
+                emptyText(searchText.isEmpty ? L("Пока пусто") : L("Не найдено"))
             }
             ForEach(visibleMine) { brand in
                 brandLine(brand)
@@ -271,7 +271,7 @@ struct BrandsDirectoryView: View {
     private var directoryList: some View {
         VStack(alignment: .leading, spacing: 0) {
             if visibleDirectory.isEmpty {
-                emptyText("Не найдено")
+                emptyText(L("Не найдено"))
             }
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(directoryGroups) { group in
@@ -345,7 +345,7 @@ struct BrandsDirectoryView: View {
                     .foregroundStyle(Color.bloomInk)
                     .frame(width: 32, height: 32)
                     .background(Color.bloomCanvas, in: Circle())
-                Text("Свой бренд")
+                Text(L("Свой бренд"))
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                 Spacer()
@@ -367,7 +367,7 @@ struct BrandsDirectoryView: View {
 
 private enum BrandStats {
     static func format(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "ru_RU")))
+        value.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current))
     }
 }
 
@@ -414,7 +414,7 @@ struct BrandDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    RoundIconButton(systemName: "chevron.left", label: "Назад") { dismiss() }
+                    RoundIconButton(systemName: "chevron.left", label: L("Назад")) { dismiss() }
                     Spacer()
                     Button {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) {
@@ -426,9 +426,9 @@ struct BrandDetailView: View {
                                        color: brand.isFavorite ? Color.heartOn : .bloomMuted)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Любимый бренд")
-                    .accessibilityValue(brand.isFavorite ? "да" : "нет")
-                    RoundIconButton(systemName: "plus", label: "Добавить средство бренда \(brand.name)") { showsAdd = true }
+                    .accessibilityLabel(L("Любимый бренд"))
+                    .accessibilityValue(brand.isFavorite ? L("да") : L("нет"))
+                    RoundIconButton(systemName: "plus", label: L("Добавить средство бренда \(brand.name)")) { showsAdd = true }
                 }
                 .padding(.top, 4)
 
@@ -444,12 +444,12 @@ struct BrandDetailView: View {
                 }
 
                 Button { showsAdd = true } label: {
-                    Label("Новое средство \(brand.name)", systemImage: "plus")
+                    Label(L("Новое средство \(brand.name)"), systemImage: "plus")
                         .lineLimit(1)
                         .padding(.horizontal, 16)
                 }
                 .buttonStyle(BloomPrimaryButtonStyle())
-                .accessibilityHint("Бренд подставится автоматически")
+                .accessibilityHint(L("Бренд подставится автоматически"))
 
                 if !brandProducts.isEmpty {
                     VStack(spacing: 0) {
@@ -484,21 +484,21 @@ struct BrandDetailView: View {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 8) {
                     DotNumber(text: "\(activeCount)", size: 42)
-                    Text("на полке")
+                    Text(L("на полке"))
                         .font(.app(size: 13, weight: .medium))
                 }
                 Spacer()
                 if let averageRating {
                     VStack(alignment: .trailing, spacing: 4) {
                         RatingInline(rating: averageRating, textSize: 17, dot: 7)
-                        Text("оценка")
+                        Text(L("оценка"))
                             .font(.app(size: 13, weight: .medium))
                     }
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("На полке \(BloomFormat.products(activeCount))" + (averageRating.map { ", средняя оценка \(BrandStats.format($0))" } ?? ""))
+        .accessibilityLabel(L("На полке \(BloomFormat.products(activeCount))") + (averageRating.map { L(", средняя оценка \(BrandStats.format($0))") } ?? ""))
     }
 
     private func productRow(_ product: Product) -> some View {

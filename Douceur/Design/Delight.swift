@@ -40,19 +40,19 @@ final class CelebrationCenter: ObservableObject {
     /// Праздник при росте полки на круглых числах.
     func shelfGrew(to count: Int) {
         guard Self.milestones.contains(count) else { return }
-        let title = count == 1 ? "Первая карточка" : "\(count) \(productWord(count)) на полке"
+        let title = count == 1 ? L("Первая карточка") : L("\(count) \(productWord(count)) на полке")
         let lines = count == 1
-            ? ["Полка начата. Остальное можно заполнить позже."]
-            : ["Ваша коллекция растёт.", "Красивая полка получается.", "Так держать, без спешки."]
+            ? [L("Полка начата. Остальное можно заполнить позже.")]
+            : [L("Ваша коллекция растёт."), L("Красивая полка получается."), L("Так держать, без спешки.")]
         let subtitle = lines.randomElement() ?? ""
         show(Celebration(title: title, subtitle: subtitle))
     }
 
     /// Баночка ушла в архив — мягкая радость за использованное.
     func archived(total: Int) {
-        let subtitle = total == 1 ? "Это первая баночка в архиве." : "Использовано: \(total). Можно подумать, что взять дальше."
+        let subtitle = total == 1 ? L("Это первая баночка в архиве.") : L("Использовано: \(total). Можно подумать, что взять дальше.")
         // Отклик уже был в момент «Закончилось» — второй через 5 секунд не нужен.
-        show(Celebration(emotion: .joy, title: "Дошло до конца", subtitle: subtitle),
+        show(Celebration(emotion: .joy, title: L("Дошло до конца"), subtitle: subtitle),
              haptic: false)
     }
 
@@ -70,11 +70,11 @@ final class CelebrationCenter: ObservableObject {
 
     private func productWord(_ n: Int) -> String {
         let last = n % 10, lastTwo = n % 100
-        if lastTwo >= 11 && lastTwo <= 14 { return "средств" }
+        if lastTwo >= 11 && lastTwo <= 14 { return L("средств") }
         switch last {
-        case 1: return "средство"
-        case 2, 3, 4: return "средства"
-        default: return "средств"
+        case 1: return L("средство")
+        case 2, 3, 4: return L("средства")
+        default: return L("средств")
         }
     }
 }

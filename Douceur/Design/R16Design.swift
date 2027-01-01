@@ -36,7 +36,7 @@ struct PhaseTrack: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(phase.title(brush: brush))
-                .accessibilityHint("Статус средства")
+                .accessibilityHint(L("Статус средства"))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -71,7 +71,7 @@ struct BadgesButton: View {
             .bloomCardShadow()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Значки, отмечено \(count)")
+        .accessibilityLabel(L("Значки, отмечено \(count)"))
     }
 }
 
@@ -113,8 +113,8 @@ struct BadgesSheet: View {
                 BloomBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        BloomSheetHeader(title: "Значки") { dismiss() }
-                        Text("Отмеченные значки видны прямо на фото. Любимое можно отметить и двойным тапом по фото.")
+                        BloomSheetHeader(title: L("Значки")) { dismiss() }
+                        Text(L("Отмеченные значки видны прямо на фото. Любимое можно отметить и двойным тапом по фото."))
                             .font(.app(size: 13))
                             .foregroundStyle(Color.bloomMuted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -131,7 +131,7 @@ struct BadgesSheet: View {
                         .padding(.top, 14)
 
                         HStack(spacing: 8) {
-                            Text("Свои значки").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                            Text(L("Свои значки")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             if !ProAccess.isPro { ProTag() }
                         }
                         .padding(.top, 22)
@@ -147,9 +147,9 @@ struct BadgesSheet: View {
                                         .frame(width: 36, height: 36)
                                         .overlay(Circle().strokeBorder(Color.bloomChevron.opacity(0.6),
                                                                        style: StrokeStyle(lineWidth: 1.2, dash: [4, 3])))
-                                    Text("Свой значок").font(.app(size: 17)).foregroundStyle(Color.bloomInk)
+                                    Text(L("Свой значок")).font(.app(size: 17)).foregroundStyle(Color.bloomInk)
                                     Spacer()
-                                    Text("до 3").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                                    Text(L("до 3")).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                                 }
                                 .frame(minHeight: 56)
                             }

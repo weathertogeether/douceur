@@ -58,18 +58,18 @@ struct FavoritesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .center) {
-                        BloomTitle(title: "Любимое")
+                        BloomTitle(title: L("Любимое"))
                         ProfileHeaderButton()
                     }
                     .padding(.top, 8)
 
                     if allFavorites.isEmpty {
-                        emptyState("Нажмите на сердечко в карточке средства, и оно появится здесь")
+                        emptyState(L("Нажмите на сердечко в карточке средства, и оно появится здесь"))
                     } else {
-                        BloomSwitch(options: [(FavoritesFilter.all, "Все"), (.care, "Уход"), (.makeup, "Косметичка")],
+                        BloomSwitch(options: [(FavoritesFilter.all, L("Все")), (.care, L("Уход")), (.makeup, L("Косметичка"))],
                                     selection: $filter)
                         if filtered.isEmpty {
-                            if gone.isEmpty { emptyState("Пока пусто") }
+                            if gone.isEmpty { emptyState(L("Пока пусто")) }
                         } else {
                             // Все плитки одинаковые; оценку 5 отличают только цветные звёзды.
                             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -124,7 +124,7 @@ struct FavoritesView: View {
     /// «Нет на полке»: любимое закончилось. Не утверждаем — спрашиваем: «Купить снова?»
     private var goneBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Нет на полке")
+            Text(L("Нет на полке"))
                 .font(.app(size: 17, weight: .semibold))
                 .foregroundStyle(Color.bloomInk)
                 .accessibilityAddTraits(.isHeader)
@@ -148,7 +148,7 @@ struct FavoritesView: View {
                         }
                         .buttonStyle(.plain)
                         Button { buyAgainProduct = item.product } label: {
-                            Text("Купить снова?")
+                            Text(L("Купить снова?"))
                                 .font(.app(size: 13, weight: .semibold))
                                 .foregroundStyle(Color.bloomInk)
                                 .padding(.horizontal, 14)
@@ -158,8 +158,8 @@ struct FavoritesView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Купить снова, \(item.product.displayName)")
-                        .accessibilityHint("Вернёт карточку на полку с новыми датами")
+                        .accessibilityLabel(L("Купить снова, \(item.product.displayName)"))
+                        .accessibilityHint(L("Вернёт карточку на полку с новыми датами"))
                     }
                     .frame(minHeight: 64)
                 }

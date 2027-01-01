@@ -66,7 +66,7 @@ struct RemainingSlider: View {
         }
         .frame(height: 44)
         .accessibilityElement()
-        .accessibilityLabel("Сколько осталось")
+        .accessibilityLabel(L("Сколько осталось"))
         .accessibilityValue("\(value) %")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -106,7 +106,7 @@ struct RemainingLine: View {
                 .monospacedDigit()
         }
         .accessibilityElement()
-        .accessibilityLabel("Осталось \(percent) процентов")
+        .accessibilityLabel(L("Осталось \(percent) процентов"))
     }
 }
 
@@ -126,7 +126,7 @@ struct RemainingPill: View {
         .frame(height: 24)
         .background(Color.white.opacity(0.92), in: Capsule())
         .accessibilityElement()
-        .accessibilityLabel("Осталось \(percent) процентов")
+        .accessibilityLabel(L("Осталось \(percent) процентов"))
     }
 }
 
@@ -151,49 +151,49 @@ struct BuyAgainSheet: View {
     /// Для листа лимита — своя подкатегория, если она есть (NEW-17).
     private var limitTitle: String {
         customCategories.first { $0.id == product.customCategoryID }?.title
-            ?? (product.hasCategory ? product.category.title : "Без типа")
+            ?? (product.hasCategory ? product.category.title : L("Без типа"))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            BloomSheetHeader(title: "Купить снова", doneTitle: "На полку", onCancel: { dismiss() }) { confirm() }
+            BloomSheetHeader(title: L("Купить снова"), doneTitle: L("На полку"), onCancel: { dismiss() }) { confirm() }
 
             HStack(spacing: 12) {
                 ProductThumb(product: product, size: CGSize(width: 44, height: 44), radius: 14)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(product.displayName).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                         .lineLimit(1)
-                    Text("\(product.packCount + 1)-я упаковка").font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
+                    Text(L("\(product.packCount + 1)-я упаковка")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                 }
                 Spacer(minLength: 0)
             }
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("Дата покупки").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Дата покупки")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer()
-                    BloomCompactDatePicker(title: "Дата покупки", selection: $purchaseDate, upTo: .now)
+                    BloomCompactDatePicker(title: L("Дата покупки"), selection: $purchaseDate, upTo: .now)
                 }
                 .frame(minHeight: 54)
                 Rectangle().fill(Color.bloomLine).frame(height: 1)
                 HStack {
-                    Text("Годен до").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                    Text(L("Годен до")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     Spacer()
                     if let expiryBinding {
-                        BloomCompactDatePicker(title: "Годен до", selection: expiryBinding)
+                        BloomCompactDatePicker(title: L("Годен до"), selection: expiryBinding)
                         Button { withAnimation(.snappy) { expiry = nil } } label: {
                             Image(systemName: "xmark").font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Color.bloomMuted)
                                 .frame(width: 32, height: 44)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Убрать срок")
+                        .accessibilityLabel(L("Убрать срок"))
                     } else {
                         // Срок ставит только выбор в календаре: сами дату не придумываем (R16-3).
-                        BloomCompactDatePicker(title: "Годен до",
+                        BloomCompactDatePicker(title: L("Годен до"),
                                                selection: Binding(get: { Calendar.current.date(byAdding: .year, value: 1, to: purchaseDate) ?? purchaseDate },
                                                                   set: { expiry = $0 }),
-                                               emptyTitle: "Указать", requiresPick: true)
+                                               emptyTitle: L("Указать"), requiresPick: true)
                     }
                 }
                 .frame(minHeight: 54)
@@ -201,15 +201,15 @@ struct BuyAgainSheet: View {
                 do {
                     Rectangle().fill(Color.bloomLine).frame(height: 1)
                     HStack(spacing: 10) {
-                        Text("Цена").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        TextField("", text: $priceText, prompt: priceFocused ? nil : Text("не обязательно").foregroundStyle(Color.bloomMuted))
+                        Text(L("Цена")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        TextField("", text: $priceText, prompt: priceFocused ? nil : Text(L("не обязательно")).foregroundStyle(Color.bloomMuted))
                             .keyboardType(.decimalPad)
                             .font(.app(size: 15)).foregroundStyle(Color.bloomInk)
                             .multilineTextAlignment(.trailing)
                             .focused($priceFocused)
-                            .accessibilityLabel("Цена новой упаковки")
+                            .accessibilityLabel(L("Цена новой упаковки"))
                         Menu {
-                            Picker("Валюта", selection: $currency) {
+                            Picker(L("Валюта"), selection: $currency) {
                                 ForEach(Lifecycle.currencyOptions(including: currency), id: \.code) { Text($0.title).tag($0.code) }
                             }
                         } label: {
@@ -222,7 +222,7 @@ struct BuyAgainSheet: View {
                             .frame(height: 32)
                             .background(Color.bloomCanvas, in: Capsule())
                         }
-                        .accessibilityLabel("Валюта: \(Lifecycle.symbol(for: currency))")
+                        .accessibilityLabel(L("Валюта: \(Lifecycle.symbol(for: currency))"))
                     }
                     .frame(minHeight: 54)
                 }
@@ -231,8 +231,8 @@ struct BuyAgainSheet: View {
             .bloomSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
             Text(product.isBrandGift
-                 ? "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется."
-                 : "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится.")
+                 ? L("Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется.")
+                 : L("Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится."))
                 .font(.app(size: 13)).foregroundStyle(Color.bloomMuted)
                 .padding(.horizontal, 4)
             Spacer(minLength: 0)
@@ -250,7 +250,7 @@ struct BuyAgainSheet: View {
                 HStack {
                     Spacer()
                     Button { priceFocused = false } label: {
-                        Text("Готово").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                        Text(L("Готово")).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                             .padding(.horizontal, 16).frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
@@ -320,7 +320,7 @@ struct RefillRow: View {
             }
             .buttonStyle(.plain)
             Button(action: onBuyAgain) {
-                Text("Купить снова")
+                Text(L("Купить снова"))
                     .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(Color.bloomOnAction)
                     .lineLimit(1).fixedSize()
@@ -332,13 +332,13 @@ struct RefillRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Купить снова: \(product.displayName)")
+            .accessibilityLabel(L("Купить снова: \(product.displayName)"))
         }
         .padding(.vertical, 10)
         .frame(minHeight: 64)
         .contextMenu {
             if product.canReturnToShelf {
-                Button("Вернуть на полку", systemImage: "arrow.uturn.backward") {
+                Button(L("Вернуть на полку"), systemImage: "arrow.uturn.backward") {
                     let target = product, context = modelContext
                     // Меню закрывается с анимацией, действие после неё.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
@@ -350,7 +350,7 @@ struct RefillRow: View {
                     }
                 }
             }
-            Button("Выбросить", systemImage: "trash") {
+            Button(L("Выбросить"), systemImage: "trash") {
                 withAnimation(.snappy) { product.discardWithUndo() }
                 try? modelContext.save()
             }
@@ -360,11 +360,11 @@ struct RefillRow: View {
 
     private var subtitle: String {
         var parts: [String] = []
-        if let finished = product.finishedAt { parts.append("\(product.isBrush ? "отложено" : "закончилось") \(BloomFormat.dayMonthShort(finished))") }
+        if let finished = product.finishedAt { parts.append("\(product.isBrush ? L("отложено") : L("закончилось")) \(BloomFormat.dayMonthShort(finished))") }
         if let left = product.daysUntilAutoArchive {
-            parts.append(left == 0 ? "в архив сегодня" : "в архив через \(left)\u{00A0}дн")
+            parts.append(left == 0 ? L("в архив сегодня") : L("в архив через \(left)\u{00A0}дн"))
         }
-        return parts.isEmpty ? (product.isBrush ? "Пора обновить" : "Закончилось") : parts.joined(separator: " · ").capitalizedFirst
+        return parts.isEmpty ? (product.isBrush ? L("Пора обновить") : L("Закончилось")) : parts.joined(separator: " · ").capitalizedFirst
     }
 }
 
@@ -393,9 +393,9 @@ struct RefillListView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack { ShelfBackButton(); Spacer(); ProfileHeaderButton() }.padding(.top, 4)
-                    BloomTitle(title: "Пора обновить", subtitle: subtitle).padding(.top, 14)
+                    BloomTitle(title: L("Пора обновить"), subtitle: subtitle).padding(.top, 14)
                     if refill.isEmpty {
-                        QuietEmptyState(title: "Всё на месте", message: "Сюда попадает то, что закончилось")
+                        QuietEmptyState(title: L("Всё на месте"), message: L("Сюда попадает то, что закончилось"))
                             .bloomSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .padding(.top, 18)
                     } else {
@@ -417,8 +417,8 @@ struct RefillListView: View {
     }
 
     private var subtitle: String {
-        guard let days = Lifecycle.refillDays else { return "Купить снова?" }
-        return "Купить снова? Через \(Lifecycle.refillTitle(days).lowercased()) уйдёт в архив"
+        guard let days = Lifecycle.refillDays else { return L("Купить снова?") }
+        return L("Купить снова? Через \(Lifecycle.refillTitle(days).lowercased()) уйдёт в архив")
     }
 }
 
@@ -430,14 +430,14 @@ struct RefillHomeBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Пора обновить · \(products.count)")
+                Text(L("Пора обновить · \(products.count)"))
                     .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Color.bloomInk)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if products.count > 2 {
                     NavigationLink(destination: RefillListView()) {
-                        Text("Все").font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
+                        Text(L("Все")).font(.app(size: 15)).foregroundStyle(Color.bloomMuted)
                             .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
                             .contentShape(Rectangle())
                     }
@@ -464,8 +464,8 @@ struct RefillHomeBlock: View {
 struct ProLimitSheet: View {
     static var customCategories: ProLimitSheet {
         ProLimitSheet(typeTitle: "", limit: 0,
-                      headline: "Свои категории в Pro",
-                      message: "Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами.")
+                      headline: L("Свои категории в Pro"),
+                      message: L("Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами."))
     }
 
     var typeTitle: String
@@ -483,15 +483,15 @@ struct ProLimitSheet: View {
                     HStack(alignment: .bottom, spacing: 10) {
                         if limit > 0 {
                             DotNumber(text: "\(limit)", size: 56)
-                            Text("из \(limit)").font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
+                            Text(L("из \(limit)")).font(.app(size: 17, weight: .semibold)).padding(.bottom, -3)
                         }
                         Spacer()
                         TravelOrb(size: 64)
                     }
-                    Text(headline ?? "В «\(typeTitle)» уже \(Lifecycle.freeLimit) средств")
+                    Text(headline ?? L("В «\(typeTitle)» уже \(Lifecycle.freeLimit) средств"))
                         .font(.display(size: 24))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(message ?? "Бесплатно в одном типе до \(Lifecycle.freeLimit) средств. Место освободится, когда отметите средство «Закончилось». С Pro полка без ограничений.")
+                    Text(message ?? L("Бесплатно в одном типе до \(Lifecycle.freeLimit) средств. Место освободится, когда отметите средство «Закончилось». С Pro полка без ограничений."))
                         .font(.app(size: 15)).foregroundStyle(Color.bloomAuraText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -499,20 +499,20 @@ struct ProLimitSheet: View {
             .padding(.top, 24)
 
             VStack(alignment: .leading, spacing: 10) {
-                point("Без ограничений на полке")
-                point("Напоминания о сроках")
-                point("История упаковок и срок «Пора обновить»")
-                point("Свои разделы, категории и значки")
+                point(L("Без ограничений на полке"))
+                point(L("Напоминания о сроках"))
+                point(L("История упаковок и срок «Пора обновить»"))
+                point(L("Свои разделы, категории и значки"))
             }
             .padding(.top, 20)
             .padding(.horizontal, 4)
 
             Spacer(minLength: 16)
 
-            Button("Подробнее о Pro") { showsPro = true }
+            Button(L("Подробнее о Pro")) { showsPro = true }
                 .buttonStyle(BloomPrimaryButtonStyle())
             Button { dismiss() } label: {
-                Text("Не сейчас").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomMuted)
+                Text(L("Не сейчас")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomMuted)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(Rectangle())
             }
@@ -549,8 +549,8 @@ struct SourceSegmented: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            option("Куплено", selected: !isGift) { isGift = false }
-            option("Подарок", selected: isGift) { isGift = true }
+            option(L("Куплено"), selected: !isGift) { isGift = false }
+            option(L("Подарок"), selected: isGift) { isGift = true }
         }
         .accessibilityElement(children: .contain)
         .padding(3)
@@ -598,7 +598,7 @@ struct UndoToast: View {
                     if !item.isInfo {
                     Button { withAnimation(.snappy) { center.performUndo() } } label: {
                         // QA X10: «Отменить» не сжимается — сокращается сообщение.
-                        Text("Отменить").font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomAccentText)
+                        Text(L("Отменить")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomAccentText)
                             .lineLimit(1)
                             .fixedSize()
                             .padding(.horizontal, 14)
@@ -697,7 +697,7 @@ struct BadgeChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
-        .accessibilityValue(isOn ? "да" : "нет")
+        .accessibilityValue(isOn ? L("да") : L("нет"))
     }
 }
 
@@ -750,7 +750,7 @@ struct NewSubcategoryChip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: "plus").accessibilityHidden(true).font(.system(size: 12, weight: .bold))
-                Text("Своя категория").font(.app(size: 13, weight: .semibold))
+                Text(L("Своя категория")).font(.app(size: 13, weight: .semibold))
             }
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 14)
@@ -760,7 +760,7 @@ struct NewSubcategoryChip: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Добавить свою категорию")
+        .accessibilityLabel(L("Добавить свою категорию"))
     }
 }
 
