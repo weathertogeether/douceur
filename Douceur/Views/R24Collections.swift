@@ -73,7 +73,14 @@ struct CollectionsListView: View {
                     Spacer()
                 }
                 .padding(.top, 4)
-                BloomTitle(title: "Подборки").padding(.top, 14)
+                HStack(alignment: .center, spacing: 12) {
+                    BloomTitle(title: "Подборки")
+                    // Быстрый путь к новой подборке: кнопка внизу списка остаётся (решение 01.01).
+                    RoundIconButton(systemName: "plus", label: ProAccess.isPro ? "Создать подборку" : "Создать подборку, функция Pro") {
+                        if ProAccess.isPro { showNew = true } else { showPro = true }
+                    }
+                }
+                .padding(.top, 14)
 
                 // r46: в списке те же крупные обложки, что и внутри подборки.
                 // Не Lazy: «Новая подборка» под обложками должна быть доступна и за краем экрана (VoiceOver, тесты).

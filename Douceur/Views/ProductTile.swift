@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage.CIFilterBuiltins
 
 // MARK: - Плитка средства: полка, экран категории, подборка, «Любимое»
 // Фото до краёв плитки сверху, ниже название, бренд и одна строка: статус или звёзды оценки.
@@ -106,6 +107,7 @@ struct AwaitingPhotoFill: View {
 }
 
 struct ProductTile: View {
+    @Environment(\.colorScheme) private var scheme
     enum Footer { case none, status, rating }
 
     let product: Product
@@ -148,7 +150,7 @@ struct ProductTile: View {
     /// r37, вариант 3: тонкая лента из обложки отделяет фото от названия и показывает раздел.
     /// У ухода «Аква-гель», у косметички тёплый «Блеск для губ».
     @ViewBuilder private var ribbon: some View {
-        if let strip = TileRibbon.strip(makeup: product.zoneGroup == .makeup) {
+        if let strip = TileRibbon.strip(makeup: product.zoneGroup == .makeup, bright: scheme == .dark) {
             Image(uiImage: strip)
                 .resizable()
                 .scaledToFill()
@@ -244,8 +246,26 @@ struct ProductTile: View {
 enum TileRibbon {
     private static let care = make("cover-aqua-gel.jpg")
     private static let makeup = make("cover-lip-gloss.jpg")
+    // В тёмной теме лента ярче, той же толщины (решение 01.01).
+    private static let careBright = make("cover-aqua-gel.jpg", saturation: 2.6, contrast: 1.25, brightness: -0.05)
+    private static let makeupBright = make("cover-lip-gloss.jpg", saturation: 1.8, contrast: 1.2, brightness: -0.02)
 
-    static func strip(makeup isMakeup: Bool) -> UIImage? { isMakeup ? makeup : care }
+    static func strip(makeup isMakeup: Bool, bright: Bool = false) -> UIImage? {
+        if bright { return isMakeup ? makeupBright : careBright }
+        return isMakeup ? makeup : care
+    }
+
+    private static func make(_ name: String, saturation: CGFloat, contrast: CGFloat, brightness: CGFloat) -> UIImage? {
+        guard let plain = make(name), let input = CIImage(image: plain) else { return nil }
+        let filter = CIFilter.colorControls()
+        filter.inputImage = input
+        filter.saturation = Float(saturation)
+        filter.contrast = Float(contrast)
+        filter.brightness = Float(brightness)
+        guard let output = filter.outputImage,
+              let cg = CIContext().createCGImage(output, from: input.extent) else { return plain }
+        return UIImage(cgImage: cg, scale: plain.scale, orientation: .up)
+    }
 
     private static func make(_ name: String) -> UIImage? {
         guard let source = UIImage(named: name)?.cgImage else { return nil }
