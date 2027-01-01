@@ -112,7 +112,8 @@ struct ContentView: View {
             systemPage(.shelf, bar: bar)
             // Под чёрной «+»: место в панели, чтобы кнопка стояла ровно посередине.
             Color.bloomCanvas
-                .tabItem { Label("Добавить", systemImage: "plus") }
+                // Без подписи: она выглядывала из-под кнопки. Нажимается и читается сама чёрная «+» поверх.
+                .tabItem { Image(systemName: "plus") }
                 .tag(BarSlot.add)
             systemPage(.favorites, bar: bar)
             systemPage(.profile, bar: bar)
@@ -141,7 +142,11 @@ struct ContentView: View {
         root(tab)
             .toolbar(bar, for: .tabBar)
             .id(rootIDs[tab, default: 0])
-            .tabItem { Label(tab.title, systemImage: selectedTab == tab ? tab.activeIcon : tab.icon) }
+            // Система сама заливает значки панели; у нас заливка только у выбранной вкладки.
+            .tabItem {
+                Label(tab.title, systemImage: selectedTab == tab ? tab.activeIcon : tab.icon)
+                    .environment(\.symbolVariants, .none)
+            }
             .tag(BarSlot.tab(tab))
     }
 

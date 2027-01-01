@@ -258,7 +258,8 @@ final class ProductTests: XCTestCase {
     }
 
     func testPackPriceGoesToHistoryAndStatsCountAllPacks() {
-        let now = Date()
+        // Середина года: 1 января «вчерашняя» покупка попадала в прошлый год, и тест падал.
+        let now = Calendar.current.date(from: DateComponents(year: 2027, month: 6, day: 15, hour: 12))!
         let product = Product(name: "Тонер")
         product.price = 1000; product.currencyCode = "RUB"
         product.purchaseDate = Calendar.current.date(byAdding: .day, value: -1, to: now)

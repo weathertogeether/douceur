@@ -97,7 +97,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testAvatarOpensProfileAndStatusSegmentsWork() throws {
         let app = launch(["-ui-testing", "-demo-data"])
-        let avatar = app.buttons["Профиль"]
+        let avatar = app.buttons["Профиль"].firstMatch
         XCTAssertTrue(avatar.waitForExistence(timeout: 30))
         avatar.tap()
         XCTAssertTrue(app.staticTexts["Оформление"].waitForExistence(timeout: 5))
@@ -566,7 +566,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testProfileSettingsAppearanceAndCurrency() throws {
         let app = launch(["-ui-testing", "-demo-data"])
-        let avatar = app.buttons["Профиль"]
+        let avatar = app.buttons["Профиль"].firstMatch
         XCTAssertTrue(avatar.waitForExistence(timeout: 30))
         avatar.tap()
         let appearance = app.buttons["settings-appearance"].firstMatch
@@ -707,7 +707,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testCalendarAndAddWithoutShipments() throws {
         let app = launch(["-ui-testing", "-demo-data"])
-        let avatar = app.buttons["Профиль"]
+        let avatar = app.buttons["Профиль"].firstMatch
         XCTAssertTrue(avatar.waitForExistence(timeout: 30))
         avatar.tap()
         let calendar = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Календарь'")).firstMatch
@@ -748,7 +748,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testCalendarMonthYearPicker() throws {
         let app = launch(["-ui-testing", "-demo-data"])
-        let avatar = app.buttons["Профиль"]
+        let avatar = app.buttons["Профиль"].firstMatch
         XCTAssertTrue(avatar.waitForExistence(timeout: 30))
         avatar.tap()
         let calendar = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Календарь'")).firstMatch
