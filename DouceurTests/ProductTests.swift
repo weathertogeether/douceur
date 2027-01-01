@@ -1303,4 +1303,60 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(snapshot.items.map(\.name), ["Крем"])
         XCTAssertTrue(snapshot.isPro)
     }
+
+    // MARK: Копия полки
+
+    func testBackupRoundTripKeepsProductsAndPhotosAndRollsBack() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("backup-test-" + UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        let store = root.appendingPathComponent("live/default.store")
+        let copy = root.appendingPathComponent("copy")
+        try fm.createDirectory(at: store.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let open: () throws -> ModelContainer = {
+            try ModelContainer(for: Product.self, BrandShipment.self, DayNote.self, Brand.self, CustomBadge.self,
+                               ProductMetric.self, CustomSection.self, CustomCategory.self, ProductCollection.self,
+                               configurations: ModelConfiguration(url: store))
+        }
+        let names: (ModelContainer) throws -> [String] = { container in
+            try ModelContext(container).fetch(FetchDescriptor<Product>()).map(\.name).sorted()
+        }
+        // Крупное фото, чтобы база положила его отдельным файлом.
+        let photo = Data((0..<600_000).map { UInt8($0 % 251) })
+
+        do {
+            let container = try open()
+            let context = ModelContext(container)
+            let cream = Product(name: "Крем"); cream.photoData = photo
+            context.insert(cream)
+            context.insert(Product(name: "Тонер"))
+            try context.save()
+            let info = ShelfBackup.Info(date: .now, build: 33, products: 2, device: "Тест")
+            try ShelfBackup.make(store: store, to: copy, info: info)
+            XCTAssertEqual(ShelfBackup.readInfo(copy)?.products, 2)
+
+            // После копии полка меняется: одно средство удалили, одно добавили.
+            context.delete(cream)
+            context.insert(Product(name: "Лишнее"))
+            try context.save()
+            XCTAssertEqual(try names(container), ["Лишнее", "Тонер"])
+        }
+
+        // Копия из более новой сборки не восстанавливается, полка не тронута.
+        XCTAssertThrowsError(try ShelfBackup.stage(from: copy, near: store, currentBuild: 32))
+        XCTAssertFalse(try ShelfBackup.applyStaged(store: store))
+
+        try ShelfBackup.stage(from: copy, near: store, currentBuild: 33)
+        XCTAssertTrue(try ShelfBackup.applyStaged(store: store))
+        do {
+            let container = try open()
+            XCTAssertEqual(try names(container), ["Крем", "Тонер"])
+            let cream = try ModelContext(container).fetch(FetchDescriptor<Product>()).first { $0.name == "Крем" }
+            XCTAssertEqual(cream?.photoData, photo, "Фото вернулось вместе с полкой")
+        }
+
+        // Откат возвращает полку, какой она была перед восстановлением.
+        ShelfBackup.rollback(store: store)
+        XCTAssertEqual(try names(try open()), ["Лишнее", "Тонер"])
+    }
 }

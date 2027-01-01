@@ -6,7 +6,8 @@ import SwiftData
 struct DouceurApp: App {
     @UIApplicationDelegateAdaptor(DouceurAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
-    private let container: ModelContainer
+    @StateObject private var store = ShelfStore.shared
+    private var container: ModelContainer { store.container }
 
     init() {
         if !ProcessInfo.processInfo.arguments.contains("-ui-testing") { AppAppearance.setFirstLaunchDefault() }
@@ -25,18 +26,7 @@ struct DouceurApp: App {
         UINavigationBar.appearance().standardAppearance = nav
         UINavigationBar.appearance().scrollEdgeAppearance = nav
         UITabBar.appearance().unselectedItemTintColor = UIColor(red: 0.45, green: 0.42, blue: 0.53, alpha: 1)
-        // UI-тесты запускаются с чистым хранилищем при каждом запуске.
-        let inMemory = ProcessInfo.processInfo.arguments.contains("-ui-testing")
-        do {
-            container = try ModelContainer(
-                for: Product.self, BrandShipment.self, DayNote.self, Brand.self,
-                     CustomBadge.self, ProductMetric.self,
-                     CustomSection.self, CustomCategory.self, ProductCollection.self,
-                configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory)
-            )
-        } catch {
-            fatalError("Не удалось создать хранилище: \(error)")
-        }
+        let container = ShelfStore.shared.container
         NotificationDelegate.container = container
         // Покупки: слушаем транзакции с самого запуска и сверяем право на Pro.
         Task { @MainActor in ProStore.shared.start() }
@@ -45,6 +35,8 @@ struct DouceurApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // После восстановления копии приложение начинает с заставки и новой базы.
+                .id(store.generation)
                 .environment(\.locale, Locale(identifier: "ru_RU"))
                 .toggleStyle(AppToggleStyle())
                 .tint(Color.bloomInk)
@@ -66,6 +58,7 @@ struct DouceurApp: App {
             if phase == .active || phase == .background { WidgetBridge.refresh(context: container.mainContext) }
             if phase == .background {
                 let context = container.mainContext
+                Task { await CloudBackup.saveIfDue(context: context) }
                 let work = BackgroundWork(name: "reschedule-reminders")
                 Task {
                     await ExpiryReminders.shared.rescheduleAll(context: context)

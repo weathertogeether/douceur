@@ -32,6 +32,7 @@ struct ProfileView: View {
     private var store: ProStore { .shared }
     private var access: ProAccessState { .shared }
     @State private var showNotifications = false
+    @State private var showBackup = ProcessInfo.processInfo.arguments.contains("-open-backup")
     /// Состояние системного разрешения на уведомления: для подписи у строки «Напоминания».
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
     /// Подпись под строкой «Проверить напоминание» после нажатия.
@@ -94,6 +95,8 @@ struct ProfileView: View {
                 sectionTitle("Настройки")
                 VStack(spacing: 0) {
                     rowButton("bell", .gold, "Напоминания", remindersSubtitle) { showNotifications = true }
+                    divider
+                    rowButton("icloud", .gold, "Копия в iCloud", backupSubtitle) { showBackup = true }
                     divider
                     Menu {
                         Picker("Оформление", selection: $appearance) {
@@ -224,6 +227,7 @@ struct ProfileView: View {
             }
         }
         .sheet(isPresented: $showNotifications, onDismiss: refreshNotificationStatus) { NotificationsView() }
+        .sheet(isPresented: $showBackup) { BackupView() }
         .task { notificationStatus = await ExpiryReminders.shared.authorizationStatus() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             refreshNotificationStatus()
@@ -544,6 +548,11 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(url == nil ? "Появится в следующей версии" : "")
+    }
+
+    private var backupSubtitle: String {
+        guard let date = CloudBackup.lastDate else { return "Полка сохранится в вашем iCloud" }
+        return "Сохранена \(BloomFormat.daysAgo(date))"
     }
 
     private var divider: some View {
