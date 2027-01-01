@@ -14,6 +14,11 @@ on:
         description: "Unique App Store Connect build number"
         required: true
         type: string
+      dry_run:
+        description: "Only sign and export, do not upload"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build-and-upload:
@@ -85,7 +90,9 @@ jobs:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DESTINATION: ${{ inputs.dry_run && 'export' || 'upload' }}
         run: |
+          # Подпись автоматическая: у приложения и виджета свои профили, Xcode создаёт их сам.
           cat > ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -94,16 +101,9 @@ jobs:
               <key>method</key>
               <string>app-store-connect</string>
               <key>destination</key>
-              <string>upload</string>
+              <string>${DESTINATION}</string>
               <key>signingStyle</key>
-              <string>manual</string>
-              <key>signingCertificate</key>
-              <string>Apple Distribution</string>
-              <key>provisioningProfiles</key>
-              <dict>
-                  <key>com.douceur.app</key>
-                  <string>Douceur App Store CI</string>
-              </dict>
+              <string>automatic</string>
               <key>teamID</key>
               <string>${APPLE_TEAM_ID}</string>
               <key>uploadSymbols</key>
@@ -117,6 +117,13 @@ jobs:
             -archivePath build/Douceur.xcarchive \
             -exportPath build/export \
             -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          # Что попало в подпись: права приложения и виджета.
+          if [ "$DESTINATION" = export ]; then
+            cd build/export && unzip -q *.ipa && \
+            codesign -d --entitlements - Payload/Douceur.app 2>/dev/null | grep -E "application-groups|icloud|group\.|iCloud\." || true
+            ls Payload/Douceur.app/PlugIns
+          fi
