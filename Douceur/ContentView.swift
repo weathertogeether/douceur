@@ -31,6 +31,8 @@ struct ContentView: View {
     }()
     @State private var showsAdd = false
     @State private var showsWhatsNew = false
+    /// Новый телефон: полка пустая, а в iCloud есть копия. Предлагаем вернуть её один раз.
+    @State private var foundCopy: ShelfBackup.Info?
     /// Каждое открытие «+» — новая форма с нуля, без прошлого выбора типа (QA run 8, неудобство 7).
     @State private var addSession = UUID()
     /// Нажатие на вкладку открывает её корень с любой глубины: меняем id стека — он пересоздаётся с корня.
@@ -157,6 +159,30 @@ struct ContentView: View {
                 .id(addSession)
         }
         .onChange(of: showsAdd) { _, shown in if shown { addSession = UUID() } }
+        .task {
+            let key = "cloudBackup.offered"
+            let launch = ProcessInfo.processInfo.arguments
+            guard !launch.contains("-ui-testing"), !UserDefaults.standard.bool(forKey: key) else { return }
+            // Даём базе и iCloud пару секунд: полка должна быть пустой на самом деле, а не пока идёт загрузка.
+            try? await Task.sleep(for: .seconds(2))
+            guard debugProducts.isEmpty else {
+                UserDefaults.standard.set(true, forKey: key)
+                return
+            }
+            if let copy = await CloudBackup.list().first(where: { $0.products > 0 }), debugProducts.isEmpty {
+                foundCopy = copy
+            }
+        }
+        .alert("В iCloud есть копия полки", isPresented: Binding(get: { foundCopy != nil }, set: { if !$0 { foundCopy = nil } }),
+               presenting: foundCopy) { copy in
+            Button("Восстановить") {
+                UserDefaults.standard.set(true, forKey: "cloudBackup.offered")
+                Task { try? await CloudBackup.restore(copy) }
+            }
+            Button("Не сейчас", role: .cancel) { UserDefaults.standard.set(true, forKey: "cloudBackup.offered") }
+        } message: { copy in
+            Text("Копия от \(BloomFormat.dateTime(copy.date)), в ней \(BloomFormat.products(copy.products)). Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud».")
+        }
         // Нажатие на виджет: карточка средства с ближайшим сроком или главная.
         .onOpenURL { url in
             guard url.scheme == "douceur" else { return }
