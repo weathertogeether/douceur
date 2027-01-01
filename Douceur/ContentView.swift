@@ -44,25 +44,36 @@ struct ContentView: View {
         return !UserDefaults.standard.bool(forKey: "onboarding-seen")
     }()
 
-    var body: some View {
+    // MARK: Вкладки
+
+    /// iOS 26+: системная панель вкладок. Стекло, линзу и перелив при переходе рисует сама система,
+    /// как в ZenHab и Telegram (решение 01.01). На iOS 17–25 системная панель плоская, там остаётся своя.
+    @ViewBuilder private var tabs: some View {
+        if #available(iOS 26.0, *), !ProcessInfo.processInfo.arguments.contains("-own-tab-bar") {
+            systemTabs
+        } else {
+            ownTabs
+        }
+    }
+
+    @ViewBuilder private func root(_ tab: BloomTab) -> some View {
+        switch tab {
+        case .home: AttentionView(openShelf: { selectedTab = .shelf })
+        // Полка — сразу список средств.
+        case .shelf: R24ShelfView()
+        case .favorites: FavoritesView()
+        case .profile: NavigationStack { ProfileView(isTab: true) }
+        }
+    }
+
+    private var ownTabs: some View {
         TabView(selection: $selectedTab) {
-            AttentionView(openShelf: { selectedTab = .shelf })
-                .id(rootIDs[.home, default: 0])
-                .tag(BloomTab.home)
-                .toolbar(.hidden, for: .tabBar)
-            // Полка — сразу список средств.
-            R24ShelfView()
-                .id(rootIDs[.shelf, default: 0])
-                .tag(BloomTab.shelf)
-                .toolbar(.hidden, for: .tabBar)
-            FavoritesView()
-                .id(rootIDs[.favorites, default: 0])
-                .tag(BloomTab.favorites)
-                .toolbar(.hidden, for: .tabBar)
-            NavigationStack { ProfileView(isTab: true) }
-                .id(rootIDs[.profile, default: 0])
-                .tag(BloomTab.profile)
-                .toolbar(.hidden, for: .tabBar)
+            ForEach(BloomTab.allCases, id: \.self) { tab in
+                root(tab)
+                    .id(rootIDs[tab, default: 0])
+                    .tag(tab)
+                    .toolbar(.hidden, for: .tabBar)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !tabBar.isHidden {
@@ -74,6 +85,68 @@ struct ContentView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+    }
+
+    /// Место системной панели: четыре вкладки и «+» посередине.
+    private enum BarSlot: Hashable { case tab(BloomTab), add }
+
+    /// «+» вкладкой не становится: открывает добавление, выбор остаётся прежним.
+    /// Нажатие на вкладку, и повторное тоже, открывает её корень.
+    private var barSelection: Binding<BarSlot> {
+        Binding(get: { .tab(selectedTab) }, set: { slot in
+            switch slot {
+            case .add: showsAdd = true
+            case .tab(let tab):
+                rootIDs[tab, default: 0] += 1
+                selectedTab = tab
+            }
+        })
+    }
+
+    @available(iOS 26.0, *)
+    private var systemTabs: some View {
+        // Экраны, которые прятали свою панель (карточка, подборка, выбор на полке), прячут и системную.
+        let bar: Visibility = tabBar.isHiddenByScreen ? .hidden : .visible
+        return TabView(selection: barSelection) {
+            systemPage(.home, bar: bar)
+            systemPage(.shelf, bar: bar)
+            // Под чёрной «+»: место в панели, чтобы кнопка стояла ровно посередине.
+            Color.bloomCanvas
+                .tabItem { Label("Добавить", systemImage: "plus") }
+                .tag(BarSlot.add)
+            systemPage(.favorites, bar: bar)
+            systemPage(.profile, bar: bar)
+        }
+        .tint(Color.bloomTabActive)
+        .overlay(alignment: .bottom) {
+            if !tabBar.isHidden {
+                NeonPlusButton { showsAdd = true }
+                    .padding(.bottom, Self.plusLift)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: tabBar.isHidden)
+    }
+
+    /// Насколько «+» поднята над нижним краем безопасной зоны, чтобы встать по центру системной панели.
+    /// Для подгонки по снимкам: `-plus-lift N`.
+    private static let plusLift: CGFloat = {
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-plus-lift"), i + 1 < a.count, let v = Double(a[i + 1]) { return CGFloat(v) }
+        return -4
+    }()
+
+    @available(iOS 26.0, *)
+    private func systemPage(_ tab: BloomTab, bar: Visibility) -> some View {
+        root(tab)
+            .toolbar(bar, for: .tabBar)
+            .id(rootIDs[tab, default: 0])
+            .tabItem { Label(tab.title, systemImage: selectedTab == tab ? tab.activeIcon : tab.icon) }
+            .tag(BarSlot.tab(tab))
+    }
+
+    var body: some View {
+        tabs
         .sheet(isPresented: $showsAdd) {
             NavigationStack { AddProductView(prefilledCategory: ProcessInfo.processInfo.arguments.contains("-add-more") ? .serum : nil) }
                 .id(addSession)

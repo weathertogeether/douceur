@@ -1265,6 +1265,8 @@ final class TabBarVisibility: ObservableObject {
     /// S6: пока открыта клавиатура, панель вкладок не поднимается над ней, а прячется.
     @Published private(set) var keyboardShown = false
     var isHidden: Bool { hiddenCount > 0 || keyboardShown }
+    /// Без клавиатуры: системную панель клавиатура закрывает сама.
+    var isHiddenByScreen: Bool { hiddenCount > 0 }
     func hide() { hiddenCount += 1 }
     func show() { hiddenCount = max(hiddenCount - 1, 0) }
 
