@@ -157,6 +157,15 @@ struct ContentView: View {
                 .id(addSession)
         }
         .onChange(of: showsAdd) { _, shown in if shown { addSession = UUID() } }
+        // Нажатие на виджет: карточка средства с ближайшим сроком или главная.
+        .onOpenURL { url in
+            guard url.scheme == "douceur" else { return }
+            if url.host == "product", let uid = url.pathComponents.dropFirst().first, !uid.isEmpty {
+                router.productUID = uid
+            } else {
+                selectedTab = .home
+            }
+        }
         .onAppear {
             DemoData.seed(context: modelContext)
             let launch = ProcessInfo.processInfo.arguments

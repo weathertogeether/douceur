@@ -62,6 +62,8 @@ struct DouceurApp: App {
                 Task { await ProStore.shared.refreshEntitlements() }
                 Task { await NotificationDelegate.finishPending(context: container.mainContext) }
             }
+            // Виджету – свежие сроки: и когда открыли, и когда свернули после правок.
+            if phase == .active || phase == .background { WidgetBridge.refresh(context: container.mainContext) }
             if phase == .background {
                 let context = container.mainContext
                 let work = BackgroundWork(name: "reschedule-reminders")

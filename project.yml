@@ -14,6 +14,14 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Douceur
+      - path: Shared
+    dependencies:
+      - target: DouceurWidget
+    entitlements:
+      path: Douceur/Douceur.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.douceur.app
     info:
       path: Douceur/Info.plist
       properties:
@@ -21,6 +29,10 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.douceur.app
+            CFBundleURLSchemes:
+              - douceur
         NSCameraUsageDescription: "Камера нужна, чтобы сфотографировать упаковку средства для карточки."
         NSPhotoLibraryUsageDescription: "Доступ к фото нужен, чтобы добавить снимок средства в карточку."
         UIAppFonts:
@@ -39,6 +51,44 @@ targets:
         CURRENT_PROJECT_VERSION: "32"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+
+  # Виджет «Ближайший срок». Данные получает файлом из общей папки (App Group), базу не читает.
+  DouceurWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: DouceurWidget
+      - path: Shared
+      - path: Douceur/Resources/Fonts/Manrope.ttf
+        buildPhase: resources
+      - path: Douceur/Resources/Art/cover-aqua-gel.jpg
+        buildPhase: resources
+      - path: Douceur/Resources/Art/home-gel-night.jpg
+        buildPhase: resources
+    entitlements:
+      path: DouceurWidget/DouceurWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.douceur.app
+    info:
+      path: DouceurWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Douceur
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UIAppFonts:
+          - Manrope.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app.widget
+        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: "32"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
 
   DouceurUITests:
     type: bundle.ui-testing

@@ -1263,4 +1263,44 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(similar?.category, .serum)
         XCTAssertEqual(similar?.basedOn, ampoule.displayName)
     }
+
+    // MARK: Виджет
+
+    func testWidgetBoardPicksNearestAndCountsDays() {
+        let cal = Calendar.current
+        let now = cal.date(from: DateComponents(year: 2027, month: 6, day: 15, hour: 23, minute: 30))!
+        let day: (Int) -> Date = { cal.date(byAdding: .day, value: $0, to: cal.startOfDay(for: now))! }
+        var snapshot = WidgetSnapshot(isPro: true, items: [
+            .init(uid: "b", name: "Тонер", brand: "celimax", expiry: day(12)),
+            .init(uid: "a", name: "Крем", brand: "COSRX", expiry: day(5)),
+        ])
+        var board = snapshot.board(now: now)
+        XCTAssertEqual(board.hero?.uid, "a")
+        XCTAssertEqual(board.hero?.days(now: now), 5, "Считаем по календарным дням, а не по часам")
+        XCTAssertEqual(board.rest.map(\.uid), ["b"])
+        // На следующий день число уменьшается само, без обновления данных.
+        XCTAssertEqual(board.hero?.days(now: day(1)), 4)
+
+        // Есть просроченные: главное – вышедшее последним, как на главной.
+        snapshot.items += [.init(uid: "x", name: "Старое", brand: "", expiry: day(-20)),
+                           .init(uid: "y", name: "Недавнее", brand: "", expiry: day(-2))]
+        board = snapshot.board(now: now)
+        XCTAssertEqual(board.hero?.uid, "y")
+        XCTAssertEqual(board.hero?.days(now: now), -2)
+        XCTAssertEqual(board.rest.map(\.uid), ["x", "a", "b"])
+        XCTAssertNil(WidgetSnapshot(isPro: true, items: []).board(now: now).hero)
+        XCTAssertEqual([1, 2, 5, 11, 21, 22, 25].map(WidgetSnapshot.daysWord), ["день", "дня", "дней", "дней", "день", "дня", "дней"])
+    }
+
+    @MainActor
+    func testWidgetSnapshotKeepsActiveProductsWithExpiry() {
+        let now = Date()
+        let soon = Product(name: "Крем"); soon.expiryDate = Calendar.current.date(byAdding: .day, value: 9, to: now)
+        let none = Product(name: "Без срока")
+        let gone = Product(name: "Закончилось"); gone.expiryDate = Calendar.current.date(byAdding: .day, value: 3, to: now)
+        gone.markFinished(at: now)
+        let snapshot = WidgetBridge.snapshot(products: [none, gone, soon], isPro: true, now: now)
+        XCTAssertEqual(snapshot.items.map(\.name), ["Крем"])
+        XCTAssertTrue(snapshot.isPro)
+    }
 }
