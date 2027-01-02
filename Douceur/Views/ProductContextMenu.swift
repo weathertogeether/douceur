@@ -9,6 +9,7 @@ struct ProductContextMenu: ViewModifier {
     @State private var resetTarget: ProductState?
     @State private var askOpenAndMark = false
     @State private var asksDiscard = false
+    @State private var asksDelete = false
     @State private var showsLimit = false
 
     func body(content: Content) -> some View {
@@ -75,12 +76,8 @@ struct ProductContextMenu: ViewModifier {
                     }
                 }
                 Button(L("Удалить"), systemImage: "trash", role: .destructive) {
-                    let context = modelContext
-                    let target = product
-                    // Меню закрывается с анимацией — удаляем после неё, с плашкой «Отменить».
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        Lifecycle.deleteWithUndo(target, context: context)
-                    }
+                    // Меню закрывается с анимацией — спрашиваем после неё (решение 02.01: удаление с подтверждением).
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asksDelete = true }
                 }
             } preview: {
                 ProductMenuPreview(product: product)
@@ -95,6 +92,12 @@ struct ProductContextMenu: ViewModifier {
                 product.discardWithUndo()
                 save()
             })
+            .alert(L("Удалить средство?"), isPresented: $asksDelete) {
+                Button(L("Удалить"), role: .destructive) { Lifecycle.deleteWithUndo(product, context: modelContext) }
+                Button(L("Отмена"), role: .cancel) {}
+            } message: {
+                Text(L("Карточка, фото и оценки пропадут с полки."))
+            }
             .alert(L("Открыть сегодня и отметить?"), isPresented: $askOpenAndMark) {
                 Button(L("Открыть и отметить")) { product.markUsedWithUndo(); feedback += 1 }
                 Button(L("Не сейчас"), role: .cancel) {}

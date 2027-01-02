@@ -130,6 +130,10 @@ final class DouceurUITests: XCTestCase {
         // Только для снимка меню: TEST_RUNNER_HOLD_MENU=1 — держим меню открытым.
         if ProcessInfo.processInfo.environment["HOLD_MENU"] != nil { sleep(40) }
         app.buttons["Удалить"].firstMatch.tap()
+        // Удаление с подтверждением, после него плашка «Отменить».
+        let confirm = app.alerts.buttons["Удалить"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
         let undo = app.buttons["Отменить"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Shampoo Repair")).firstMatch.waitForExistence(timeout: 1))
