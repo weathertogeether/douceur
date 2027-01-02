@@ -255,8 +255,22 @@ struct ProPaywallA: View {
         product(p).map { ProPriceText.digits($0.price) } ?? p.designDigits
     }
 
+    private func symbol(_ p: ProPlan) -> String {
+        product(p).map { ProPriceText.symbol($0.priceFormatStyle.currencyCode) } ?? "₽"
+    }
+
+    /// Вне русского знак валюты стоит рядом с числом, как его пишет App Store («$9.99», «9,99 €»),
+    /// а под числом остаётся только период (решение 02.01).
+    private var symbolBesideNumber: Bool { AppLocale.language != "ru" }
+
+    /// Знак валюты перед числом, если так его пишет App Store.
+    private func symbolLeads(_ p: ProPlan) -> Bool {
+        product(p)?.displayPrice.first.map { !$0.isNumber } ?? false
+    }
+
     private func unit(_ p: ProPlan) -> String {
-        let symbol = product(p).map { ProPriceText.symbol($0.priceFormatStyle.currencyCode) } ?? "₽"
+        if symbolBesideNumber { return p.periodWord }
+        let symbol = symbol(p)
         return p.periodWord.hasPrefix("/") ? symbol + p.periodWord : "\(symbol) \(p.periodWord)"
     }
 
@@ -452,7 +466,13 @@ struct ProPaywallA: View {
                 Text(p.title).font(.app(size: ProPlan.titleSize, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(p == .year ? Color(hex: 0x17161C) : Color.bloomInk)
                 Spacer(minLength: 10)
                 Group {
-                    DotNumber(text: digits(p), size: digitSize(digits(p)), color: p == .year ? Color(hex: 0x17161C) : .bloomInk)
+                    HStack(alignment: .bottom, spacing: 4) {
+                        let mark = Text(symbol(p)).font(.app(size: 15, weight: .semibold))
+                            .foregroundStyle(p == .year ? Color(hex: 0x17161C) : Color.bloomInk).padding(.bottom, -2)
+                        if symbolBesideNumber, symbolLeads(p) { mark }
+                        DotNumber(text: digits(p), size: digitSize(digits(p)), color: p == .year ? Color(hex: 0x17161C) : .bloomInk)
+                        if symbolBesideNumber, !symbolLeads(p) { mark }
+                    }
                     Text(unit(p)).font(.app(size: 12)).foregroundStyle(p == .year ? Color(hex: 0x4A4656) : Color.bloomMuted)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.top, 5)
