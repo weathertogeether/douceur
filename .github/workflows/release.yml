@@ -14,6 +14,11 @@ on:
         description: "Unique App Store Connect build number"
         required: true
         type: string
+      dry_run:
+        description: "Only sign and export, do not upload"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build-and-upload:
@@ -67,15 +72,20 @@ jobs:
         run: |
           RELEASE_VERSION="${INPUT_MARKETING_VERSION:-${GITHUB_REF_NAME#v}}"
           RELEASE_BUILD_NUMBER="${INPUT_BUILD_NUMBER:-$GITHUB_RUN_NUMBER}"
+          # Архив подписывается сертификатом из секретов и профилями App Store, которые сценарий
+          # создаёт через API. Автоматическая подпись на каждом запуске выпускала новый сертификат
+          # разработки, и аккаунт упёрся в их предел.
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
+          python3 scripts/ci-appstore-profiles.py
+          security list-keychains -d user -s build.keychain $(security list-keychains -d user | tr -d '"')
           xcodebuild -project Douceur.xcodeproj -scheme Douceur \
             -destination 'generic/platform=iOS' \
-            -allowProvisioningUpdates \
             -archivePath build/Douceur.xcarchive \
-            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            DOUCEUR_PROFILE_APP="Douceur CI AppStore" \
+            DOUCEUR_PROFILE_WIDGET="Douceur CI Widget AppStore" \
             MARKETING_VERSION="$RELEASE_VERSION" \
             CURRENT_PROJECT_VERSION="$RELEASE_BUILD_NUMBER" \
             archive
@@ -85,7 +95,9 @@ jobs:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DESTINATION: ${{ inputs.dry_run && 'export' || 'upload' }}
         run: |
+          # Подпись та же, что у архива: сертификат из секретов и профили App Store из сценария.
           cat > ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -94,7 +106,7 @@ jobs:
               <key>method</key>
               <string>app-store-connect</string>
               <key>destination</key>
-              <string>upload</string>
+              <string>${DESTINATION}</string>
               <key>signingStyle</key>
               <string>manual</string>
               <key>signingCertificate</key>
@@ -102,7 +114,9 @@ jobs:
               <key>provisioningProfiles</key>
               <dict>
                   <key>com.douceur.app</key>
-                  <string>Douceur App Store CI</string>
+                  <string>Douceur CI AppStore</string>
+                  <key>com.douceur.app.widget</key>
+                  <string>Douceur CI Widget AppStore</string>
               </dict>
               <key>teamID</key>
               <string>${APPLE_TEAM_ID}</string>
@@ -120,3 +134,9 @@ jobs:
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          # Что попало в подпись: права приложения и виджета.
+          if [ "$DESTINATION" = export ]; then
+            cd build/export && unzip -q *.ipa && \
+            codesign -d --entitlements - Payload/Douceur.app 2>/dev/null | grep -E "application-groups|icloud|group\.|iCloud\." || true
+            ls Payload/Douceur.app/PlugIns
+          fi

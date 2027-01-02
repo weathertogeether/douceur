@@ -56,6 +56,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app
+        # Профиль задаётся только при выпуске (release.yml); в остальных сборках пусто.
+        PROVISIONING_PROFILE_SPECIFIER: $(DOUCEUR_PROFILE_APP)
         MARKETING_VERSION: "1.2"
         CURRENT_PROJECT_VERSION: "33"
         SWIFT_VERSION: "5.0"
@@ -96,6 +98,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.douceur.app.widget
+        # Профиль задаётся только при выпуске (release.yml); в остальных сборках пусто.
+        PROVISIONING_PROFILE_SPECIFIER: $(DOUCEUR_PROFILE_WIDGET)
         MARKETING_VERSION: "1.2"
         CURRENT_PROJECT_VERSION: "33"
         SWIFT_VERSION: "5.0"

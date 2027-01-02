@@ -688,6 +688,8 @@ struct BloomSegmented<T: Hashable>: View {
             // Узкое место (рядом кнопка меток): сначала сжимаем поля, размер у всех подписей остаётся общим.
             bar(size: 13, fixed: true, inset: 5)
             bar(size: 12, fixed: true, inset: 4)
+            bar(size: 12, fixed: true, inset: 2)
+            bar(size: 11, fixed: true, inset: 2)
             bar(size: 12, fixed: false)
         }
         .padding(4)
