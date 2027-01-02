@@ -92,7 +92,7 @@ struct BackupView: View {
             Button("Заменить полку копией", role: .destructive) { if let asking { restore(asking) } }
             Button("Отмена", role: .cancel) {}
         } message: {
-            Text("Сейчас на полке: \(BloomFormat.products(products.count)). Всё, что добавлено после копии, пропадёт.")
+            Text("Сейчас на полке: \(BloomFormat.products(products.filter(\.isOnShelf).count)). Всё, что добавлено после копии, пропадёт.")
         }
     }
 

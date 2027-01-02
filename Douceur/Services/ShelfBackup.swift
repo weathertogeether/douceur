@@ -21,11 +21,12 @@ enum ShelfBackup {
     }
 
     enum Failure: LocalizedError {
-        case database, missing, newer, unavailable, slow
+        case database, missing, newer, unavailable, slow, damaged
 
         var errorDescription: String? {
             switch self {
             case .database: "Не получилось прочитать базу."
+            case .damaged: "Эта копия повреждена, восстановить её не получится. Полка осталась прежней."
             case .missing: "Копия не найдена."
             case .newer: "Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова."
             case .unavailable: "iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur."
@@ -111,6 +112,24 @@ enum ShelfBackup {
         guard step == SQLITE_DONE, finish == SQLITE_OK else { throw Failure.database }
     }
 
+    /// Копия целая: база проходит проверку SQLite, в ней есть таблица средств и их не меньше, чем записано в описании.
+    static func verify(_ database: URL, expectedProducts: Int) throws {
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        // Открываем на запись: базу в режиме WAL только для чтения SQLite может не открыть. Файл – наша рабочая копия.
+        guard sqlite3_open_v2(database.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK else { throw Failure.damaged }
+        func firstValue(_ sql: String) -> String? {
+            var statement: OpaquePointer?
+            defer { sqlite3_finalize(statement) }
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK,
+                  sqlite3_step(statement) == SQLITE_ROW, let text = sqlite3_column_text(statement, 0) else { return nil }
+            return String(cString: text)
+        }
+        guard firstValue("PRAGMA integrity_check") == "ok",
+              let count = firstValue("SELECT count(*) FROM ZPRODUCT").flatMap({ Int($0) }),
+              count >= expectedProducts else { throw Failure.damaged }
+    }
+
     // MARK: Восстановить
 
     /// Шаг 1: складывает копию рядом с базой. Нынешняя полка пока не тронута.
@@ -128,6 +147,8 @@ enum ShelfBackup {
             if fm.fileExists(atPath: blobs.path) {
                 try fm.copyItem(at: blobs, to: staging.appendingPathComponent(blobsName))
             }
+            // Пустой или обрезанный файл SQLite открывает без ошибки: проверяем копию до того, как трогать полку.
+            try verify(staging.appendingPathComponent(storeName), expectedProducts: info.products)
         } catch {
             try? fm.removeItem(at: staging)
             throw error

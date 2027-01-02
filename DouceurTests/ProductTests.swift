@@ -1342,6 +1342,19 @@ final class ProductTests: XCTestCase {
             XCTAssertEqual(try names(container), ["Лишнее", "Тонер"])
         }
 
+        // Повреждённая копия (пустой, обрезанный или случайный файл базы) отклоняется до замены полки.
+        for (label, damage) in [("пустая", { (_: Data) in Data() }),
+                                ("обрезанная", { (d: Data) in d.prefix(d.count / 3) }),
+                                ("мусор", { (d: Data) in Data((0..<4096).map { UInt8(($0 * 7) % 256) }) })] as [(String, (Data) -> Data)] {
+            let broken = root.appendingPathComponent("broken-" + label)
+            try fm.copyItem(at: copy, to: broken)
+            let file = broken.appendingPathComponent("shelf.store")
+            try damage(try Data(contentsOf: file)).write(to: file)
+            XCTAssertThrowsError(try ShelfBackup.stage(from: broken, near: store, currentBuild: 33), label)
+            XCTAssertFalse(try ShelfBackup.applyStaged(store: store), label)
+            XCTAssertEqual(try names(try open()), ["Лишнее", "Тонер"], label)
+        }
+
         // Копия из более новой сборки не восстанавливается, полка не тронута.
         XCTAssertThrowsError(try ShelfBackup.stage(from: copy, near: store, currentBuild: 32))
         XCTAssertFalse(try ShelfBackup.applyStaged(store: store))
