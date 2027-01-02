@@ -92,7 +92,11 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           DESTINATION: ${{ inputs.dry_run && 'export' || 'upload' }}
         run: |
-          # Подпись автоматическая: у приложения и виджета свои профили, Xcode создаёт их сам.
+          # Экспорт подписывается сертификатом из секретов и профилями App Store,
+          # которые сценарий создаёт через API: у ключа нет права на облачную подпись.
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
+          python3 scripts/ci-appstore-profiles.py
+          security list-keychains -d user -s build.keychain $(security list-keychains -d user | tr -d '"')
           cat > ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -103,7 +107,16 @@ jobs:
               <key>destination</key>
               <string>${DESTINATION}</string>
               <key>signingStyle</key>
-              <string>automatic</string>
+              <string>manual</string>
+              <key>signingCertificate</key>
+              <string>Apple Distribution</string>
+              <key>provisioningProfiles</key>
+              <dict>
+                  <key>com.douceur.app</key>
+                  <string>Douceur CI AppStore</string>
+                  <key>com.douceur.app.widget</key>
+                  <string>Douceur CI Widget AppStore</string>
+              </dict>
               <key>teamID</key>
               <string>${APPLE_TEAM_ID}</string>
               <key>uploadSymbols</key>
@@ -117,7 +130,6 @@ jobs:
             -archivePath build/Douceur.xcarchive \
             -exportPath build/export \
             -exportOptionsPlist ExportOptions.plist \
-            -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
