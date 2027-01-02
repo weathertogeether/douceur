@@ -99,8 +99,8 @@ enum ProPriceText {
         switch period.unit {
         case .day: return "\(n) \(BloomFormat.days(n))"
         case .week: return "\(n * 7) \(BloomFormat.days(n * 7))"
-        case .month: return "\(n) \(BloomFormat.plural(n, "месяц|месяца|месяцев"))"
-        case .year: return "\(n) \(BloomFormat.plural(n, "год|года|лет"))"
+        case .month: return BloomFormat.counted(n, "месяц|месяца|месяцев")
+        case .year: return BloomFormat.counted(n, "год|года|лет")
         @unknown default: return "\(n) \(BloomFormat.days(n))"
         }
     }
@@ -308,14 +308,25 @@ struct ProPaywallA: View {
 
     /// Обязательное пояснение под кнопкой: автопродление и где отменить; для «Навсегда» разовая покупка.
     private var disclosure: String {
-        let price = product(plan).map { L(" за \($0.displayPrice)") } ?? ""
-        let cancel = L("пока вы её не отмените. Отменить можно в настройках Apple ID.")
+        // Цельные фразы: в других языках порядок слов свой, из кусочков их не собрать.
+        let price = product(plan)?.displayPrice
         switch plan {
         case .month:
-            return L("Подписка продлевается автоматически каждый месяц\(price), \(cancel)")
+            if let price {
+                return L("Подписка продлевается автоматически каждый месяц за \(price), пока вы её не отмените. Отменить можно в настройках Apple ID.")
+            }
+            return L("Подписка продлевается автоматически каждый месяц, пока вы её не отмените. Отменить можно в настройках Apple ID.")
         case .year:
-            let lead = trial.map { L("Первые \($0) бесплатно. Потом подписка") } ?? L("Подписка")
-            return L("\(lead) продлевается автоматически каждый год\(price), \(cancel)")
+            switch (trial, price) {
+            case let (trial?, price?):
+                return L("Первые \(trial) бесплатно. Потом подписка продлевается автоматически каждый год за \(price), пока вы её не отмените. Отменить можно в настройках Apple ID.")
+            case let (trial?, nil):
+                return L("Первые \(trial) бесплатно. Потом подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.")
+            case let (nil, price?):
+                return L("Подписка продлевается автоматически каждый год за \(price), пока вы её не отмените. Отменить можно в настройках Apple ID.")
+            default:
+                return L("Подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.")
+            }
         case .lifetime:
             let extra = access.plan?.isSubscription == true
                 ? L(" Текущую подписку нужно отменить отдельно в настройках Apple ID.") : ""

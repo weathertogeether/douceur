@@ -89,6 +89,33 @@ enum AppLocale {
         return index < f.count ? f[index] : last
     }
 
+    /// «3 средства»: число и слово. В японском и корейском счётное слово пишется слитно.
+    static func counted(_ n: Int, _ forms: String) -> String {
+        let word = plural(n, forms)
+        return (language == "ja" || language == "ko") ? "\(n)\(word)" : "\(n) \(word)"
+    }
+
+    /// Короткие названия месяцев: по-русски – свои («янв»), в других языках – системные.
+    static func monthsShort(ru: [String]) -> [String] {
+        if isRussian { return ru }
+        let f = DateFormatter(); f.locale = current
+        return f.shortStandaloneMonthSymbols ?? ru
+    }
+
+    static func monthsFull(ru: [String]) -> [String] {
+        if isRussian { return ru }
+        let f = DateFormatter(); f.locale = current
+        return f.standaloneMonthSymbols ?? ru
+    }
+
+    /// Дни недели с понедельника.
+    static func weekdaysShort(ru: [String]) -> [String] {
+        if isRussian { return ru }
+        let f = DateFormatter(); f.locale = current
+        guard let s = f.shortStandaloneWeekdaySymbols, s.count == 7 else { return ru }
+        return Array(s[1...]) + [s[0]]
+    }
+
     /// Дата по шаблону: по-русски – точный формат, как был, в других языках – привычный для языка.
     static func dateFormatter(ru format: String, template: String) -> DateFormatter {
         let f = DateFormatter()

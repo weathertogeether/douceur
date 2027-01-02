@@ -28,7 +28,7 @@ struct CollectionsShelfRow: View {
             .filter { ($0.daysUntilEvent ?? -1) >= 0 }
             .min { ($0.daysUntilEvent ?? 0) < ($1.daysUntilEvent ?? 0) }
         if let upcoming, let chip = upcoming.eventChipText { return "\(count) · \(upcoming.name) \(chip)" }
-        return "\(count) \(BloomFormat.plural(count, "подборка|подборки|подборок"))"
+        return BloomFormat.counted(count, "подборка|подборки|подборок")
     }
 
     var body: some View {

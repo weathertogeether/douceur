@@ -64,7 +64,7 @@ enum TypeGuess {
         }
         // Слов типа в названии нет: смотрим на похожее средство, которое уже добавляли
         // (совпадает слово длиннее 4 букв, кроме общих).
-        let common: Set<String> = ["cream", "serum", "toner", L("крем"), L("маска"), "mask", L("сыворотка"), "water", L("вода")]
+        let common: Set<String> = ["cream", "serum", "toner", "крем", "маска", "mask", "сыворотка", "water", "вода"]
         let words = Set(tokens.filter { $0.count > 4 && !common.contains($0) })
         if let match = existing.first(where: { p in
             p.hasCategory && p.category != .other &&

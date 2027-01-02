@@ -1,0 +1,75 @@
+# Douceur — translation brief
+
+Douceur is an iOS app for keeping track of your skincare and makeup: a "shelf" of products with photos,
+expiry dates, ratings, collections (e.g. for a trip), usage calendar, statistics. Source language: Russian.
+Audience: people who love beauty products, beauty bloggers; any gender.
+
+## Files
+- Input: `in/chunk1.json` … `in/chunk4.json` — arrays of `{ "id": number, "ru": "source", "file": "SwiftFile.swift" }`.
+  `file` is the screen the phrase comes from — use it as context.
+- Output: `tr/<LANG>/chunk1.json` … `chunk4.json` — a JSON object `{ "<id>": "translation", … }` with EVERY id of that chunk.
+- First write `tr/<LANG>/glossary.md` (30–60 core terms with your chosen translation) and keep to it in all chunks.
+
+## Hard rules
+1. Placeholders `%@` must stay. Same count as in the source. If the word order changes and there are two or more,
+   use positional form `%1$@`, `%2$@` (numbered by source order). `%%` is a literal percent sign — keep it as `%%`
+   whenever the source phrase has `%@` in it; otherwise keep `%` as is.
+2. Plural entries: a source like `средство|средства|средств` is ONE word in plural forms separated by `|`
+   (Russian: one | few | many). Return the forms of YOUR language in this exact order and count:
+   - en, es, de, it, fr, pt-BR: `singular|plural` (2 forms)
+   - pl: `one|few|many` (3 forms: 1 | 2–4 | 5+)
+   - ja, ko: a single form, no `|`
+   These words are shown right after a number ("3 products"). `средства|средств|средств` is genitive
+   ("У 3 средств вышел срок" = "3 products have expired") — give the form that fits after a number in such a sentence.
+3. Names that are never translated: `Douceur`, `Pro`, `Spun`, `iCloud`, `App Store`, `TestFlight`, `Sephora`, brand names.
+   Russian shop names: «Золотое Яблоко» → `Gold Apple`, «Летуаль» → `L'Etoile` (Latin script in every language).
+4. Spun is the app's mascot: a sleepy, kind, naive, slightly careless little friend (a "sleepyhead"). Always `Spun` in Latin
+   letters (Russian source says «Спун»). Phrases from `Mascots.swift`, `SpoonWish.swift`, `Delight.swift` and anything that
+   Spun says are informal and warm (tu / du / ty / 반말-friendly but polite-soft / casual Japanese), short, a bit playful.
+5. Everything else (the app itself) addresses the user politely but lightly, the way good consumer apps in your language do
+   (Sie is NOT wanted in German — use neutral/infinitive or "du" as modern apps do; French: vous; Spanish: tú (neutral LatAm/Spain);
+   Italian: tu/infinitive; Portuguese BR: você; Polish: impersonal/infinitive forms, avoid gendered past tense;
+   Japanese: です/ます; Korean: 해요체).
+6. Gender-neutral: never assume the user is a woman. Avoid gendered participles/adjectives about the user.
+7. No emoji. No em dash (—). The en dash (–) only where the source has one. Keep « » quotes converted to the normal quotes of your language.
+8. Keep it SHORT. These are button labels, chips, tiles on an iPhone screen. A translation should not be noticeably longer than
+   the Russian source; for buttons/tabs/chips (1–2 words in source) stay within ~+30% length. Prefer the common short word.
+9. Letter case: follow your language's UI convention (English: sentence case, as in the source; German nouns capitalised).
+   If the source starts lowercase (it is a fragment inside a sentence), keep it lowercase.
+10. Abbreviated weekday/month names (`пн`, `янв`…) → the usual short forms of your language. `дн` / `дн.` = days (abbrev: en "d", de "T.", etc.);
+    `мл`, `г`, `шт` = ml, g, pcs.
+11. Beauty vocabulary must be what shops and bloggers in your language really use (serum, toner, cushion, tint, SPF…).
+    «Уход» = skincare/care section; «Косметичка» = makeup section (makeup bag); «Полка» = the user's shelf (their collection);
+    «Средство» = a product; «Подборка» = a collection/set of products; «До дна» = "project pan" / finished to the last drop;
+    «Любимое» = favourites; «Срок годности / годен до» = expiry date / best before; «вскрыто» = opened (period after opening).
+12. Output must be valid JSON (escape `"` and newlines as `\n`). Do not add or drop ids. Do not translate the ids.
+
+When done, reply with: number of ids translated per chunk, and a short list (max 15) of source phrases that were ambiguous,
+with how you resolved them.
+
+## Notes added after translation (for reviewers)
+- Emoji: Spun's own lines in `Mascots.swift` have an emoji at the end in the source. Translations were written without it;
+  the build script appends the source emoji automatically. Do NOT add emoji to translations yourself.
+- id 646 «Отменить» is the Undo action on a toast (not a dialog Cancel; Cancel is «Отмена»).
+- id 802 «Нет» is the value of the tile «Открыта» (Opened: No).
+- id 22 «М» is a placeholder avatar initial. ids 203, 334–337 are no longer used (ignore them).
+- Several sentences are assembled from fragments in code in the Russian order (subscription text ids 727–733,
+  comparison ids 1129–1133). Keep fragments so that the Russian concatenation order still gives a correct sentence.
+- `Delight.swift` (ids 91–97 area, «Ваша коллекция растёт» etc.) is the APP's voice (polite), not Spun's.
+- id 645 «Свои разделы, категории и значки»: «значки» = personal badges/tags on products (not category icons).
+- ids 486/487 «Убрать» / «Убрать %@»: a button on the home screen that opens a menu «Закончилось / Выбросить»
+  (take the product off the shelf: finished or thrown away).
+- id 321 «Осыпаемость» is a BRUSH metric (bristle shedding), next to «Качество ворса», «Плотность набива».
+- id 466 «Срок вышел у %@»: %@ is a number with its word, e.g. "3 products".
+- «Поездка» is the name of the default collection (a trip); the example «Поездка в Сочи» may be localised to a local destination.
+- Number + plural word pairs produced by code ("3 products") are joined with a space, except Japanese and Korean (no space).
+- These source phrases were REMOVED from the app after translation (ignore their ids, do not review them):
+  month and weekday names (system ones are used now), «е», «крем/маска/сыворотка/вода» from TypeGuess,
+  and the sentence fragments « за %@», «пока вы её не отмените…», «Подписка», «Первые %@ бесплатно. Потом подписка»,
+  «%@ продлевается автоматически каждый год%@, %@», «Подписка продлевается автоматически каждый месяц%@, %@»,
+  «Ещё », «, без пересчёта», «в прошлом месяце», «в прошлом году», «Столько же, сколько %@», «%@ %@, чем %@»,
+  «на одно», «на %@», «больше», «меньше», «сейчас %@-я · ».
+- They are replaced by whole sentences in `in/delta1.json` (19 entries). In them: «Первые %@ бесплатно» — %@ is a period
+  with its word, e.g. "7 days"; « за %@» — %@ is a price like "$9.99"; «на одно больше, чем в прошлом месяце» is a line under
+  a big number of finished products on the statistics tile ("one more than last month"); «сейчас %@-я · %@ дн» =
+  "now on pack no. %@ · %@ d" (the n-th package of the same product currently in use, and for how many days).

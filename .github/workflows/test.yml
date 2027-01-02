@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['0', '1', '2', '3', 'screens']
+        part: ['0', '1', '2', '3', 'screens', 'lang']
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +40,7 @@ jobs:
           xcrun simctl boot "$UDID" || true
 
       - name: Unit and UI tests
-        if: matrix.part != 'screens'
+        if: matrix.part != 'screens' && matrix.part != 'lang'
         run: |
           set -o pipefail
           scripts/ci-shard.sh ${{ matrix.part }} 4 > shard.txt
@@ -61,6 +61,17 @@ jobs:
             CODE_SIGN_IDENTITY=- > xcodebuild.log 2>&1 || { grep "error:" xcodebuild.log | sort -u | head -40; exit 1; }
           APP=$(find build/Build/Products -name "Douceur.app" -path "*iphonesimulator*" | head -1)
           scripts/ci-screens.sh "${{ steps.sim.outputs.udid }}" "$APP" screenshots
+
+      - name: Language screenshots
+        if: matrix.part == 'lang'
+        run: |
+          set -o pipefail
+          xcodebuild build -project Douceur.xcodeproj -scheme Douceur \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- > xcodebuild.log 2>&1 || { grep "error:" xcodebuild.log | sort -u | head -40; exit 1; }
+          APP=$(find build/Build/Products -name "Douceur.app" -path "*iphonesimulator*" | head -1)
+          ls "$APP" | grep lproj
+          scripts/ci-screens-lang.sh "${{ steps.sim.outputs.udid }}" "$APP" screenshots
 
       - name: Upload results
         if: always()

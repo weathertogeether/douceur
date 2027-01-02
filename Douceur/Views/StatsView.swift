@@ -183,7 +183,7 @@ struct StatsView: View {
                     }
                     if !spend.otherCurrencies.isEmpty {
                         // Курсов в приложении нет — другие валюты отдельно, без пересчёта.
-                        Text(L("Ещё ") + spend.otherCurrencies.map { money($0.total, $0.code) }.joined(separator: ", ") + L(", без пересчёта"))
+                        Text(L("Ещё \(spend.otherCurrencies.map { money($0.total, $0.code) }.joined(separator: ", ")), без пересчёта"))
                             .font(.app(size: 13)).foregroundStyle(Color.bloomAuraText)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
@@ -249,11 +249,24 @@ struct StatsView: View {
     }
 
     private func comparison(_ s: StatsSummary) -> String {
-        let prev = period == .month ? L("в прошлом месяце") : L("в прошлом году")
+        // Цельные фразы на каждый случай: так их можно перевести.
+        let month = period == .month
         let diff = s.finished - s.finishedPrevious
-        if diff == 0 { return s.finished == 0 ? L("Пока ни одной пустой баночки") : L("Столько же, сколько \(prev)") }
+        if diff == 0 {
+            if s.finished == 0 { return L("Пока ни одной пустой баночки") }
+            return month ? L("Столько же, сколько в прошлом месяце") : L("Столько же, сколько в прошлом году")
+        }
         let n = abs(diff)
-        return L("\(n == 1 ? L("на одно") : L("на \(n)")) \(diff > 0 ? L("больше") : L("меньше")), чем \(prev)")
+        switch (n == 1, diff > 0, month) {
+        case (true, true, true): return L("на одно больше, чем в прошлом месяце")
+        case (true, true, false): return L("на одно больше, чем в прошлом году")
+        case (true, false, true): return L("на одно меньше, чем в прошлом месяце")
+        case (true, false, false): return L("на одно меньше, чем в прошлом году")
+        case (false, true, true): return L("на \(n) больше, чем в прошлом месяце")
+        case (false, true, false): return L("на \(n) больше, чем в прошлом году")
+        case (false, false, true): return L("на \(n) меньше, чем в прошлом месяце")
+        case (false, false, false): return L("на \(n) меньше, чем в прошлом году")
+        }
     }
 
     private func expiredTile(_ s: StatsSummary) -> some View {
@@ -290,7 +303,7 @@ struct StatsView: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            let days = [L("пн"), L("вт"), L("ср"), L("чт"), L("пт"), L("сб"), L("вс")]
+            let days = AppLocale.weekdaysShort(ru: ["пн", "вт", "ср", "чт", "пт", "сб", "вс"])
             VStack(spacing: 10) {
                 HStack(spacing: 0) {
                     ForEach(days, id: \.self) { d in

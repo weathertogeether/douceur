@@ -153,7 +153,7 @@ struct CalendarView: View {
                 monthArrow("chevron.right", label: L("Следующий месяц")) { changeMonth(by: 1) }
             }
             HStack(spacing: 0) {
-                ForEach([L("пн"), L("вт"), L("ср"), L("чт"), L("пт"), L("сб"), L("вс")], id: \.self) { day in
+                ForEach(AppLocale.weekdaysShort(ru: ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]), id: \.self) { day in
                     Text(day)
                         .font(.app(size: 12, weight: .medium))
                         .foregroundStyle(Color.bloomMuted)
@@ -558,9 +558,9 @@ struct MonthYearPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var year: Int = Calendar.current.component(.year, from: .now)
 
-    private static let names = [L("янв"), L("фев"), L("мар"), L("апр"), L("май"), L("июн"), L("июл"), L("авг"), L("сен"), L("окт"), L("ноя"), L("дек")]
-    private static let fullNames = [L("январь"), L("февраль"), L("март"), L("апрель"), L("май"), L("июнь"),
-                                    L("июль"), L("август"), L("сентябрь"), L("октябрь"), L("ноябрь"), L("декабрь")]
+    private static let names = AppLocale.monthsShort(ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"])
+    private static let fullNames = AppLocale.monthsFull(ru: ["январь", "февраль", "март", "апрель", "май", "июнь",
+                                    "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"])
 
     var body: some View {
         let cal = Calendar.current

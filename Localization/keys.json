@@ -1,0 +1,4187 @@
+{
+"В iCloud есть копия полки": [
+"Douceur/ContentView.swift:197"
+],
+"Восстановить": [
+"Douceur/ContentView.swift:199",
+"Douceur/Views/BackupView.swift:55"
+],
+"Не сейчас": [
+"Douceur/ContentView.swift:200",
+"Douceur/Design/StatusBadges.swift:422",
+"Douceur/Design/StatusBadges.swift:459",
+"Douceur/Design/StatusBadges.swift:476",
+"Douceur/Views/AddProductView.swift:949",
+"Douceur/Views/AttentionView.swift:682",
+"Douceur/Views/LifecycleViews.swift:515",
+"Douceur/Views/ProductContextMenu.swift:100",
+"Douceur/Views/ProductDetailView.swift:1690",
+"Douceur/Views/ReminderPermissionSheet.swift:120"
+],
+"Копия от %@, в ней %@. Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud».": [
+"Douceur/ContentView.swift:202"
+],
+"Загружаем копию из iCloud…": [
+"Douceur/ContentView.swift:211",
+"Douceur/Views/BackupView.swift:169"
+],
+"Это может занять пару минут. Не закрывайте приложение.": [
+"Douceur/ContentView.swift:213"
+],
+"Не получилось восстановить копию": [
+"Douceur/ContentView.swift:223"
+],
+"Понятно": [
+"Douceur/ContentView.swift:224",
+"Douceur/Views/ProductPhotoMenu.swift:52",
+"Douceur/Views/WhatsNewSheet.swift:38"
+],
+"%@ Попробовать снова можно в профиле, в разделе «Копия в iCloud».": [
+"Douceur/ContentView.swift:226"
+],
+"Все средства": [
+"Douceur/ContentView.swift:370",
+"Douceur/Views/R24Shelf.swift:306",
+"Douceur/Views/R24Shelf.swift:496",
+"Douceur/Views/ShelfView.swift:775"
+],
+"«Noni Toner» удалено": [
+"Douceur/ContentView.swift:373"
+],
+"включено": [
+"Douceur/Design/AppControls.swift:31"
+],
+"выключено": [
+"Douceur/Design/AppControls.swift:31"
+],
+"Уменьшить": [
+"Douceur/Design/AppControls.swift:46"
+],
+"Увеличить": [
+"Douceur/Design/AppControls.swift:47"
+],
+"средств": [
+"Douceur/Design/AppFormat.swift:8",
+"Douceur/Design/AppFormat.swift:14",
+"Douceur/Design/Delight.swift:73",
+"Douceur/Design/Delight.swift:77",
+"Douceur/Views/AttentionView.swift:522"
+],
+"средство": [
+"Douceur/Design/AppFormat.swift:10",
+"Douceur/Design/Delight.swift:75"
+],
+"средства": [
+"Douceur/Design/AppFormat.swift:12",
+"Douceur/Design/Delight.swift:76",
+"Douceur/Views/AttentionView.swift:522"
+],
+"Срок уже прошёл": [
+"Douceur/Design/AppFormat.swift:20"
+],
+"Ближайший срок сегодня": [
+"Douceur/Design/AppFormat.swift:21",
+"Douceur/Views/ShelfView.swift:127"
+],
+"Ближайший через %@ дн.": [
+"Douceur/Design/AppFormat.swift:22"
+],
+"Напоминания": [
+"Douceur/Design/AppTheme.swift:169",
+"Douceur/Views/AttentionView.swift:774",
+"Douceur/Views/NotificationsView.swift:33",
+"Douceur/Views/ProfileView.swift:97"
+],
+"М": [
+"Douceur/Design/AppTheme.swift:171"
+],
+"Профиль и Pro": [
+"Douceur/Design/AppTheme.swift:178"
+],
+"Добавить продукт": [
+"Douceur/Design/AppTheme.swift:189"
+],
+"Поиск средств": [
+"Douceur/Design/AppTheme.swift:218"
+],
+"Срок вышел %@": [
+"Douceur/Design/Bloom.swift:534",
+"Douceur/Views/AttentionView.swift:879"
+],
+"Сегодня": [
+"Douceur/Design/Bloom.swift:535",
+"Douceur/Views/AttentionView.swift:350",
+"Douceur/Views/AttentionView.swift:457",
+"Douceur/Views/CalendarView.swift:274",
+"Douceur/Views/CalendarView.swift:487",
+"Douceur/Views/CalendarView.swift:572",
+"Douceur/Views/OptionalDatePicker.swift:137",
+"Douceur/Views/ProductDetailView.swift:1274",
+"Douceur/Views/ProductDetailView.swift:1337"
+],
+"%@ дн · до %@": [
+"Douceur/Design/Bloom.swift:536"
+],
+"до %@": [
+"Douceur/Design/Bloom.swift:537",
+"Douceur/Views/ProductTile.swift:82",
+"Douceur/Views/R24Shelf.swift:806"
+],
+"Без срока": [
+"Douceur/Design/Bloom.swift:539"
+],
+"Не вскрыто": [
+"Douceur/Design/Bloom.swift:539",
+"Douceur/Views/AddProductView.swift:1351",
+"Douceur/Views/AddProductView.swift:1364",
+"Douceur/Views/ProductDetailView.swift:1596"
+],
+"сегодня": [
+"Douceur/Design/Bloom.swift:576",
+"Douceur/Models/ProductCollection.swift:61",
+"Douceur/Views/AddProductView.swift:494",
+"Douceur/Views/AttentionView.swift:375",
+"Douceur/Views/CalendarView.swift:239",
+"DouceurWidget/DouceurWidget.swift:136",
+"DouceurWidget/DouceurWidget.swift:217"
+],
+"вчера": [
+"Douceur/Design/Bloom.swift:577"
+],
+"%@ %@ назад": [
+"Douceur/Design/Bloom.swift:578"
+],
+"средство|средства|средств": [
+"Douceur/Design/Bloom.swift:594",
+"Douceur/Views/AttentionView.swift:816",
+"Douceur/Views/StatsView.swift:279"
+],
+"день|дня|дней": [
+"Douceur/Design/Bloom.swift:596"
+],
+"У %@ %@ вышел срок": [
+"Douceur/Design/Bloom.swift:599"
+],
+"средства|средств|средств": [
+"Douceur/Design/Bloom.swift:599",
+"Douceur/Views/R24Collections.swift:420"
+],
+"Средство": [
+"Douceur/Design/Bloom.swift:854",
+"Douceur/Design/Bloom.swift:854",
+"Douceur/Views/AddProductView.swift:1572",
+"Douceur/Views/ProductDetailView.swift:868"
+],
+"Главная": [
+"Douceur/Design/Bloom.swift:918"
+],
+"Полка": [
+"Douceur/Design/Bloom.swift:919",
+"Douceur/Views/R24Shelf.swift:458"
+],
+"Любимое": [
+"Douceur/Design/Bloom.swift:920",
+"Douceur/Design/StatusBadges.swift:88",
+"Douceur/Design/StatusBadges.swift:97",
+"Douceur/Design/StatusBadges.swift:184",
+"Douceur/Models/Enums.swift:102",
+"Douceur/Views/AddProductView.swift:1109",
+"Douceur/Views/FavoritesView.swift:61",
+"Douceur/Views/ProductContextMenu.swift:47",
+"Douceur/Views/ShelfView.swift:688"
+],
+"Профиль": [
+"Douceur/Design/Bloom.swift:921",
+"Douceur/Views/ProfileView.swift:70"
+],
+"Добавить средство": [
+"Douceur/Design/Bloom.swift:1232",
+"Douceur/Views/AttentionView.swift:732",
+"Douceur/Views/ProductListView.swift:46",
+"Douceur/Views/ProductListView.swift:120",
+"Douceur/Views/R24Shelf.swift:1044",
+"Douceur/Views/ShelfView.swift:543"
+],
+"Готово": [
+"Douceur/Design/Bloom.swift:1318",
+"Douceur/Design/BloomKit.swift:18",
+"Douceur/Views/AddProductView.swift:127",
+"Douceur/Views/AddProductView.swift:616",
+"Douceur/Views/AddProductView.swift:1514",
+"Douceur/Views/AvatarCropView.swift:64",
+"Douceur/Views/CollectionCovers.swift:104",
+"Douceur/Views/LifecycleViews.swift:253",
+"Douceur/Views/OptionalDatePicker.swift:147",
+"Douceur/Views/ProductDetailView.swift:83",
+"Douceur/Views/ProductDetailView.swift:253",
+"Douceur/Views/R24Collections.swift:841",
+"Douceur/Views/R24Shelf.swift:452"
+],
+"Закрыть": [
+"Douceur/Design/BloomKit.swift:43",
+"Douceur/Views/AddProductView.swift:230",
+"Douceur/Views/AddProductView.swift:533",
+"Douceur/Views/AttentionView.swift:585",
+"Douceur/Views/AttentionView.swift:690",
+"Douceur/Views/CalendarView.swift:583",
+"Douceur/Views/ProPaywall.swift:344",
+"Douceur/Views/R24Collections.swift:683",
+"Douceur/Views/R24Collections.swift:901",
+"Douceur/Views/R24Collections.swift:1065",
+"Douceur/Views/ShopImportSheet.swift:38",
+"Douceur/Views/WebPhotoSearch.swift:51"
+],
+"Оценка": [
+"Douceur/Design/BloomKit.swift:129",
+"Douceur/Views/ProductDetailView.swift:1782",
+"Douceur/Views/ProductMetricsView.swift:362"
+],
+"нет": [
+"Douceur/Design/BloomKit.swift:159",
+"Douceur/Design/BloomKit.swift:171",
+"Douceur/Design/StatusBadges.swift:284",
+"Douceur/Views/BrandsDirectoryView.swift:430",
+"Douceur/Views/LifecycleViews.swift:700",
+"Douceur/Views/ProductMetricsView.swift:416"
+],
+"%@ из 5": [
+"Douceur/Design/BloomKit.swift:159",
+"Douceur/Design/BloomKit.swift:171",
+"Douceur/Views/ProductMetricsView.swift:416"
+],
+"Оценка %@ из 5": [
+"Douceur/Design/BloomKit.swift:189",
+"Douceur/Views/ProductTile.swift:35",
+"Douceur/Views/ProductTile.swift:63"
+],
+"Сияние": [
+"Douceur/Design/CategoryIcons.swift:23"
+],
+"Капля": [
+"Douceur/Design/CategoryIcons.swift:24"
+],
+"Лист": [
+"Douceur/Design/CategoryIcons.swift:25"
+],
+"Солнце": [
+"Douceur/Design/CategoryIcons.swift:26"
+],
+"Ночь": [
+"Douceur/Design/CategoryIcons.swift:27"
+],
+"Сердце": [
+"Douceur/Design/CategoryIcons.swift:28"
+],
+"Звезда": [
+"Douceur/Design/CategoryIcons.swift:29"
+],
+"Подарок": [
+"Douceur/Design/CategoryIcons.swift:30",
+"Douceur/Design/StatusBadges.swift:90",
+"Douceur/Views/LifecycleViews.swift:553",
+"Douceur/Views/R24Shelf.swift:20",
+"Douceur/Views/R24Shelf.swift:707",
+"Douceur/Views/R24Shelf.swift:1083"
+],
+"Кисть": [
+"Douceur/Design/CategoryIcons.swift:31"
+],
+"Глаза": [
+"Douceur/Design/CategoryIcons.swift:32",
+"Douceur/Models/Enums.swift:144"
+],
+"Очищение": [
+"Douceur/Design/CategoryIcons.swift:33",
+"Douceur/Models/Enums.swift:245",
+"Douceur/Models/Enums.swift:258",
+"Douceur/Models/ProductMetric.swift:31"
+],
+"Холод": [
+"Douceur/Design/CategoryIcons.swift:34"
+],
+"Тепло": [
+"Douceur/Design/CategoryIcons.swift:35"
+],
+"Пробники": [
+"Douceur/Design/CategoryIcons.swift:36"
+],
+"Поездки": [
+"Douceur/Design/CategoryIcons.swift:37"
+],
+"Люкс": [
+"Douceur/Design/CategoryIcons.swift:38"
+],
+"Стоит на полке рядом с зонами раздела.": [
+"Douceur/Design/CategoryIcons.swift:156"
+],
+"Появится на полке рядом с зонами раздела.": [
+"Douceur/Design/CategoryIcons.swift:156"
+],
+"%@ внутри зоны «%@».": [
+"Douceur/Design/CategoryIcons.swift:158"
+],
+"Стоит": [
+"Douceur/Design/CategoryIcons.swift:158"
+],
+"Появится": [
+"Douceur/Design/CategoryIcons.swift:158"
+],
+"Появится рядом с типами этой зоны.": [
+"Douceur/Design/CategoryIcons.swift:158"
+],
+"Изменить": [
+"Douceur/Design/CategoryIcons.swift:167",
+"Douceur/Views/AddProductView.swift:443",
+"Douceur/Views/AddProductView.swift:1150",
+"Douceur/Views/EditProductSheet.swift:28",
+"Douceur/Views/EditProductSheet.swift:44",
+"Douceur/Views/ProductDetailView.swift:567",
+"Douceur/Views/R24Shelf.swift:502",
+"Douceur/Views/R24Shelf.swift:945",
+"Douceur/Views/ShelfView.swift:531"
+],
+"Своя категория": [
+"Douceur/Design/CategoryIcons.swift:167",
+"Douceur/Views/AddProductView.swift:685",
+"Douceur/Views/LifecycleViews.swift:753"
+],
+"Сохранить": [
+"Douceur/Design/CategoryIcons.swift:168",
+"Douceur/Views/AddProductView.swift:802",
+"Douceur/Views/AddShipmentView.swift:53",
+"Douceur/Views/CalendarView.swift:671",
+"Douceur/Views/EditProductSheet.swift:28",
+"Douceur/Views/R24Collections.swift:670"
+],
+"Создать": [
+"Douceur/Design/CategoryIcons.swift:168",
+"Douceur/Views/R24Collections.swift:670",
+"Douceur/Views/ShelfView.swift:156"
+],
+"Например, Кушоны": [
+"Douceur/Design/CategoryIcons.swift:175"
+],
+"Такая категория уже есть": [
+"Douceur/Design/CategoryIcons.swift:197"
+],
+"Не больше %@ знаков": [
+"Douceur/Design/CategoryIcons.swift:198"
+],
+"%@ из %@ знаков": [
+"Douceur/Design/CategoryIcons.swift:207"
+],
+"Значок": [
+"Douceur/Design/CategoryIcons.swift:213",
+"Douceur/Views/R24Collections.swift:977",
+"Douceur/Views/R24Collections.swift:978",
+"Douceur/Views/R24Collections.swift:1009"
+],
+"Удалить категорию": [
+"Douceur/Design/CategoryIcons.swift:245",
+"Douceur/Design/CategoryIcons.swift:274",
+"Douceur/Views/ShelfView.swift:518",
+"Douceur/Views/ShelfView.swift:532"
+],
+"Средства не удалятся: останутся в этом разделе, в «Другом».": [
+"Douceur/Design/CategoryIcons.swift:253",
+"Douceur/Design/CategoryIcons.swift:279"
+],
+"Удалить свою категорию?": [
+"Douceur/Design/CategoryIcons.swift:273",
+"Douceur/Views/ShelfView.swift:514"
+],
+"Как в системе": [
+"Douceur/Design/DarkTheme.swift:76"
+],
+"Светлая": [
+"Douceur/Design/DarkTheme.swift:77"
+],
+"Тёмная": [
+"Douceur/Design/DarkTheme.swift:78"
+],
+"Первая карточка": [
+"Douceur/Design/Delight.swift:43"
+],
+"%@ %@ на полке": [
+"Douceur/Design/Delight.swift:43"
+],
+"Полка начата. Остальное можно заполнить позже.": [
+"Douceur/Design/Delight.swift:45"
+],
+"Ваша коллекция растёт.": [
+"Douceur/Design/Delight.swift:46"
+],
+"Красивая полка получается.": [
+"Douceur/Design/Delight.swift:46"
+],
+"Так держать, без спешки.": [
+"Douceur/Design/Delight.swift:46"
+],
+"Это первая баночка в архиве.": [
+"Douceur/Design/Delight.swift:53"
+],
+"Использовано: %@. Можно подумать, что взять дальше.": [
+"Douceur/Design/Delight.swift:53"
+],
+"Дошло до конца": [
+"Douceur/Design/Delight.swift:55"
+],
+"Добавить фото": [
+"Douceur/Design/HeroCard.swift:29",
+"Douceur/Views/AddProductView.swift:484",
+"Douceur/Views/AddProductView.swift:889",
+"Douceur/Views/EditProductSheet.swift:104",
+"Douceur/Views/EditProductSheet.swift:115",
+"Douceur/Views/ProductDetailView.swift:639"
+],
+"Рад тебя видеть! Надеюсь, тебе снилось что-то хорошее 💜": [
+"Douceur/Design/Mascots.swift:384"
+],
+"Я тут всю ночь полку сторожил, всё на месте!": [
+"Douceur/Design/Mascots.swift:385"
+],
+"Стакан воды до кофе, а? Коже будет приятно": [
+"Douceur/Design/Mascots.swift:386"
+],
+"Проснулся раньше тебя и уже соскучился 🥰": [
+"Douceur/Design/Mascots.swift:387"
+],
+"Не торопись сегодня. Красивое утро не любит спешки": [
+"Douceur/Design/Mascots.swift:388"
+],
+"SPF не забудь, даже если за окном пасмурно. Я проверю!": [
+"Douceur/Design/Mascots.swift:389"
+],
+"Ура, новый день! Я уже на месте": [
+"Douceur/Design/Mascots.swift:390"
+],
+"Сегодня точно будет хороший день, я чувствую ☀️": [
+"Douceur/Design/Mascots.swift:391"
+],
+"Не забывай отдыхать между делами, кожа от стресса тускнеет!": [
+"Douceur/Design/Mascots.swift:392"
+],
+"Сделай пару глотков воды. Кожа скажет спасибо, а я порадуюсь 💧": [
+"Douceur/Design/Mascots.swift:393"
+],
+"Улыбнись хоть разок, тебе идёт": [
+"Douceur/Design/Mascots.swift:394"
+],
+"Я тут посчитал баночки. Все на месте, никто не сбежал": [
+"Douceur/Design/Mascots.swift:395"
+],
+"Если день тяжёлый, вечером устроим себе спа. Договорились? 🫶": [
+"Douceur/Design/Mascots.swift:396"
+],
+"Посмотри в окно минутку. Глазам тоже нужен отдых": [
+"Douceur/Design/Mascots.swift:397"
+],
+"Ты сегодня молодец. Просто так, напоминаю 🤍": [
+"Douceur/Design/Mascots.swift:398"
+],
+"Руки помыть, крем нанести, плечи расслабить. Вот, уже лучше": [
+"Douceur/Design/Mascots.swift:399"
+],
+"Давай сделаем масочки перед сном? 🧖": [
+"Douceur/Design/Mascots.swift:400"
+],
+"Пора смыть день. Всё лишнее пусть уходит вместе с пенкой": [
+"Douceur/Design/Mascots.swift:401"
+],
+"Вечер без спешки, это лучший вечер": [
+"Douceur/Design/Mascots.swift:402"
+],
+"Я уже зеваю, а ты как?": [
+"Douceur/Design/Mascots.swift:403"
+],
+"Крем, бальзам для губ и спать. План идеальный": [
+"Douceur/Design/Mascots.swift:404"
+],
+"Сегодня было много всего. Можно выдохнуть": [
+"Douceur/Design/Mascots.swift:405"
+],
+"Включим что-нибудь уютное и нанесём что-нибудь приятное?": [
+"Douceur/Design/Mascots.swift:406"
+],
+"Полка готова ко сну. А ты? 🌙": [
+"Douceur/Design/Mascots.swift:407"
+],
+"Я останусь тут на полке, спать не буду, буду следить!": [
+"Douceur/Design/Mascots.swift:408"
+],
+"Хр-р… Я не сплю. Просто глаза отдыхают": [
+"Douceur/Design/Mascots.swift:409"
+],
+"Сладких снов. Полку я посторожу 💤": [
+"Douceur/Design/Mascots.swift:410"
+],
+"Хороший сон лучше любой сыворотки, честно 💜": [
+"Douceur/Design/Mascots.swift:411"
+],
+"Шшш, баночки уже спят. И тебе пора": [
+"Douceur/Design/Mascots.swift:412"
+],
+"Если не спится, я тоже тут. Но лучше спи": [
+"Douceur/Design/Mascots.swift:413"
+],
+"Завтра будет новый день и новый уход. А сейчас подушка": [
+"Douceur/Design/Mascots.swift:414"
+],
+"Тихо-тихо. Только ночной крем не забудь…": [
+"Douceur/Design/Mascots.swift:415"
+],
+"Доброе утро": [
+"Douceur/Design/Mascots.swift:431"
+],
+"Добрый день": [
+"Douceur/Design/Mascots.swift:432"
+],
+"Добрый вечер": [
+"Douceur/Design/Mascots.swift:433"
+],
+"Доброй ночи": [
+"Douceur/Design/Mascots.swift:434"
+],
+"Радость": [
+"Douceur/Design/Mascots.swift:489"
+],
+"Восторг": [
+"Douceur/Design/Mascots.swift:490"
+],
+"Уютно": [
+"Douceur/Design/Mascots.swift:491"
+],
+"Спит": [
+"Douceur/Design/Mascots.swift:492"
+],
+"Зевает": [
+"Douceur/Design/Mascots.swift:493"
+],
+"Грустит": [
+"Douceur/Design/Mascots.swift:494"
+],
+"Волнуется": [
+"Douceur/Design/Mascots.swift:495"
+],
+"Удивлён": [
+"Douceur/Design/Mascots.swift:496"
+],
+"Подмигивает": [
+"Douceur/Design/Mascots.swift:497"
+],
+"Влюблён": [
+"Douceur/Design/Mascots.swift:498"
+],
+"Спун улыбается": [
+"Douceur/Design/Mascots.swift:504"
+],
+"Спун в восторге": [
+"Douceur/Design/Mascots.swift:505"
+],
+"Спун отдыхает": [
+"Douceur/Design/Mascots.swift:506"
+],
+"Спун спит": [
+"Douceur/Design/Mascots.swift:507"
+],
+"Спун просыпается": [
+"Douceur/Design/Mascots.swift:508"
+],
+"Спун грустит: на полке есть просроченное": [
+"Douceur/Design/Mascots.swift:509"
+],
+"Спун волнуется: срок скоро истекает": [
+"Douceur/Design/Mascots.swift:510"
+],
+"Спун удивлён": [
+"Douceur/Design/Mascots.swift:511"
+],
+"Спун подмигивает": [
+"Douceur/Design/Mascots.swift:512"
+],
+"Спун влюблён": [
+"Douceur/Design/Mascots.swift:513"
+],
+"Без предмета": [
+"Douceur/Design/Mascots.swift:1193"
+],
+"На подушке": [
+"Douceur/Design/Mascots.swift:1194"
+],
+"В маске для сна": [
+"Douceur/Design/Mascots.swift:1195"
+],
+"В тканевой маске": [
+"Douceur/Design/Mascots.swift:1196"
+],
+"В тюрбане": [
+"Douceur/Design/Mascots.swift:1197"
+],
+"С часами": [
+"Douceur/Design/Mascots.swift:1198"
+],
+"Статус средства": [
+"Douceur/Design/R16Design.swift:39",
+"Douceur/Design/StatusBadges.swift:314"
+],
+"Значки, отмечено %@": [
+"Douceur/Design/R16Design.swift:74"
+],
+"Значки": [
+"Douceur/Design/R16Design.swift:116",
+"Douceur/Design/StatusBadges.swift:335",
+"Douceur/Views/AddProductView.swift:1107",
+"Douceur/Views/R24Shelf.swift:1208",
+"Douceur/Views/SearchDesign.swift:263"
+],
+"Отмеченные значки видны прямо на фото. Любимое можно отметить и двойным тапом по фото.": [
+"Douceur/Design/R16Design.swift:117"
+],
+"Свои значки": [
+"Douceur/Design/R16Design.swift:134",
+"Douceur/Views/ProPaywall.swift:62",
+"Douceur/Views/ProductBadgesView.swift:43"
+],
+"Свой значок": [
+"Douceur/Design/R16Design.swift:150",
+"Douceur/Views/R24Shelf.swift:1223"
+],
+"до 3": [
+"Douceur/Design/R16Design.swift:152"
+],
+"Спун говорит: %@": [
+"Douceur/Design/SpoonWish.swift:163"
+],
+"Загляни в сроки, там кое-что скоро закончится": [
+"Douceur/Design/SpoonWish.swift:213"
+],
+"Не спится. У одного средства срок совсем близко": [
+"Douceur/Design/SpoonWish.swift:214"
+],
+"Я посторожу полку, но загляни в сроки, ладно?": [
+"Douceur/Design/SpoonWish.swift:215"
+],
+"Новое": [
+"Douceur/Design/StatusBadges.swift:44",
+"Douceur/Design/StatusBadges.swift:54",
+"Douceur/Models/Enums.swift:30",
+"Douceur/Views/AddProductView.swift:489",
+"Douceur/Views/AddProductView.swift:500",
+"Douceur/Views/AddProductView.swift:910",
+"Douceur/Views/OnboardingView.swift:272",
+"Douceur/Views/ProductDetailView.swift:914",
+"Douceur/Views/R24Shelf.swift:19",
+"Douceur/Views/R24Shelf.swift:524",
+"Douceur/Views/R24Shelf.swift:571",
+"Douceur/Views/ShelfView.swift:689"
+],
+"Открыто": [
+"Douceur/Design/StatusBadges.swift:45",
+"Douceur/Models/Enums.swift:31",
+"Douceur/Views/AddProductView.swift:488",
+"Douceur/Views/ProductDetailView.swift:914",
+"Douceur/Views/R24Shelf.swift:18"
+],
+"Закончилось": [
+"Douceur/Design/StatusBadges.swift:46",
+"Douceur/Views/AttentionView.swift:686",
+"Douceur/Views/AttentionView.swift:888",
+"Douceur/Views/LifecycleViews.swift:367",
+"Douceur/Views/ProductDetailView.swift:914",
+"Douceur/Views/ProductDetailView.swift:1001",
+"Douceur/Services/ExpiryReminders.swift:234"
+],
+"Пользуюсь": [
+"Douceur/Design/StatusBadges.swift:55",
+"Douceur/Design/StatusBadges.swift:491",
+"Douceur/Views/AddProductView.swift:488",
+"Douceur/Views/AddProductView.swift:504",
+"Douceur/Views/AddProductView.swift:910",
+"Douceur/Views/ProductDetailView.swift:914"
+],
+"Пора обновить": [
+"Douceur/Design/StatusBadges.swift:56",
+"Douceur/Design/StatusBadges.swift:492",
+"Douceur/Models/Enums.swift:38",
+"Douceur/Views/LifecycleViews.swift:367",
+"Douceur/Views/LifecycleViews.swift:396",
+"Douceur/Views/ProductDetailView.swift:914",
+"Douceur/Views/R24Shelf.swift:276"
+],
+"Постоянный уход": [
+"Douceur/Design/StatusBadges.swift:89",
+"Douceur/Design/StatusBadges.swift:98",
+"Douceur/Models/Enums.swift:34",
+"Douceur/Models/Enums.swift:103"
+],
+"Обзор": [
+"Douceur/Design/StatusBadges.swift:91",
+"Douceur/Views/R24Shelf.swift:706",
+"Douceur/Views/R24Shelf.swift:1082"
+],
+"Подарок от бренда": [
+"Douceur/Design/StatusBadges.swift:99",
+"Douceur/Views/AddShipmentView.swift:28",
+"Douceur/Views/ShelfView.swift:690",
+"Douceur/Views/ShipmentDetailView.swift:24"
+],
+"Сделать обзор": [
+"Douceur/Design/StatusBadges.swift:100",
+"Douceur/Views/AddProductView.swift:1110",
+"Douceur/Views/R24Shelf.swift:21",
+"Douceur/Views/ShelfView.swift:691"
+],
+"На каждый день": [
+"Douceur/Design/StatusBadges.swift:110"
+],
+"Выброшено": [
+"Douceur/Design/StatusBadges.swift:194",
+"Douceur/Views/StatsView.swift:90",
+"Douceur/Views/StatsView.swift:276"
+],
+"Статус: %@": [
+"Douceur/Design/StatusBadges.swift:206",
+"Douceur/Views/ProductContextMenu.swift:31",
+"Douceur/Views/ProductDetailView.swift:555"
+],
+"да": [
+"Douceur/Design/StatusBadges.swift:284",
+"Douceur/Views/BrandsDirectoryView.swift:430",
+"Douceur/Views/LifecycleViews.swift:700"
+],
+"Статус": [
+"Douceur/Design/StatusBadges.swift:331",
+"Douceur/Views/AddProductView.swift:909",
+"Douceur/Views/AddProductView.swift:931",
+"Douceur/Views/SearchDesign.swift:257",
+"Douceur/Views/ShipmentDetailView.swift:44",
+"Douceur/Views/ShipmentDetailView.swift:47"
+],
+"Снять значок": [
+"Douceur/Design/StatusBadges.swift:344"
+],
+"Свой": [
+"Douceur/Design/StatusBadges.swift:349"
+],
+"используется с сегодняшнего дня": [
+"Douceur/Design/StatusBadges.swift:399"
+],
+"открыто сегодня": [
+"Douceur/Design/StatusBadges.swift:399"
+],
+"%@: снято": [
+"Douceur/Design/StatusBadges.swift:399"
+],
+"Открыть сегодня?": [
+"Douceur/Design/StatusBadges.swift:417",
+"Douceur/Views/AddProductView.swift:944"
+],
+"Открыть сегодня": [
+"Douceur/Design/StatusBadges.swift:420",
+"Douceur/Views/AddProductView.swift:945"
+],
+"Не вскрывать": [
+"Douceur/Design/StatusBadges.swift:421",
+"Douceur/Views/AddProductView.swift:948"
+],
+"Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня.": [
+"Douceur/Design/StatusBadges.swift:424"
+],
+"Выбросить «%@»?": [
+"Douceur/Design/StatusBadges.swift:457"
+],
+"Выбросить": [
+"Douceur/Design/StatusBadges.swift:458",
+"Douceur/Models/Enums.swift:36",
+"Douceur/Views/AttentionView.swift:889",
+"Douceur/Views/LifecycleViews.swift:353",
+"Douceur/Views/ProductContextMenu.swift:73",
+"Douceur/Views/ProductDetailView.swift:538",
+"Douceur/Views/ProductDetailView.swift:561",
+"Douceur/Views/ProductDetailView.swift:970"
+],
+"Средство уйдёт в архив и не засчитается как «до дна».": [
+"Douceur/Design/StatusBadges.swift:461"
+],
+"Сделать снова невскрытым?": [
+"Douceur/Design/StatusBadges.swift:472"
+],
+"Сделать невскрытым": [
+"Douceur/Design/StatusBadges.swift:475"
+],
+"Дата вскрытия будет убрана.": [
+"Douceur/Design/StatusBadges.swift:478"
+],
+"Ежедневный макияж": [
+"Douceur/Design/StatusBadges.swift:485",
+"Douceur/Views/AddProductView.swift:927"
+],
+"Путешествия": [
+"Douceur/Models/AppBootstrap.swift:183"
+],
+"Путешествие": [
+"Douceur/Models/AppBootstrap.swift:183"
+],
+"Категория «%@» удалена": [
+"Douceur/Models/CustomTaxonomy.swift:92"
+],
+"Ждёт тестирования": [
+"Douceur/Models/Enums.swift:32"
+],
+"Тестирую": [
+"Douceur/Models/Enums.swift:33",
+"Douceur/Models/Enums.swift:379",
+"Douceur/Views/ProductDetailView.swift:1395",
+"Douceur/Views/ProductDetailView.swift:1401"
+],
+"Подарить": [
+"Douceur/Models/Enums.swift:35"
+],
+"Архив": [
+"Douceur/Models/Enums.swift:37",
+"Douceur/Views/R24Shelf.swift:281",
+"Douceur/Views/R24Shelf.swift:311",
+"Douceur/Views/R24Shelf.swift:1270"
+],
+"Пока непонятно": [
+"Douceur/Models/Enums.swift:101"
+],
+"Нейтрально": [
+"Douceur/Models/Enums.swift:104"
+],
+"Не подошло": [
+"Douceur/Models/Enums.swift:105",
+"Douceur/Views/R24Collections.swift:958"
+],
+"Уход": [
+"Douceur/Models/Enums.swift:119",
+"Douceur/Views/AddProductView.swift:554",
+"Douceur/Views/AddProductView.swift:1188",
+"Douceur/Views/FavoritesView.swift:69",
+"Douceur/Views/R24Shelf.swift:121",
+"Douceur/Views/R24Shelf.swift:488",
+"Douceur/Views/ShelfView.swift:30",
+"Douceur/Views/ShelfView.swift:181",
+"extra"
+],
+"Макияж": [
+"Douceur/Models/Enums.swift:120",
+"Douceur/Models/Enums.swift:263"
+],
+"Ещё": [
+"Douceur/Models/Enums.swift:121",
+"Douceur/Views/ProductDetailView.swift:597",
+"Douceur/Views/R24Shelf.swift:1266"
+],
+"Лицо": [
+"Douceur/Models/Enums.swift:141",
+"Douceur/Views/OnboardingView.swift:267"
+],
+"Тело": [
+"Douceur/Models/Enums.swift:142",
+"Douceur/Views/OnboardingView.swift:269"
+],
+"Волосы": [
+"Douceur/Models/Enums.swift:143",
+"Douceur/Views/OnboardingView.swift:268"
+],
+"Губы": [
+"Douceur/Models/Enums.swift:145"
+],
+"Брови": [
+"Douceur/Models/Enums.swift:146",
+"Douceur/Models/Taxonomy.swift:19"
+],
+"Тело и волосы": [
+"Douceur/Models/Enums.swift:147"
+],
+"Крем": [
+"Douceur/Models/Enums.swift:241"
+],
+"Сыворотка": [
+"Douceur/Models/Enums.swift:242",
+"Douceur/Models/Enums.swift:295",
+"Douceur/Views/OnboardingView.swift:353",
+"DouceurWidget/DouceurWidget.swift:44"
+],
+"Тонер": [
+"Douceur/Models/Enums.swift:243",
+"DouceurWidget/DouceurWidget.swift:45"
+],
+"Маски": [
+"Douceur/Models/Enums.swift:244"
+],
+"Крем для глаз": [
+"Douceur/Models/Enums.swift:246"
+],
+"Масло для лица": [
+"Douceur/Models/Enums.swift:247"
+],
+"Скраб и пилинг": [
+"Douceur/Models/Enums.swift:248"
+],
+"Шампунь": [
+"Douceur/Models/Enums.swift:250",
+"DouceurWidget/DouceurWidget.swift:46"
+],
+"Уход за волосами": [
+"Douceur/Models/Enums.swift:251"
+],
+"Кондиционер": [
+"Douceur/Models/Enums.swift:252"
+],
+"Маска": [
+"Douceur/Models/Enums.swift:253"
+],
+"Несмываемый уход": [
+"Douceur/Models/Enums.swift:254"
+],
+"Масло для волос": [
+"Douceur/Models/Enums.swift:255"
+],
+"Пилинг": [
+"Douceur/Models/Enums.swift:256"
+],
+"Уход за телом": [
+"Douceur/Models/Enums.swift:257"
+],
+"Крем и лосьон": [
+"Douceur/Models/Enums.swift:259"
+],
+"Скраб": [
+"Douceur/Models/Enums.swift:260",
+"Douceur/Models/Enums.swift:292"
+],
+"Масло": [
+"Douceur/Models/Enums.swift:261",
+"Douceur/Models/Enums.swift:294",
+"Douceur/Models/Enums.swift:296",
+"Douceur/Models/Enums.swift:301"
+],
+"SPF для тела": [
+"Douceur/Models/Enums.swift:262"
+],
+"База под макияж": [
+"Douceur/Models/Enums.swift:264"
+],
+"Тональное средство": [
+"Douceur/Models/Enums.swift:265"
+],
+"Консилер": [
+"Douceur/Models/Enums.swift:266"
+],
+"Пудра": [
+"Douceur/Models/Enums.swift:267"
+],
+"Румяна": [
+"Douceur/Models/Enums.swift:268"
+],
+"Бронзер": [
+"Douceur/Models/Enums.swift:269"
+],
+"Хайлайтер": [
+"Douceur/Models/Enums.swift:270"
+],
+"Карандаш": [
+"Douceur/Models/Enums.swift:271",
+"Douceur/Models/Enums.swift:287",
+"Douceur/Models/Enums.swift:300"
+],
+"Сухие тени": [
+"Douceur/Models/Enums.swift:272"
+],
+"Тушь": [
+"Douceur/Models/Enums.swift:273",
+"Douceur/Models/Enums.swift:302"
+],
+"Подводка": [
+"Douceur/Models/Enums.swift:274"
+],
+"Помада": [
+"Douceur/Models/Enums.swift:275",
+"Douceur/Models/ProductCollection.swift:116"
+],
+"Блеск": [
+"Douceur/Models/Enums.swift:276"
+],
+"Фиксатор макияжа": [
+"Douceur/Models/Enums.swift:277"
+],
+"Тон для тела": [
+"Douceur/Models/Enums.swift:278"
+],
+"Хайлайтер для тела": [
+"Douceur/Models/Enums.swift:279"
+],
+"Блёстки для тела": [
+"Douceur/Models/Enums.swift:280"
+],
+"Краска для волос": [
+"Douceur/Models/Enums.swift:281"
+],
+"Оттеночное средство": [
+"Douceur/Models/Enums.swift:282"
+],
+"Блёстки и цветной спрей": [
+"Douceur/Models/Enums.swift:283"
+],
+"Парфюм": [
+"Douceur/Models/Enums.swift:284"
+],
+"Другое": [
+"Douceur/Models/Enums.swift:285",
+"Douceur/Models/Taxonomy.swift:22",
+"Douceur/Views/CategoryPickerView.swift:56",
+"Douceur/Views/R24Shelf.swift:109",
+"Douceur/Views/R24Shelf.swift:972",
+"Douceur/Views/ShelfView.swift:288",
+"Douceur/Views/ShelfView.swift:289"
+],
+"Палетка теней": [
+"Douceur/Models/Enums.swift:286"
+],
+"Тинт": [
+"Douceur/Models/Enums.swift:288"
+],
+"Корректор": [
+"Douceur/Models/Enums.swift:289"
+],
+"Гель": [
+"Douceur/Models/Enums.swift:290"
+],
+"Активы": [
+"Douceur/Models/Enums.swift:291"
+],
+"Бальзам": [
+"Douceur/Models/Enums.swift:293"
+],
+"Кисти": [
+"Douceur/Models/Enums.swift:297"
+],
+"База под тени": [
+"Douceur/Models/Enums.swift:298"
+],
+"Кремовые тени": [
+"Douceur/Models/Enums.swift:299"
+],
+"Тени": [
+"Douceur/Models/Enums.swift:303"
+],
+"Куплено": [
+"Douceur/Models/Enums.swift:360",
+"Douceur/Views/LifecycleViews.swift:552"
+],
+"Подарили": [
+"Douceur/Models/Enums.swift:361"
+],
+"От бренда": [
+"Douceur/Models/Enums.swift:362"
+],
+"Не начато": [
+"Douceur/Models/Enums.swift:378"
+],
+"Контент готов": [
+"Douceur/Models/Enums.swift:380"
+],
+"Опубликовано": [
+"Douceur/Models/Enums.swift:381"
+],
+"мл": [
+"Douceur/Models/Product.swift:75",
+"extra"
+],
+"Без названия": [
+"Douceur/Models/Product.swift:118"
+],
+"прошло": [
+"Douceur/Models/ProductCollection.swift:60",
+"Douceur/Views/R24Collections.swift:230"
+],
+"завтра": [
+"Douceur/Models/ProductCollection.swift:62"
+],
+"через %@ дн": [
+"Douceur/Models/ProductCollection.swift:63"
+],
+"Аква-гель": [
+"Douceur/Models/ProductCollection.swift:109"
+],
+"Розовый крем": [
+"Douceur/Models/ProductCollection.swift:110"
+],
+"Голубая сыворотка": [
+"Douceur/Models/ProductCollection.swift:111"
+],
+"Мятный мусс": [
+"Douceur/Models/ProductCollection.swift:112"
+],
+"Гель и крем": [
+"Douceur/Models/ProductCollection.swift:113"
+],
+"Лавандовый бальзам": [
+"Douceur/Models/ProductCollection.swift:114"
+],
+"Тональные оттенки": [
+"Douceur/Models/ProductCollection.swift:115"
+],
+"Блеск для губ": [
+"Douceur/Models/ProductCollection.swift:117"
+],
+"Светлое небо со звёздами": [
+"Douceur/Models/ProductCollection.swift:118"
+],
+"Синий гель": [
+"Douceur/Models/ProductCollection.swift:122"
+],
+"Стеклянный цветок": [
+"Douceur/Models/ProductCollection.swift:123"
+],
+"Цветы на тёмном": [
+"Douceur/Models/ProductCollection.swift:124"
+],
+"Бабочки": [
+"Douceur/Models/ProductCollection.swift:125"
+],
+"Ночное небо": [
+"Douceur/Models/ProductCollection.swift:126"
+],
+"Ёлочные шары": [
+"Douceur/Models/ProductCollection.swift:127"
+],
+"Новогодние зайцы": [
+"Douceur/Models/ProductCollection.swift:128"
+],
+"Поездка": [
+"Douceur/Models/ProductCollection.swift:197",
+"Douceur/Views/OnboardingView.swift:476"
+],
+"Образ на Новый год": [
+"Douceur/Models/ProductCollection.swift:219"
+],
+"Спа-вечер": [
+"Douceur/Models/ProductCollection.swift:226"
+],
+"Увлажнение": [
+"Douceur/Models/ProductMetric.swift:28"
+],
+"Питание": [
+"Douceur/Models/ProductMetric.swift:29"
+],
+"Комфорт": [
+"Douceur/Models/ProductMetric.swift:30"
+],
+"Стянутость": [
+"Douceur/Models/ProductMetric.swift:32"
+],
+"Плотность": [
+"Douceur/Models/ProductMetric.swift:33"
+],
+"Покрытие": [
+"Douceur/Models/ProductMetric.swift:34"
+],
+"Стойкость": [
+"Douceur/Models/ProductMetric.swift:35"
+],
+"Пигментация": [
+"Douceur/Models/ProductMetric.swift:36"
+],
+"Растушёвка": [
+"Douceur/Models/ProductMetric.swift:37"
+],
+"Объём": [
+"Douceur/Models/ProductMetric.swift:38",
+"Douceur/Views/AddProductView.swift:1066",
+"Douceur/Views/AddProductView.swift:1072",
+"Douceur/Views/ProductDetailView.swift:731",
+"Douceur/Views/ProductDetailView.swift:1055",
+"Douceur/Views/ProductDetailView.swift:1063"
+],
+"Удлинение": [
+"Douceur/Models/ProductMetric.swift:39"
+],
+"Мягкость волос": [
+"Douceur/Models/ProductMetric.swift:40"
+],
+"Белые следы": [
+"Douceur/Models/ProductMetric.swift:41"
+],
+"Защита": [
+"Douceur/Models/ProductMetric.swift:42"
+],
+"Шлейф": [
+"Douceur/Models/ProductMetric.swift:43"
+],
+"Раздражение": [
+"Douceur/Models/ProductMetric.swift:45"
+],
+"Жирный блеск": [
+"Douceur/Models/ProductMetric.swift:46"
+],
+"Качество ворса": [
+"Douceur/Models/ProductMetric.swift:49"
+],
+"Плотность набива": [
+"Douceur/Models/ProductMetric.swift:50"
+],
+"Осыпаемость": [
+"Douceur/Models/ProductMetric.swift:51"
+],
+"Уход для лица": [
+"Douceur/Models/Taxonomy.swift:11"
+],
+"Уход для тела": [
+"Douceur/Models/Taxonomy.swift:12"
+],
+"Уход для волос": [
+"Douceur/Models/Taxonomy.swift:13"
+],
+"Уход за губами": [
+"Douceur/Models/Taxonomy.swift:14"
+],
+"Брови и ресницы": [
+"Douceur/Models/Taxonomy.swift:15",
+"Douceur/Models/Taxonomy.swift:38"
+],
+"Макияж лица": [
+"Douceur/Models/Taxonomy.swift:16"
+],
+"Макияж глаз": [
+"Douceur/Models/Taxonomy.swift:17"
+],
+"Макияж губ": [
+"Douceur/Models/Taxonomy.swift:18"
+],
+"Макияж тела": [
+"Douceur/Models/Taxonomy.swift:20"
+],
+"Цвет и блеск волос": [
+"Douceur/Models/Taxonomy.swift:21"
+],
+"уход за губами": [
+"Douceur/Models/Taxonomy.swift:30"
+],
+"брови и ресницы": [
+"Douceur/Models/Taxonomy.swift:31"
+],
+"Название бренда": [
+"Douceur/Views/AddBrandView.swift:21",
+"Douceur/Views/AddShipmentView.swift:32",
+"Douceur/Views/ShipmentDetailView.swift:28"
+],
+"Свой бренд": [
+"Douceur/Views/AddBrandView.swift:24",
+"Douceur/Views/BrandPickerView.swift:175",
+"Douceur/Views/BrandsDirectoryView.swift:348"
+],
+"Бесплатно. Название появится в общем списке и подсказках при создании карточек.": [
+"Douceur/Views/AddBrandView.swift:26"
+],
+"Добавить бренд": [
+"Douceur/Views/AddBrandView.swift:29"
+],
+"Отмена": [
+"Douceur/Views/AddBrandView.swift:34",
+"Douceur/Views/AddProductView.swift:183",
+"Douceur/Views/AddShipmentView.swift:23",
+"Douceur/Views/AvatarCropView.swift:59",
+"Douceur/Views/BackupView.swift:93",
+"Douceur/Views/CalendarView.swift:127",
+"Douceur/Views/CalendarView.swift:707",
+"Douceur/Views/ProductBadgesView.swift:48",
+"Douceur/Views/SearchDesign.swift:189",
+"Douceur/Views/ShelfView.swift:161"
+],
+"Добавить": [
+"Douceur/Views/AddBrandView.swift:37",
+"Douceur/Views/ProductBadgesView.swift:46"
+],
+"Главное": [
+"Douceur/Views/AddProductView.swift:74",
+"Douceur/Views/ProductDetailView.swift:1780"
+],
+"Сроки": [
+"Douceur/Views/AddProductView.swift:75",
+"Douceur/Views/ProductDetailView.swift:1781"
+],
+"Покупка": [
+"Douceur/Views/AddProductView.swift:76",
+"Douceur/Views/ProductDetailView.swift:1783"
+],
+"Летуаль": [
+"Douceur/Views/AddProductView.swift:152",
+"Douceur/Services/ShopPage.swift:67"
+],
+"Ванная · верхняя полка": [
+"Douceur/Views/AddProductView.swift:153"
+],
+"Дата получения": [
+"Douceur/Views/AddProductView.swift:160",
+"Douceur/Views/AddProductView.swift:1000",
+"Douceur/Views/AddProductView.swift:1012",
+"Douceur/Views/AddShipmentView.swift:36",
+"Douceur/Views/ShipmentDetailView.swift:32"
+],
+"Дата покупки": [
+"Douceur/Views/AddProductView.swift:160",
+"Douceur/Views/AddProductView.swift:1000",
+"Douceur/Views/AddProductView.swift:1012",
+"Douceur/Views/LifecycleViews.swift:173",
+"Douceur/Views/LifecycleViews.swift:175",
+"Douceur/Views/ProductDetailView.swift:1594"
+],
+"Камера недоступна": [
+"Douceur/Views/AddProductView.swift:181"
+],
+"Выбрать из галереи": [
+"Douceur/Views/AddProductView.swift:182",
+"Douceur/Views/AddProductView.swift:783",
+"Douceur/Views/ProductPhotoMenu.swift:64"
+],
+"На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи.": [
+"Douceur/Views/AddProductView.swift:185"
+],
+"Что добавим?": [
+"Douceur/Views/AddProductView.swift:233"
+],
+"Название, например «Snail 96 Mucin»": [
+"Douceur/Views/AddProductView.swift:234"
+],
+"Бренд": [
+"Douceur/Views/AddProductView.swift:237",
+"Douceur/Views/AddProductView.swift:896",
+"Douceur/Views/AddProductView.swift:1505",
+"Douceur/Views/AddShipmentView.swift:31",
+"Douceur/Views/BrandPickerView.swift:36",
+"Douceur/Views/EditProductSheet.swift:32",
+"Douceur/Views/EditProductSheet.swift:33",
+"Douceur/Views/R24Shelf.swift:1232",
+"Douceur/Views/ShipmentDetailView.swift:27",
+"Douceur/Views/ShipmentsView.swift:63"
+],
+"Взять из магазина по ссылке": [
+"Douceur/Views/AddProductView.swift:249"
+],
+"Сохранить на полку": [
+"Douceur/Views/AddProductView.swift:289",
+"Douceur/Views/AddProductView.swift:841"
+],
+"Введите название": [
+"Douceur/Views/AddProductView.swift:291",
+"Douceur/Views/AddProductView.swift:842"
+],
+"Подтвердите тип": [
+"Douceur/Views/AddProductView.swift:291"
+],
+"Выберите тип": [
+"Douceur/Views/AddProductView.swift:291",
+"Douceur/Views/AddProductView.swift:617"
+],
+"Заполнить подробно": [
+"Douceur/Views/AddProductView.swift:304",
+"Douceur/Views/AddProductView.swift:312"
+],
+"Этого достаточно. Срок, цену и магазин можно добавить позже в карточке": [
+"Douceur/Views/AddProductView.swift:323"
+],
+"Магазин уже вписан, но фото он не отдал. Нажмите на место фото и выберите «Найти в интернете»": [
+"Douceur/Views/AddProductView.swift:324"
+],
+"Магазин уже вписан. Срок и цену можно добавить позже в карточке": [
+"Douceur/Views/AddProductView.swift:325"
+],
+"Тип": [
+"Douceur/Views/AddProductView.swift:365",
+"Douceur/Views/EditProductSheet.swift:36"
+],
+"Тип: %@. Изменить": [
+"Douceur/Views/AddProductView.swift:365",
+"Douceur/Views/AddProductView.swift:1161"
+],
+"%@ из %@ без Pro": [
+"Douceur/Views/AddProductView.swift:377"
+],
+"Похоже на ваше «%@»": [
+"Douceur/Views/AddProductView.swift:377"
+],
+"Похоже на": [
+"Douceur/Views/AddProductView.swift:377"
+],
+"Другой": [
+"Douceur/Views/AddProductView.swift:386"
+],
+"Выбрать другой тип": [
+"Douceur/Views/AddProductView.swift:390"
+],
+"Верно": [
+"Douceur/Views/AddProductView.swift:392"
+],
+"Подробнее о Pro": [
+"Douceur/Views/AddProductView.swift:398",
+"Douceur/Views/AddProductView.swift:589",
+"Douceur/Views/LifecycleViews.swift:512",
+"Douceur/Views/NotificationsView.swift:137",
+"Douceur/Views/ProfileView.swift:331",
+"Douceur/Views/R24Collections.swift:923",
+"Douceur/Views/R24Shelf.swift:1054",
+"Douceur/Views/StatsView.swift:112"
+],
+"Верно, это %@": [
+"Douceur/Views/AddProductView.swift:398"
+],
+"Выбрать тип": [
+"Douceur/Views/AddProductView.swift:414",
+"Douceur/Views/AddProductView.swift:426"
+],
+"Фото": [
+"Douceur/Views/AddProductView.swift:469",
+"Douceur/Views/ProductDetailView.swift:733"
+],
+"Изменить фото": [
+"Douceur/Views/AddProductView.swift:484",
+"Douceur/Views/AddProductView.swift:889",
+"Douceur/Views/ProductDetailView.swift:664"
+],
+"Открыто сегодня": [
+"Douceur/Views/AddProductView.swift:504"
+],
+"Статус: ": [
+"Douceur/Views/AddProductView.swift:525"
+],
+"Назад": [
+"Douceur/Views/AddProductView.swift:533",
+"Douceur/Views/AddProductView.swift:797",
+"Douceur/Views/AttentionView.swift:772",
+"Douceur/Views/BrandsDirectoryView.swift:94",
+"Douceur/Views/BrandsDirectoryView.swift:417",
+"Douceur/Views/CalendarView.swift:64",
+"Douceur/Views/CalendarView.swift:752",
+"Douceur/Views/ProductDetailView.swift:482",
+"Douceur/Views/ProfileView.swift:64",
+"Douceur/Views/R24Collections.swift:72",
+"Douceur/Views/R24Collections.swift:358",
+"Douceur/Views/ShelfView.swift:352",
+"Douceur/Views/ShipmentDetailView.swift:18",
+"Douceur/Views/StatsView.swift:29",
+"Douceur/Views/StatsView.swift:463"
+],
+"Все категории и свои разделы": [
+"Douceur/Views/AddProductView.swift:548"
+],
+"Что это за средство?": [
+"Douceur/Views/AddProductView.swift:551"
+],
+"Косметичка": [
+"Douceur/Views/AddProductView.swift:554",
+"Douceur/Views/AddProductView.swift:1188",
+"Douceur/Views/FavoritesView.swift:69",
+"Douceur/Views/R24Shelf.swift:122",
+"Douceur/Views/R24Shelf.swift:488",
+"Douceur/Views/ShelfView.swift:181",
+"extra"
+],
+"Где уже %@ средств, добавить ещё можно с Pro.": [
+"Douceur/Views/AddProductView.swift:579"
+],
+"О Pro": [
+"Douceur/Views/AddProductView.swift:584"
+],
+"Выбрано: %@": [
+"Douceur/Views/AddProductView.swift:599",
+"Douceur/Views/R24Collections.swift:782",
+"Douceur/Views/R24Shelf.swift:448"
+],
+"Дальше": [
+"Douceur/Views/AddProductView.swift:616",
+"Douceur/Views/OnboardingView.swift:119"
+],
+"%@, функция Pro": [
+"Douceur/Views/AddProductView.swift:751"
+],
+"Уже %@ средств": [
+"Douceur/Views/AddProductView.swift:752"
+],
+"Сфотографировать упаковку": [
+"Douceur/Views/AddProductView.swift:765"
+],
+"Фото упаковки добавлено": [
+"Douceur/Views/AddProductView.swift:765"
+],
+"Назад к типу": [
+"Douceur/Views/AddProductView.swift:797"
+],
+"Как называется?": [
+"Douceur/Views/AddProductView.swift:853"
+],
+"Когда открыли?": [
+"Douceur/Views/AddProductView.swift:854"
+],
+"Откуда подарок?": [
+"Douceur/Views/AddProductView.swift:855"
+],
+"Где купили?": [
+"Douceur/Views/AddProductView.swift:855"
+],
+"Название": [
+"Douceur/Views/AddProductView.swift:892",
+"Douceur/Views/AddProductView.swift:1505",
+"Douceur/Views/EditProductSheet.swift:30",
+"Douceur/Views/EditProductSheet.swift:31",
+"Douceur/Views/ProductBadgesView.swift:45",
+"Douceur/Views/ShelfView.swift:155"
+],
+"Например, Noni Energy Ampoule": [
+"Douceur/Views/AddProductView.swift:893"
+],
+"Начните вводить": [
+"Douceur/Views/AddProductView.swift:899"
+],
+"Необязательно": [
+"Douceur/Views/AddProductView.swift:913",
+"Douceur/Views/AddProductView.swift:1370"
+],
+"«%@» можно отметить и у невскрытого средства.": [
+"Douceur/Views/AddProductView.swift:951"
+],
+"Срок после вскрытия": [
+"Douceur/Views/AddProductView.swift:954",
+"Douceur/Views/AddProductView.swift:963",
+"Douceur/Views/ProductDetailView.swift:728"
+],
+"%@ мес": [
+"Douceur/Views/AddProductView.swift:959",
+"Douceur/Views/AddProductView.swift:964",
+"Douceur/Views/AddProductView.swift:968",
+"Douceur/Views/ProductDetailView.swift:821",
+"Douceur/Views/ProductDetailView.swift:1606",
+"Douceur/Views/ProductDetailView.swift:1610"
+],
+"Не знаю": [
+"Douceur/Views/AddProductView.swift:961"
+],
+"Другое…": [
+"Douceur/Views/AddProductView.swift:968"
+],
+"Другой срок после вскрытия": [
+"Douceur/Views/AddProductView.swift:976"
+],
+"Значок открытой баночки на упаковке, например 12M": [
+"Douceur/Views/AddProductView.swift:978"
+],
+"Откуда": [
+"Douceur/Views/AddProductView.swift:993",
+"Douceur/Views/ProductDetailView.swift:1046"
+],
+"Выбрать дату": [
+"Douceur/Views/AddProductView.swift:1004",
+"Douceur/Views/AddProductView.swift:1409",
+"Douceur/Views/ProductDetailView.swift:1643"
+],
+"Убрать дату": [
+"Douceur/Views/AddProductView.swift:1022",
+"Douceur/Views/OptionalDatePicker.swift:60",
+"Douceur/Views/ProductDetailView.swift:1653"
+],
+"Цена": [
+"Douceur/Views/AddProductView.swift:1033",
+"Douceur/Views/AddProductView.swift:1039",
+"Douceur/Views/LifecycleViews.swift:204",
+"Douceur/Views/ProductDetailView.swift:1086",
+"Douceur/Views/ProductDetailView.swift:1097"
+],
+"только для вас": [
+"Douceur/Views/AddProductView.swift:1034",
+"Douceur/Views/ProductDetailView.swift:1087"
+],
+"Валюта": [
+"Douceur/Views/AddProductView.swift:1041",
+"Douceur/Views/LifecycleViews.swift:212",
+"Douceur/Views/ProductDetailView.swift:1100"
+],
+"Валюта: %@": [
+"Douceur/Views/AddProductView.swift:1047",
+"Douceur/Views/LifecycleViews.swift:225",
+"Douceur/Views/ProductDetailView.swift:1113"
+],
+"Магазин": [
+"Douceur/Views/AddProductView.swift:1052",
+"Douceur/Views/AddProductView.swift:1059",
+"Douceur/Views/ProductDetailView.swift:1118",
+"Douceur/Views/ProductDetailView.swift:1125"
+],
+"где купили": [
+"Douceur/Views/AddProductView.swift:1053",
+"Douceur/Views/ProductDetailView.swift:1119"
+],
+"не указан": [
+"Douceur/Views/AddProductView.swift:1067",
+"Douceur/Views/ProductDetailView.swift:1057"
+],
+"Единица": [
+"Douceur/Views/AddProductView.swift:1074",
+"Douceur/Views/ProductDetailView.swift:1065"
+],
+"Единица объёма: %@": [
+"Douceur/Views/AddProductView.swift:1080",
+"Douceur/Views/ProductDetailView.swift:1078"
+],
+"У подарка цены и магазина нет. Их можно добавить позже, если купите сами.": [
+"Douceur/Views/AddProductView.swift:1087"
+],
+"Цена видна только вам и попадает в статистику трат.": [
+"Douceur/Views/AddProductView.swift:1088"
+],
+"Не понравилось": [
+"Douceur/Views/AddProductView.swift:1111"
+],
+"Где лежит": [
+"Douceur/Views/AddProductView.swift:1113",
+"Douceur/Views/ProductDetailView.swift:1409",
+"Douceur/Views/ProductDetailView.swift:1420"
+],
+"Например, ванная · верхняя полка": [
+"Douceur/Views/AddProductView.swift:1114"
+],
+"Комментарий": [
+"Douceur/Views/AddProductView.swift:1115",
+"Douceur/Views/AddShipmentView.swift:50"
+],
+"Можно добавить в любой момент": [
+"Douceur/Views/AddProductView.swift:1117"
+],
+"Выбрать": [
+"Douceur/Views/AddProductView.swift:1150"
+],
+"Тип не выбран": [
+"Douceur/Views/AddProductView.swift:1219"
+],
+"Любимые": [
+"Douceur/Views/AddProductView.swift:1253",
+"Douceur/Views/BrandPickerView.swift:42"
+],
+"Добавить свой бренд «%@»": [
+"Douceur/Views/AddProductView.swift:1322"
+],
+"Вскрыто": [
+"Douceur/Views/AddProductView.swift:1349"
+],
+"Годен до": [
+"Douceur/Views/AddProductView.swift:1354",
+"Douceur/Views/AddProductView.swift:1406",
+"Douceur/Views/LifecycleViews.swift:180",
+"Douceur/Views/LifecycleViews.swift:183",
+"Douceur/Views/LifecycleViews.swift:193",
+"Douceur/Views/ProductDetailView.swift:276",
+"Douceur/Views/ProductDetailView.swift:729",
+"Douceur/Views/ProductDetailView.swift:1601",
+"Douceur/Views/ProductReminderSheet.swift:29"
+],
+"Не указывать": [
+"Douceur/Views/AddProductView.swift:1356"
+],
+"сегодня, %@": [
+"Douceur/Views/AddProductView.swift:1366"
+],
+"Дата вскрытия": [
+"Douceur/Views/AddProductView.swift:1406",
+"Douceur/Views/ProductDetailView.swift:1596"
+],
+"Не сохранять?": [
+"Douceur/Views/AddProductView.swift:1648"
+],
+"Введённое пропадёт.": [
+"Douceur/Views/AddProductView.swift:1650"
+],
+"Продолжить заполнять": [
+"Douceur/Views/AddProductView.swift:1652"
+],
+"Не сохранять": [
+"Douceur/Views/AddProductView.swift:1658"
+],
+"Новое получение": [
+"Douceur/Views/AddShipmentView.swift:28"
+],
+"Сотрудничество": [
+"Douceur/Views/AddShipmentView.swift:28",
+"Douceur/Views/ShipmentDetailView.swift:24"
+],
+"Контакт": [
+"Douceur/Views/AddShipmentView.swift:34",
+"Douceur/Views/ShipmentDetailView.swift:30"
+],
+"Договорённости": [
+"Douceur/Views/AddShipmentView.swift:39",
+"Douceur/Views/ShipmentDetailView.swift:35"
+],
+"Есть обязательства": [
+"Douceur/Views/AddShipmentView.swift:40",
+"Douceur/Views/ShipmentDetailView.swift:36"
+],
+"Что нужно сделать: обзор, сторис…": [
+"Douceur/Views/AddShipmentView.swift:43",
+"Douceur/Views/ShipmentDetailView.swift:39"
+],
+"Дедлайн": [
+"Douceur/Views/AddShipmentView.swift:45",
+"Douceur/Views/ShipmentDetailView.swift:41"
+],
+"Без дедлайна": [
+"Douceur/Views/AddShipmentView.swift:45",
+"Douceur/Views/ShipmentDetailView.swift:41"
+],
+"Заметки": [
+"Douceur/Views/AddShipmentView.swift:49",
+"Douceur/Views/CalendarView.swift:373",
+"Douceur/Views/ShipmentDetailView.swift:83"
+],
+"Кое-что на полке уже просрочено": [
+"Douceur/Views/AttentionView.swift:179"
+],
+"Кое-что на полке уже просрочено. Открыть сроки": [
+"Douceur/Views/AttentionView.swift:190"
+],
+"Полка вернулась!": [
+"Douceur/Views/AttentionView.swift:196"
+],
+"Отметить": [
+"Douceur/Views/AttentionView.swift:282",
+"Douceur/Views/AttentionView.swift:686"
+],
+"Заметка": [
+"Douceur/Views/AttentionView.swift:283",
+"Douceur/Views/CalendarView.swift:283",
+"Douceur/Views/CalendarView.swift:670",
+"Douceur/Views/CalendarView.swift:676",
+"Douceur/Views/ProductDetailView.swift:1489"
+],
+"Календарь": [
+"Douceur/Views/AttentionView.swift:284",
+"Douceur/Views/CalendarView.swift:68",
+"Douceur/Views/ProfileView.swift:88"
+],
+"Статистика": [
+"Douceur/Views/AttentionView.swift:285",
+"Douceur/Views/AttentionView.swift:287",
+"Douceur/Views/OnboardingView.swift:365",
+"Douceur/Views/ProPaywall.swift:58",
+"Douceur/Views/ProfileView.swift:83",
+"Douceur/Views/StatsView.swift:37",
+"Douceur/Views/StatsView.swift:536",
+"Douceur/Views/StatsView.swift:550"
+],
+"Открыть все сроки": [
+"Douceur/Views/AttentionView.swift:339"
+],
+"Просрочено": [
+"Douceur/Views/AttentionView.swift:345"
+],
+"Ближайший срок": [
+"Douceur/Views/AttentionView.swift:345",
+"Douceur/Views/OnboardingView.swift:384",
+"DouceurWidget/DouceurWidget.swift:59",
+"DouceurWidget/DouceurWidget.swift:132"
+],
+"Срок вышел": [
+"Douceur/Views/AttentionView.swift:348",
+"Douceur/Views/AttentionView.swift:456",
+"Douceur/Views/AttentionView.swift:477",
+"Douceur/Views/AttentionView.swift:879",
+"Douceur/Views/ProductDetailView.swift:1326",
+"Douceur/Views/ProductDetailView.swift:1362",
+"DouceurWidget/DouceurWidget.swift:132"
+],
+"Срочно": [
+"Douceur/Views/AttentionView.swift:350",
+"Douceur/Views/OnboardingView.swift:386",
+"Douceur/Views/ProductDetailView.swift:1330"
+],
+"%@ назад": [
+"Douceur/Views/AttentionView.swift:359",
+"DouceurWidget/DouceurWidget.swift:136"
+],
+"срок вышел": [
+"Douceur/Views/AttentionView.swift:392",
+"Douceur/Views/ProductTile.swift:76",
+"Douceur/Views/R24Shelf.swift:803"
+],
+"Пора разобрать": [
+"Douceur/Views/AttentionView.swift:395",
+"Douceur/Views/AttentionView.swift:786"
+],
+"Сроков рядом нет": [
+"Douceur/Views/AttentionView.swift:400",
+"Douceur/Views/AttentionView.swift:412"
+],
+"Срок вышел у %@": [
+"Douceur/Views/AttentionView.swift:411"
+],
+"Срок вышел %@ %@ назад: %@": [
+"Douceur/Views/AttentionView.swift:413",
+"DouceurWidget/DouceurWidget.swift:165"
+],
+"Ближайший срок: через %@ %@, %@": [
+"Douceur/Views/AttentionView.swift:414"
+],
+"%@ дн": [
+"Douceur/Views/AttentionView.swift:458",
+"DouceurWidget/DouceurWidget.swift:217"
+],
+"Истекает срок у %@ %@": [
+"Douceur/Views/AttentionView.swift:523"
+],
+"Требуют внимания": [
+"Douceur/Views/AttentionView.swift:537",
+"Douceur/Views/AttentionView.swift:778"
+],
+"Все %@": [
+"Douceur/Views/AttentionView.swift:543",
+"Douceur/Views/ProductListView.swift:56",
+"Douceur/Views/ShelfView.swift:552"
+],
+"Откроет список по срочности": [
+"Douceur/Views/AttentionView.swift:551"
+],
+"Сначала то, что истекло или истекает раньше": [
+"Douceur/Views/AttentionView.swift:587"
+],
+"Полка пуста": [
+"Douceur/Views/AttentionView.swift:636"
+],
+"Открыть сегодня и отметить?": [
+"Douceur/Views/AttentionView.swift:674",
+"Douceur/Views/ProductContextMenu.swift:98",
+"Douceur/Views/ProductDetailView.swift:1688"
+],
+"Открыть и отметить": [
+"Douceur/Views/AttentionView.swift:677",
+"Douceur/Views/ProductContextMenu.swift:99",
+"Douceur/Views/ProductDetailView.swift:1689"
+],
+"Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.": [
+"Douceur/Views/AttentionView.swift:684",
+"Douceur/Views/ProductContextMenu.swift:102",
+"Douceur/Views/ProductDetailView.swift:1692"
+],
+"Полка пока пуста": [
+"Douceur/Views/AttentionView.swift:729",
+"Douceur/Views/R24Shelf.swift:1095"
+],
+"В ближайшие 7 дней": [
+"Douceur/Views/AttentionView.swift:788"
+],
+"В ближайшие 30 дней": [
+"Douceur/Views/AttentionView.swift:789"
+],
+"Скоро истекают": [
+"Douceur/Views/AttentionView.swift:804"
+],
+"срочно · %@": [
+"Douceur/Views/AttentionView.swift:806"
+],
+"Ближайший месяц чисто": [
+"Douceur/Views/AttentionView.swift:810"
+],
+"ближайший срок %@": [
+"Douceur/Views/AttentionView.swift:822"
+],
+"Убрать": [
+"Douceur/Views/AttentionView.swift:891"
+],
+"Убрать %@": [
+"Douceur/Views/AttentionView.swift:900"
+],
+"Переместите и масштабируйте": [
+"Douceur/Views/AvatarCropView.swift:53"
+],
+"Копия в iCloud": [
+"Douceur/Views/BackupView.swift:23",
+"Douceur/Views/ProfileView.swift:99"
+],
+"Полка с фото и оценками сохраняется в вашем iCloud. Копия пригодится, если вы смените телефон или удалите приложение.": [
+"Douceur/Views/BackupView.swift:25"
+],
+"iCloud недоступен": [
+"Douceur/Views/BackupView.swift:33"
+],
+"Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.": [
+"Douceur/Views/BackupView.swift:35"
+],
+"Douceur обновляет копию сам, раз в день.": [
+"Douceur/Views/BackupView.swift:44"
+],
+"Сохраняем…": [
+"Douceur/Views/BackupView.swift:47"
+],
+"Сохранить сейчас": [
+"Douceur/Views/BackupView.swift:47"
+],
+"Заменить полку копией": [
+"Douceur/Views/BackupView.swift:92"
+],
+"Сейчас на полке: %@. Всё, что добавлено после копии, пропадёт.": [
+"Douceur/Views/BackupView.swift:95"
+],
+"Последняя копия: %@, %@": [
+"Douceur/Views/BackupView.swift:101"
+],
+"Последняя копия: %@": [
+"Douceur/Views/BackupView.swift:103"
+],
+"Копии с этого телефона пока нет": [
+"Douceur/Views/BackupView.swift:104"
+],
+"Восстановить копию от %@? В ней %@.": [
+"Douceur/Views/BackupView.swift:109"
+],
+"Восстановить эту копию": [
+"Douceur/Views/BackupView.swift:137"
+],
+"Копия сохранена. В iCloud она загрузится, когда телефон будет в сети.": [
+"Douceur/Views/BackupView.swift:158"
+],
+"Не получилось сохранить копию. %@": [
+"Douceur/Views/BackupView.swift:160"
+],
+"Не получилось восстановить копию, полка осталась прежней. %@": [
+"Douceur/Views/BackupView.swift:175"
+],
+"Без бренда": [
+"Douceur/Views/BrandPickerView.swift:66"
+],
+"Не найдено": [
+"Douceur/Views/BrandPickerView.swift:81",
+"Douceur/Views/BrandsDirectoryView.swift:256",
+"Douceur/Views/BrandsDirectoryView.swift:274"
+],
+"Добавьте его как свой бренд": [
+"Douceur/Views/BrandPickerView.swift:81"
+],
+"Уточните запрос, чтобы сократить список": [
+"Douceur/Views/BrandPickerView.swift:94"
+],
+"Найти бренд": [
+"Douceur/Views/BrandPickerView.swift:122",
+"Douceur/Views/BrandsDirectoryView.swift:136"
+],
+"Выбрано": [
+"Douceur/Views/BrandPickerView.swift:144",
+"Douceur/Views/CategoryPickerView.swift:26",
+"Douceur/Views/CategoryPickerView.swift:78",
+"Douceur/Views/CategoryPickerView.swift:99",
+"Douceur/Views/R24Shelf.swift:855",
+"Douceur/Views/R24Shelf.swift:1188",
+"Douceur/Views/R24Shelf.swift:1243"
+],
+"свой": [
+"Douceur/Views/BrandPickerView.swift:155"
+],
+"Начинаются с «%@»": [
+"Douceur/Views/BrandsDirectoryView.swift:62"
+],
+"Подходят": [
+"Douceur/Views/BrandsDirectoryView.swift:63"
+],
+"Ещё совпадения": [
+"Douceur/Views/BrandsDirectoryView.swift:63"
+],
+"Мои бренды": [
+"Douceur/Views/BrandsDirectoryView.swift:97",
+"Douceur/Views/ProfileView.swift:78"
+],
+"Бренды": [
+"Douceur/Views/BrandsDirectoryView.swift:97",
+"Douceur/Views/SearchDesign.swift:379",
+"Douceur/Views/ShipmentsView.swift:15"
+],
+"Все бренды · %@": [
+"Douceur/Views/BrandsDirectoryView.swift:101",
+"Douceur/Views/R24Shelf.swift:1254"
+],
+"Мои · %@": [
+"Douceur/Views/BrandsDirectoryView.swift:102"
+],
+"Очистить поиск": [
+"Douceur/Views/BrandsDirectoryView.swift:149"
+],
+"Буква %@": [
+"Douceur/Views/BrandsDirectoryView.swift:174"
+],
+"Любимые бренды": [
+"Douceur/Views/BrandsDirectoryView.swift:184",
+"Douceur/Views/StatsView.swift:367"
+],
+"Нажмите на сердечко у бренда, и он появится здесь и первым в подсказках.": [
+"Douceur/Views/BrandsDirectoryView.swift:189"
+],
+"Убрать %@ из любимых": [
+"Douceur/Views/BrandsDirectoryView.swift:236"
+],
+"Добавить %@ в любимые": [
+"Douceur/Views/BrandsDirectoryView.swift:236"
+],
+"Пока пусто": [
+"Douceur/Views/BrandsDirectoryView.swift:256",
+"Douceur/Views/FavoritesView.swift:72"
+],
+"Любимый бренд": [
+"Douceur/Views/BrandsDirectoryView.swift:429"
+],
+"Добавить средство бренда %@": [
+"Douceur/Views/BrandsDirectoryView.swift:431"
+],
+"Новое средство %@": [
+"Douceur/Views/BrandsDirectoryView.swift:447"
+],
+"Бренд подставится автоматически": [
+"Douceur/Views/BrandsDirectoryView.swift:452"
+],
+"на полке": [
+"Douceur/Views/BrandsDirectoryView.swift:487",
+"Douceur/Views/ShelfView.swift:778"
+],
+"оценка": [
+"Douceur/Views/BrandsDirectoryView.swift:494",
+"Douceur/Views/ProductDetailView.swift:1375"
+],
+"На полке %@": [
+"Douceur/Views/BrandsDirectoryView.swift:501"
+],
+", средняя оценка %@": [
+"Douceur/Views/BrandsDirectoryView.swift:501"
+],
+"Удалить заметку?": [
+"Douceur/Views/CalendarView.swift:119",
+"Douceur/Views/CalendarView.swift:702"
+],
+"Удалить": [
+"Douceur/Views/CalendarView.swift:122",
+"Douceur/Views/CalendarView.swift:703",
+"Douceur/Views/ProductContextMenu.swift:77",
+"Douceur/Views/R24Shelf.swift:503",
+"Douceur/Views/R24Shelf.swift:946"
+],
+"%@, выбрать месяц и год": [
+"Douceur/Views/CalendarView.swift:149"
+],
+"Предыдущий месяц": [
+"Douceur/Views/CalendarView.swift:152"
+],
+"Следующий месяц": [
+"Douceur/Views/CalendarView.swift:153"
+],
+"кончается срок": [
+"Douceur/Views/CalendarView.swift:240"
+],
+"использовали": [
+"Douceur/Views/CalendarView.swift:241",
+"Douceur/Views/CalendarView.swift:255"
+],
+"есть заметка": [
+"Douceur/Views/CalendarView.swift:242"
+],
+"срок": [
+"Douceur/Views/CalendarView.swift:251",
+"Douceur/Views/CalendarView.swift:333"
+],
+"заметка": [
+"Douceur/Views/CalendarView.swift:259"
+],
+"Добавить заметку": [
+"Douceur/Views/CalendarView.swift:292",
+"Douceur/Views/ProductDetailView.swift:1484"
+],
+"Отметить средства": [
+"Douceur/Views/CalendarView.swift:308"
+],
+"Кончается срок": [
+"Douceur/Views/CalendarView.swift:328"
+],
+"Использовали": [
+"Douceur/Views/CalendarView.swift:344"
+],
+"Снять отметку: %@": [
+"Douceur/Views/CalendarView.swift:367"
+],
+"Изменить заметку": [
+"Douceur/Views/CalendarView.swift:392"
+],
+"Удалить заметку": [
+"Douceur/Views/CalendarView.swift:401",
+"Douceur/Views/CalendarView.swift:684"
+],
+"Тут тихо. Значит, полка отдыхала вместе с тобой": [
+"Douceur/Views/CalendarView.swift:447"
+],
+"Пока ничего не запланировано. Я присмотрю": [
+"Douceur/Views/CalendarView.swift:448"
+],
+"Спун": [
+"Douceur/Views/CalendarView.swift:452",
+"Douceur/Views/ProPaywall.swift:356",
+"Douceur/Views/StatsView.swift:440"
+],
+"Чем пользовались": [
+"Douceur/Views/CalendarView.swift:486"
+],
+"Будет открыто этим днём": [
+"Douceur/Views/CalendarView.swift:522"
+],
+"Предыдущий год": [
+"Douceur/Views/CalendarView.swift:586"
+],
+"Следующий год": [
+"Douceur/Views/CalendarView.swift:591"
+],
+"Новая запись": [
+"Douceur/Views/CalendarView.swift:670"
+],
+"Запись": [
+"Douceur/Views/CalendarView.swift:673"
+],
+"День": [
+"Douceur/Views/CalendarView.swift:674"
+],
+"Заметка изменена": [
+"Douceur/Views/CalendarView.swift:720"
+],
+"Заметка сохранена": [
+"Douceur/Views/CalendarView.swift:729"
+],
+"Выбрать позже": [
+"Douceur/Views/CategoryPickerView.swift:23"
+],
+"«%@ из %@»: в типе уже максимум средств без Pro.": [
+"Douceur/Views/CategoryPickerView.swift:34"
+],
+"Раздел и категория": [
+"Douceur/Views/CategoryPickerView.swift:62"
+],
+"%@ из %@": [
+"Douceur/Views/CategoryPickerView.swift:76",
+"Douceur/Views/CategoryPickerView.swift:97",
+"Douceur/Views/ProductDetailView.swift:772"
+],
+"Обложка": [
+"Douceur/Views/CollectionCovers.swift:100",
+"Douceur/Views/R24Collections.swift:366",
+"Douceur/Views/R24Collections.swift:700"
+],
+"Светлые": [
+"Douceur/Views/CollectionCovers.swift:114"
+],
+"Тёмные": [
+"Douceur/Views/CollectionCovers.swift:114"
+],
+"Обложка «%@»": [
+"Douceur/Views/CollectionCovers.swift:132",
+"Douceur/Views/R24Collections.swift:723"
+],
+"Заменить своё фото": [
+"Douceur/Views/CollectionCovers.swift:145"
+],
+"Своё фото": [
+"Douceur/Views/CollectionCovers.swift:145",
+"Douceur/Views/CollectionCovers.swift:160"
+],
+"Своё фото, функция Pro": [
+"Douceur/Views/CollectionCovers.swift:160"
+],
+"Количество": [
+"Douceur/Views/EditProductSheet.swift:54"
+],
+"%@ шт.": [
+"Douceur/Views/EditProductSheet.swift:56",
+"Douceur/Views/ProductDetailView.swift:704"
+],
+"Оценки, заметка и даты останутся как были.": [
+"Douceur/Views/EditProductSheet.swift:64"
+],
+"Сменить или удалить фото": [
+"Douceur/Views/EditProductSheet.swift:104",
+"Douceur/Views/EditProductSheet.swift:115"
+],
+"Без типа": [
+"Douceur/Views/EditProductSheet.swift:128",
+"Douceur/Views/LifecycleViews.swift:154"
+],
+"Нажмите на сердечко в карточке средства, и оно появится здесь": [
+"Douceur/Views/FavoritesView.swift:67"
+],
+"Все": [
+"Douceur/Views/FavoritesView.swift:69",
+"Douceur/Views/LifecycleViews.swift:440",
+"Douceur/Views/R24Shelf.swift:488"
+],
+"Нет на полке": [
+"Douceur/Views/FavoritesView.swift:127",
+"Douceur/Views/SearchDesign.swift:394"
+],
+"Купить снова?": [
+"Douceur/Views/FavoritesView.swift:151",
+"Douceur/Views/LifecycleViews.swift:420",
+"Douceur/Views/ProductDetailView.swift:953"
+],
+"Купить снова, %@": [
+"Douceur/Views/FavoritesView.swift:161"
+],
+"Вернёт карточку на полку с новыми датами": [
+"Douceur/Views/FavoritesView.swift:162"
+],
+"Сколько осталось": [
+"Douceur/Views/LifecycleViews.swift:69",
+"Douceur/Views/ProductDetailView.swift:1017"
+],
+"Осталось %@ процентов": [
+"Douceur/Views/LifecycleViews.swift:109",
+"Douceur/Views/LifecycleViews.swift:129",
+"Douceur/Views/R24Shelf.swift:844"
+],
+"Купить снова": [
+"Douceur/Views/LifecycleViews.swift:159",
+"Douceur/Views/LifecycleViews.swift:323",
+"Douceur/Views/ProductDetailView.swift:524",
+"Douceur/Views/ProductDetailView.swift:960"
+],
+"На полку": [
+"Douceur/Views/LifecycleViews.swift:159"
+],
+"%@-я упаковка": [
+"Douceur/Views/LifecycleViews.swift:166"
+],
+"Убрать срок": [
+"Douceur/Views/LifecycleViews.swift:190"
+],
+"Указать": [
+"Douceur/Views/LifecycleViews.swift:196"
+],
+"не обязательно": [
+"Douceur/Views/LifecycleViews.swift:205"
+],
+"Цена новой упаковки": [
+"Douceur/Views/LifecycleViews.swift:210"
+],
+"Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется.": [
+"Douceur/Views/LifecycleViews.swift:234"
+],
+"Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится.": [
+"Douceur/Views/LifecycleViews.swift:235"
+],
+"Купить снова: %@": [
+"Douceur/Views/LifecycleViews.swift:335"
+],
+"Вернуть на полку": [
+"Douceur/Views/LifecycleViews.swift:341",
+"Douceur/Views/ProductContextMenu.swift:35",
+"Douceur/Views/ProductDetailView.swift:530",
+"Douceur/Views/ProductDetailView.swift:982"
+],
+"отложено": [
+"Douceur/Views/LifecycleViews.swift:363"
+],
+"закончилось": [
+"Douceur/Views/LifecycleViews.swift:363"
+],
+"в архив сегодня": [
+"Douceur/Views/LifecycleViews.swift:365"
+],
+"в архив через %@ дн": [
+"Douceur/Views/LifecycleViews.swift:365"
+],
+"Всё на месте": [
+"Douceur/Views/LifecycleViews.swift:398"
+],
+"Сюда попадает то, что закончилось": [
+"Douceur/Views/LifecycleViews.swift:398"
+],
+"Купить снова? Через %@ уйдёт в архив": [
+"Douceur/Views/LifecycleViews.swift:421"
+],
+"Пора обновить · %@": [
+"Douceur/Views/LifecycleViews.swift:433"
+],
+"Свои категории в Pro": [
+"Douceur/Views/LifecycleViews.swift:467"
+],
+"Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами.": [
+"Douceur/Views/LifecycleViews.swift:468"
+],
+"из %@": [
+"Douceur/Views/LifecycleViews.swift:486"
+],
+"В «%@» уже %@ средств": [
+"Douceur/Views/LifecycleViews.swift:491"
+],
+"Бесплатно в одном типе до %@ средств. Место освободится, когда отметите средство «Закончилось». С Pro полка без ограничений.": [
+"Douceur/Views/LifecycleViews.swift:494"
+],
+"Без ограничений на полке": [
+"Douceur/Views/LifecycleViews.swift:502"
+],
+"Напоминания о сроках": [
+"Douceur/Views/LifecycleViews.swift:503",
+"Douceur/Views/ProPaywall.swift:52"
+],
+"История упаковок и срок «Пора обновить»": [
+"Douceur/Views/LifecycleViews.swift:504"
+],
+"Свои разделы, категории и значки": [
+"Douceur/Views/LifecycleViews.swift:505"
+],
+"Отменить": [
+"Douceur/Views/LifecycleViews.swift:601"
+],
+"Добавить свою категорию": [
+"Douceur/Views/LifecycleViews.swift:763"
+],
+"Вся косметика – в одном месте": [
+"Douceur/Views/LoadingView.swift:62"
+],
+"Загружаем вашу полку": [
+"Douceur/Views/LoadingView.swift:104",
+"Douceur/Views/LoadingView.swift:109"
+],
+"%@ процентов": [
+"Douceur/Views/LoadingView.swift:110",
+"Douceur/Views/ProductMetricsView.swift:241"
+],
+"Уведомления выключены в Настройках, напоминания не придут.": [
+"Douceur/Views/NotificationsView.swift:36"
+],
+"Открыть Настройки": [
+"Douceur/Views/NotificationsView.swift:37",
+"Douceur/Views/ProductReminderSheet.swift:106"
+],
+"Чтобы напоминания приходили, разрешите Douceur присылать уведомления.": [
+"Douceur/Views/NotificationsView.swift:41"
+],
+"Разрешить напоминания": [
+"Douceur/Views/NotificationsView.swift:42",
+"Douceur/Views/ReminderPermissionSheet.swift:116"
+],
+"Напоминаний нет": [
+"Douceur/Views/NotificationsView.swift:55"
+],
+"Здесь появятся сроки годности": [
+"Douceur/Views/NotificationsView.swift:56"
+],
+"Скоро заканчивается срок": [
+"Douceur/Views/NotificationsView.swift:61"
+],
+"Запланированы": [
+"Douceur/Views/NotificationsView.swift:72"
+],
+"и в день окончания срока": [
+"Douceur/Views/NotificationsView.swift:84"
+],
+"Напоминания о сроках входят в Pro": [
+"Douceur/Views/NotificationsView.swift:127"
+],
+"Уведомление придёт заранее и ещё раз в день окончания срока.": [
+"Douceur/Views/NotificationsView.swift:130"
+],
+"Вся косметика на одной полке": [
+"Douceur/Views/OnboardingView.swift:24"
+],
+"Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою.": [
+"Douceur/Views/OnboardingView.swift:25"
+],
+"Знакомьтесь, это Спун": [
+"Douceur/Views/OnboardingView.swift:27"
+],
+"Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко.": [
+"Douceur/Views/OnboardingView.swift:28"
+],
+"Вы добавляете, Douceur считает": [
+"Douceur/Views/OnboardingView.swift:30"
+],
+"Хватит названия: бренд и тип приложение подскажет. А ещё посчитает сроки, траты и то, что использовано до дна.": [
+"Douceur/Views/OnboardingView.swift:31"
+],
+"Фото без фотосессии": [
+"Douceur/Views/OnboardingView.swift:33"
+],
+"Нажмите на камеру у фото и выберите «Найти в интернете». Название уже вписано, останется выбрать подходящий снимок.": [
+"Douceur/Views/OnboardingView.swift:34"
+],
+"Подборки на любой случай": [
+"Douceur/Views/OnboardingView.swift:36"
+],
+"Зажмите карточку на полке, отметьте остальные и нажмите «В подборку». «Поездка» уже ждёт, а свои подборки открывает Pro.": [
+"Douceur/Views/OnboardingView.swift:37"
+],
+"Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои категории и подборки, статистику за год.": [
+"Douceur/Views/OnboardingView.swift:40"
+],
+"Пропустить": [
+"Douceur/Views/OnboardingView.swift:60"
+],
+"Начать": [
+"Douceur/Views/OnboardingView.swift:119"
+],
+"Посмотреть Pro": [
+"Douceur/Views/OnboardingView.swift:131"
+],
+"Дорожный тонер": [
+"Douceur/Views/OnboardingView.swift:253"
+],
+"Привет! Я Спун, буду рядом": [
+"Douceur/Views/OnboardingView.swift:321"
+],
+"Выгодно": [
+"Douceur/Views/OnboardingView.swift:529"
+],
+"7 дней бесплатно": [
+"Douceur/Views/OnboardingView.swift:534"
+],
+"%@ бесплатно": [
+"Douceur/Views/OnboardingView.swift:536"
+],
+"Выгоднее, чем по месяцам": [
+"Douceur/Views/OnboardingView.swift:538"
+],
+"С Pro я сам напомню тебе о сроках": [
+"Douceur/Views/OnboardingView.swift:545"
+],
+"Отмена в любой момент": [
+"Douceur/Views/OnboardingView.swift:556",
+"Douceur/Views/ProPaywall.swift:283"
+],
+"Один раз, без подписки": [
+"Douceur/Views/OnboardingView.swift:558",
+"Douceur/Views/ProPaywall.swift:290"
+],
+"Не указана": [
+"Douceur/Views/OptionalDatePicker.swift:37",
+"Douceur/Views/ProductDetailView.swift:1594"
+],
+"Открывает календарь": [
+"Douceur/Views/OptionalDatePicker.swift:104"
+],
+"Сначала выберите день": [
+"Douceur/Views/OptionalDatePicker.swift:155"
+],
+"Месяц": [
+"Douceur/Views/ProPaywall.swift:15",
+"Douceur/Services/Lifecycle.swift:311",
+"Douceur/Services/Stats.swift:9"
+],
+"Год": [
+"Douceur/Views/ProPaywall.swift:16",
+"Douceur/Services/Stats.swift:9"
+],
+"Навсегда": [
+"Douceur/Views/ProPaywall.swift:17"
+],
+"в месяц": [
+"Douceur/Views/ProPaywall.swift:32"
+],
+"в год": [
+"Douceur/Views/ProPaywall.swift:33"
+],
+"один раз": [
+"Douceur/Views/ProPaywall.swift:34"
+],
+"Уведомление за 3, 7, 14 или 30 дней и ещё раз в день окончания, в удобное время": [
+"Douceur/Views/ProPaywall.swift:53"
+],
+"Без ограничений": [
+"Douceur/Views/ProPaywall.swift:54"
+],
+"Сколько угодно средств, разделов и своих категорий": [
+"Douceur/Views/ProPaywall.swift:55"
+],
+"Свои подборки": [
+"Douceur/Views/ProPaywall.swift:56"
+],
+"Под образ, событие или спа-вечер, со своей обложкой. «Поездка» бесплатна всегда": [
+"Douceur/Views/ProPaywall.swift:57"
+],
+"Итоги года и что вы используете чаще всего": [
+"Douceur/Views/ProPaywall.swift:59"
+],
+"История упаковок": [
+"Douceur/Views/ProPaywall.swift:60"
+],
+"Какая по счёту и на сколько хватило": [
+"Douceur/Views/ProPaywall.swift:61"
+],
+"До %@ личных меток на карточках средств": [
+"Douceur/Views/ProPaywall.swift:63"
+],
+"Виджеты со Спуном": [
+"Douceur/Views/ProPaywall.swift:67"
+],
+"Сроки и любимое прямо на экране «Домой»": [
+"Douceur/Views/ProPaywall.swift:68"
+],
+"iCloud и общая полка": [
+"Douceur/Views/ProPaywall.swift:69"
+],
+"На всех ваших устройствах и с близкими": [
+"Douceur/Views/ProPaywall.swift:70"
+],
+"месяц|месяца|месяцев": [
+"Douceur/Views/ProPaywall.swift:102"
+],
+"год|года|лет": [
+"Douceur/Views/ProPaywall.swift:103"
+],
+"Подождите": [
+"Douceur/Views/ProPaywall.swift:157"
+],
+"Восстановить покупки": [
+"Douceur/Views/ProPaywall.swift:170",
+"Douceur/Views/ProPaywall.swift:177",
+"Douceur/Views/ProfileView.swift:163"
+],
+"Условия": [
+"Douceur/Views/ProPaywall.swift:179"
+],
+"Конфиденциальность": [
+"Douceur/Views/ProPaywall.swift:184"
+],
+"Скоро": [
+"Douceur/Views/ProPaywall.swift:219",
+"Douceur/Views/ProfileView.swift:539"
+],
+"Загружаем цены": [
+"Douceur/Views/ProPaywall.swift:279"
+],
+"Покупка скоро появится": [
+"Douceur/Views/ProPaywall.swift:279"
+],
+"%@ бесплатно, потом %@ в год": [
+"Douceur/Views/ProPaywall.swift:286"
+],
+"%@ в месяц, −%@%%": [
+"Douceur/Views/ProPaywall.swift:287"
+],
+"%@ в месяц": [
+"Douceur/Views/ProPaywall.swift:288"
+],
+"Pro уже с вами навсегда": [
+"Douceur/Views/ProPaywall.swift:297"
+],
+"Это ваш текущий план": [
+"Douceur/Views/ProPaywall.swift:298"
+],
+"Купить навсегда": [
+"Douceur/Views/ProPaywall.swift:299"
+],
+"Оформить": [
+"Douceur/Views/ProPaywall.swift:299"
+],
+"Оформить за %@ в месяц": [
+"Douceur/Views/ProPaywall.swift:301"
+],
+"Попробовать %@ бесплатно": [
+"Douceur/Views/ProPaywall.swift:303"
+],
+"Оформить за %@ в год": [
+"Douceur/Views/ProPaywall.swift:304"
+],
+"Купить навсегда за %@": [
+"Douceur/Views/ProPaywall.swift:305"
+],
+"Подписка продлевается автоматически каждый месяц за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:316"
+],
+"Подписка продлевается автоматически каждый месяц, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:318"
+],
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:322"
+],
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:324"
+],
+"Подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:326"
+],
+"Подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:328"
+],
+" Текущую подписку нужно отменить отдельно в настройках Apple ID.": [
+"Douceur/Views/ProPaywall.swift:332"
+],
+"Разовая покупка без подписки и автопродления. Pro остаётся с вами навсегда.": [
+"Douceur/Views/ProPaywall.swift:333"
+],
+"Всё главное бесплатно. Pro для тех, кто ведёт коллекцию всерьёз.": [
+"Douceur/Views/ProPaywall.swift:349"
+],
+"С Pro я сам напомню тебе о сроках. Ничего не пропадёт.": [
+"Douceur/Views/ProPaywall.swift:357"
+],
+"План": [
+"Douceur/Views/ProPaywall.swift:366"
+],
+"Что даёт Pro": [
+"Douceur/Views/ProPaywall.swift:383"
+],
+"%@, скоро. %@": [
+"Douceur/Views/ProPaywall.swift:401"
+],
+"Если Pro закончится, ничего не удалится: всё добавленное останется с вами.": [
+"Douceur/Views/ProPaywall.swift:410"
+],
+"%@, цена пока недоступна": [
+"Douceur/Views/ProPaywall.swift:493"
+],
+"Douceur Pro подключён": [
+"Douceur/Views/ProPaywall.swift:516"
+],
+"Покупка ждёт подтверждения. Pro включится, как только её одобрят": [
+"Douceur/Views/ProPaywall.swift:520"
+],
+"Не получилось оформить покупку. Попробуйте ещё раз": [
+"Douceur/Views/ProPaywall.swift:522"
+],
+"Покупки восстановлены": [
+"Douceur/Views/ProPaywall.swift:533",
+"Douceur/Views/ProfileView.swift:390"
+],
+"Покупок не найдено": [
+"Douceur/Views/ProPaywall.swift:535",
+"Douceur/Views/ProfileView.swift:392"
+],
+"Не получилось восстановить покупки. Попробуйте позже": [
+"Douceur/Views/ProPaywall.swift:539",
+"Douceur/Views/ProfileView.swift:396"
+],
+"До 3 личных признаков. Встроенные значки не входят в лимит. В тестовой версии функция доступна без оплаты.": [
+"Douceur/Views/ProductBadgesView.swift:17"
+],
+"Свои значки · PRO": [
+"Douceur/Views/ProductBadgesView.swift:22"
+],
+"Добавить значок · осталось %@": [
+"Douceur/Views/ProductBadgesView.swift:32"
+],
+"После отключения Pro созданные значки должны остаться доступными для просмотра. Оплата и подписка в этой тестовой версии не подключены.": [
+"Douceur/Views/ProductBadgesView.swift:38"
+],
+"Новый значок": [
+"Douceur/Views/ProductBadgesView.swift:44",
+"Douceur/Views/R24Collections.swift:1062"
+],
+"Например, «Взять в поездку».": [
+"Douceur/Views/ProductBadgesView.swift:50"
+],
+"Символ нового значка": [
+"Douceur/Views/ProductBadgesView.swift:54"
+],
+"Убрать из любимого": [
+"Douceur/Views/ProductContextMenu.swift:47"
+],
+"Снять отметку за сегодня": [
+"Douceur/Views/ProductContextMenu.swift:55"
+],
+"Открыть и отметить сегодня": [
+"Douceur/Views/ProductContextMenu.swift:59"
+],
+"Отметить сегодня": [
+"Douceur/Views/ProductContextMenu.swift:59",
+"Douceur/Views/ProductDetailView.swift:1684",
+"Douceur/Views/R24Shelf.swift:761"
+],
+"Ещё одна такая уже на полке": [
+"Douceur/Views/ProductDetailView.swift:82"
+],
+"Закрытая карточка с тем же названием, оттенком и оценками. Даты и цену можно внести отдельно.": [
+"Douceur/Views/ProductDetailView.swift:85"
+],
+"Закончилось?": [
+"Douceur/Views/ProductDetailView.swift:87"
+],
+"Да, закончилось": [
+"Douceur/Views/ProductDetailView.swift:88"
+],
+"Ещё есть": [
+"Douceur/Views/ProductDetailView.swift:89"
+],
+"Перенесём в «Пора обновить», купить снова можно одним нажатием.": [
+"Douceur/Views/ProductDetailView.swift:91"
+],
+"Фото изменено": [
+"Douceur/Views/ProductDetailView.swift:316"
+],
+"Фото удалено": [
+"Douceur/Views/ProductDetailView.swift:317"
+],
+"В подборку": [
+"Douceur/Views/ProductDetailView.swift:572",
+"Douceur/Views/R24Collections.swift:851",
+"Douceur/Views/R24Shelf.swift:744"
+],
+"Ещё одна такая": [
+"Douceur/Views/ProductDetailView.swift:577"
+],
+"Поделиться": [
+"Douceur/Views/ProductDetailView.swift:581",
+"Douceur/Views/RatingsView.swift:95"
+],
+"Удалить средство": [
+"Douceur/Views/ProductDetailView.swift:592"
+],
+"Фото средства": [
+"Douceur/Views/ProductDetailView.swift:639",
+"Douceur/Views/ProductPhotoMenu.swift:60"
+],
+"В любимое": [
+"Douceur/Views/ProductDetailView.swift:641"
+],
+"Цена и магазин: %@": [
+"Douceur/Views/ProductDetailView.swift:715"
+],
+"Цена и магазин": [
+"Douceur/Views/ProductDetailView.swift:730"
+],
+"Оттенок": [
+"Douceur/Views/ProductDetailView.swift:732",
+"Douceur/Views/ShadePickerView.swift:75",
+"Douceur/Views/ShadePickerView.swift:92",
+"Douceur/Views/ShadePickerView.swift:116"
+],
+"Дополнить карточку": [
+"Douceur/Views/ProductDetailView.swift:769"
+],
+"Заполнено %@ из %@": [
+"Douceur/Views/ProductDetailView.swift:774"
+],
+"Блок «Дополнить карточку» скрыт": [
+"Douceur/Views/ProductDetailView.swift:778"
+],
+"Скрыть блок «Дополнить карточку»": [
+"Douceur/Views/ProductDetailView.swift:792"
+],
+"Нажмите на пункт: откроется только одно поле": [
+"Douceur/Views/ProductDetailView.swift:806"
+],
+"Добавить: %@": [
+"Douceur/Views/ProductDetailView.swift:826",
+"Douceur/Views/ProductDetailView.swift:830"
+],
+"В архиве": [
+"Douceur/Views/ProductDetailView.swift:953"
+],
+"Отменит окончание: прежний статус и даты, без новой упаковки": [
+"Douceur/Views/ProductDetailView.swift:987"
+],
+"Выброшено %@": [
+"Douceur/Views/ProductDetailView.swift:998"
+],
+"Пора обновить с": [
+"Douceur/Views/ProductDetailView.swift:1001"
+],
+"сегодня уйдёт в архив": [
+"Douceur/Views/ProductDetailView.swift:1004"
+],
+"в архив через %@ %@": [
+"Douceur/Views/ProductDetailView.swift:1004"
+],
+"карточка вернётся на полку с новыми датами": [
+"Douceur/Views/ProductDetailView.swift:1007"
+],
+"Упаковки": [
+"Douceur/Views/ProductDetailView.swift:1163"
+],
+"с %@": [
+"Douceur/Views/ProductDetailView.swift:1181"
+],
+"сейчас": [
+"Douceur/Views/ProductDetailView.swift:1182"
+],
+"выброшено": [
+"Douceur/Views/ProductDetailView.swift:1188"
+],
+"меньше дня": [
+"Douceur/Views/ProductDetailView.swift:1188"
+],
+"хватило на %@ %@": [
+"Douceur/Views/ProductDetailView.swift:1188"
+],
+"В среднем упаковки хватает на ~%@ %@": [
+"Douceur/Views/ProductDetailView.swift:1193"
+],
+"История упаковок и сколько хватило каждой доступны в Pro": [
+"Douceur/Views/ProductDetailView.swift:1199"
+],
+"%@-я": [
+"Douceur/Views/ProductDetailView.swift:1213"
+],
+"Первое использование": [
+"Douceur/Views/ProductDetailView.swift:1277"
+],
+"С первого использования": [
+"Douceur/Views/ProductDetailView.swift:1277"
+],
+"Открыта": [
+"Douceur/Views/ProductDetailView.swift:1281"
+],
+"Новая": [
+"Douceur/Views/ProductDetailView.swift:1284"
+],
+"Нет": [
+"Douceur/Views/ProductDetailView.swift:1284"
+],
+"Ещё не в деле": [
+"Douceur/Views/ProductDetailView.swift:1285"
+],
+"Не вскрыта": [
+"Douceur/Views/ProductDetailView.swift:1285"
+],
+"До конца срока": [
+"Douceur/Views/ProductDetailView.swift:1326"
+],
+"Не указан": [
+"Douceur/Views/ProductDetailView.swift:1347",
+"Douceur/Views/ProductDetailView.swift:1601",
+"Douceur/Views/ProductReminderSheet.swift:165"
+],
+"Срок не указан": [
+"Douceur/Views/ProductDetailView.swift:1361"
+],
+"Срок истекает сегодня": [
+"Douceur/Views/ProductDetailView.swift:1363"
+],
+"До конца срока %@ %@": [
+"Douceur/Views/ProductDetailView.swift:1364"
+],
+"оценить": [
+"Douceur/Views/ProductDetailView.swift:1375"
+],
+"Перейти к оценке и показателям": [
+"Douceur/Views/ProductDetailView.swift:1381"
+],
+"Общая оценка": [
+"Douceur/Views/ProductDetailView.swift:1382",
+"Douceur/Views/ProductMetricsView.swift:59",
+"Douceur/Views/ProductMetricsView.swift:72"
+],
+"Пробую новое средство. Потом отмечу, подошло ли": [
+"Douceur/Views/ProductDetailView.swift:1396"
+],
+"Не указано": [
+"Douceur/Views/ProductDetailView.swift:1412",
+"Douceur/Views/ProductDetailView.swift:1605",
+"Douceur/Views/ProductDetailView.swift:1610"
+],
+"Напоминание": [
+"Douceur/Views/ProductDetailView.swift:1446",
+"Douceur/Views/ProductReminderSheet.swift:19"
+],
+"Последний раз": [
+"Douceur/Views/ProductDetailView.swift:1473"
+],
+"Добавить в подборку": [
+"Douceur/Views/ProductDetailView.swift:1507"
+],
+"В подборках: ": [
+"Douceur/Views/ProductDetailView.swift:1509"
+],
+"Выкл": [
+"Douceur/Views/ProductDetailView.swift:1578"
+],
+"Нет срока": [
+"Douceur/Views/ProductDetailView.swift:1579"
+],
+"Срок сегодня": [
+"Douceur/Views/ProductDetailView.swift:1581"
+],
+"Срок прошёл": [
+"Douceur/Views/ProductDetailView.swift:1581"
+],
+"Сроки и даты": [
+"Douceur/Views/ProductDetailView.swift:1592"
+],
+"После вскрытия": [
+"Douceur/Views/ProductDetailView.swift:1604",
+"Douceur/Views/ProductDetailView.swift:1609"
+],
+"годно до %@": [
+"Douceur/Views/ProductDetailView.swift:1611"
+],
+"Отмечено сегодня": [
+"Douceur/Views/ProductDetailView.swift:1684"
+],
+"Нажмите ещё раз, чтобы снять отметку": [
+"Douceur/Views/ProductDetailView.swift:1701"
+],
+"Отметить, что средство использовано сегодня": [
+"Douceur/Views/ProductDetailView.swift:1701"
+],
+"Пока нет средств": [
+"Douceur/Views/ProductListView.swift:11",
+"Douceur/Views/ProductListView.swift:104"
+],
+"Добавьте первое средство кнопкой +": [
+"Douceur/Views/ProductListView.swift:12",
+"Douceur/Views/ProductListView.swift:105"
+],
+"Тестирую %@": [
+"Douceur/Views/ProductListView.swift:58"
+],
+"Пора обновить %@": [
+"Douceur/Views/ProductListView.swift:61"
+],
+"Лучшие средства": [
+"Douceur/Views/ProductListView.swift:74",
+"Douceur/Views/ProductListView.swift:78",
+"Douceur/Views/RatingsView.swift:83",
+"Douceur/Views/ShelfView.swift:447",
+"Douceur/Views/ShelfView.swift:451"
+],
+"Показатели": [
+"Douceur/Views/ProductMetricsView.swift:22"
+],
+"потяните ползунок": [
+"Douceur/Views/ProductMetricsView.swift:27"
+],
+"Выберите тип средства, и появятся показатели": [
+"Douceur/Views/ProductMetricsView.swift:34"
+],
+"Оценка сброшена": [
+"Douceur/Views/ProductMetricsView.swift:81"
+],
+"Сбросить": [
+"Douceur/Views/ProductMetricsView.swift:86",
+"Douceur/Views/R24Shelf.swift:623",
+"Douceur/Views/R24Shelf.swift:1295"
+],
+"Сбросить общую оценку": [
+"Douceur/Views/ProductMetricsView.swift:94"
+],
+"чем меньше, тем лучше": [
+"Douceur/Views/ProductMetricsView.swift:184"
+],
+"«%@»: оценка сброшена": [
+"Douceur/Views/ProductMetricsView.swift:194"
+],
+"Сбросить оценку": [
+"Douceur/Views/ProductMetricsView.swift:203",
+"Douceur/Views/ProductMetricsView.swift:242"
+],
+", чем меньше, тем лучше": [
+"Douceur/Views/ProductMetricsView.swift:240"
+],
+"не оценено": [
+"Douceur/Views/ProductMetricsView.swift:241"
+],
+"Убираем фон": [
+"Douceur/Views/ProductPhotoMenu.swift:48"
+],
+"Фон не убран": [
+"Douceur/Views/ProductPhotoMenu.swift:51"
+],
+"Не получилось отделить средство от фона. Попробуйте фото, где баночка видна целиком.": [
+"Douceur/Views/ProductPhotoMenu.swift:54"
+],
+"Найти в интернете": [
+"Douceur/Views/ProductPhotoMenu.swift:63"
+],
+"Сфотографировать": [
+"Douceur/Views/ProductPhotoMenu.swift:65"
+],
+"Убрать фон": [
+"Douceur/Views/ProductPhotoMenu.swift:67"
+],
+"Удалить фото": [
+"Douceur/Views/ProductPhotoMenu.swift:68"
+],
+"попробуйте!": [
+"Douceur/Views/ProductPhotoMenu.swift:134"
+],
+"Напомнить": [
+"Douceur/Views/ProductReminderSheet.swift:32",
+"Douceur/Views/ProductReminderSheet.swift:34"
+],
+"Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить.": [
+"Douceur/Views/ProductReminderSheet.swift:42"
+],
+"Напомнить за": [
+"Douceur/Views/ProductReminderSheet.swift:50"
+],
+"Время": [
+"Douceur/Views/ProductReminderSheet.swift:83",
+"Douceur/Views/ProductReminderSheet.swift:87"
+],
+"Уведомления для Douceur выключены в Настройках, напоминание не придёт.": [
+"Douceur/Views/ProductReminderSheet.swift:99"
+],
+"Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно.": [
+"Douceur/Views/ProductReminderSheet.swift:120"
+],
+"Напомним %@ в %@": [
+"Douceur/Views/ProductReminderSheet.swift:180"
+],
+"Срок заканчивается сегодня, а время напоминания уже прошло.": [
+"Douceur/Views/ProductReminderSheet.swift:192"
+],
+"Срок уже прошёл, напоминать не о чем.": [
+"Douceur/Views/ProductReminderSheet.swift:193"
+],
+"последний день": [
+"Douceur/Views/ProductTile.swift:77",
+"Douceur/Views/R24Shelf.swift:804"
+],
+"ещё %@ %@": [
+"Douceur/Views/ProductTile.swift:78",
+"Douceur/Views/R24Shelf.swift:805"
+],
+"новое": [
+"Douceur/Views/ProductTile.swift:80"
+],
+"пользуюсь": [
+"Douceur/Views/ProductTile.swift:80"
+],
+"новое, не вскрыто": [
+"Douceur/Views/ProductTile.swift:81",
+"Douceur/Views/R24Shelf.swift:831"
+],
+"осталось %@%%": [
+"Douceur/Views/ProductTile.swift:83",
+"Douceur/Views/R24Shelf.swift:840"
+],
+"Ждёт фото": [
+"Douceur/Views/ProductTile.swift:99"
+],
+"В любимом": [
+"Douceur/Views/ProductTile.swift:190",
+"Douceur/Views/R24Shelf.swift:873"
+],
+"Разделы": [
+"Douceur/Views/ProfileView.swift:75"
+],
+"Траты, пустые баночки, серия дней": [
+"Douceur/Views/ProfileView.swift:83"
+],
+"Заметки и использование": [
+"Douceur/Views/ProfileView.swift:88"
+],
+"Настройки": [
+"Douceur/Views/ProfileView.swift:95"
+],
+"Оформление": [
+"Douceur/Views/ProfileView.swift:102",
+"Douceur/Views/ProfileView.swift:106"
+],
+"Валюта по умолчанию": [
+"Douceur/Views/ProfileView.swift:113",
+"Douceur/Views/ProfileView.swift:118"
+],
+"Как в телефоне": [
+"Douceur/Views/ProfileView.swift:114"
+],
+"Держать в «Пора обновить»": [
+"Douceur/Views/ProfileView.swift:124"
+],
+"«Пора обновить»": [
+"Douceur/Views/ProfileView.swift:128"
+],
+"Экраны знакомства": [
+"Douceur/Views/ProfileView.swift:136"
+],
+"Показать снова": [
+"Douceur/Views/ProfileView.swift:136"
+],
+"Поддержка": [
+"Douceur/Views/ProfileView.swift:149"
+],
+"Оценить Douceur": [
+"Douceur/Views/ProfileView.swift:151"
+],
+"Это нам очень поможет": [
+"Douceur/Views/ProfileView.swift:151"
+],
+"Написать нам": [
+"Douceur/Views/ProfileView.swift:153"
+],
+"Идеи, ошибки, пожелания": [
+"Douceur/Views/ProfileView.swift:153"
+],
+"Управлять подпиской": [
+"Douceur/Views/ProfileView.swift:157"
+],
+"Сменить план или отменить": [
+"Douceur/Views/ProfileView.swift:157"
+],
+"Если Pro уже был куплен": [
+"Douceur/Views/ProfileView.swift:164"
+],
+"Политика конфиденциальности": [
+"Douceur/Views/ProfileView.swift:171"
+],
+"Условия использования": [
+"Douceur/Views/ProfileView.swift:173"
+],
+"Как в телефоне · %@": [
+"Douceur/Views/ProfileView.swift:244"
+],
+"Месяц, потом в архив": [
+"Douceur/Views/ProfileView.swift:249"
+],
+"Не убирать в архив": [
+"Douceur/Views/ProfileView.swift:250"
+],
+"%@, потом в архив": [
+"Douceur/Views/ProfileView.swift:250"
+],
+"Выбрать из фото": [
+"Douceur/Views/ProfileView.swift:259"
+],
+"Сделать фото": [
+"Douceur/Views/ProfileView.swift:261"
+],
+"Убрать фото": [
+"Douceur/Views/ProfileView.swift:264"
+],
+"Фото профиля": [
+"Douceur/Views/ProfileView.swift:279",
+"Douceur/Views/ProfileView.swift:664"
+],
+"Выбрать, снять или убрать": [
+"Douceur/Views/ProfileView.swift:280"
+],
+"Ваше имя": [
+"Douceur/Views/ProfileView.swift:282"
+],
+"Имя": [
+"Douceur/Views/ProfileView.swift:289"
+],
+"%@ на полке · закончилось %@": [
+"Douceur/Views/ProfileView.swift:290"
+],
+"Тестовый режим": [
+"Douceur/Views/ProfileView.swift:318"
+],
+"Pro с вами навсегда": [
+"Douceur/Views/ProfileView.swift:325"
+],
+"Подписка активна": [
+"Douceur/Views/ProfileView.swift:326"
+],
+"Подписка активна до %@": [
+"Douceur/Views/ProfileView.swift:327"
+],
+"Что входит в Pro": [
+"Douceur/Views/ProfileView.swift:331"
+],
+"Тестовый режим Pro": [
+"Douceur/Views/ProfileView.swift:342"
+],
+"Видно только в тестовых сборках": [
+"Douceur/Views/ProfileView.swift:343"
+],
+"Уведомления выключены в Настройках": [
+"Douceur/Views/ProfileView.swift:354",
+"Douceur/Views/ProfileView.swift:379"
+],
+"Когда и о каких сроках напомним": [
+"Douceur/Views/ProfileView.swift:355"
+],
+"Проверить напоминание": [
+"Douceur/Views/ProfileView.swift:365"
+],
+"Пришлём уведомление о сроке через минуту": [
+"Douceur/Views/ProfileView.swift:366"
+],
+"Сначала добавьте средство": [
+"Douceur/Views/ProfileView.swift:374"
+],
+"Придёт через минуту. Сверните приложение": [
+"Douceur/Views/ProfileView.swift:379"
+],
+"Напоминания о сроках годности": [
+"Douceur/Views/ProfileView.swift:427",
+"Douceur/Views/ProfileView.swift:483"
+],
+"Свои разделы и категории": [
+"Douceur/Views/ProfileView.swift:428",
+"Douceur/Views/ProfileView.swift:484"
+],
+"Свои подборки и значки": [
+"Douceur/Views/ProfileView.swift:429",
+"Douceur/Views/ProfileView.swift:485"
+],
+"Адрес %@ скопирован": [
+"Douceur/Views/ProfileView.swift:528"
+],
+"Появится в следующей версии": [
+"Douceur/Views/ProfileView.swift:550"
+],
+"Полка сохранится в вашем iCloud": [
+"Douceur/Views/ProfileView.swift:554"
+],
+"Сохранена %@": [
+"Douceur/Views/ProfileView.swift:555"
+],
+"Douceur: отзыв (%@)": [
+"Douceur/Views/ProfileView.swift:583"
+],
+"%@ %@ на полке, справочник": [
+"Douceur/Views/ProfileView.swift:644"
+],
+"бренд|бренда|брендов": [
+"Douceur/Views/ProfileView.swift:644"
+],
+"подборка|подборки|подборок": [
+"Douceur/Views/R24Collections.swift:31"
+],
+"Подборки": [
+"Douceur/Views/R24Collections.swift:38",
+"Douceur/Views/R24Collections.swift:77",
+"Douceur/Views/R24Collections.swift:911"
+],
+"Подборки, %@": [
+"Douceur/Views/R24Collections.swift:50"
+],
+"Создать подборку": [
+"Douceur/Views/R24Collections.swift:79"
+],
+"Создать подборку, функция Pro": [
+"Douceur/Views/R24Collections.swift:79"
+],
+"Новая подборка": [
+"Douceur/Views/R24Collections.swift:97",
+"Douceur/Views/R24Collections.swift:105",
+"Douceur/Views/R24Collections.swift:679",
+"Douceur/Views/R24Collections.swift:821",
+"Douceur/Views/R24Collections.swift:828"
+],
+"Новая подборка, функция Pro": [
+"Douceur/Views/R24Collections.swift:105",
+"Douceur/Views/R24Collections.swift:828"
+],
+"Завершённые": [
+"Douceur/Views/R24Collections.swift:112"
+],
+"Подборка %@, %@": [
+"Douceur/Views/R24Collections.swift:167",
+"Douceur/Views/R24Collections.swift:183"
+],
+"завершена": [
+"Douceur/Views/R24Collections.swift:231"
+],
+"Подборка «%@» разобрана": [
+"Douceur/Views/R24Collections.swift:250"
+],
+"Разобрать подборку?": [
+"Douceur/Views/R24Collections.swift:299"
+],
+"Разобрать": [
+"Douceur/Views/R24Collections.swift:300"
+],
+"Подборка исчезнет, все средства останутся на полке.": [
+"Douceur/Views/R24Collections.swift:304"
+],
+"Очистить подборку?": [
+"Douceur/Views/R24Collections.swift:306"
+],
+"Очистить": [
+"Douceur/Views/R24Collections.swift:307",
+"Douceur/Views/SearchDesign.swift:182",
+"Douceur/Views/SearchDesign.swift:214",
+"Douceur/Views/WebPhotoSearch.swift:40"
+],
+"Подборка станет пустой, все средства останутся на полке.": [
+"Douceur/Views/R24Collections.swift:312"
+],
+"Обложка подборки": [
+"Douceur/Views/R24Collections.swift:334"
+],
+"Открывает выбор обложки": [
+"Douceur/Views/R24Collections.swift:335"
+],
+"Добавить средства": [
+"Douceur/Views/R24Collections.swift:364",
+"Douceur/Views/R24Collections.swift:464",
+"Douceur/Views/R24Collections.swift:522"
+],
+"Название и дата": [
+"Douceur/Views/R24Collections.swift:368",
+"Douceur/Views/R24Collections.swift:679"
+],
+"Очистить подборку": [
+"Douceur/Views/R24Collections.swift:373"
+],
+"Вернуть в подборки": [
+"Douceur/Views/R24Collections.swift:376"
+],
+"Завершить": [
+"Douceur/Views/R24Collections.swift:376"
+],
+"Разобрать подборку": [
+"Douceur/Views/R24Collections.swift:383"
+],
+"Ещё: добавить средства, обложка, завершить": [
+"Douceur/Views/R24Collections.swift:386"
+],
+"У «%@» срок закончится раньше события": [
+"Douceur/Views/R24Collections.swift:419"
+],
+"У %@ %@ срок закончится раньше события": [
+"Douceur/Views/R24Collections.swift:420"
+],
+"В подборке пока пусто": [
+"Douceur/Views/R24Collections.swift:434"
+],
+"Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе.": [
+"Douceur/Views/R24Collections.swift:435"
+],
+"Убрать из подборки": [
+"Douceur/Views/R24Collections.swift:450"
+],
+"На полке пока нет средств. Добавьте первое кнопкой «+».": [
+"Douceur/Views/R24Collections.swift:524"
+],
+"Отпуск": [
+"Douceur/Views/R24Collections.swift:589"
+],
+"Праздник": [
+"Douceur/Views/R24Collections.swift:589"
+],
+"Съёмка": [
+"Douceur/Views/R24Collections.swift:589"
+],
+"Посылка от бренда": [
+"Douceur/Views/R24Collections.swift:589"
+],
+"Название, например «Поездка в Сочи»": [
+"Douceur/Views/R24Collections.swift:606"
+],
+"Дата события": [
+"Douceur/Views/R24Collections.swift:631"
+],
+"По желанию. Подскажем, если срок средства закончится раньше": [
+"Douceur/Views/R24Collections.swift:632"
+],
+"Когда": [
+"Douceur/Views/R24Collections.swift:640"
+],
+"Хотите просто пометить средство?": [
+"Douceur/Views/R24Collections.swift:653"
+],
+"Для этого есть значки: «Для сухой кожи», «Пробник». Значок остаётся у средства, пока вы его не снимете": [
+"Douceur/Views/R24Collections.swift:654"
+],
+"Своё фото можно поставить позже, в самой подборке": [
+"Douceur/Views/R24Collections.swift:734"
+],
+"Подборка %@": [
+"Douceur/Views/R24Collections.swift:812"
+],
+"Собирайте средства под событие: поездку, образ, спа-вечер": [
+"Douceur/Views/R24Collections.swift:916"
+],
+"Готовый список того, что нужно к образу или в дорогу": [
+"Douceur/Views/R24Collections.swift:917"
+],
+"Дата события и подсказка, если срок закончится раньше": [
+"Douceur/Views/R24Collections.swift:918"
+],
+"После события завершите подборку, средства останутся на полке": [
+"Douceur/Views/R24Collections.swift:919"
+],
+"«Поездка» остаётся бесплатной": [
+"Douceur/Views/R24Collections.swift:929"
+],
+"Для сухой кожи": [
+"Douceur/Views/R24Collections.swift:958"
+],
+"Веган": [
+"Douceur/Views/R24Collections.swift:958"
+],
+"Пробник": [
+"Douceur/Views/R24Collections.swift:958"
+],
+"Название значка": [
+"Douceur/Views/R24Collections.swift:986"
+],
+"Заготовки": [
+"Douceur/Views/R24Collections.swift:991"
+],
+"Собираете набор к событию?": [
+"Douceur/Views/R24Collections.swift:1029"
+],
+"Для этого есть подборки: выделите средства на полке, а после события завершите подборку одним нажатием": [
+"Douceur/Views/R24Collections.swift:1030"
+],
+"Свои значки: %@ из %@": [
+"Douceur/Views/R24Collections.swift:1039"
+],
+"Создать значок": [
+"Douceur/Views/R24Collections.swift:1050"
+],
+"Скоро срок": [
+"Douceur/Views/R24Shelf.swift:17"
+],
+"По этапам ухода": [
+"Douceur/Views/R24Shelf.swift:39"
+],
+"По сроку": [
+"Douceur/Views/R24Shelf.swift:40",
+"Douceur/Views/ShelfView.swift:619"
+],
+"Сначала новые": [
+"Douceur/Views/R24Shelf.swift:41",
+"Douceur/Views/ShelfView.swift:620"
+],
+"По алфавиту": [
+"Douceur/Views/R24Shelf.swift:42"
+],
+"Пора обновить: %@": [
+"Douceur/Views/R24Shelf.swift:277"
+],
+"Полка пустая": [
+"Douceur/Views/R24Shelf.swift:306"
+],
+"Архив пуст": [
+"Douceur/Views/R24Shelf.swift:311"
+],
+"Новые средства сначала откройте в карточке": [
+"Douceur/Views/R24Shelf.swift:426"
+],
+"Уже отмечено сегодня": [
+"Douceur/Views/R24Shelf.swift:426"
+],
+"Отмечено: %@": [
+"Douceur/Views/R24Shelf.swift:435"
+],
+". Новые пропущены: %@": [
+"Douceur/Views/R24Shelf.swift:435"
+],
+"Поиск по полке": [
+"Douceur/Views/R24Shelf.swift:463"
+],
+"Сортировка и фильтры": [
+"Douceur/Views/R24Shelf.swift:478",
+"Douceur/Views/R24Shelf.swift:1292"
+],
+"Новая категория": [
+"Douceur/Views/R24Shelf.swift:533"
+],
+"Новая категория, функция Pro": [
+"Douceur/Views/R24Shelf.swift:533"
+],
+"%@, %@. Открыть категорию": [
+"Douceur/Views/R24Shelf.swift:589"
+],
+"Новая категория в этой зоне": [
+"Douceur/Views/R24Shelf.swift:599"
+],
+"Новая категория в этой зоне, функция Pro": [
+"Douceur/Views/R24Shelf.swift:599"
+],
+"Бренды: %@": [
+"Douceur/Views/R24Shelf.swift:621"
+],
+"Здесь пока пусто": [
+"Douceur/Views/R24Shelf.swift:657",
+"Douceur/Views/ShelfView.swift:456"
+],
+"Добавьте первое средство кнопкой «+».": [
+"Douceur/Views/R24Shelf.swift:658"
+],
+"Закончить выбор": [
+"Douceur/Views/R24Shelf.swift:771"
+],
+"Функция Pro": [
+"Douceur/Views/R24Shelf.swift:787",
+"Douceur/Views/ShelfView.swift:668"
+],
+"Не выбрано": [
+"Douceur/Views/R24Shelf.swift:855",
+"Douceur/Views/R24Shelf.swift:1243"
+],
+"В этой категории сейчас нет средств на полке": [
+"Douceur/Views/R24Shelf.swift:999"
+],
+"Здесь уже %@ средств, это максимум без Pro": [
+"Douceur/Views/R24Shelf.swift:1049"
+],
+"Начните с названия, остальное Спун подскажет. Срок годности, остаток и подборки появятся здесь.": [
+"Douceur/Views/R24Shelf.swift:1096"
+],
+"Добавить первое средство": [
+"Douceur/Views/R24Shelf.swift:1101"
+],
+"Уход и косметичка в одном списке": [
+"Douceur/Views/R24Shelf.swift:1109"
+],
+"Напомним, когда срок подходит к концу": [
+"Douceur/Views/R24Shelf.swift:1110"
+],
+"Подборки под поездку или образ": [
+"Douceur/Views/R24Shelf.swift:1111"
+],
+"Ничего не нашлось": [
+"Douceur/Views/R24Shelf.swift:1135",
+"Douceur/Views/SearchDesign.swift:354"
+],
+"С такими фильтрами пусто. Спун поискал везде.": [
+"Douceur/Views/R24Shelf.swift:1136"
+],
+"Сбросить фильтры": [
+"Douceur/Views/R24Shelf.swift:1138"
+],
+"Вид": [
+"Douceur/Views/R24Shelf.swift:1177"
+],
+"Плитка": [
+"Douceur/Views/R24Shelf.swift:1178"
+],
+"Список": [
+"Douceur/Views/R24Shelf.swift:1178"
+],
+"Сортировка": [
+"Douceur/Views/R24Shelf.swift:1180",
+"Douceur/Views/ShelfView.swift:641"
+],
+"Показать": [
+"Douceur/Views/R24Shelf.swift:1198"
+],
+"Свои разделы": [
+"Douceur/Views/R24Shelf.swift:1268"
+],
+"Показать %@": [
+"Douceur/Views/R24Shelf.swift:1281"
+],
+"%@ · по вашим оценкам": [
+"Douceur/Views/RatingsView.swift:34"
+],
+"Показатель": [
+"Douceur/Views/RatingsView.swift:39"
+],
+"Пока нет оценок": [
+"Douceur/Views/RatingsView.swift:52"
+],
+"Откройте карточку средства и оцените его в разделе «Оценка»": [
+"Douceur/Views/RatingsView.swift:54"
+],
+"Для этого показателя выше оказываются средства с меньшим баллом.": [
+"Douceur/Views/RatingsView.swift:71"
+],
+"Мои любимые: %@": [
+"Douceur/Views/RatingsView.swift:88"
+],
+"Лучшее на полке": [
+"Douceur/Views/RatingsView.swift:89"
+],
+"Мои лучшие средства": [
+"Douceur/Views/RatingsView.swift:92"
+],
+"Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря": [
+"Douceur/Views/ReminderPermissionSheet.swift:97"
+],
+"Только о сроках годности, без рекламы": [
+"Douceur/Views/ReminderPermissionSheet.swift:108"
+],
+"Средство, бренд или тип": [
+"Douceur/Views/SearchDesign.swift:170"
+],
+"Недавние": [
+"Douceur/Views/SearchDesign.swift:212"
+],
+"Фильтры": [
+"Douceur/Views/SearchDesign.swift:249",
+"Douceur/Views/SearchDesign.swift:325"
+],
+"Раздел": [
+"Douceur/Views/SearchDesign.swift:250"
+],
+"Попробуйте другое слово или снимите фильтр": [
+"Douceur/Views/SearchDesign.swift:355"
+],
+"Средства": [
+"Douceur/Views/SearchDesign.swift:361"
+],
+"На полке: %@": [
+"Douceur/Views/SearchDesign.swift:394"
+],
+"Показать все (%@)": [
+"Douceur/Views/SearchDesign.swift:411"
+],
+"Нюд": [
+"Douceur/Views/ShadePickerView.swift:30"
+],
+"Бежевый": [
+"Douceur/Views/ShadePickerView.swift:31"
+],
+"Песочный": [
+"Douceur/Views/ShadePickerView.swift:32"
+],
+"Персиковый": [
+"Douceur/Views/ShadePickerView.swift:33"
+],
+"Коралловый": [
+"Douceur/Views/ShadePickerView.swift:34"
+],
+"Розовый": [
+"Douceur/Views/ShadePickerView.swift:35"
+],
+"Пыльная роза": [
+"Douceur/Views/ShadePickerView.swift:36"
+],
+"Красный": [
+"Douceur/Views/ShadePickerView.swift:37"
+],
+"Ягодный": [
+"Douceur/Views/ShadePickerView.swift:38"
+],
+"Сливовый": [
+"Douceur/Views/ShadePickerView.swift:39"
+],
+"Коричневый": [
+"Douceur/Views/ShadePickerView.swift:40"
+],
+"Бронзовый": [
+"Douceur/Views/ShadePickerView.swift:41"
+],
+"Не выбран": [
+"Douceur/Views/ShadePickerView.swift:68"
+],
+"Свой цвет": [
+"Douceur/Views/ShadePickerView.swift:81",
+"Douceur/Views/ShadePickerView.swift:146",
+"Douceur/Views/ShadePickerView.swift:160"
+],
+"свой цвет": [
+"Douceur/Views/ShadePickerView.swift:93"
+],
+"Название или номер, например 02 Nude Beige": [
+"Douceur/Views/ShadePickerView.swift:120"
+],
+"Название оттенка": [
+"Douceur/Views/ShadePickerView.swift:128"
+],
+"Цвет": [
+"Douceur/Views/ShadePickerView.swift:134"
+],
+"Сбросить оттенок": [
+"Douceur/Views/ShadePickerView.swift:180"
+],
+"Уход, %@": [
+"Douceur/Views/ShelfView.swift:42"
+],
+"пусто": [
+"Douceur/Views/ShelfView.swift:42",
+"Douceur/Views/ShelfView.swift:81"
+],
+"срок вышел · %@": [
+"Douceur/Views/ShelfView.swift:122"
+],
+"срок сегодня": [
+"Douceur/Views/ShelfView.swift:126"
+],
+"срок · %@ дн": [
+"Douceur/Views/ShelfView.swift:126"
+],
+"ближайший срок · %@ дн": [
+"Douceur/Views/ShelfView.swift:126"
+],
+"Ближайший срок через %@ %@": [
+"Douceur/Views/ShelfView.swift:127"
+],
+"Новый раздел": [
+"Douceur/Views/ShelfView.swift:154",
+"Douceur/Views/ShelfView.swift:308",
+"Douceur/Views/ShelfView.swift:316"
+],
+"Например, «Парфюмерия» или «Для дома»": [
+"Douceur/Views/ShelfView.swift:163"
+],
+"Свои разделы в Pro": [
+"Douceur/Views/ShelfView.swift:167"
+],
+"Парфюмерия, «Для дома» или что угодно своё отдельным разделом на полке. Всё, что уже есть, остаётся с вами.": [
+"Douceur/Views/ShelfView.swift:168"
+],
+"Пусто": [
+"Douceur/Views/ShelfView.swift:233",
+"Douceur/Views/ShelfView.swift:276"
+],
+"Мои разделы": [
+"Douceur/Views/ShelfView.swift:267"
+],
+"Удалить раздел": [
+"Douceur/Views/ShelfView.swift:282",
+"Douceur/Views/ShelfView.swift:334"
+],
+"Удалить раздел?": [
+"Douceur/Views/ShelfView.swift:330"
+],
+"Средства останутся на полке: в разделе по своему типу, а без типа в «Другом».": [
+"Douceur/Views/ShelfView.swift:341"
+],
+"Добавьте первое средство в этот раздел": [
+"Douceur/Views/ShelfView.swift:457"
+],
+"Средства не удалятся: останутся в этом разделе.": [
+"Douceur/Views/ShelfView.swift:526"
+],
+"Изменить свою категорию «%@»": [
+"Douceur/Views/ShelfView.swift:589"
+],
+"По названию": [
+"Douceur/Views/ShelfView.swift:621"
+],
+"Сортировка: %@": [
+"Douceur/Views/ShelfView.swift:654"
+],
+"Без категории": [
+"Douceur/Views/ShelfView.swift:707"
+],
+"Получение": [
+"Douceur/Views/ShipmentDetailView.swift:23"
+],
+"Ссылка на публикацию": [
+"Douceur/Views/ShipmentDetailView.swift:60"
+],
+"Продукты · %@": [
+"Douceur/Views/ShipmentDetailView.swift:67"
+],
+"При добавлении средства отметьте «Подарок», и оно появится здесь.": [
+"Douceur/Views/ShipmentDetailView.swift:69"
+],
+"Комментарий по договорённостям": [
+"Douceur/Views/ShipmentDetailView.swift:84"
+],
+"Получения и планы": [
+"Douceur/Views/ShipmentsView.swift:16"
+],
+"Добавить получение": [
+"Douceur/Views/ShipmentsView.swift:17"
+],
+"Пока нет получений": [
+"Douceur/Views/ShipmentsView.swift:24"
+],
+"Здесь появятся посылки и продукты от брендов": [
+"Douceur/Views/ShipmentsView.swift:26"
+],
+"дедлайн прошёл": [
+"Douceur/Views/ShipmentsView.swift:77"
+],
+"осталось %@ дн.": [
+"Douceur/Views/ShipmentsView.swift:77"
+],
+"есть обязательства": [
+"Douceur/Views/ShipmentsView.swift:79"
+],
+"подарок без обязательств": [
+"Douceur/Views/ShipmentsView.swift:82"
+],
+"Ссылка на средство": [
+"Douceur/Views/ShopImportSheet.swift:24"
+],
+"Страница не открылась. Проверьте ссылку и интернет": [
+"Douceur/Views/ShopImportSheet.swift:44"
+],
+"Скопируйте ссылку в магазине и вставьте её сюда": [
+"Douceur/Views/ShopImportSheet.swift:50"
+],
+"Откроется страница средства. С неё можно взять название, бренд и фото. Работает с «Золотым Яблоком», «Летуаль» и Sephora, в других магазинах может не сработать.": [
+"Douceur/Views/ShopImportSheet.swift:52"
+],
+"Открыть": [
+"Douceur/Views/ShopImportSheet.swift:54"
+],
+"Читаем страницу…": [
+"Douceur/Views/ShopImportSheet.swift:79"
+],
+"Взять с этой страницы": [
+"Douceur/Views/ShopImportSheet.swift:79"
+],
+"Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится": [
+"Douceur/Views/ShopImportSheet.swift:113"
+],
+"Итоги года (Pro)": [
+"Douceur/Views/StatsView.swift:41"
+],
+"Сколько потрачено за год, сколько баночек до дна и что вы используете чаще всего.": [
+"Douceur/Views/StatsView.swift:42"
+],
+"Открыть список": [
+"Douceur/Views/StatsView.swift:51",
+"Douceur/Views/StatsView.swift:54"
+],
+"Чаще всего (Pro)": [
+"Douceur/Views/StatsView.swift:65"
+],
+"Три средства, которые вы отмечаете чаще остальных.": [
+"Douceur/Views/StatsView.swift:66"
+],
+"До дна": [
+"Douceur/Views/StatsView.swift:90",
+"Douceur/Views/StatsView.swift:233"
+],
+"За этот период ничего не закончилось": [
+"Douceur/Views/StatsView.swift:93"
+],
+"За этот период ничего не выброшено": [
+"Douceur/Views/StatsView.swift:94"
+],
+"Открыть экран Pro": [
+"Douceur/Views/StatsView.swift:126"
+],
+"Потрачено за месяц": [
+"Douceur/Views/StatsView.swift:152"
+],
+"Потрачено за год": [
+"Douceur/Views/StatsView.swift:152"
+],
+"по валютам": [
+"Douceur/Views/StatsView.swift:156"
+],
+"Цен пока нет": [
+"Douceur/Views/StatsView.swift:160"
+],
+"Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь.": [
+"Douceur/Views/StatsView.swift:162"
+],
+"Уход · %@": [
+"Douceur/Views/StatsView.swift:178"
+],
+"Косметичка · %@": [
+"Douceur/Views/StatsView.swift:180"
+],
+"Ещё %@, без пересчёта": [
+"Douceur/Views/StatsView.swift:186"
+],
+"закончилось|закончились|закончились": [
+"Douceur/Views/StatsView.swift:237"
+],
+"Пока ни одной пустой баночки": [
+"Douceur/Views/StatsView.swift:256"
+],
+"Столько же, сколько в прошлом месяце": [
+"Douceur/Views/StatsView.swift:257"
+],
+"Столько же, сколько в прошлом году": [
+"Douceur/Views/StatsView.swift:257"
+],
+"на одно больше, чем в прошлом месяце": [
+"Douceur/Views/StatsView.swift:261"
+],
+"на одно больше, чем в прошлом году": [
+"Douceur/Views/StatsView.swift:262"
+],
+"на одно меньше, чем в прошлом месяце": [
+"Douceur/Views/StatsView.swift:263"
+],
+"на одно меньше, чем в прошлом году": [
+"Douceur/Views/StatsView.swift:264"
+],
+"на %@ больше, чем в прошлом месяце": [
+"Douceur/Views/StatsView.swift:265"
+],
+"на %@ больше, чем в прошлом году": [
+"Douceur/Views/StatsView.swift:266"
+],
+"на %@ меньше, чем в прошлом месяце": [
+"Douceur/Views/StatsView.swift:267"
+],
+"на %@ меньше, чем в прошлом году": [
+"Douceur/Views/StatsView.swift:268"
+],
+"Выброшено: %@": [
+"Douceur/Views/StatsView.swift:286"
+],
+"%@ из 7 дней": [
+"Douceur/Views/StatsView.swift:297"
+],
+"с уходом за последние 7 дней": [
+"Douceur/Views/StatsView.swift:299"
+],
+"Каждый день, так держать": [
+"Douceur/Views/StatsView.swift:335"
+],
+"Почти каждый день": [
+"Douceur/Views/StatsView.swift:336"
+],
+"Хорошее начало": [
+"Douceur/Views/StatsView.swift:337"
+],
+"Отмечайте средства, и кольцо заполнится": [
+"Douceur/Views/StatsView.swift:338"
+],
+"по числу средств": [
+"Douceur/Views/StatsView.swift:369"
+],
+"Чаще всего": [
+"Douceur/Views/StatsView.swift:397"
+],
+"по отметкам": [
+"Douceur/Views/StatsView.swift:399"
+],
+"раз|раза|раз": [
+"Douceur/Views/StatsView.swift:416"
+],
+"Пока считать почти нечего": [
+"Douceur/Views/StatsView.swift:434"
+],
+"Отмечай средства, добавляй цены, и я соберу тут твою статистику.": [
+"Douceur/Views/StatsView.swift:436"
+],
+"%@ · до дна %@ · уход %@ из 7": [
+"Douceur/Views/StatsView.swift:557"
+],
+"Бренд и название": [
+"Douceur/Views/WebPhotoSearch.swift:27"
+],
+"Поиск фото": [
+"Douceur/Views/WebPhotoSearch.swift:33"
+],
+"Нажмите на подходящее фото": [
+"Douceur/Views/WebPhotoSearch.swift:55"
+],
+"Поиск открывается": [
+"Douceur/Views/WebPhotoSearch.swift:67"
+],
+"Введите бренд и название, чтобы найти фото": [
+"Douceur/Views/WebPhotoSearch.swift:70"
+],
+"Поиск не открылся. Проверьте интернет": [
+"Douceur/Views/WebPhotoSearch.swift:77"
+],
+"Повторить": [
+"Douceur/Views/WebPhotoSearch.swift:78"
+],
+"Это фото не загрузилось. Выберите другое": [
+"Douceur/Views/WebPhotoSearch.swift:103"
+],
+"Выбрать другое": [
+"Douceur/Views/WebPhotoSearch.swift:104"
+],
+"Выбранное фото": [
+"Douceur/Views/WebPhotoSearch.swift:152"
+],
+"Фото загружается": [
+"Douceur/Views/WebPhotoSearch.swift:158"
+],
+"Фото небольшое, в карточке может выглядеть нечётко": [
+"Douceur/Views/WebPhotoSearch.swift:165"
+],
+"Поставить в карточку": [
+"Douceur/Views/WebPhotoSearch.swift:169"
+],
+"Что нового": [
+"Douceur/Views/WhatsNewSheet.swift:23"
+],
+"Копия полки в iCloud": [
+"Douceur/Views/WhatsNewSheet.swift:28"
+],
+"Полка с фото и оценками сохраняется сама, раз в день. Вернуть её на новом телефоне можно в профиле, в разделе «Копия в iCloud».": [
+"Douceur/Views/WhatsNewSheet.swift:28"
+],
+"Виджет «Ближайший срок»": [
+"Douceur/Views/WhatsNewSheet.swift:29"
+],
+"Добавьте его на экран «Домой»: он покажет, у какого средства срок подходит раньше всех. Виджет входит в Pro.": [
+"Douceur/Views/WhatsNewSheet.swift:29"
+],
+"Фото из интернета": [
+"Douceur/Views/WhatsNewSheet.swift:30"
+],
+"Нажмите на камеру у фото и выберите «Найти в интернете». Там же можно убрать фон.": [
+"Douceur/Views/WhatsNewSheet.swift:30"
+],
+"Средство по ссылке из магазина": [
+"Douceur/Views/WhatsNewSheet.swift:31"
+],
+"При добавлении вставьте ссылку из «Золотого Яблока», «Летуаль» или Sephora: название, бренд и фото подставятся со страницы.": [
+"Douceur/Views/WhatsNewSheet.swift:31"
+],
+"В день окончания": [
+"Douceur/Services/ExpiryReminders.swift:24"
+],
+"За %@ %@": [
+"Douceur/Services/ExpiryReminders.swift:24"
+],
+"в день окончания": [
+"Douceur/Services/ExpiryReminders.swift:28"
+],
+"за %@ дн": [
+"Douceur/Services/ExpiryReminders.swift:28"
+],
+"срок заканчивается сегодня": [
+"Douceur/Services/ExpiryReminders.swift:112"
+],
+"срок через %@ %@": [
+"Douceur/Services/ExpiryReminders.swift:112"
+],
+"Срок годности": [
+"Douceur/Services/ExpiryReminders.swift:151",
+"Douceur/Services/ExpiryReminders.swift:174"
+],
+"было %@": [
+"Douceur/Services/Lifecycle.swift:65"
+],
+"сейчас %@-я · сегодня": [
+"Douceur/Services/Lifecycle.swift:67"
+],
+"сейчас %@-я · %@ дн": [
+"Douceur/Services/Lifecycle.swift:67"
+],
+"Никогда": [
+"Douceur/Services/Lifecycle.swift:309"
+],
+"2 недели": [
+"Douceur/Services/Lifecycle.swift:310"
+],
+"3 месяца": [
+"Douceur/Services/Lifecycle.swift:312"
+],
+"Дата вскрытия раньше даты покупки. Проверьте даты": [
+"Douceur/Services/Lifecycle.swift:334"
+],
+"₽ Рубль": [
+"Douceur/Services/Lifecycle.swift:360"
+],
+"$ Доллар": [
+"Douceur/Services/Lifecycle.swift:360"
+],
+"€ Евро": [
+"Douceur/Services/Lifecycle.swift:360"
+],
+"₸ Тенге": [
+"Douceur/Services/Lifecycle.swift:360"
+],
+"₴ Гривна": [
+"Douceur/Services/Lifecycle.swift:360"
+],
+"Br Белорусский рубль": [
+"Douceur/Services/Lifecycle.swift:361"
+],
+"£ Фунт": [
+"Douceur/Services/Lifecycle.swift:361"
+],
+"¥ Иена": [
+"Douceur/Services/Lifecycle.swift:361"
+],
+"¥ Юань": [
+"Douceur/Services/Lifecycle.swift:361"
+],
+"₩ Вона": [
+"Douceur/Services/Lifecycle.swift:361"
+],
+"₺ Лира": [
+"Douceur/Services/Lifecycle.swift:362"
+],
+"zł Злотый": [
+"Douceur/Services/Lifecycle.swift:362"
+],
+"R$ Реал": [
+"Douceur/Services/Lifecycle.swift:362"
+],
+"₾ Лари": [
+"Douceur/Services/Lifecycle.swift:362"
+],
+"AED Дирхам": [
+"Douceur/Services/Lifecycle.swift:362"
+],
+"«%@» в «Пора обновить»": [
+"Douceur/Services/Lifecycle.swift:552"
+],
+"«%@» в архиве": [
+"Douceur/Services/Lifecycle.swift:568",
+"Douceur/Services/Lifecycle.swift:578"
+],
+"«%@» снова на полке": [
+"Douceur/Services/Lifecycle.swift:593",
+"Douceur/Services/Lifecycle.swift:616"
+],
+"«%@» удалено": [
+"Douceur/Services/Lifecycle.swift:699"
+],
+"«%@» отмечено": [
+"Douceur/Services/Lifecycle.swift:719"
+],
+"«%@» открыто и отмечено": [
+"Douceur/Services/Lifecycle.swift:719"
+],
+"«%@» снова новое": [
+"Douceur/Services/Lifecycle.swift:743"
+],
+"Отметка снята": [
+"Douceur/Services/Lifecycle.swift:763"
+],
+"Не получилось прочитать базу.": [
+"Douceur/Services/ShelfBackup.swift:28"
+],
+"Копия не найдена.": [
+"Douceur/Services/ShelfBackup.swift:29"
+],
+"Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова.": [
+"Douceur/Services/ShelfBackup.swift:30"
+],
+"iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.": [
+"Douceur/Services/ShelfBackup.swift:31"
+],
+"Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз.": [
+"Douceur/Services/ShelfBackup.swift:32"
+],
+"Золотое Яблоко": [
+"Douceur/Services/ShopPage.swift:66"
+],
+"Увлажняющий крем": [
+"DouceurWidget/DouceurWidget.swift:43"
+],
+"Сколько дней осталось у средства, которое закончится первым.": [
+"DouceurWidget/DouceurWidget.swift:60"
+],
+"Сроков пока нет": [
+"DouceurWidget/DouceurWidget.swift:108"
+],
+"Укажите срок в карточке средства": [
+"DouceurWidget/DouceurWidget.swift:108"
+],
+"Виджет в Pro": [
+"DouceurWidget/DouceurWidget.swift:111"
+],
+"Откройте Douceur, чтобы посмотреть": [
+"DouceurWidget/DouceurWidget.swift:111"
+],
+"Откройте приложение, и здесь появятся сроки": [
+"DouceurWidget/DouceurWidget.swift:113"
+],
+"Срок выходит сегодня: %@": [
+"DouceurWidget/DouceurWidget.swift:166"
+],
+"Ближайший срок через %@ %@: %@": [
+"DouceurWidget/DouceurWidget.swift:167"
+],
+"Других сроков в ближайшее время нет": [
+"DouceurWidget/DouceurWidget.swift:190"
+],
+"Тут срок вышел": [
+"DouceurWidget/DouceurWidget.swift:204"
+],
+"Загляни в сроки": [
+"DouceurWidget/DouceurWidget.swift:205"
+],
+"Всё спокойно": [
+"DouceurWidget/DouceurWidget.swift:206"
+],
+"вышел": [
+"DouceurWidget/DouceurWidget.swift:217"
+],
+"дней": [
+"Shared/WidgetSnapshot.swift:67",
+"Shared/WidgetSnapshot.swift:70"
+],
+"день": [
+"Shared/WidgetSnapshot.swift:68"
+],
+"дня": [
+"Shared/WidgetSnapshot.swift:69"
+],
+"г": [
+"extra"
+],
+"шт": [
+"extra"
+],
+"Свои категории": [
+"extra"
+]
+}

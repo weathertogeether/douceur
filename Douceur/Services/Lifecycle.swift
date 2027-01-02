@@ -64,7 +64,7 @@ extension Product {
     func packSummary(now: Date = .now) -> String {
         guard isOnShelf else { return L("было \(packCount)") }
         let days = currentPackDays(now: now)
-        return L("сейчас \(packCount)-я · ") + (days == 0 ? L("сегодня") : L("\(days) дн"))
+        return days == 0 ? L("сейчас \(packCount)-я · сегодня") : L("сейчас \(packCount)-я · \(days) дн")
     }
 
     /// Сколько в среднем хватает упаковки (только допользованные), nil — ещё не было.
