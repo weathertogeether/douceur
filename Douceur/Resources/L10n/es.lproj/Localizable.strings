@@ -206,9 +206,10 @@
 "Гель" = "Gel";
 "Гель и крем" = "Gel y crema";
 "Главная" = "Inicio";
-"Главное" = "Lo principal";
+"Главное" = "General";
 "Глаза" = "Ojos";
 "Год" = "Año";
+"Год##тариф" = "Año";
 "Годен до" = "Caduca el";
 "Голубая сыворотка" = "Sérum celeste";
 "Готово" = "Listo";
@@ -262,7 +263,7 @@
 "Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе." = "Añade productos del estante. Seguirán en su sitio; la colección solo los reúne.";
 "Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь." = "Añade el precio en “Compra”, en la ficha, y los gastos aparecerán aquí.";
 "Доброе утро" = "Buenos días";
-"Доброй ночи" = "Feliz noche";
+"Доброй ночи" = "Buenas noches";
 "Добрый вечер" = "Buenas noches";
 "Добрый день" = "Buenas tardes";
 "Договорённости" = "Acuerdos";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Aceite capilar";
 "Масло для лица" = "Aceite facial";
 "Месяц" = "Mes";
+"Месяц##срок" = "1 mes";
+"Месяц##тариф" = "Mes";
 "Месяц, потом в архив" = "Un mes y al archivo";
 "Можно добавить в любой момент" = "Se puede añadir en cualquier momento";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "¿Puedo recordarte las caducidades? Te aviso con tiempo para que nada se eche a perder";

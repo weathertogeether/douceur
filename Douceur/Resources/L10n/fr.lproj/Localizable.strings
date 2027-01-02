@@ -91,7 +91,7 @@
 "Без типа" = "Sans type";
 "Белые следы" = "Traces blanches";
 "Бесплатно в одном типе до %@ средств. Место освободится, когда отметите средство «Закончилось». С Pro полка без ограничений." = "Gratuit : jusqu'à %@ produits par type. Une place se libère quand vous marquez un produit « Terminé ». Avec Pro, l'étagère est sans limites.";
-"Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои категории и подборки, статистику за год." = "Gratuit – jusqu'à cinq produits par type et la sélection « Voyage ». Pro lève la limite et ajoute les rappels d'échéance, vos catégories et sélections, les stats de l'année.";
+"Бесплатно – до пяти средств каждого типа и подборка «Поездка». Pro снимает лимит и добавляет напоминания о сроках, свои категории и подборки, статистику за год." = "Gratuit – jusqu'à cinq produits par type et la sélection « Voyage ». Pro lève la limite et ajoute les rappels de péremption, vos catégories et sélections, les stats de l'année.";
 "Бесплатно. Название появится в общем списке и подсказках при создании карточек." = "Gratuit. Le nom apparaîtra dans la liste générale et dans les suggestions à la création des fiches.";
 "Блеск" = "Gloss";
 "Блеск для губ" = "Gloss";
@@ -209,6 +209,7 @@
 "Главное" = "Essentiel";
 "Глаза" = "Yeux";
 "Год" = "Année";
+"Год##тариф" = "Année";
 "Годен до" = "À utiliser avant";
 "Голубая сыворотка" = "Sérum bleu";
 "Готово" = "OK";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Huile cheveux";
 "Масло для лица" = "Huile visage";
 "Месяц" = "Mois";
+"Месяц##срок" = "1 mois";
+"Месяц##тариф" = "Mois";
 "Месяц, потом в архив" = "Un mois, puis archives";
 "Можно добавить в любой момент" = "Peut être ajouté à tout moment";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "Je peux te rappeler les échéances ? Je te préviens à l'avance, pour que rien ne se perde";
@@ -480,9 +483,9 @@
 "Напоминание" = "Rappel";
 "Напоминаний нет" = "Aucun rappel";
 "Напоминания" = "Rappels";
-"Напоминания о сроках" = "Rappels d'échéance";
-"Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно." = "Les rappels d'échéance font partie de Douceur Pro. Gratuit pour l'instant.";
-"Напоминания о сроках входят в Pro" = "Les rappels d'échéance font partie de Pro";
+"Напоминания о сроках" = "Rappels de péremption";
+"Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно." = "Les rappels de péremption font partie de Douceur Pro. Gratuit pour l'instant.";
+"Напоминания о сроках входят в Pro" = "Les rappels de péremption font partie de Pro";
 "Напоминания о сроках годности" = "Rappels de péremption";
 "Напомним %@ в %@" = "Rappel le %@ à %@";
 "Напомним, когда срок подходит к концу" = "Un rappel quand l'échéance approche";
@@ -548,7 +551,7 @@
 "Новое" = "Neuf";
 "Новое получение" = "Nouveau colis";
 "Новое средство %@" = "Nouveau produit %@";
-"Новое##чип" = "Nouveau";
+"Новое##чип" = "Créer";
 "Новые средства сначала откройте в карточке" = "Ouvrez d'abord les produits neufs dans leur fiche";
 "Новый значок" = "Nouveau badge";
 "Новый раздел" = "Nouvelle section";
@@ -788,8 +791,8 @@
 "Розовый крем" = "Crème rose";
 "Руки помыть, крем нанести, плечи расслабить. Вот, уже лучше" = "Mains lavées, crème posée, épaules relâchées. Voilà, c'est déjà mieux";
 "Румяна" = "Blush";
-"С Pro я сам напомню тебе о сроках" = "Avec Pro, je te rappelle moi-même les échéances";
-"С Pro я сам напомню тебе о сроках. Ничего не пропадёт." = "Avec Pro, je te rappelle moi-même les échéances. Rien ne se perdra.";
+"С Pro я сам напомню тебе о сроках" = "Avec Pro, c'est moi qui te rappelle les échéances";
+"С Pro я сам напомню тебе о сроках. Ничего не пропадёт." = "Avec Pro, c'est moi qui te rappelle les échéances. Rien ne se perdra.";
 "С первого использования" = "Depuis la première utilisation";
 "С такими фильтрами пусто. Спун поискал везде." = "Rien avec ces filtres. Spun a cherché partout.";
 "С часами" = "Avec une horloge";
@@ -1025,7 +1028,7 @@
 "Уход за губами" = "Soin des lèvres";
 "Уход за телом" = "Soin du corps";
 "Уход и косметичка в одном списке" = "Soins et trousse dans une seule liste";
-"Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою." = "Soins et trousse côte à côte, avec photos et échéances. Il manque une catégorie ? Au bout de la rangée, « + Nouveau » : avec Pro, créez la vôtre.";
+"Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою." = "Soins et trousse côte à côte, avec photos et échéances. Il manque une catégorie ? Au bout de la rangée, « + Créer » : avec Pro, créez la vôtre.";
 "Уход, %@" = "Soins, %@";
 "Уютно" = "Cosy";
 "Фиксатор макияжа" = "Fixateur de maquillage";

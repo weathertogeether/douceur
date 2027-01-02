@@ -275,6 +275,8 @@ private struct OnboardingShelfExample: View {
             .padding(.horizontal, 12)
             .frame(height: 32)
             .overlay(Capsule().strokeBorder(Color.bloomTabActive, style: StrokeStyle(lineWidth: 1.2, dash: [4, 3])))
+            .fixedSize()
+            .layoutPriority(1)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
@@ -284,6 +286,7 @@ private struct OnboardingShelfExample: View {
 
     private func chip(_ title: String, isOn: Bool = false) -> some View {
         Text(title).font(.app(size: 13, weight: .semibold))
+            .lineLimit(1).minimumScaleFactor(0.75)
             .foregroundStyle(isOn ? Color.bloomOnAction : Color.bloomInk)
             .padding(.horizontal, 12)
             .frame(height: 32)
@@ -524,7 +527,7 @@ private struct OnboardingProExample: View {
         if let month = store.products[.month], let year = store.products[.year],
            month.priceFormatStyle.currencyCode == year.priceFormatStyle.currencyCode,
            let percent = ProPricing.discountPercent(monthly: month.price, yearly: year.price) {
-            return "−\(percent)%"
+            return "−" + AppLocale.percent(percent)
         }
         return L("Выгодно")
     }
@@ -570,8 +573,8 @@ private struct OnboardingProExample: View {
         let price = store.products[plan]?.displayPrice
         // Плитка «Год» светлая в обеих темах: текст на ней всегда тёмный.
         return VStack(alignment: .leading, spacing: 0) {
-            Text(plan.title).font(.app(size: 15, weight: .semibold))
-                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(plan.title).font(.app(size: ProPlan.titleSize - 1, weight: .semibold))
+                .lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(year ? Color(hex: 0x17161C) : Color.bloomInk)
             // Настоящая цена из App Store, как на экране Pro; пока её нет, плитка ниже и без пустого места (решение 01.01).
             if let price {

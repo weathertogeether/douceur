@@ -212,7 +212,7 @@
 "../douceur-lang/Douceur/Views/AttentionView.swift:585",
 "../douceur-lang/Douceur/Views/AttentionView.swift:690",
 "../douceur-lang/Douceur/Views/CalendarView.swift:583",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:344",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:350",
 "../douceur-lang/Douceur/Views/R24Collections.swift:683",
 "../douceur-lang/Douceur/Views/R24Collections.swift:901",
 "../douceur-lang/Douceur/Views/R24Collections.swift:1065",
@@ -627,7 +627,7 @@
 ],
 "Свои значки": [
 "../douceur-lang/Douceur/Design/R16Design.swift:134",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:62",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:68",
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:43"
 ],
 "Свой значок": [
@@ -884,7 +884,7 @@
 "Сыворотка": [
 "../douceur-lang/Douceur/Models/Enums.swift:242",
 "../douceur-lang/Douceur/Models/Enums.swift:295",
-"../douceur-lang/Douceur/Views/OnboardingView.swift:353",
+"../douceur-lang/Douceur/Views/OnboardingView.swift:356",
 "../douceur-lang/DouceurWidget/DouceurWidget.swift:44"
 ],
 "Тонер": [
@@ -1136,7 +1136,7 @@
 ],
 "Поездка": [
 "../douceur-lang/Douceur/Models/ProductCollection.swift:197",
-"../douceur-lang/Douceur/Views/OnboardingView.swift:476"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:479"
 ],
 "Образ на Новый год": [
 "../douceur-lang/Douceur/Models/ProductCollection.swift:219"
@@ -1744,8 +1744,8 @@
 "Статистика": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:285",
 "../douceur-lang/Douceur/Views/AttentionView.swift:287",
-"../douceur-lang/Douceur/Views/OnboardingView.swift:365",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:58",
+"../douceur-lang/Douceur/Views/OnboardingView.swift:368",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:64",
 "../douceur-lang/Douceur/Views/ProfileView.swift:83",
 "../douceur-lang/Douceur/Views/StatsView.swift:37",
 "../douceur-lang/Douceur/Views/StatsView.swift:536",
@@ -1759,7 +1759,7 @@
 ],
 "Ближайший срок": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:345",
-"../douceur-lang/Douceur/Views/OnboardingView.swift:384",
+"../douceur-lang/Douceur/Views/OnboardingView.swift:387",
 "../douceur-lang/DouceurWidget/DouceurWidget.swift:59",
 "../douceur-lang/DouceurWidget/DouceurWidget.swift:132"
 ],
@@ -1774,7 +1774,7 @@
 ],
 "Срочно": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:350",
-"../douceur-lang/Douceur/Views/OnboardingView.swift:386",
+"../douceur-lang/Douceur/Views/OnboardingView.swift:389",
 "../douceur-lang/Douceur/Views/ProductDetailView.swift:1330"
 ],
 "%@ назад": [
@@ -2099,7 +2099,7 @@
 ],
 "Спун": [
 "../douceur-lang/Douceur/Views/CalendarView.swift:452",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:356",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:362",
 "../douceur-lang/Douceur/Views/StatsView.swift:440"
 ],
 "Чем пользовались": [
@@ -2199,15 +2199,15 @@
 "../douceur-lang/Douceur/Views/SearchDesign.swift:394"
 ],
 "Купить снова?": [
-"../douceur-lang/Douceur/Views/FavoritesView.swift:151",
+"../douceur-lang/Douceur/Views/FavoritesView.swift:152",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:420",
 "../douceur-lang/Douceur/Views/ProductDetailView.swift:953"
 ],
 "Купить снова, %@": [
-"../douceur-lang/Douceur/Views/FavoritesView.swift:161"
+"../douceur-lang/Douceur/Views/FavoritesView.swift:163"
 ],
 "Вернёт карточку на полку с новыми датами": [
-"../douceur-lang/Douceur/Views/FavoritesView.swift:162"
+"../douceur-lang/Douceur/Views/FavoritesView.swift:164"
 ],
 "Сколько осталось": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:69",
@@ -2310,7 +2310,7 @@
 ],
 "Напоминания о сроках": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:508",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:52"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:58"
 ],
 "История упаковок и срок «Пора обновить»": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:509"
@@ -2421,30 +2421,30 @@
 "../douceur-lang/Douceur/Views/R24Shelf.swift:571"
 ],
 "Привет! Я Спун, буду рядом": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:321"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:324"
 ],
 "Выгодно": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:529"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:532"
 ],
 "7 дней бесплатно": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:534"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:537"
 ],
 "%@ бесплатно": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:536"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:539"
 ],
 "Выгоднее, чем по месяцам": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:538"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:541"
 ],
 "С Pro я сам напомню тебе о сроках": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:545"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:548"
 ],
 "Отмена в любой момент": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:556",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:283"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:559",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:289"
 ],
 "Один раз, без подписки": [
-"../douceur-lang/Douceur/Views/OnboardingView.swift:558",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:290"
+"../douceur-lang/Douceur/Views/OnboardingView.swift:561",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:296"
 ],
 "Не указана": [
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:37",
@@ -2456,193 +2456,190 @@
 "Сначала выберите день": [
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:155"
 ],
-"Месяц": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:15",
-"../douceur-lang/Douceur/Services/Lifecycle.swift:311",
-"../douceur-lang/Douceur/Services/Stats.swift:9"
+"Месяц##тариф": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:21"
 ],
-"Год": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:16",
-"../douceur-lang/Douceur/Services/Stats.swift:9"
+"Год##тариф": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:22"
 ],
 "Навсегда": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:17"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:23"
 ],
 "в месяц": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:32"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:38"
 ],
 "в год": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:33"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:39"
 ],
 "один раз": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:34"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:40"
 ],
 "Уведомление за 3, 7, 14 или 30 дней и ещё раз в день окончания, в удобное время": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:53"
-],
-"Без ограничений": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:54"
-],
-"Сколько угодно средств, разделов и своих категорий": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:55"
-],
-"Свои подборки": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:56"
-],
-"Под образ, событие или спа-вечер, со своей обложкой. «Поездка» бесплатна всегда": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:57"
-],
-"Итоги года и что вы используете чаще всего": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:59"
 ],
-"История упаковок": [
+"Без ограничений": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:60"
 ],
-"Какая по счёту и на сколько хватило": [
+"Сколько угодно средств, разделов и своих категорий": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:61"
 ],
-"До %@ личных меток на карточках средств": [
+"Свои подборки": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:62"
+],
+"Под образ, событие или спа-вечер, со своей обложкой. «Поездка» бесплатна всегда": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:63"
 ],
-"Виджеты со Спуном": [
+"Итоги года и что вы используете чаще всего": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:65"
+],
+"История упаковок": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:66"
+],
+"Какая по счёту и на сколько хватило": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:67"
 ],
-"Сроки и любимое прямо на экране «Домой»": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:68"
-],
-"iCloud и общая полка": [
+"До %@ личных меток на карточках средств": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:69"
 ],
+"Виджеты со Спуном": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:73"
+],
+"Сроки и любимое прямо на экране «Домой»": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:74"
+],
+"iCloud и общая полка": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:75"
+],
 "На всех ваших устройствах и с близкими": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:70"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:76"
 ],
 "месяц|месяца|месяцев": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:102"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:108"
 ],
 "год|года|лет": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:103"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:109"
 ],
 "Подождите": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:157"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:163"
 ],
 "Восстановить покупки": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:170",
-"../douceur-lang/Douceur/Views/ProPaywall.swift:177",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:176",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:183",
 "../douceur-lang/Douceur/Views/ProfileView.swift:163"
 ],
 "Условия": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:179"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:185"
 ],
 "Конфиденциальность": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:184"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:190"
 ],
 "Скоро": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:219",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:225",
 "../douceur-lang/Douceur/Views/ProfileView.swift:539"
 ],
 "Загружаем цены": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:279"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:285"
 ],
 "Покупка скоро появится": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:279"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:285"
 ],
 "%@ бесплатно, потом %@ в год": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:286"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:292"
 ],
 "%@ в месяц, −%@%%": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:287"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:293"
 ],
 "%@ в месяц": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:288"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:294"
 ],
 "Pro уже с вами навсегда": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:297"
-],
-"Это ваш текущий план": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:298"
-],
-"Купить навсегда": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:299"
-],
-"Оформить": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:299"
-],
-"Оформить за %@ в месяц": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:301"
-],
-"Попробовать %@ бесплатно": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:303"
 ],
-"Оформить за %@ в год": [
+"Это ваш текущий план": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:304"
 ],
-"Купить навсегда за %@": [
+"Купить навсегда": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:305"
 ],
+"Оформить": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:305"
+],
+"Оформить за %@ в месяц": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:307"
+],
+"Попробовать %@ бесплатно": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:309"
+],
+"Оформить за %@ в год": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:310"
+],
+"Купить навсегда за %@": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:311"
+],
 "Подписка продлевается автоматически каждый месяц за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:316"
-],
-"Подписка продлевается автоматически каждый месяц, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:318"
-],
-"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:322"
 ],
-"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Подписка продлевается автоматически каждый месяц, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:324"
 ],
-"Подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:326"
-],
-"Подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:328"
 ],
-" Текущую подписку нужно отменить отдельно в настройках Apple ID.": [
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:330"
+],
+"Подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:332"
 ],
+"Подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID.": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:334"
+],
+" Текущую подписку нужно отменить отдельно в настройках Apple ID.": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:338"
+],
 "Разовая покупка без подписки и автопродления. Pro остаётся с вами навсегда.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:333"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:339"
 ],
 "Всё главное бесплатно. Pro для тех, кто ведёт коллекцию всерьёз.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:349"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:355"
 ],
 "С Pro я сам напомню тебе о сроках. Ничего не пропадёт.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:357"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:363"
 ],
 "План": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:366"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:372"
 ],
 "Что даёт Pro": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:383"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:389"
 ],
 "%@, скоро. %@": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:401"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:407"
 ],
 "Если Pro закончится, ничего не удалится: всё добавленное останется с вами.": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:410"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:416"
 ],
 "%@, цена пока недоступна": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:493"
+"../douceur-lang/Douceur/Views/ProPaywall.swift:499"
 ],
 "Douceur Pro подключён": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:516"
-],
-"Покупка ждёт подтверждения. Pro включится, как только её одобрят": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:520"
-],
-"Не получилось оформить покупку. Попробуйте ещё раз": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:522"
 ],
+"Покупка ждёт подтверждения. Pro включится, как только её одобрят": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:526"
+],
+"Не получилось оформить покупку. Попробуйте ещё раз": [
+"../douceur-lang/Douceur/Views/ProPaywall.swift:528"
+],
 "Покупки восстановлены": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:533",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:539",
 "../douceur-lang/Douceur/Views/ProfileView.swift:390"
 ],
 "Покупок не найдено": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:535",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:541",
 "../douceur-lang/Douceur/Views/ProfileView.swift:392"
 ],
 "Не получилось восстановить покупки. Попробуйте позже": [
-"../douceur-lang/Douceur/Views/ProPaywall.swift:539",
+"../douceur-lang/Douceur/Views/ProPaywall.swift:545",
 "../douceur-lang/Douceur/Views/ProfileView.swift:396"
 ],
 "До 3 личных признаков. Встроенные значки не входят в лимит. В тестовой версии функция доступна без оплаты.": [
@@ -4029,6 +4026,9 @@
 "2 недели": [
 "../douceur-lang/Douceur/Services/Lifecycle.swift:310"
 ],
+"Месяц##срок": [
+"../douceur-lang/Douceur/Services/Lifecycle.swift:311"
+],
 "3 месяца": [
 "../douceur-lang/Douceur/Services/Lifecycle.swift:312"
 ],
@@ -4123,6 +4123,12 @@
 ],
 "Золотое Яблоко": [
 "../douceur-lang/Douceur/Services/ShopPage.swift:66"
+],
+"Месяц": [
+"../douceur-lang/Douceur/Services/Stats.swift:9"
+],
+"Год": [
+"../douceur-lang/Douceur/Services/Stats.swift:9"
 ],
 "Увлажняющий крем": [
 "../douceur-lang/DouceurWidget/DouceurWidget.swift:43"

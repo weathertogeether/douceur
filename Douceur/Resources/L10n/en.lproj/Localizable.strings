@@ -209,6 +209,7 @@
 "Главное" = "Basics";
 "Глаза" = "Eyes";
 "Год" = "Yearly";
+"Год##тариф" = "Yearly";
 "Годен до" = "Best before";
 "Голубая сыворотка" = "Blue serum";
 "Готово" = "Done";
@@ -262,7 +263,7 @@
 "Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе." = "Add products from your shelf. They stay where they are: a collection just brings them together.";
 "Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь." = "Add a price under “Purchase” on a card and your spending will appear here.";
 "Доброе утро" = "Good morning";
-"Доброй ночи" = "Good night";
+"Доброй ночи" = "Up late?";
 "Добрый вечер" = "Good evening";
 "Добрый день" = "Good afternoon";
 "Договорённости" = "Agreement";
@@ -391,8 +392,8 @@
 "Коралловый" = "Coral";
 "Коричневый" = "Brown";
 "Корректор" = "Color corrector";
-"Косметичка" = "Makeup bag";
-"Косметичка · %@" = "Makeup bag · %@";
+"Косметичка" = "Makeup";
+"Косметичка · %@" = "Makeup · %@";
 "Красивая полка получается." = "It’s turning into a lovely shelf.";
 "Краска для волос" = "Hair dye";
 "Красный" = "Red";
@@ -426,7 +427,7 @@
 "М" = "M";
 "Магазин" = "Store";
 "Магазин уже вписан, но фото он не отдал. Нажмите на место фото и выберите «Найти в интернете»" = "The store is filled in, but it didn’t provide a photo. Tap the photo area and choose “Find online”";
-"Магазин уже вписан. Срок и цену можно добавить позже в карточке" = "The store is filled in. You can add the expiry and price later on the card";
+"Магазин уже вписан. Срок и цену можно добавить позже в карточке" = "The store is filled in. Add the expiry date and price later on the card";
 "Макияж" = "Makeup";
 "Макияж глаз" = "Eye makeup";
 "Макияж губ" = "Lip makeup";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Hair oil";
 "Масло для лица" = "Face oil";
 "Месяц" = "Monthly";
+"Месяц##срок" = "1 month";
+"Месяц##тариф" = "Monthly";
 "Месяц, потом в архив" = "A month, then archive";
 "Можно добавить в любой момент" = "You can add this anytime";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "Can I remind you about expiry dates? I’ll give you a heads-up so nothing goes to waste";
@@ -483,7 +486,7 @@
 "Напоминания о сроках" = "Expiry reminders";
 "Напоминания о сроках входят в Douceur Pro. Сейчас бесплатно." = "Expiry reminders are part of Douceur Pro. Free for now.";
 "Напоминания о сроках входят в Pro" = "Expiry reminders are part of Pro";
-"Напоминания о сроках годности" = "Expiry date reminders";
+"Напоминания о сроках годности" = "Expiry reminders";
 "Напомним %@ в %@" = "We’ll remind you %@ at %@";
 "Напомним, когда срок подходит к концу" = "We’ll remind you when an expiry date is near";
 "Напомнить" = "Remind me";
@@ -1080,7 +1083,7 @@
 "Это нам очень поможет" = "It really helps us";
 "Это первая баночка в архиве." = "That’s the first jar in your archive.";
 "Это фото не загрузилось. Выберите другое" = "This photo didn’t load. Choose another";
-"Этого достаточно. Срок, цену и магазин можно добавить позже в карточке" = "That’s enough. You can add the expiry, price, and store later on the card";
+"Этого достаточно. Срок, цену и магазин можно добавить позже в карточке" = "That’s all you need. Add the expiry date, price, and store later on the card";
 "Я останусь тут на полке, спать не буду, буду следить!" = "I’ll stay here on the shelf. No sleeping, I’ll keep watch!";
 "Я посторожу полку, но загляни в сроки, ладно?" = "I’ll guard the shelf, but check those expiry dates, okay?";
 "Я тут всю ночь полку сторожил, всё на месте!" = "I guarded the shelf all night. Everything’s in place!";

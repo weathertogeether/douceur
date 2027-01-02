@@ -209,7 +209,7 @@ struct MetricSliderRow: View {
                             .foregroundStyle(RatingStars.gold)
                             .transition(.scale(scale: 0.2).combined(with: .opacity))
                     }
-                    Text(shown.map { "\($0)%" } ?? "–")
+                    Text(shown.map { AppLocale.percent($0) } ?? "–")
                         .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(shown == nil ? Color.bloomMuted : Color.bloomInk)
                         .monospacedDigit()

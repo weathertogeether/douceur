@@ -308,7 +308,7 @@ enum Lifecycle {
         switch days {
         case 0: L("Никогда")
         case 14: L("2 недели")
-        case 30: L("Месяц")
+        case 30: L("Месяц##срок")
         case 90: L("3 месяца")
         default: "\(days) \(BloomFormat.days(days))"
         }

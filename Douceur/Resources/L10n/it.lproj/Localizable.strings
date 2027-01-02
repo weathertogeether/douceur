@@ -209,6 +209,7 @@
 "Главное" = "Essenziale";
 "Глаза" = "Occhi";
 "Год" = "Anno";
+"Год##тариф" = "Anno";
 "Годен до" = "Scade il";
 "Голубая сыворотка" = "Siero azzurro";
 "Готово" = "Fine";
@@ -401,8 +402,8 @@
 "Крем и лосьон" = "Crema e lozione";
 "Крем, бальзам для губ и спать. План идеальный" = "Crema, balsamo labbra e a nanna. Piano perfetto";
 "Кремовые тени" = "Ombretti in crema";
-"Купить навсегда" = "Acquista per sempre";
-"Купить навсегда за %@" = "Acquista per sempre a %@";
+"Купить навсегда" = "Acquista a vita";
+"Купить навсегда за %@" = "Acquista a vita per %@";
 "Купить снова" = "Ricompra";
 "Купить снова, %@" = "Ricompra, %@";
 "Купить снова: %@" = "Ricompra: %@";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Olio capelli";
 "Масло для лица" = "Olio viso";
 "Месяц" = "Mese";
+"Месяц##срок" = "1 mese";
+"Месяц##тариф" = "Mese";
 "Месяц, потом в архив" = "Un mese, poi in archivio";
 "Можно добавить в любой момент" = "Puoi aggiungerlo quando vuoi";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "Posso ricordarti le scadenze? Ti scrivo in anticipo, così nulla va sprecato";
@@ -456,7 +459,7 @@
 "На полке: %@" = "Sulla mensola: %@";
 "На полку" = "Sulla mensola";
 "На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи." = "Questo dispositivo non ha una fotocamera. Puoi scegliere la foto della confezione dalla galleria.";
-"Навсегда" = "Per sempre";
+"Навсегда" = "A vita";
 "Нажмите ещё раз, чтобы снять отметку" = "Tocca di nuovo per togliere la spunta";
 "Нажмите на камеру у фото и выберите «Найти в интернете». Название уже вписано, останется выбрать подходящий снимок." = "Tocca la fotocamera accanto alla foto e scegli “Cerca sul web”. Il nome è già inserito, resta solo da scegliere lo scatto giusto.";
 "Нажмите на камеру у фото и выберите «Найти в интернете». Там же можно убрать фон." = "Tocca la fotocamera accanto alla foto e scegli “Cerca sul web”. Lì puoi anche rimuovere lo sfondo.";
@@ -500,7 +503,7 @@
 "Начните с названия, остальное Спун подскажет. Срок годности, остаток и подборки появятся здесь." = "Inizia dal nome, al resto pensa Spun. Scadenza, quantità rimasta e raccolte appariranno qui.";
 "Не больше %@ знаков" = "Massimo %@ caratteri";
 "Не вскрывать" = "Non aprire";
-"Не вскрыта" = "Non aperta";
+"Не вскрыта" = "Non aperto";
 "Не вскрыто" = "Non aperto";
 "Не выбран" = "Non scelta";
 "Не выбрано" = "Non selezionato";
@@ -536,7 +539,7 @@
 "Нет срока" = "Nessuna scadenza";
 "Никогда" = "Mai";
 "Ничего не нашлось" = "Nessun risultato";
-"Новая" = "Nuova";
+"Новая" = "Nuovo";
 "Новая запись" = "Nuova voce";
 "Новая категория" = "Nuova categoria";
 "Новая категория в этой зоне" = "Nuova categoria in questa zona";
@@ -563,7 +566,7 @@
 "Образ на Новый год" = "Look di Capodanno";
 "Общая оценка" = "Voto generale";
 "Объём" = "Volume";
-"Один раз, без подписки" = "Una volta sola, senza abbonamento";
+"Один раз, без подписки" = "Acquisto unico";
 "Опубликовано" = "Pubblicato";
 "Осталось %@ процентов" = "Resta il %@ per cento";
 "Осыпаемость" = "Perdita setole";
@@ -575,7 +578,7 @@
 "Откройте приложение, и здесь появятся сроки" = "Apri l'app e qui appariranno le scadenze";
 "Открывает выбор обложки" = "Apre la scelta della copertina";
 "Открывает календарь" = "Apre il calendario";
-"Открыта" = "Aperta";
+"Открыта" = "Aperto";
 "Открыто" = "Aperto";
 "Открыто сегодня" = "Aperto oggi";
 "Открыть" = "Apri";

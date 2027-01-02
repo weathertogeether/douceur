@@ -10,10 +10,16 @@ enum ProLinks {
 }
 
 extension ProPlan {
+    /// Размер заголовков плиток тарифов: один на все три, по самому длинному названию,
+    /// чтобы длинное слово не выглядело мельче соседних.
+    static var titleSize: CGFloat {
+        let longest = allCases.map(\.title.count).max() ?? 0
+        return longest > 9 ? 13 : 15
+    }
     var title: String {
         switch self {
-        case .month: L("Месяц")
-        case .year: L("Год")
+        case .month: L("Месяц##тариф")
+        case .year: L("Год##тариф")
         case .lifetime: L("Навсегда")
         }
     }
@@ -251,7 +257,7 @@ struct ProPaywallA: View {
 
     private func unit(_ p: ProPlan) -> String {
         let symbol = product(p).map { ProPriceText.symbol($0.priceFormatStyle.currencyCode) } ?? "₽"
-        return "\(symbol) \(p.periodWord)"
+        return p.periodWord.hasPrefix("/") ? symbol + p.periodWord : "\(symbol) \(p.periodWord)"
     }
 
     /// Бесплатный пробный период годового плана, если он есть и ещё доступен: «7 дней».
@@ -270,8 +276,8 @@ struct ProPaywallA: View {
 
     /// Метка на плитке «Год»: настоящая скидка; пока цен нет, скидка из макета (приглушённая).
     private var discountTag: String? {
-        if let discount { return "−\(discount)%" }
-        return isPlaceholder(.year) ? "−38%" : nil
+        if let discount { return "−" + AppLocale.percent(discount) }
+        return isPlaceholder(.year) ? "−" + AppLocale.percent(38) : nil
     }
 
     private var note: String {
@@ -443,7 +449,7 @@ struct ProPaywallA: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 // Плитка «Год» светлая в обеих темах: текст на ней всегда тёмный.
-                Text(p.title).font(.app(size: 15, weight: .semibold)).foregroundStyle(p == .year ? Color(hex: 0x17161C) : Color.bloomInk)
+                Text(p.title).font(.app(size: ProPlan.titleSize, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(p == .year ? Color(hex: 0x17161C) : Color.bloomInk)
                 Spacer(minLength: 10)
                 Group {
                     DotNumber(text: digits(p), size: digitSize(digits(p)), color: p == .year ? Color(hex: 0x17161C) : .bloomInk)

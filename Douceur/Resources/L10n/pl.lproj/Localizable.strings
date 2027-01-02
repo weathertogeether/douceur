@@ -209,6 +209,7 @@
 "Главное" = "Podstawy";
 "Глаза" = "Oczy";
 "Год" = "Rok";
+"Год##тариф" = "Rok";
 "Годен до" = "Ważne do";
 "Голубая сыворотка" = "Błękitne serum";
 "Готово" = "Gotowe";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Olejek do włosów";
 "Масло для лица" = "Olejek do twarzy";
 "Месяц" = "Miesiąc";
+"Месяц##срок" = "1 miesiąc";
+"Месяц##тариф" = "Miesiąc";
 "Месяц, потом в архив" = "Miesiąc, potem archiwum";
 "Можно добавить в любой момент" = "Można dodać w każdej chwili";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "Mogę przypominać ci o terminach? Napiszę wcześniej, żeby nic się nie zmarnowało";
@@ -563,7 +566,7 @@
 "Образ на Новый год" = "Sylwestrowy look";
 "Общая оценка" = "Ocena ogólna";
 "Объём" = "Objętość";
-"Один раз, без подписки" = "Jednorazowo, bez subskrypcji";
+"Один раз, без подписки" = "Raz, bez subskrypcji";
 "Опубликовано" = "Opublikowano";
 "Осталось %@ процентов" = "Zostało %@ procent";
 "Осыпаемость" = "Wypadanie włosia";
@@ -1025,7 +1028,7 @@
 "Уход за губами" = "Pielęgnacja ust";
 "Уход за телом" = "Pielęgnacja ciała";
 "Уход и косметичка в одном списке" = "Pielęgnacja i kosmetyczka na jednej liście";
-"Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою." = "Pielęgnacja i kosmetyczka obok siebie, ze zdjęciami i terminami. Brakuje kategorii? Na końcu rzędu jest „+ Nowe”: z Pro można utworzyć własną.";
+"Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою." = "Pielęgnacja i kosmetyczka obok siebie, ze zdjęciami i terminami. Brakuje kategorii? Na końcu rzędu jest „+ Nowe”: z Pro można utworzyć własną.";
 "Уход, %@" = "Pielęgnacja, %@";
 "Уютно" = "Przytulnie";
 "Фиксатор макияжа" = "Utrwalacz makijażu";

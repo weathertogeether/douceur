@@ -138,7 +138,8 @@ struct FavoritesView: View {
                                     .opacity(0.85)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(item.product.displayName).font(.app(size: 17, weight: .semibold))
-                                        .foregroundStyle(Color.bloomInk).lineLimit(1)
+                                        .foregroundStyle(Color.bloomInk).lineLimit(2).minimumScaleFactor(0.85)
+                                        .multilineTextAlignment(.leading)
                                     Text(item.product.brand.isEmpty ? item.product.typeTitle : item.product.brand)
                                         .font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
                                 }
@@ -150,6 +151,7 @@ struct FavoritesView: View {
                         Button { buyAgainProduct = item.product } label: {
                             Text(L("Купить снова?"))
                                 .font(.app(size: 13, weight: .semibold))
+                                .lineLimit(1).fixedSize()
                                 .foregroundStyle(Color.bloomInk)
                                 .padding(.horizontal, 14)
                                 .frame(height: 34)

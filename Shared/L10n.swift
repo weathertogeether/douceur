@@ -69,6 +69,9 @@ enum AppLocale {
         return Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
     }()
 
+    /// «70%»; по-французски перед знаком процента неразрывный пробел.
+    static func percent(_ n: Int) -> String { language == "fr" ? "\(n)\u{00A0}%" : "\(n)%" }
+
     /// Форма слова по числу. `forms` – формы через «|» в порядке языка:
     /// ru, pl – «один|несколько|много»; en, es, de, fr, it, pt – «один|много»; ja, ko – одна форма.
     static func plural(_ n: Int, _ forms: String) -> String {
@@ -83,7 +86,7 @@ enum AppLocale {
             index = a == 1 ? 0 : ((2...4).contains(n10) && !(12...14).contains(n100)) ? 1 : 2
         case "ja", "ko", "zh", "tr", "kk":
             index = 0
-        case "fr", "pt":
+        case "fr":
             index = a <= 1 ? 0 : 1
         default:
             index = a == 1 ? 0 : 1

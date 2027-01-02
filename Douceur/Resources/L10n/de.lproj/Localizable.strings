@@ -209,6 +209,7 @@
 "Главное" = "Basics";
 "Глаза" = "Augen";
 "Год" = "Jahr";
+"Год##тариф" = "Jahr";
 "Годен до" = "Haltbar bis";
 "Голубая сыворотка" = "Blaues Serum";
 "Готово" = "Fertig";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Haaröl";
 "Масло для лица" = "Gesichtsöl";
 "Месяц" = "Monat";
+"Месяц##срок" = "1 Monat";
+"Месяц##тариф" = "Monat";
 "Месяц, потом в архив" = "1 Monat, dann Archiv";
 "Можно добавить в любой момент" = "Lässt sich jederzeit ergänzen";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "Darf ich dich an Ablaufdaten erinnern? Ich melde mich rechtzeitig, damit nichts ungenutzt abläuft";
@@ -1119,7 +1122,7 @@
 "завершена" = "abgeschlossen";
 "завтра" = "morgen";
 "закончилось" = "leer";
-"закончилось|закончились|закончились" = "aufgebraucht|aufgebraucht";
+"закончилось|закончились|закончились" = "Produkt|Produkte";
 "заметка" = "Notiz";
 "и в день окончания срока" = "und am Ablauftag";
 "из %@" = "von %@";

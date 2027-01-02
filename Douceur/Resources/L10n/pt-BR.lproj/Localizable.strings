@@ -209,6 +209,7 @@
 "Главное" = "Principal";
 "Глаза" = "Olhos";
 "Год" = "Ano";
+"Год##тариф" = "Ano";
 "Годен до" = "Válido até";
 "Голубая сыворотка" = "Sérum azul-claro";
 "Готово" = "OK";
@@ -438,6 +439,8 @@
 "Масло для волос" = "Óleo capilar";
 "Масло для лица" = "Óleo facial";
 "Месяц" = "Mês";
+"Месяц##срок" = "1 mês";
+"Месяц##тариф" = "Mês";
 "Месяц, потом в архив" = "Um mês, depois arquivo";
 "Можно добавить в любой момент" = "Dá para adicionar a qualquer momento";
 "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря" = "Posso te lembrar das validades? Aviso antes, pra nada se perder à toa";
@@ -500,7 +503,7 @@
 "Начните с названия, остальное Спун подскажет. Срок годности, остаток и подборки появятся здесь." = "Comece pelo nome, o resto o Spun sugere. Validade, quanto resta e coleções aparecem aqui.";
 "Не больше %@ знаков" = "No máximo %@ caracteres";
 "Не вскрывать" = "Manter fechado";
-"Не вскрыта" = "Fechada";
+"Не вскрыта" = "Fechado";
 "Не вскрыто" = "Fechado";
 "Не выбран" = "Não escolhido";
 "Не выбрано" = "Não selecionado";
@@ -536,7 +539,7 @@
 "Нет срока" = "Sem validade";
 "Никогда" = "Nunca";
 "Ничего не нашлось" = "Nada encontrado";
-"Новая" = "Nova";
+"Новая" = "Novo";
 "Новая запись" = "Novo registro";
 "Новая категория" = "Nova categoria";
 "Новая категория в этой зоне" = "Nova categoria nesta área";
@@ -575,7 +578,7 @@
 "Откройте приложение, и здесь появятся сроки" = "Abra o app e as validades aparecem aqui";
 "Открывает выбор обложки" = "Abre a escolha de capa";
 "Открывает календарь" = "Abre o calendário";
-"Открыта" = "Aberta";
+"Открыта" = "Aberto";
 "Открыто" = "Aberto";
 "Открыто сегодня" = "Aberto hoje";
 "Открыть" = "Abrir";
@@ -962,7 +965,7 @@
 "Тональное средство" = "Base";
 "Тональные оттенки" = "Tons de base";
 "Тонер" = "Tônico";
-"Траты, пустые баночки, серия дней" = "Gastos, potinhos vazios, sequência de dias";
+"Траты, пустые баночки, серия дней" = "Gastos, potinhos vazios, sequência";
 "Требуют внимания" = "Pedem atenção";
 "Три средства, которые вы отмечаете чаще остальных." = "Os três produtos que você mais marca.";
 "Тут срок вышел" = "Aqui já venceu";

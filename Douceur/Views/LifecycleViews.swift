@@ -102,7 +102,7 @@ struct RemainingLine: View {
                 }
             }
             .frame(height: 5)
-            Text("\(percent)%").font(.app(size: 12, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(AppLocale.percent(percent)).font(.app(size: 12, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 .monospacedDigit()
         }
         .accessibilityElement()
@@ -120,7 +120,7 @@ struct RemainingPill: View {
                 Capsule().fill(RemainingSlider.gradient).frame(width: max(28 * CGFloat(percent) / 100, 4))
             }
             .frame(width: 28, height: 5)
-            Text("\(percent)%").font(.app(size: 12, weight: .semibold)).foregroundStyle(Color.bloomInk)
+            Text(AppLocale.percent(percent)).font(.app(size: 12, weight: .semibold)).foregroundStyle(Color.bloomInk)
         }
         .padding(.horizontal, 8)
         .frame(height: 24)

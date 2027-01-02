@@ -91,3 +91,13 @@ with how you resolved them.
   status "New"). The "+" sign is drawn separately; translate only the word. Must match how onboarding (id 663) names it.
 - «Ещё##раздел» — name of the shelf section / zone for everything else ("Other"), not the "More…" button.
 - The «##…» suffix is a context marker, never shown; do not translate or keep it.
+
+## Round 2: review by screenshots
+Screens for your language: /private/tmp/claude-501/s/844347830019/scratchpad/shots-lang1/douceur-tests-79-lang/small/<lang>/*.jpg
+(15 screens, 760 px; full-size PNGs in ../screenshots/<lang>/). They already include all round-1 fixes and delta1/delta2.
+Look for: truncated text ("…"), ugly wraps, labels that overflow chips/tabs/buttons, text left in Russian or in the
+wrong language, wrong word for the place it appears in, inconsistent terms across screens, number+word grammar.
+Demo content (product names, «Летуаль», RUB prices, brand names) is test data, not a translation issue.
+Fix by adding/changing ids in tr/<lang>/fixes.json (find the id by the Russian source in ids.json). Do not touch other
+files. If a problem can only be fixed in code/layout (not by a shorter translation), describe it: screen file, what is
+wrong, what is needed.

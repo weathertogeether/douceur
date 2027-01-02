@@ -1016,7 +1016,7 @@ struct ProductDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(L("Сколько осталось")).font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
                 Spacer()
-                Text("\(product.remainingPercent)%").font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
+                Text(AppLocale.percent(product.remainingPercent)).font(.app(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
                     .monospacedDigit()
                     .contentTransition(.numericText())
             }
