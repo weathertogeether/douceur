@@ -101,3 +101,25 @@ Demo content (product names, «Летуаль», RUB prices, brand names) is tes
 Fix by adding/changing ids in tr/<lang>/fixes.json (find the id by the Russian source in ids.json). Do not touch other
 files. If a problem can only be fixed in code/layout (not by a shorter translation), describe it: screen file, what is
 wrong, what is needed.
+
+## delta4 (7 new strings) and founder's decisions of 2 Jan 2027
+Input: in/delta4.json. Write tr/<lang>/delta4.json ({"id": "translation"}), same rules as before.
+- «Бальзам##губы» — product type inside the LIP CARE section: lip balm. Shown as a short chip next to «Скраб», «Масло»
+  (the section already says "lips"), so use the short natural word for a lip balm in that context.
+- «Взять из магазина по ссылке, функция Pro» — VoiceOver label of the button "Take from a shop by link" when the free
+  uses are over ("…, Pro feature"). Must reuse your existing wording of «Взять из магазина по ссылке».
+- «ещё %@ бесплатно» — tiny grey note inside that same button, lower case: "3 more free" (%@ is a number 1–4; must read
+  fine for 1 too). Very short.
+- «Удалить средство?» — alert title. «Карточка, фото и оценки пропадут с полки.» — alert message: the product's card,
+  photo and ratings will be gone from the shelf. The buttons are the existing «Удалить» / «Отмена».
+- «Эта копия повреждена, …» — error when an iCloud backup copy is damaged and cannot be restored; the shelf stays as it was.
+- «Он тот ещё соня. Зато днём бодрый: …» — onboarding text about Spun. DECISION: the origin of the name is removed in
+  every language (no "the name comes from the word sleep"). Just: he is quite a sleepyhead; but by day he is lively,
+  looks after the shelf and worries when an expiry date is close. App voice (formal "you" is not needed here; it is a
+  description in the third person).
+Other decisions (apply through tr/<lang>/fixes.json only if your files need a change):
+- Night greeting chosen by reviewers stays ("Up late?", "Buenas noches", etc.).
+- Spanish stays neutral (Spain + Latin America).
+- Polish: decline «Spun» naturally (Poznaj Spuna). Shop names like Sephora: decline or not as a native would in the UI.
+- «Шлейф» (perfume metric) = sillage: the trail the scent leaves behind the wearer.
+Report in 5 lines max: what you wrote, anything ambiguous.

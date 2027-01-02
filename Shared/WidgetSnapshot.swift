@@ -19,6 +19,8 @@ struct WidgetSnapshot: Codable, Equatable {
 
     var updatedAt: Date = .now
     var isPro = false
+    /// Тема, выбранная в приложении: "light" или "dark"; nil – как в системе.
+    var theme: String?
     /// Активные средства со сроком, ближайшие первыми. Не больше `limit`.
     var items: [Item] = []
 

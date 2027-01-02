@@ -53,8 +53,10 @@ extension WidgetSnapshot {
 struct ExpiryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetSnapshot.kind, provider: ExpiryProvider()) { entry in
-            ExpiryWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WidgetGel() }
+            // Виджет следует теме, выбранной в приложении, а не только системной (отзыв на сборку 33).
+            let forced = entry.snapshot?.theme.flatMap { $0 == "dark" ? ColorScheme.dark : ($0 == "light" ? .light : nil) }
+            ExpiryWidgetView(entry: entry).modifier(ForcedScheme(scheme: forced))
+                .containerBackground(for: .widget) { WidgetGel().modifier(ForcedScheme(scheme: forced)) }
         }
         .configurationDisplayName(L("Ближайший срок"))
         .description(L("Сколько дней осталось у средства, которое закончится первым."))
@@ -75,6 +77,13 @@ private struct WidgetGel: View {
                     Image(uiImage: image).resizable().scaledToFill().opacity(dark ? 0.5 : 0.42)
                 }
             }
+    }
+}
+
+private struct ForcedScheme: ViewModifier {
+    let scheme: ColorScheme?
+    func body(content: Content) -> some View {
+        if let scheme { content.environment(\.colorScheme, scheme) } else { content }
     }
 }
 

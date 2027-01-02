@@ -29,7 +29,7 @@
  "641": "Free: up to %@ products per type. A spot frees up when you mark a product “Finished.” With Pro, the shelf has no limits.",
  "648": "Your beauty stash – in one place",
  "662": "Your beauty stash on one shelf",
- "665": "The name comes from the Russian word for “sleep”: Spun is quite the sleepyhead. Wide awake by day, though, watching over your shelf and fretting when an expiry date is near.",
+ "665": "He’s quite the sleepyhead. Wide awake by day, though: he watches over your shelf and frets when an expiry date is near.",
  "666": "You add, Douceur keeps track",
  "669": "Tap the camera by the photo and choose “Find online.” The name is already filled in, so just pick the right picture.",
  "671": "Press and hold a card on the shelf, select the others, and tap “To collection.” “Trip” is ready and waiting, and Pro unlocks your own collections.",
@@ -63,5 +63,6 @@
  "1121": "Makeup · %@",
  "363": "That’s all you need. Add the expiry date, price, and store later on the card",
  "365": "The store is filled in. Add the expiry date and price later on the card",
- "916": "Expiry reminders"
+ "916": "Expiry reminders",
+ "1260": "Lip balm"
 }

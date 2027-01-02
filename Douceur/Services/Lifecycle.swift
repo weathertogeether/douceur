@@ -400,6 +400,14 @@ enum Lifecycle {
 
     static let freeLimit = 5
 
+    /// Сколько раз без Pro можно взять средство по ссылке из магазина (решение 02.01).
+    static let freeShopLinks = 5
+
+    /// Сколько бесплатных импортов по ссылке осталось; nil – без ограничений (Pro).
+    static func shopLinksLeft(used: Int, isPro: Bool) -> Int? {
+        isPro ? nil : max(0, freeShopLinks - used)
+    }
+
     /// Можно ли положить на полку ещё одно средство этого типа (без Pro — до 5 в самой нижней категории).
     @MainActor
     static func canAdd(key: String, context: ModelContext, excluding: Product? = nil) -> Bool {

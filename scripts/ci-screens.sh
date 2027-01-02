@@ -31,6 +31,12 @@ WAIT=16 shot "14-kalendar"       -open-calendar
 shot "15-glavnaya-noch"          -appearance dark
 shot "16-polka-noch"             -appearance dark -tab-shelf
 shot "66-lyubimoe-noch"          -appearance dark -tab-favorites
+shot "fav-a-den"  -tab-favorites -fav-bg a
+shot "fav-a-noch"  -appearance dark -tab-favorites -fav-bg a
+shot "fav-b-den"  -tab-favorites -fav-bg b
+shot "fav-b-noch"  -appearance dark -tab-favorites -fav-bg b
+shot "fav-c-den"  -tab-favorites -fav-bg c
+shot "fav-c-noch"  -appearance dark -tab-favorites -fav-bg c
 shot "67-kopiya-icloud"          -tab-profile -open-backup -backup-demo
 shot "68-polka-vernulas"         -just-restored
 shot "17-podborka-noch"          -appearance dark -screen collection-light

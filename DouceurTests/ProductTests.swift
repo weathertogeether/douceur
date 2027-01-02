@@ -1386,4 +1386,13 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(try ModelContext(restored).fetch(FetchDescriptor<Product>()).first { $0.name == "Крем" }?.photoData, photo)
         _ = live
     }
+
+    /// Без Pro по ссылке из магазина можно взять пять средств, с Pro – сколько угодно.
+    func testShopLinkIsFreeFiveTimes() {
+        XCTAssertEqual(Lifecycle.shopLinksLeft(used: 0, isPro: false), 5)
+        XCTAssertEqual(Lifecycle.shopLinksLeft(used: 4, isPro: false), 1)
+        XCTAssertEqual(Lifecycle.shopLinksLeft(used: 5, isPro: false), 0)
+        XCTAssertEqual(Lifecycle.shopLinksLeft(used: 9, isPro: false), 0)
+        XCTAssertNil(Lifecycle.shopLinksLeft(used: 9, isPro: true))
+    }
 }

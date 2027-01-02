@@ -25,6 +25,8 @@ struct AddProductView: View {
     @State private var openingDate: Date?
     @State private var askPermanentOpen = false
     @AppStorage("shop-link-tried") private var shopLinkTried = false
+    /// Сколько раз средство уже взято по ссылке: без Pro бесплатно первые несколько раз.
+    @AppStorage("shop-link-used") private var shopLinkUsed = 0
     @State private var expiryDate: Date?
     @State private var paoMonths = 0
     @State private var isFavorite = false
@@ -244,11 +246,20 @@ struct AddProductView: View {
                     quickPhotoCell
                     quickStatusCell
                 }
-                Button { focus = nil; shopLinkTried = true; showsShopImport = true } label: {
+                Button {
+                    focus = nil
+                    if shopLinksLeft == 0 { showsProInfo = true } else { shopLinkTried = true; showsShopImport = true }
+                } label: {
                     HStack(spacing: 8) {
                         Label(L("Взять из магазина по ссылке"), systemImage: "link")
                             .font(.app(size: 15, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                        if !shopLinkTried { TryItLabel() }
+                        if shopLinksLeft == 0 {
+                            ProTag()
+                        } else if !shopLinkTried {
+                            TryItLabel()
+                        } else if let left = shopLinksLeft {
+                            Text(L("ещё \(left) бесплатно")).font(.app(size: 13)).foregroundStyle(Color.bloomMuted).lineLimit(1)
+                        }
                     }
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.horizontal, 12)
@@ -257,6 +268,7 @@ struct AddProductView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("add-from-shop")
+                .accessibilityLabel(shopLinksLeft == 0 ? L("Взять из магазина по ссылке, функция Pro") : L("Взять из магазина по ссылке"))
                 Text(quickNote)
                     .font(.app(size: 13))
                     .foregroundStyle(Color.bloomMuted)
@@ -325,7 +337,10 @@ struct AddProductView: View {
         return L("Магазин уже вписан. Срок и цену можно добавить позже в карточке")
     }
 
+    private var shopLinksLeft: Int? { Lifecycle.shopLinksLeft(used: shopLinkUsed, isPro: ProAccess.isPro) }
+
     private func fill(from page: ShopPage, photo: Data?) {
+        if !ProAccess.isPro { shopLinkUsed += 1 }
         name = page.name
         shopHint = (page.name, page.typeHint)
         if !page.brand.isEmpty {

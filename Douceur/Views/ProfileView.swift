@@ -144,6 +144,7 @@ struct ProfileView: View {
                 .bloomCard(radius: 24, padding: 16)
                 .onChange(of: appearance) { _, value in
                     AppAppearance.apply(AppAppearance(rawValue: value) ?? .system)
+                    WidgetBridge.themeChanged()
                 }
 
                 sectionTitle(L("Поддержка"))

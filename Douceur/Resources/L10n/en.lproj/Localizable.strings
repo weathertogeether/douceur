@@ -78,7 +78,7 @@
 "Бабочки" = "Butterflies";
 "База под макияж" = "Primer";
 "База под тени" = "Eyeshadow primer";
-"Бальзам" = "Balm";
+"Бальзам##губы" = "Lip balm";
 "Бежевый" = "Beige";
 "Без бренда" = "No brand";
 "Без дедлайна" = "No deadline";
@@ -149,6 +149,7 @@
 "Вернёт карточку на полку с новыми датами" = "Returns the card to the shelf with new dates";
 "Вечер без спешки, это лучший вечер" = "An evening with no rush is the best kind";
 "Взять из магазина по ссылке" = "Import from a store link";
+"Взять из магазина по ссылке, функция Pro" = "Import from a store link, Pro feature";
 "Взять с этой страницы" = "Import from this page";
 "Вид" = "View";
 "Виджет «Ближайший срок»" = "“Next expiry” widget";
@@ -344,7 +345,6 @@
 "Изменить свою категорию «%@»" = "Edit custom category “%@”";
 "Изменить фото" = "Change photo";
 "Имя" = "Name";
-"Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко." = "The name comes from the Russian word for “sleep”: Spun is quite the sleepyhead. Wide awake by day, though, watching over your shelf and fretting when an expiry date is near.";
 "Использовали" = "Used";
 "Использовано: %@. Можно подумать, что взять дальше." = "Used up: %@. Time to think about what’s next.";
 "Истекает срок у %@ %@" = "Expiring: %@ %@";
@@ -363,6 +363,7 @@
 "Камера недоступна" = "Camera unavailable";
 "Капля" = "Drop";
 "Карандаш" = "Pencil";
+"Карточка, фото и оценки пропадут с полки." = "Its card, photo, and ratings will be gone from your shelf.";
 "Категория «%@» удалена" = "Category “%@” deleted";
 "Качество ворса" = "Bristle quality";
 "Кисти" = "Brushes";
@@ -567,6 +568,7 @@
 "Общая оценка" = "Overall rating";
 "Объём" = "Volume";
 "Один раз, без подписки" = "Pay once, no subscription";
+"Он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко." = "He’s quite the sleepyhead. Wide awake by day, though: he watches over your shelf and frets when an expiry date is near.";
 "Опубликовано" = "Published";
 "Осталось %@ процентов" = "%@ percent left";
 "Осыпаемость" = "Shedding";
@@ -1004,6 +1006,7 @@
 "Удалить раздел?" = "Delete section?";
 "Удалить свою категорию?" = "Delete custom category?";
 "Удалить средство" = "Delete product";
+"Удалить средство?" = "Delete product?";
 "Удалить фото" = "Delete photo";
 "Удивлён" = "Surprised";
 "Удлинение" = "Length";
@@ -1077,6 +1080,7 @@
 "Шлейф" = "Sillage";
 "Шшш, баночки уже спят. И тебе пора" = "Shh, the jars are asleep. Time for you too";
 "Экраны знакомства" = "Intro screens";
+"Эта копия повреждена, восстановить её не получится. Полка осталась прежней." = "This backup is damaged and can’t be restored. Your shelf is unchanged.";
 "Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова." = "This backup was made in a newer version of Douceur. Update the app and try again.";
 "Это ваш текущий план" = "This is your current plan";
 "Это может занять пару минут. Не закрывайте приложение." = "This may take a couple of minutes. Keep the app open.";
@@ -1118,6 +1122,7 @@
 "есть заметка" = "has a note";
 "есть обязательства" = "has obligations";
 "ещё %@ %@" = "%@ %@ left";
+"ещё %@ бесплатно" = "%@ free left";
 "за %@ дн" = "%@ d before";
 "завершена" = "completed";
 "завтра" = "tomorrow";

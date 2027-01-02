@@ -21,9 +21,21 @@ enum WidgetBridge {
         return WidgetSnapshot(updatedAt: now, isPro: isPro, items: Array(expired) + Array(upcoming))
     }
 
+    /// Тему сменили в профиле: виджет перекрашивается сразу, не дожидаясь изменений на полке.
+    static func themeChanged() {
+        guard var snapshot = last ?? WidgetSnapshot.load() else { return }
+        let appearance = AppAppearance.current
+        snapshot.theme = appearance == .system ? nil : appearance.rawValue
+        guard snapshot.save() else { return }
+        last = snapshot
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.kind)
+    }
+
     static func refresh(context: ModelContext) {
         let products = (try? context.fetch(FetchDescriptor<Product>())) ?? []
         var fresh = snapshot(products: products, isPro: ProAccess.isPro)
+        let appearance = AppAppearance.current
+        fresh.theme = appearance == .system ? nil : appearance.rawValue
         // Виджет перерисовываем, только когда данные правда изменились.
         if var old = last {
             old.updatedAt = fresh.updatedAt

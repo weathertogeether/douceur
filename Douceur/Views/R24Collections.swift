@@ -75,7 +75,7 @@ struct CollectionsListView: View {
                 .padding(.top, 4)
                 HStack(alignment: .center, spacing: 12) {
                     BloomTitle(title: L("Подборки"))
-                    // Быстрый путь к новой подборке: кнопка внизу списка остаётся (решение 01.01).
+                    // Единственная кнопка новой подборки: нижнюю убрали по отзыву на сборку 33.
                     RoundIconButton(systemName: "plus", label: ProAccess.isPro ? L("Создать подборку") : L("Создать подборку, функция Pro")) {
                         if ProAccess.isPro { showNew = true } else { showPro = true }
                     }
@@ -83,28 +83,11 @@ struct CollectionsListView: View {
                 .padding(.top, 14)
 
                 // r46: в списке те же крупные обложки, что и внутри подборки.
-                // Не Lazy: «Новая подборка» под обложками должна быть доступна и за краем экрана (VoiceOver, тесты).
                 VStack(spacing: 14) {
                     ForEach(active) { c in
                         NavigationLink(value: R24Route.collection(c.uid)) { card(c) }
                             .buttonStyle(.plain)
                     }
-                    Button { if ProAccess.isPro { showNew = true } else { showPro = true } } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                                .frame(width: 44, height: 44)
-                                .background(Color.bloomPlate, in: Circle())
-                            Text(L("Новая подборка")).font(.app(size: 16, weight: .semibold)).foregroundStyle(Color.bloomInk)
-                            Spacer(minLength: 8)
-                            if !ProAccess.isPro { ProTag() }
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 68).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(ProAccess.isPro ? L("Новая подборка") : L("Новая подборка, функция Pro"))
-                    .bloomSurface(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .bloomCardShadow()
                 }
                 .padding(.top, 18)
 

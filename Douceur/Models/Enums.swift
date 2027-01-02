@@ -290,7 +290,7 @@ enum ProductCategory: String, Codable, CaseIterable, Identifiable {
         case .browGel: L("Гель")
         case .faceActives: L("Активы")
         case .lipScrub: L("Скраб")
-        case .lipBalm: L("Бальзам")
+        case .lipBalm: L("Бальзам##губы")
         case .lipCareOil: L("Масло")
         case .lashBrowSerum: L("Сыворотка")
         case .lashBrowOil: L("Масло")

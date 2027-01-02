@@ -14,6 +14,7 @@ struct ProductDetailView: View {
     @State private var scrollToMetrics = 0
     @State private var showsReminders = false
     @State private var showsPro = false
+    @State private var showsDeleteConfirm = false
     @State private var scrollToDates = 0
     @State private var editingDate: DateField?
     @State private var showsBuyAgain = false
@@ -83,6 +84,18 @@ struct ProductDetailView: View {
                 Button(L("Готово")) {}
             } message: {
                 Text(L("Закрытая карточка с тем же названием, оттенком и оценками. Даты и цену можно внести отдельно."))
+            }
+            // Удаление с подтверждением (решение 02.01); плашка «Отменить» после него остаётся.
+            .alert(L("Удалить средство?"), isPresented: $showsDeleteConfirm) {
+                Button(L("Удалить"), role: .destructive) {
+                    let context = modelContext
+                    let target = product
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Lifecycle.deleteWithUndo(target, context: context) }
+                }
+                Button(L("Отмена"), role: .cancel) {}
+            } message: {
+                Text(L("Карточка, фото и оценки пропадут с полки."))
             }
             .alert(L("Закончилось?"), isPresented: $showsFinishedPrompt) {
                 Button(L("Да, закончилось")) { finish() }
@@ -582,13 +595,7 @@ struct ProductDetailView: View {
                 }
             }
             Divider()
-            Button(role: .destructive) {
-                // Без «Вы уверены?»: закрываем карточку, удаляем, внизу плашка «Отменить» на 5 секунд.
-                let context = modelContext
-                let target = product
-                dismiss()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Lifecycle.deleteWithUndo(target, context: context) }
-            } label: {
+            Button(role: .destructive) { showsDeleteConfirm = true } label: {
                 Label(L("Удалить средство"), systemImage: "trash")
             }
         } label: {

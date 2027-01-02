@@ -78,7 +78,7 @@
 "Бабочки" = "Motyle";
 "База под макияж" = "Baza pod makijaż";
 "База под тени" = "Baza pod cienie";
-"Бальзам" = "Balsam";
+"Бальзам##губы" = "Balsam do ust";
 "Бежевый" = "Beżowy";
 "Без бренда" = "Bez marki";
 "Без дедлайна" = "Bez deadline'u";
@@ -149,6 +149,7 @@
 "Вернёт карточку на полку с новыми датами" = "Przywróci kartę na półkę z nowymi datami";
 "Вечер без спешки, это лучший вечер" = "Wieczór bez pośpiechu to najlepszy wieczór";
 "Взять из магазина по ссылке" = "Pobierz ze sklepu przez link";
+"Взять из магазина по ссылке, функция Pro" = "Pobierz ze sklepu przez link, funkcja Pro";
 "Взять с этой страницы" = "Pobierz z tej strony";
 "Вид" = "Widok";
 "Виджет «Ближайший срок»" = "Widżet „Najbliższy termin”";
@@ -344,7 +345,6 @@
 "Изменить свою категорию «%@»" = "Zmień własną kategorię „%@”";
 "Изменить фото" = "Zmień zdjęcie";
 "Имя" = "Imię";
-"Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко." = "Imię ma od spania: straszny z niego śpioch. Za to w dzień jest rześki: pilnuje półki i martwi się, gdy termin jest blisko.";
 "Использовали" = "Użyto";
 "Использовано: %@. Можно подумать, что взять дальше." = "Zużyto: %@. Można pomyśleć, co wziąć następne.";
 "Истекает срок у %@ %@" = "Kończy się termin %@ %@";
@@ -363,6 +363,7 @@
 "Камера недоступна" = "Aparat niedostępny";
 "Капля" = "Kropla";
 "Карандаш" = "Kredka";
+"Карточка, фото и оценки пропадут с полки." = "Karta, zdjęcie i oceny znikną z półki.";
 "Категория «%@» удалена" = "Usunięto kategorię „%@”";
 "Качество ворса" = "Jakość włosia";
 "Кисти" = "Pędzle";
@@ -567,6 +568,7 @@
 "Общая оценка" = "Ocena ogólna";
 "Объём" = "Objętość";
 "Один раз, без подписки" = "Raz, bez subskrypcji";
+"Он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко." = "Niezły z niego śpioch. Za to w dzień jest pełen energii: pilnuje półki i martwi się, gdy zbliża się termin.";
 "Опубликовано" = "Opublikowano";
 "Осталось %@ процентов" = "Zostało %@ procent";
 "Осыпаемость" = "Wypadanie włosia";
@@ -1004,6 +1006,7 @@
 "Удалить раздел?" = "Usunąć dział?";
 "Удалить свою категорию?" = "Usunąć własną kategorię?";
 "Удалить средство" = "Usuń produkt";
+"Удалить средство?" = "Usunąć produkt?";
 "Удалить фото" = "Usuń zdjęcie";
 "Удивлён" = "Zdziwiony";
 "Удлинение" = "Wydłużenie";
@@ -1077,6 +1080,7 @@
 "Шлейф" = "Projekcja";
 "Шшш, баночки уже спят. И тебе пора" = "Ciii, słoiczki już śpią. Na ciebie też pora";
 "Экраны знакомства" = "Ekrany powitalne";
+"Эта копия повреждена, восстановить её не получится. Полка осталась прежней." = "Ta kopia jest uszkodzona i nie da się jej przywrócić. Półka została bez zmian.";
 "Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова." = "Tę kopię utworzono w nowszej wersji Douceur. Zaktualizuj aplikację i spróbuj ponownie.";
 "Это ваш текущий план" = "To twój obecny plan";
 "Это может занять пару минут. Не закрывайте приложение." = "To może potrwać parę minut. Nie zamykaj aplikacji.";
@@ -1118,6 +1122,7 @@
 "есть заметка" = "jest notatka";
 "есть обязательства" = "są zobowiązania";
 "ещё %@ %@" = "jeszcze %@ %@";
+"ещё %@ бесплатно" = "jeszcze %@ za darmo";
 "за %@ дн" = "%@ dn. wcześniej";
 "завершена" = "zakończony";
 "завтра" = "jutro";

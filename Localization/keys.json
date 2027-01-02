@@ -11,11 +11,11 @@
 "../douceur-lang/Douceur/Design/StatusBadges.swift:422",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:459",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:476",
-"../douceur-lang/Douceur/Views/AddProductView.swift:949",
-"../douceur-lang/Douceur/Views/AttentionView.swift:682",
+"../douceur-lang/Douceur/Views/AddProductView.swift:964",
+"../douceur-lang/Douceur/Views/AttentionView.swift:683",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:520",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:100",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1690",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1697",
 "../douceur-lang/Douceur/Views/ReminderPermissionSheet.swift:120"
 ],
 "Копия от %@, в ней %@. Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud».": [
@@ -64,7 +64,7 @@
 "../douceur-lang/Douceur/Design/AppFormat.swift:4",
 "../douceur-lang/Douceur/Design/Bloom.swift:594",
 "../douceur-lang/Douceur/Design/Delight.swift:71",
-"../douceur-lang/Douceur/Views/AttentionView.swift:816",
+"../douceur-lang/Douceur/Views/AttentionView.swift:817",
 "../douceur-lang/Douceur/Views/StatsView.swift:279"
 ],
 "Срок уже прошёл": [
@@ -79,7 +79,7 @@
 ],
 "Напоминания": [
 "../douceur-lang/Douceur/Design/AppTheme.swift:169",
-"../douceur-lang/Douceur/Views/AttentionView.swift:774",
+"../douceur-lang/Douceur/Views/AttentionView.swift:775",
 "../douceur-lang/Douceur/Views/NotificationsView.swift:33",
 "../douceur-lang/Douceur/Views/ProfileView.swift:97"
 ],
@@ -97,18 +97,18 @@
 ],
 "Срок вышел %@": [
 "../douceur-lang/Douceur/Design/Bloom.swift:534",
-"../douceur-lang/Douceur/Views/AttentionView.swift:879"
+"../douceur-lang/Douceur/Views/AttentionView.swift:880"
 ],
 "Сегодня": [
 "../douceur-lang/Douceur/Design/Bloom.swift:535",
-"../douceur-lang/Douceur/Views/AttentionView.swift:350",
-"../douceur-lang/Douceur/Views/AttentionView.swift:457",
+"../douceur-lang/Douceur/Views/AttentionView.swift:351",
+"../douceur-lang/Douceur/Views/AttentionView.swift:458",
 "../douceur-lang/Douceur/Views/CalendarView.swift:274",
 "../douceur-lang/Douceur/Views/CalendarView.swift:487",
 "../douceur-lang/Douceur/Views/CalendarView.swift:572",
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:137",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1274",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1337"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1281",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1344"
 ],
 "%@ дн · до %@": [
 "../douceur-lang/Douceur/Design/Bloom.swift:536"
@@ -123,18 +123,18 @@
 ],
 "Не вскрыто": [
 "../douceur-lang/Douceur/Design/Bloom.swift:539",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1351",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1364",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1596"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1366",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1379",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1603"
 ],
 "сегодня": [
 "../douceur-lang/Douceur/Design/Bloom.swift:576",
 "../douceur-lang/Douceur/Models/ProductCollection.swift:61",
-"../douceur-lang/Douceur/Views/AddProductView.swift:494",
-"../douceur-lang/Douceur/Views/AttentionView.swift:375",
+"../douceur-lang/Douceur/Views/AddProductView.swift:509",
+"../douceur-lang/Douceur/Views/AttentionView.swift:376",
 "../douceur-lang/Douceur/Views/CalendarView.swift:239",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:136",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:217"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:145",
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:226"
 ],
 "вчера": [
 "../douceur-lang/Douceur/Design/Bloom.swift:577"
@@ -144,84 +144,84 @@
 ],
 "день|дня|дней": [
 "../douceur-lang/Douceur/Design/Bloom.swift:596",
-"../douceur-lang/Shared/WidgetSnapshot.swift:65"
+"../douceur-lang/Shared/WidgetSnapshot.swift:67"
 ],
 "У %@ %@ вышел срок": [
 "../douceur-lang/Douceur/Design/Bloom.swift:599"
 ],
 "средства|средств|средств": [
 "../douceur-lang/Douceur/Design/Bloom.swift:599",
-"../douceur-lang/Douceur/Views/AttentionView.swift:522",
-"../douceur-lang/Douceur/Views/R24Collections.swift:420"
+"../douceur-lang/Douceur/Views/AttentionView.swift:523",
+"../douceur-lang/Douceur/Views/R24Collections.swift:403"
 ],
 "Средство": [
-"../douceur-lang/Douceur/Design/Bloom.swift:854",
-"../douceur-lang/Douceur/Design/Bloom.swift:854",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1572",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:868"
+"../douceur-lang/Douceur/Design/Bloom.swift:856",
+"../douceur-lang/Douceur/Design/Bloom.swift:856",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1587",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:875"
 ],
 "Главная": [
-"../douceur-lang/Douceur/Design/Bloom.swift:918"
+"../douceur-lang/Douceur/Design/Bloom.swift:920"
 ],
 "Полка": [
-"../douceur-lang/Douceur/Design/Bloom.swift:919",
+"../douceur-lang/Douceur/Design/Bloom.swift:921",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:458"
 ],
 "Любимое": [
-"../douceur-lang/Douceur/Design/Bloom.swift:920",
+"../douceur-lang/Douceur/Design/Bloom.swift:922",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:88",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:97",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:184",
 "../douceur-lang/Douceur/Models/Enums.swift:102",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1109",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1124",
 "../douceur-lang/Douceur/Views/FavoritesView.swift:61",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:47",
 "../douceur-lang/Douceur/Views/ShelfView.swift:688"
 ],
 "Профиль": [
-"../douceur-lang/Douceur/Design/Bloom.swift:921",
+"../douceur-lang/Douceur/Design/Bloom.swift:923",
 "../douceur-lang/Douceur/Views/ProfileView.swift:70"
 ],
 "Добавить средство": [
-"../douceur-lang/Douceur/Design/Bloom.swift:1232",
-"../douceur-lang/Douceur/Views/AttentionView.swift:732",
+"../douceur-lang/Douceur/Design/Bloom.swift:1234",
+"../douceur-lang/Douceur/Views/AttentionView.swift:733",
 "../douceur-lang/Douceur/Views/ProductListView.swift:46",
 "../douceur-lang/Douceur/Views/ProductListView.swift:120",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:1044",
 "../douceur-lang/Douceur/Views/ShelfView.swift:543"
 ],
 "Готово": [
-"../douceur-lang/Douceur/Design/Bloom.swift:1318",
+"../douceur-lang/Douceur/Design/Bloom.swift:1320",
 "../douceur-lang/Douceur/Design/BloomKit.swift:18",
-"../douceur-lang/Douceur/Views/AddProductView.swift:127",
-"../douceur-lang/Douceur/Views/AddProductView.swift:616",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1514",
+"../douceur-lang/Douceur/Views/AddProductView.swift:129",
+"../douceur-lang/Douceur/Views/AddProductView.swift:631",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1529",
 "../douceur-lang/Douceur/Views/AvatarCropView.swift:64",
 "../douceur-lang/Douceur/Views/CollectionCovers.swift:104",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:253",
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:147",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:83",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:253",
-"../douceur-lang/Douceur/Views/R24Collections.swift:841",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:84",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:266",
+"../douceur-lang/Douceur/Views/R24Collections.swift:824",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:452"
 ],
 "Закрыть": [
 "../douceur-lang/Douceur/Design/BloomKit.swift:43",
-"../douceur-lang/Douceur/Views/AddProductView.swift:230",
-"../douceur-lang/Douceur/Views/AddProductView.swift:533",
-"../douceur-lang/Douceur/Views/AttentionView.swift:585",
-"../douceur-lang/Douceur/Views/AttentionView.swift:690",
+"../douceur-lang/Douceur/Views/AddProductView.swift:232",
+"../douceur-lang/Douceur/Views/AddProductView.swift:548",
+"../douceur-lang/Douceur/Views/AttentionView.swift:586",
+"../douceur-lang/Douceur/Views/AttentionView.swift:691",
 "../douceur-lang/Douceur/Views/CalendarView.swift:583",
 "../douceur-lang/Douceur/Views/ProPaywall.swift:350",
-"../douceur-lang/Douceur/Views/R24Collections.swift:683",
-"../douceur-lang/Douceur/Views/R24Collections.swift:901",
-"../douceur-lang/Douceur/Views/R24Collections.swift:1065",
+"../douceur-lang/Douceur/Views/R24Collections.swift:666",
+"../douceur-lang/Douceur/Views/R24Collections.swift:884",
+"../douceur-lang/Douceur/Views/R24Collections.swift:1048",
 "../douceur-lang/Douceur/Views/ShopImportSheet.swift:38",
 "../douceur-lang/Douceur/Views/WebPhotoSearch.swift:51"
 ],
 "Оценка": [
 "../douceur-lang/Douceur/Design/BloomKit.swift:129",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1782",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1789",
 "../douceur-lang/Douceur/Views/ProductMetricsView.swift:362"
 ],
 "нет": [
@@ -319,31 +319,31 @@
 ],
 "Изменить": [
 "../douceur-lang/Douceur/Design/CategoryIcons.swift:167",
-"../douceur-lang/Douceur/Views/AddProductView.swift:443",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1150",
+"../douceur-lang/Douceur/Views/AddProductView.swift:458",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1165",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:28",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:44",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:567",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:580",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:502",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:945",
 "../douceur-lang/Douceur/Views/ShelfView.swift:531"
 ],
 "Своя категория": [
 "../douceur-lang/Douceur/Design/CategoryIcons.swift:167",
-"../douceur-lang/Douceur/Views/AddProductView.swift:685",
+"../douceur-lang/Douceur/Views/AddProductView.swift:700",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:758"
 ],
 "Сохранить": [
 "../douceur-lang/Douceur/Design/CategoryIcons.swift:168",
-"../douceur-lang/Douceur/Views/AddProductView.swift:802",
+"../douceur-lang/Douceur/Views/AddProductView.swift:817",
 "../douceur-lang/Douceur/Views/AddShipmentView.swift:53",
 "../douceur-lang/Douceur/Views/CalendarView.swift:671",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:28",
-"../douceur-lang/Douceur/Views/R24Collections.swift:670"
+"../douceur-lang/Douceur/Views/R24Collections.swift:653"
 ],
 "Создать": [
 "../douceur-lang/Douceur/Design/CategoryIcons.swift:168",
-"../douceur-lang/Douceur/Views/R24Collections.swift:670",
+"../douceur-lang/Douceur/Views/R24Collections.swift:653",
 "../douceur-lang/Douceur/Views/ShelfView.swift:156"
 ],
 "Например, Кушоны": [
@@ -360,9 +360,9 @@
 ],
 "Значок": [
 "../douceur-lang/Douceur/Design/CategoryIcons.swift:213",
-"../douceur-lang/Douceur/Views/R24Collections.swift:977",
-"../douceur-lang/Douceur/Views/R24Collections.swift:978",
-"../douceur-lang/Douceur/Views/R24Collections.swift:1009"
+"../douceur-lang/Douceur/Views/R24Collections.swift:960",
+"../douceur-lang/Douceur/Views/R24Collections.swift:961",
+"../douceur-lang/Douceur/Views/R24Collections.swift:992"
 ],
 "Удалить категорию": [
 "../douceur-lang/Douceur/Design/CategoryIcons.swift:245",
@@ -416,11 +416,11 @@
 ],
 "Добавить фото": [
 "../douceur-lang/Douceur/Design/HeroCard.swift:29",
-"../douceur-lang/Douceur/Views/AddProductView.swift:484",
-"../douceur-lang/Douceur/Views/AddProductView.swift:889",
+"../douceur-lang/Douceur/Views/AddProductView.swift:499",
+"../douceur-lang/Douceur/Views/AddProductView.swift:904",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:104",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:115",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:639"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:646"
 ],
 "Рад тебя видеть! Надеюсь, тебе снилось что-то хорошее 💜": [
 "../douceur-lang/Douceur/Design/Mascots.swift:384"
@@ -618,7 +618,7 @@
 "Значки": [
 "../douceur-lang/Douceur/Design/R16Design.swift:116",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:335",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1107",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1122",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:1208",
 "../douceur-lang/Douceur/Views/SearchDesign.swift:263"
 ],
@@ -653,36 +653,36 @@
 "../douceur-lang/Douceur/Design/StatusBadges.swift:44",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:54",
 "../douceur-lang/Douceur/Models/Enums.swift:30",
-"../douceur-lang/Douceur/Views/AddProductView.swift:489",
-"../douceur-lang/Douceur/Views/AddProductView.swift:500",
-"../douceur-lang/Douceur/Views/AddProductView.swift:910",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:914",
+"../douceur-lang/Douceur/Views/AddProductView.swift:504",
+"../douceur-lang/Douceur/Views/AddProductView.swift:515",
+"../douceur-lang/Douceur/Views/AddProductView.swift:925",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:921",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:19",
 "../douceur-lang/Douceur/Views/ShelfView.swift:689"
 ],
 "Открыто": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:45",
 "../douceur-lang/Douceur/Models/Enums.swift:31",
-"../douceur-lang/Douceur/Views/AddProductView.swift:488",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:914",
+"../douceur-lang/Douceur/Views/AddProductView.swift:503",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:921",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:18"
 ],
 "Закончилось": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:46",
-"../douceur-lang/Douceur/Views/AttentionView.swift:686",
-"../douceur-lang/Douceur/Views/AttentionView.swift:888",
+"../douceur-lang/Douceur/Views/AttentionView.swift:687",
+"../douceur-lang/Douceur/Views/AttentionView.swift:889",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:367",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:914",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1001",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:921",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1008",
 "../douceur-lang/Douceur/Services/ExpiryReminders.swift:234"
 ],
 "Пользуюсь": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:55",
 "../douceur-lang/Douceur/Design/StatusBadges.swift:491",
-"../douceur-lang/Douceur/Views/AddProductView.swift:488",
-"../douceur-lang/Douceur/Views/AddProductView.swift:504",
-"../douceur-lang/Douceur/Views/AddProductView.swift:910",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:914"
+"../douceur-lang/Douceur/Views/AddProductView.swift:503",
+"../douceur-lang/Douceur/Views/AddProductView.swift:519",
+"../douceur-lang/Douceur/Views/AddProductView.swift:925",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:921"
 ],
 "Пора обновить": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:56",
@@ -690,7 +690,7 @@
 "../douceur-lang/Douceur/Models/Enums.swift:38",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:367",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:396",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:914",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:921",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:276"
 ],
 "Постоянный уход": [
@@ -712,7 +712,7 @@
 ],
 "Сделать обзор": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:100",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1110",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1125",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:21",
 "../douceur-lang/Douceur/Views/ShelfView.swift:691"
 ],
@@ -727,7 +727,7 @@
 "Статус: %@": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:206",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:31",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:555"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:568"
 ],
 "да": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:284",
@@ -736,8 +736,8 @@
 ],
 "Статус": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:331",
-"../douceur-lang/Douceur/Views/AddProductView.swift:909",
-"../douceur-lang/Douceur/Views/AddProductView.swift:931",
+"../douceur-lang/Douceur/Views/AddProductView.swift:924",
+"../douceur-lang/Douceur/Views/AddProductView.swift:946",
 "../douceur-lang/Douceur/Views/SearchDesign.swift:257",
 "../douceur-lang/Douceur/Views/ShipmentDetailView.swift:44",
 "../douceur-lang/Douceur/Views/ShipmentDetailView.swift:47"
@@ -759,15 +759,15 @@
 ],
 "Открыть сегодня?": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:417",
-"../douceur-lang/Douceur/Views/AddProductView.swift:944"
+"../douceur-lang/Douceur/Views/AddProductView.swift:959"
 ],
 "Открыть сегодня": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:420",
-"../douceur-lang/Douceur/Views/AddProductView.swift:945"
+"../douceur-lang/Douceur/Views/AddProductView.swift:960"
 ],
 "Не вскрывать": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:421",
-"../douceur-lang/Douceur/Views/AddProductView.swift:948"
+"../douceur-lang/Douceur/Views/AddProductView.swift:963"
 ],
 "Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня.": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:424"
@@ -778,12 +778,12 @@
 "Выбросить": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:458",
 "../douceur-lang/Douceur/Models/Enums.swift:36",
-"../douceur-lang/Douceur/Views/AttentionView.swift:889",
+"../douceur-lang/Douceur/Views/AttentionView.swift:890",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:353",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:73",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:538",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:561",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:970"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:551",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:574",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:977"
 ],
 "Средство уйдёт в архив и не засчитается как «до дна».": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:461"
@@ -799,7 +799,7 @@
 ],
 "Ежедневный макияж": [
 "../douceur-lang/Douceur/Design/StatusBadges.swift:485",
-"../douceur-lang/Douceur/Views/AddProductView.swift:927"
+"../douceur-lang/Douceur/Views/AddProductView.swift:942"
 ],
 "Путешествия": [
 "../douceur-lang/Douceur/Models/AppBootstrap.swift:183"
@@ -816,8 +816,8 @@
 "Тестирую": [
 "../douceur-lang/Douceur/Models/Enums.swift:33",
 "../douceur-lang/Douceur/Models/Enums.swift:379",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1395",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1401"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1402",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1408"
 ],
 "Подарить": [
 "../douceur-lang/Douceur/Models/Enums.swift:35"
@@ -836,12 +836,12 @@
 ],
 "Не подошло": [
 "../douceur-lang/Douceur/Models/Enums.swift:105",
-"../douceur-lang/Douceur/Views/R24Collections.swift:958"
+"../douceur-lang/Douceur/Views/R24Collections.swift:941"
 ],
 "Уход": [
 "../douceur-lang/Douceur/Models/Enums.swift:119",
-"../douceur-lang/Douceur/Views/AddProductView.swift:554",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1188",
+"../douceur-lang/Douceur/Views/AddProductView.swift:569",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1203",
 "../douceur-lang/Douceur/Views/FavoritesView.swift:69",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:121",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:488",
@@ -1035,7 +1035,7 @@
 "Активы": [
 "../douceur-lang/Douceur/Models/Enums.swift:291"
 ],
-"Бальзам": [
+"Бальзам##губы": [
 "../douceur-lang/Douceur/Models/Enums.swift:293"
 ],
 "Кисти": [
@@ -1078,7 +1078,7 @@
 ],
 "прошло": [
 "../douceur-lang/Douceur/Models/ProductCollection.swift:60",
-"../douceur-lang/Douceur/Views/R24Collections.swift:230"
+"../douceur-lang/Douceur/Views/R24Collections.swift:213"
 ],
 "завтра": [
 "../douceur-lang/Douceur/Models/ProductCollection.swift:62"
@@ -1173,11 +1173,11 @@
 ],
 "Объём": [
 "../douceur-lang/Douceur/Models/ProductMetric.swift:38",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1066",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1072",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:731",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1055",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1063"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1081",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1087",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:738",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1062",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1070"
 ],
 "Удлинение": [
 "../douceur-lang/Douceur/Models/ProductMetric.swift:39"
@@ -1264,13 +1264,14 @@
 ],
 "Отмена": [
 "../douceur-lang/Douceur/Views/AddBrandView.swift:34",
-"../douceur-lang/Douceur/Views/AddProductView.swift:183",
+"../douceur-lang/Douceur/Views/AddProductView.swift:185",
 "../douceur-lang/Douceur/Views/AddShipmentView.swift:23",
 "../douceur-lang/Douceur/Views/AvatarCropView.swift:59",
 "../douceur-lang/Douceur/Views/BackupView.swift:93",
 "../douceur-lang/Douceur/Views/CalendarView.swift:127",
 "../douceur-lang/Douceur/Views/CalendarView.swift:707",
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:48",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:96",
 "../douceur-lang/Douceur/Views/SearchDesign.swift:189",
 "../douceur-lang/Douceur/Views/ShelfView.swift:161"
 ],
@@ -1279,60 +1280,60 @@
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:46"
 ],
 "Главное": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:74",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1780"
+"../douceur-lang/Douceur/Views/AddProductView.swift:76",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1787"
 ],
 "Сроки": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:75",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1781"
+"../douceur-lang/Douceur/Views/AddProductView.swift:77",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1788"
 ],
 "Покупка": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:76",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1783"
+"../douceur-lang/Douceur/Views/AddProductView.swift:78",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1790"
 ],
 "Летуаль": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:152",
+"../douceur-lang/Douceur/Views/AddProductView.swift:154",
 "../douceur-lang/Douceur/Services/ShopPage.swift:67"
 ],
 "Ванная · верхняя полка": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:153"
+"../douceur-lang/Douceur/Views/AddProductView.swift:155"
 ],
 "Дата получения": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:160",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1000",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1012",
+"../douceur-lang/Douceur/Views/AddProductView.swift:162",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1015",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1027",
 "../douceur-lang/Douceur/Views/AddShipmentView.swift:36",
 "../douceur-lang/Douceur/Views/ShipmentDetailView.swift:32"
 ],
 "Дата покупки": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:160",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1000",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1012",
+"../douceur-lang/Douceur/Views/AddProductView.swift:162",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1015",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1027",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:173",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:175",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1594"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1601"
 ],
 "Камера недоступна": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:181"
+"../douceur-lang/Douceur/Views/AddProductView.swift:183"
 ],
 "Выбрать из галереи": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:182",
-"../douceur-lang/Douceur/Views/AddProductView.swift:783",
+"../douceur-lang/Douceur/Views/AddProductView.swift:184",
+"../douceur-lang/Douceur/Views/AddProductView.swift:798",
 "../douceur-lang/Douceur/Views/ProductPhotoMenu.swift:64"
 ],
 "На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи.": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:185"
+"../douceur-lang/Douceur/Views/AddProductView.swift:187"
 ],
 "Что добавим?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:233"
+"../douceur-lang/Douceur/Views/AddProductView.swift:235"
 ],
 "Название, например «Snail 96 Mucin»": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:234"
+"../douceur-lang/Douceur/Views/AddProductView.swift:236"
 ],
 "Бренд": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:237",
-"../douceur-lang/Douceur/Views/AddProductView.swift:896",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1505",
+"../douceur-lang/Douceur/Views/AddProductView.swift:239",
+"../douceur-lang/Douceur/Views/AddProductView.swift:911",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1520",
 "../douceur-lang/Douceur/Views/AddShipmentView.swift:31",
 "../douceur-lang/Douceur/Views/BrandPickerView.swift:36",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:32",
@@ -1342,120 +1343,127 @@
 "../douceur-lang/Douceur/Views/ShipmentsView.swift:63"
 ],
 "Взять из магазина по ссылке": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:249"
+"../douceur-lang/Douceur/Views/AddProductView.swift:254",
+"../douceur-lang/Douceur/Views/AddProductView.swift:271"
+],
+"ещё %@ бесплатно": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:261"
+],
+"Взять из магазина по ссылке, функция Pro": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:271"
 ],
 "Сохранить на полку": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:289",
-"../douceur-lang/Douceur/Views/AddProductView.swift:841"
+"../douceur-lang/Douceur/Views/AddProductView.swift:301",
+"../douceur-lang/Douceur/Views/AddProductView.swift:856"
 ],
 "Введите название": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:291",
-"../douceur-lang/Douceur/Views/AddProductView.swift:842"
+"../douceur-lang/Douceur/Views/AddProductView.swift:303",
+"../douceur-lang/Douceur/Views/AddProductView.swift:857"
 ],
 "Подтвердите тип": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:291"
+"../douceur-lang/Douceur/Views/AddProductView.swift:303"
 ],
 "Выберите тип": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:291",
-"../douceur-lang/Douceur/Views/AddProductView.swift:617"
+"../douceur-lang/Douceur/Views/AddProductView.swift:303",
+"../douceur-lang/Douceur/Views/AddProductView.swift:632"
 ],
 "Заполнить подробно": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:304",
-"../douceur-lang/Douceur/Views/AddProductView.swift:312"
-],
-"Этого достаточно. Срок, цену и магазин можно добавить позже в карточке": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:323"
-],
-"Магазин уже вписан, но фото он не отдал. Нажмите на место фото и выберите «Найти в интернете»": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:316",
 "../douceur-lang/Douceur/Views/AddProductView.swift:324"
 ],
+"Этого достаточно. Срок, цену и магазин можно добавить позже в карточке": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:335"
+],
+"Магазин уже вписан, но фото он не отдал. Нажмите на место фото и выберите «Найти в интернете»": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:336"
+],
 "Магазин уже вписан. Срок и цену можно добавить позже в карточке": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:325"
+"../douceur-lang/Douceur/Views/AddProductView.swift:337"
 ],
 "Тип": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:365",
+"../douceur-lang/Douceur/Views/AddProductView.swift:380",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:36"
 ],
 "Тип: %@. Изменить": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:365",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1161"
+"../douceur-lang/Douceur/Views/AddProductView.swift:380",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1176"
 ],
 "%@ из %@ без Pro": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:377"
-],
-"Похоже на ваше «%@»": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:377"
-],
-"Похоже на": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:377"
-],
-"Другой": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:386"
-],
-"Выбрать другой тип": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:390"
-],
-"Верно": [
 "../douceur-lang/Douceur/Views/AddProductView.swift:392"
 ],
+"Похоже на ваше «%@»": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:392"
+],
+"Похоже на": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:392"
+],
+"Другой": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:401"
+],
+"Выбрать другой тип": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:405"
+],
+"Верно": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:407"
+],
 "Подробнее о Pro": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:398",
-"../douceur-lang/Douceur/Views/AddProductView.swift:589",
+"../douceur-lang/Douceur/Views/AddProductView.swift:413",
+"../douceur-lang/Douceur/Views/AddProductView.swift:604",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:517",
 "../douceur-lang/Douceur/Views/NotificationsView.swift:137",
-"../douceur-lang/Douceur/Views/ProfileView.swift:331",
-"../douceur-lang/Douceur/Views/R24Collections.swift:923",
+"../douceur-lang/Douceur/Views/ProfileView.swift:332",
+"../douceur-lang/Douceur/Views/R24Collections.swift:906",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:1054",
 "../douceur-lang/Douceur/Views/StatsView.swift:112"
 ],
 "Верно, это %@": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:398"
+"../douceur-lang/Douceur/Views/AddProductView.swift:413"
 ],
 "Выбрать тип": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:414",
-"../douceur-lang/Douceur/Views/AddProductView.swift:426"
+"../douceur-lang/Douceur/Views/AddProductView.swift:429",
+"../douceur-lang/Douceur/Views/AddProductView.swift:441"
 ],
 "Фото": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:469",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:733"
+"../douceur-lang/Douceur/Views/AddProductView.swift:484",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:740"
 ],
 "Изменить фото": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:484",
-"../douceur-lang/Douceur/Views/AddProductView.swift:889",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:664"
+"../douceur-lang/Douceur/Views/AddProductView.swift:499",
+"../douceur-lang/Douceur/Views/AddProductView.swift:904",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:671"
 ],
 "Открыто сегодня": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:504"
+"../douceur-lang/Douceur/Views/AddProductView.swift:519"
 ],
 "Статус: ": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:525"
+"../douceur-lang/Douceur/Views/AddProductView.swift:540"
 ],
 "Назад": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:533",
-"../douceur-lang/Douceur/Views/AddProductView.swift:797",
-"../douceur-lang/Douceur/Views/AttentionView.swift:772",
+"../douceur-lang/Douceur/Views/AddProductView.swift:548",
+"../douceur-lang/Douceur/Views/AddProductView.swift:812",
+"../douceur-lang/Douceur/Views/AttentionView.swift:773",
 "../douceur-lang/Douceur/Views/BrandsDirectoryView.swift:94",
 "../douceur-lang/Douceur/Views/BrandsDirectoryView.swift:417",
 "../douceur-lang/Douceur/Views/CalendarView.swift:64",
 "../douceur-lang/Douceur/Views/CalendarView.swift:752",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:482",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:495",
 "../douceur-lang/Douceur/Views/ProfileView.swift:64",
 "../douceur-lang/Douceur/Views/R24Collections.swift:72",
-"../douceur-lang/Douceur/Views/R24Collections.swift:358",
+"../douceur-lang/Douceur/Views/R24Collections.swift:341",
 "../douceur-lang/Douceur/Views/ShelfView.swift:352",
 "../douceur-lang/Douceur/Views/ShipmentDetailView.swift:18",
 "../douceur-lang/Douceur/Views/StatsView.swift:29",
 "../douceur-lang/Douceur/Views/StatsView.swift:463"
 ],
 "Все категории и свои разделы": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:548"
+"../douceur-lang/Douceur/Views/AddProductView.swift:563"
 ],
 "Что это за средство?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:551"
+"../douceur-lang/Douceur/Views/AddProductView.swift:566"
 ],
 "Косметичка": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:554",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1188",
+"../douceur-lang/Douceur/Views/AddProductView.swift:569",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1203",
 "../douceur-lang/Douceur/Views/FavoritesView.swift:69",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:122",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:488",
@@ -1463,222 +1471,222 @@
 "extra"
 ],
 "Где уже %@ средств, добавить ещё можно с Pro.": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:579"
+"../douceur-lang/Douceur/Views/AddProductView.swift:594"
 ],
 "О Pro": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:584"
+"../douceur-lang/Douceur/Views/AddProductView.swift:599"
 ],
 "Выбрано: %@": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:599",
-"../douceur-lang/Douceur/Views/R24Collections.swift:782",
+"../douceur-lang/Douceur/Views/AddProductView.swift:614",
+"../douceur-lang/Douceur/Views/R24Collections.swift:765",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:448"
 ],
 "Дальше": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:616",
+"../douceur-lang/Douceur/Views/AddProductView.swift:631",
 "../douceur-lang/Douceur/Views/OnboardingView.swift:119"
 ],
 "%@, функция Pro": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:751"
+"../douceur-lang/Douceur/Views/AddProductView.swift:766"
 ],
 "Уже %@ средств": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:752"
+"../douceur-lang/Douceur/Views/AddProductView.swift:767"
 ],
 "Сфотографировать упаковку": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:765"
+"../douceur-lang/Douceur/Views/AddProductView.swift:780"
 ],
 "Фото упаковки добавлено": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:765"
+"../douceur-lang/Douceur/Views/AddProductView.swift:780"
 ],
 "Назад к типу": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:797"
+"../douceur-lang/Douceur/Views/AddProductView.swift:812"
 ],
 "Как называется?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:853"
+"../douceur-lang/Douceur/Views/AddProductView.swift:868"
 ],
 "Когда открыли?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:854"
+"../douceur-lang/Douceur/Views/AddProductView.swift:869"
 ],
 "Откуда подарок?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:855"
+"../douceur-lang/Douceur/Views/AddProductView.swift:870"
 ],
 "Где купили?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:855"
+"../douceur-lang/Douceur/Views/AddProductView.swift:870"
 ],
 "Название": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:892",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1505",
+"../douceur-lang/Douceur/Views/AddProductView.swift:907",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1520",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:30",
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:31",
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:45",
 "../douceur-lang/Douceur/Views/ShelfView.swift:155"
 ],
 "Например, Noni Energy Ampoule": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:893"
+"../douceur-lang/Douceur/Views/AddProductView.swift:908"
 ],
 "Начните вводить": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:899"
+"../douceur-lang/Douceur/Views/AddProductView.swift:914"
 ],
 "Необязательно": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:913",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1370"
+"../douceur-lang/Douceur/Views/AddProductView.swift:928",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1385"
 ],
 "«%@» можно отметить и у невскрытого средства.": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:951"
+"../douceur-lang/Douceur/Views/AddProductView.swift:966"
 ],
 "Срок после вскрытия": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:954",
-"../douceur-lang/Douceur/Views/AddProductView.swift:963",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:728"
+"../douceur-lang/Douceur/Views/AddProductView.swift:969",
+"../douceur-lang/Douceur/Views/AddProductView.swift:978",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:735"
 ],
 "%@ мес": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:959",
-"../douceur-lang/Douceur/Views/AddProductView.swift:964",
-"../douceur-lang/Douceur/Views/AddProductView.swift:968",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:821",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1606",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1610"
+"../douceur-lang/Douceur/Views/AddProductView.swift:974",
+"../douceur-lang/Douceur/Views/AddProductView.swift:979",
+"../douceur-lang/Douceur/Views/AddProductView.swift:983",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:828",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1613",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1617"
 ],
 "Не знаю": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:961"
-],
-"Другое…": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:968"
-],
-"Другой срок после вскрытия": [
 "../douceur-lang/Douceur/Views/AddProductView.swift:976"
 ],
+"Другое…": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:983"
+],
+"Другой срок после вскрытия": [
+"../douceur-lang/Douceur/Views/AddProductView.swift:991"
+],
 "Значок открытой баночки на упаковке, например 12M": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:978"
+"../douceur-lang/Douceur/Views/AddProductView.swift:993"
 ],
 "Откуда": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:993",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1046"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1008",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1053"
 ],
 "Выбрать дату": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1004",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1409",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1643"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1019",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1424",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1650"
 ],
 "Убрать дату": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1022",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1037",
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:60",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1653"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1660"
 ],
 "Цена": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1033",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1039",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1048",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1054",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:204",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1086",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1097"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1093",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1104"
 ],
 "только для вас": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1034",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1087"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1049",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1094"
 ],
 "Валюта": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1041",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1056",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:212",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1100"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1107"
 ],
 "Валюта: %@": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1047",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1062",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:225",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1113"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1120"
 ],
 "Магазин": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1052",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1059",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1118",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1125"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1067",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1074",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1125",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1132"
 ],
 "где купили": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1053",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1119"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1068",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1126"
 ],
 "не указан": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1067",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1057"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1082",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1064"
 ],
 "Единица": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1074",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1065"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1089",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1072"
 ],
 "Единица объёма: %@": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1080",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1078"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1095",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1085"
 ],
 "У подарка цены и магазина нет. Их можно добавить позже, если купите сами.": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1087"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1102"
 ],
 "Цена видна только вам и попадает в статистику трат.": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1088"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1103"
 ],
 "Не понравилось": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1111"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1126"
 ],
 "Где лежит": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1113",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1409",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1420"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1128",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1416",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1427"
 ],
 "Например, ванная · верхняя полка": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1114"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1129"
 ],
 "Комментарий": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1115",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1130",
 "../douceur-lang/Douceur/Views/AddShipmentView.swift:50"
 ],
 "Можно добавить в любой момент": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1117"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1132"
 ],
 "Выбрать": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1150"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1165"
 ],
 "Тип не выбран": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1219"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1234"
 ],
 "Любимые": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1253",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1268",
 "../douceur-lang/Douceur/Views/BrandPickerView.swift:42"
 ],
 "Добавить свой бренд «%@»": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1322"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1337"
 ],
 "Вскрыто": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1349"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1364"
 ],
 "Годен до": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1354",
-"../douceur-lang/Douceur/Views/AddProductView.swift:1406",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1369",
+"../douceur-lang/Douceur/Views/AddProductView.swift:1421",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:180",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:183",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:193",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:276",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:729",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1601",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:289",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:736",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1608",
 "../douceur-lang/Douceur/Views/ProductReminderSheet.swift:29"
 ],
 "Не указывать": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1356"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1371"
 ],
 "сегодня, %@": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1366"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1381"
 ],
 "Дата вскрытия": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1406",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1596"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1421",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1603"
 ],
 "Не сохранять?": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1648"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1663"
 ],
 "Введённое пропадёт.": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1650"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1665"
 ],
 "Продолжить заполнять": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1652"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1667"
 ],
 "Не сохранять": [
-"../douceur-lang/Douceur/Views/AddProductView.swift:1658"
+"../douceur-lang/Douceur/Views/AddProductView.swift:1673"
 ],
 "Новое получение": [
 "../douceur-lang/Douceur/Views/AddShipmentView.swift:28"
@@ -1727,14 +1735,14 @@
 ],
 "Отметить": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:282",
-"../douceur-lang/Douceur/Views/AttentionView.swift:686"
+"../douceur-lang/Douceur/Views/AttentionView.swift:687"
 ],
 "Заметка": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:283",
 "../douceur-lang/Douceur/Views/CalendarView.swift:283",
 "../douceur-lang/Douceur/Views/CalendarView.swift:670",
 "../douceur-lang/Douceur/Views/CalendarView.swift:676",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1489"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1496"
 ],
 "Календарь": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:284",
@@ -1752,125 +1760,125 @@
 "../douceur-lang/Douceur/Views/StatsView.swift:550"
 ],
 "Открыть все сроки": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:339"
+"../douceur-lang/Douceur/Views/AttentionView.swift:340"
 ],
 "Просрочено": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:345"
+"../douceur-lang/Douceur/Views/AttentionView.swift:346"
 ],
 "Ближайший срок": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:345",
+"../douceur-lang/Douceur/Views/AttentionView.swift:346",
 "../douceur-lang/Douceur/Views/OnboardingView.swift:387",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:59",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:132"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:61",
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:141"
 ],
 "Срок вышел": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:348",
-"../douceur-lang/Douceur/Views/AttentionView.swift:456",
-"../douceur-lang/Douceur/Views/AttentionView.swift:477",
-"../douceur-lang/Douceur/Views/AttentionView.swift:879",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1326",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1362",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:132"
+"../douceur-lang/Douceur/Views/AttentionView.swift:349",
+"../douceur-lang/Douceur/Views/AttentionView.swift:457",
+"../douceur-lang/Douceur/Views/AttentionView.swift:478",
+"../douceur-lang/Douceur/Views/AttentionView.swift:880",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1333",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1369",
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:141"
 ],
 "Срочно": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:350",
+"../douceur-lang/Douceur/Views/AttentionView.swift:351",
 "../douceur-lang/Douceur/Views/OnboardingView.swift:389",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1330"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1337"
 ],
 "%@ назад": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:359",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:136"
+"../douceur-lang/Douceur/Views/AttentionView.swift:360",
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:145"
 ],
 "срок вышел": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:392",
+"../douceur-lang/Douceur/Views/AttentionView.swift:393",
 "../douceur-lang/Douceur/Views/ProductTile.swift:76",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:803"
 ],
 "Пора разобрать": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:395",
-"../douceur-lang/Douceur/Views/AttentionView.swift:786"
+"../douceur-lang/Douceur/Views/AttentionView.swift:396",
+"../douceur-lang/Douceur/Views/AttentionView.swift:787"
 ],
 "Сроков рядом нет": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:400",
-"../douceur-lang/Douceur/Views/AttentionView.swift:412"
+"../douceur-lang/Douceur/Views/AttentionView.swift:401",
+"../douceur-lang/Douceur/Views/AttentionView.swift:413"
 ],
 "Срок вышел у %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:411"
+"../douceur-lang/Douceur/Views/AttentionView.swift:412"
 ],
 "Срок вышел %@ %@ назад: %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:413",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:165"
+"../douceur-lang/Douceur/Views/AttentionView.swift:414",
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:174"
 ],
 "Ближайший срок: через %@ %@, %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:414"
+"../douceur-lang/Douceur/Views/AttentionView.swift:415"
 ],
 "%@ дн": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:458",
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:217"
+"../douceur-lang/Douceur/Views/AttentionView.swift:459",
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:226"
 ],
 "Истекает срок у %@ %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:523"
+"../douceur-lang/Douceur/Views/AttentionView.swift:524"
 ],
 "Требуют внимания": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:537",
-"../douceur-lang/Douceur/Views/AttentionView.swift:778"
+"../douceur-lang/Douceur/Views/AttentionView.swift:538",
+"../douceur-lang/Douceur/Views/AttentionView.swift:779"
 ],
 "Все %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:543",
+"../douceur-lang/Douceur/Views/AttentionView.swift:544",
 "../douceur-lang/Douceur/Views/ProductListView.swift:56",
 "../douceur-lang/Douceur/Views/ShelfView.swift:552"
 ],
 "Откроет список по срочности": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:551"
+"../douceur-lang/Douceur/Views/AttentionView.swift:552"
 ],
 "Сначала то, что истекло или истекает раньше": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:587"
+"../douceur-lang/Douceur/Views/AttentionView.swift:588"
 ],
 "Полка пуста": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:636"
+"../douceur-lang/Douceur/Views/AttentionView.swift:637"
 ],
 "Открыть сегодня и отметить?": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:674",
+"../douceur-lang/Douceur/Views/AttentionView.swift:675",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:98",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1688"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1695"
 ],
 "Открыть и отметить": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:677",
+"../douceur-lang/Douceur/Views/AttentionView.swift:678",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:99",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1689"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1696"
 ],
 "Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:684",
+"../douceur-lang/Douceur/Views/AttentionView.swift:685",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:102",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1692"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1699"
 ],
 "Полка пока пуста": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:729",
+"../douceur-lang/Douceur/Views/AttentionView.swift:730",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:1095"
 ],
 "В ближайшие 7 дней": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:788"
-],
-"В ближайшие 30 дней": [
 "../douceur-lang/Douceur/Views/AttentionView.swift:789"
 ],
+"В ближайшие 30 дней": [
+"../douceur-lang/Douceur/Views/AttentionView.swift:790"
+],
 "Скоро истекают": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:804"
+"../douceur-lang/Douceur/Views/AttentionView.swift:805"
 ],
 "срочно · %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:806"
+"../douceur-lang/Douceur/Views/AttentionView.swift:807"
 ],
 "Ближайший месяц чисто": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:810"
+"../douceur-lang/Douceur/Views/AttentionView.swift:811"
 ],
 "ближайший срок %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:822"
+"../douceur-lang/Douceur/Views/AttentionView.swift:823"
 ],
 "Убрать": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:891"
+"../douceur-lang/Douceur/Views/AttentionView.swift:892"
 ],
 "Убрать %@": [
-"../douceur-lang/Douceur/Views/AttentionView.swift:900"
+"../douceur-lang/Douceur/Views/AttentionView.swift:901"
 ],
 "Переместите и масштабируйте": [
 "../douceur-lang/Douceur/Views/AvatarCropView.swift:53"
@@ -2023,7 +2031,7 @@
 ],
 "оценка": [
 "../douceur-lang/Douceur/Views/BrandsDirectoryView.swift:494",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1375"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1382"
 ],
 "На полке %@": [
 "../douceur-lang/Douceur/Views/BrandsDirectoryView.swift:501"
@@ -2039,6 +2047,7 @@
 "../douceur-lang/Douceur/Views/CalendarView.swift:122",
 "../douceur-lang/Douceur/Views/CalendarView.swift:703",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:77",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:90",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:503",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:946"
 ],
@@ -2070,7 +2079,7 @@
 ],
 "Добавить заметку": [
 "../douceur-lang/Douceur/Views/CalendarView.swift:292",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1484"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1491"
 ],
 "Отметить средства": [
 "../douceur-lang/Douceur/Views/CalendarView.swift:308"
@@ -2141,12 +2150,12 @@
 "%@ из %@": [
 "../douceur-lang/Douceur/Views/CategoryPickerView.swift:76",
 "../douceur-lang/Douceur/Views/CategoryPickerView.swift:97",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:772"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:779"
 ],
 "Обложка": [
 "../douceur-lang/Douceur/Views/CollectionCovers.swift:100",
-"../douceur-lang/Douceur/Views/R24Collections.swift:366",
-"../douceur-lang/Douceur/Views/R24Collections.swift:700"
+"../douceur-lang/Douceur/Views/R24Collections.swift:349",
+"../douceur-lang/Douceur/Views/R24Collections.swift:683"
 ],
 "Светлые": [
 "../douceur-lang/Douceur/Views/CollectionCovers.swift:114"
@@ -2156,7 +2165,7 @@
 ],
 "Обложка «%@»": [
 "../douceur-lang/Douceur/Views/CollectionCovers.swift:132",
-"../douceur-lang/Douceur/Views/R24Collections.swift:723"
+"../douceur-lang/Douceur/Views/R24Collections.swift:706"
 ],
 "Заменить своё фото": [
 "../douceur-lang/Douceur/Views/CollectionCovers.swift:145"
@@ -2173,7 +2182,7 @@
 ],
 "%@ шт.": [
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:56",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:704"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:711"
 ],
 "Оценки, заметка и даты останутся как были.": [
 "../douceur-lang/Douceur/Views/EditProductSheet.swift:64"
@@ -2201,7 +2210,7 @@
 "Купить снова?": [
 "../douceur-lang/Douceur/Views/FavoritesView.swift:152",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:420",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:953"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:960"
 ],
 "Купить снова, %@": [
 "../douceur-lang/Douceur/Views/FavoritesView.swift:163"
@@ -2211,7 +2220,7 @@
 ],
 "Сколько осталось": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:69",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1017"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1024"
 ],
 "Осталось %@ процентов": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:109",
@@ -2221,8 +2230,8 @@
 "Купить снова": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:159",
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:323",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:524",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:960"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:537",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:967"
 ],
 "На полку": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:159"
@@ -2254,8 +2263,8 @@
 "Вернуть на полку": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:341",
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:35",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:530",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:982"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:543",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:989"
 ],
 "отложено": [
 "../douceur-lang/Douceur/Views/LifecycleViews.swift:363"
@@ -2379,7 +2388,7 @@
 "Знакомьтесь, это Спун": [
 "../douceur-lang/Douceur/Views/OnboardingView.swift:27"
 ],
-"Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко.": [
+"Он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко.": [
 "../douceur-lang/Douceur/Views/OnboardingView.swift:28"
 ],
 "Вы добавляете, Douceur считает": [
@@ -2448,7 +2457,7 @@
 ],
 "Не указана": [
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:37",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1594"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1601"
 ],
 "Открывает календарь": [
 "../douceur-lang/Douceur/Views/OptionalDatePicker.swift:104"
@@ -2525,7 +2534,7 @@
 "Восстановить покупки": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:176",
 "../douceur-lang/Douceur/Views/ProPaywall.swift:183",
-"../douceur-lang/Douceur/Views/ProfileView.swift:163"
+"../douceur-lang/Douceur/Views/ProfileView.swift:164"
 ],
 "Условия": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:185"
@@ -2535,7 +2544,7 @@
 ],
 "Скоро": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:225",
-"../douceur-lang/Douceur/Views/ProfileView.swift:539"
+"../douceur-lang/Douceur/Views/ProfileView.swift:540"
 ],
 "Загружаем цены": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:285"
@@ -2632,15 +2641,15 @@
 ],
 "Покупки восстановлены": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:539",
-"../douceur-lang/Douceur/Views/ProfileView.swift:390"
+"../douceur-lang/Douceur/Views/ProfileView.swift:391"
 ],
 "Покупок не найдено": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:541",
-"../douceur-lang/Douceur/Views/ProfileView.swift:392"
+"../douceur-lang/Douceur/Views/ProfileView.swift:393"
 ],
 "Не получилось восстановить покупки. Попробуйте позже": [
 "../douceur-lang/Douceur/Views/ProPaywall.swift:545",
-"../douceur-lang/Douceur/Views/ProfileView.swift:396"
+"../douceur-lang/Douceur/Views/ProfileView.swift:397"
 ],
 "До 3 личных признаков. Встроенные значки не входят в лимит. В тестовой версии функция доступна без оплаты.": [
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:17"
@@ -2656,7 +2665,7 @@
 ],
 "Новый значок": [
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:44",
-"../douceur-lang/Douceur/Views/R24Collections.swift:1062"
+"../douceur-lang/Douceur/Views/R24Collections.swift:1045"
 ],
 "Например, «Взять в поездку».": [
 "../douceur-lang/Douceur/Views/ProductBadgesView.swift:50"
@@ -2675,238 +2684,244 @@
 ],
 "Отметить сегодня": [
 "../douceur-lang/Douceur/Views/ProductContextMenu.swift:59",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1684",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1691",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:761"
 ],
 "Ещё одна такая уже на полке": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:82"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:83"
 ],
 "Закрытая карточка с тем же названием, оттенком и оценками. Даты и цену можно внести отдельно.": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:85"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:86"
 ],
-"Закончилось?": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:87"
-],
-"Да, закончилось": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:88"
-],
-"Ещё есть": [
+"Удалить средство?": [
 "../douceur-lang/Douceur/Views/ProductDetailView.swift:89"
 ],
+"Карточка, фото и оценки пропадут с полки.": [
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:98"
+],
+"Закончилось?": [
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:100"
+],
+"Да, закончилось": [
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:101"
+],
+"Ещё есть": [
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:102"
+],
 "Перенесём в «Пора обновить», купить снова можно одним нажатием.": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:91"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:104"
 ],
 "Фото изменено": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:316"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:329"
 ],
 "Фото удалено": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:317"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:330"
 ],
 "В подборку": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:572",
-"../douceur-lang/Douceur/Views/R24Collections.swift:851",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:585",
+"../douceur-lang/Douceur/Views/R24Collections.swift:834",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:744"
 ],
 "Ещё одна такая": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:577"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:590"
 ],
 "Поделиться": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:581",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:594",
 "../douceur-lang/Douceur/Views/RatingsView.swift:95"
 ],
 "Удалить средство": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:592"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:599"
 ],
 "Ещё": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:597",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:604",
 "../douceur-lang/Douceur/Views/R24Shelf.swift:1266"
 ],
 "Фото средства": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:639",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:646",
 "../douceur-lang/Douceur/Views/ProductPhotoMenu.swift:60"
 ],
 "В любимое": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:641"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:648"
 ],
 "Цена и магазин: %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:715"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:722"
 ],
 "Цена и магазин": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:730"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:737"
 ],
 "Оттенок": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:732",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:739",
 "../douceur-lang/Douceur/Views/ShadePickerView.swift:75",
 "../douceur-lang/Douceur/Views/ShadePickerView.swift:92",
 "../douceur-lang/Douceur/Views/ShadePickerView.swift:116"
 ],
 "Дополнить карточку": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:769"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:776"
 ],
 "Заполнено %@ из %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:774"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:781"
 ],
 "Блок «Дополнить карточку» скрыт": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:778"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:785"
 ],
 "Скрыть блок «Дополнить карточку»": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:792"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:799"
 ],
 "Нажмите на пункт: откроется только одно поле": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:806"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:813"
 ],
 "Добавить: %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:826",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:830"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:833",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:837"
 ],
 "В архиве": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:953"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:960"
 ],
 "Отменит окончание: прежний статус и даты, без новой упаковки": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:987"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:994"
 ],
 "Выброшено %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:998"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1005"
 ],
 "Пора обновить с": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1001"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1008"
 ],
 "сегодня уйдёт в архив": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1004"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1011"
 ],
 "в архив через %@ %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1004"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1011"
 ],
 "карточка вернётся на полку с новыми датами": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1007"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1014"
 ],
 "Упаковки": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1163"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1170"
 ],
 "с %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1181"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1188"
 ],
 "сейчас": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1182"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1189"
 ],
 "выброшено": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1188"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1195"
 ],
 "меньше дня": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1188"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1195"
 ],
 "хватило на %@ %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1188"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1195"
 ],
 "В среднем упаковки хватает на ~%@ %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1193"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1200"
 ],
 "История упаковок и сколько хватило каждой доступны в Pro": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1199"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1206"
 ],
 "%@-я": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1213"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1220"
 ],
 "Первое использование": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1277"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1284"
 ],
 "С первого использования": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1277"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1284"
 ],
 "Открыта": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1281"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1288"
 ],
 "Новая": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1284"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1291"
 ],
 "Нет": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1284"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1291"
 ],
 "Ещё не в деле": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1285"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1292"
 ],
 "Не вскрыта": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1285"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1292"
 ],
 "До конца срока": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1326"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1333"
 ],
 "Не указан": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1347",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1601",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1354",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1608",
 "../douceur-lang/Douceur/Views/ProductReminderSheet.swift:165"
 ],
 "Срок не указан": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1361"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1368"
 ],
 "Срок истекает сегодня": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1363"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1370"
 ],
 "До конца срока %@ %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1364"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1371"
 ],
 "оценить": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1375"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1382"
 ],
 "Перейти к оценке и показателям": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1381"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1388"
 ],
 "Общая оценка": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1382",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1389",
 "../douceur-lang/Douceur/Views/ProductMetricsView.swift:59",
 "../douceur-lang/Douceur/Views/ProductMetricsView.swift:72"
 ],
 "Пробую новое средство. Потом отмечу, подошло ли": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1396"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1403"
 ],
 "Не указано": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1412",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1605",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1610"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1419",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1612",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1617"
 ],
 "Напоминание": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1446",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1453",
 "../douceur-lang/Douceur/Views/ProductReminderSheet.swift:19"
 ],
 "Последний раз": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1473"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1480"
 ],
 "Добавить в подборку": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1507"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1514"
 ],
 "В подборках: ": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1509"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1516"
 ],
 "Выкл": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1578"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1585"
 ],
 "Нет срока": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1579"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1586"
 ],
 "Срок сегодня": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1581"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1588"
 ],
 "Срок прошёл": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1581"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1588"
 ],
 "Сроки и даты": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1592"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1599"
 ],
 "После вскрытия": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1604",
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1609"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1611",
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1616"
 ],
 "годно до %@": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1611"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1618"
 ],
 "Отмечено сегодня": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1684"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1691"
 ],
 "Нажмите ещё раз, чтобы снять отметку": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1701"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1708"
 ],
 "Отметить, что средство использовано сегодня": [
-"../douceur-lang/Douceur/Views/ProductDetailView.swift:1701"
+"../douceur-lang/Douceur/Views/ProductDetailView.swift:1708"
 ],
 "Пока нет средств": [
 "../douceur-lang/Douceur/Views/ProductListView.swift:11",
@@ -3083,144 +3098,144 @@
 "../douceur-lang/Douceur/Views/ProfileView.swift:136"
 ],
 "Поддержка": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:149"
+"../douceur-lang/Douceur/Views/ProfileView.swift:150"
 ],
 "Оценить Douceur": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:151"
+"../douceur-lang/Douceur/Views/ProfileView.swift:152"
 ],
 "Это нам очень поможет": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:151"
+"../douceur-lang/Douceur/Views/ProfileView.swift:152"
 ],
 "Написать нам": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:153"
+"../douceur-lang/Douceur/Views/ProfileView.swift:154"
 ],
 "Идеи, ошибки, пожелания": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:153"
+"../douceur-lang/Douceur/Views/ProfileView.swift:154"
 ],
 "Управлять подпиской": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:157"
+"../douceur-lang/Douceur/Views/ProfileView.swift:158"
 ],
 "Сменить план или отменить": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:157"
+"../douceur-lang/Douceur/Views/ProfileView.swift:158"
 ],
 "Если Pro уже был куплен": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:164"
+"../douceur-lang/Douceur/Views/ProfileView.swift:165"
 ],
 "Политика конфиденциальности": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:171"
+"../douceur-lang/Douceur/Views/ProfileView.swift:172"
 ],
 "Условия использования": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:173"
+"../douceur-lang/Douceur/Views/ProfileView.swift:174"
 ],
 "Как в телефоне · %@": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:244"
+"../douceur-lang/Douceur/Views/ProfileView.swift:245"
 ],
 "Месяц, потом в архив": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:249"
+"../douceur-lang/Douceur/Views/ProfileView.swift:250"
 ],
 "Не убирать в архив": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:250"
+"../douceur-lang/Douceur/Views/ProfileView.swift:251"
 ],
 "%@, потом в архив": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:250"
+"../douceur-lang/Douceur/Views/ProfileView.swift:251"
 ],
 "Выбрать из фото": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:259"
+"../douceur-lang/Douceur/Views/ProfileView.swift:260"
 ],
 "Сделать фото": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:261"
+"../douceur-lang/Douceur/Views/ProfileView.swift:262"
 ],
 "Убрать фото": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:264"
+"../douceur-lang/Douceur/Views/ProfileView.swift:265"
 ],
 "Фото профиля": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:279",
-"../douceur-lang/Douceur/Views/ProfileView.swift:664"
+"../douceur-lang/Douceur/Views/ProfileView.swift:280",
+"../douceur-lang/Douceur/Views/ProfileView.swift:665"
 ],
 "Выбрать, снять или убрать": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:280"
+"../douceur-lang/Douceur/Views/ProfileView.swift:281"
 ],
 "Ваше имя": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:282"
+"../douceur-lang/Douceur/Views/ProfileView.swift:283"
 ],
 "Имя": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:289"
-],
-"%@ на полке · закончилось %@": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:290"
 ],
+"%@ на полке · закончилось %@": [
+"../douceur-lang/Douceur/Views/ProfileView.swift:291"
+],
 "Тестовый режим": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:318"
+"../douceur-lang/Douceur/Views/ProfileView.swift:319"
 ],
 "Pro с вами навсегда": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:325"
-],
-"Подписка активна": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:326"
 ],
-"Подписка активна до %@": [
+"Подписка активна": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:327"
 ],
+"Подписка активна до %@": [
+"../douceur-lang/Douceur/Views/ProfileView.swift:328"
+],
 "Что входит в Pro": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:331"
+"../douceur-lang/Douceur/Views/ProfileView.swift:332"
 ],
 "Тестовый режим Pro": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:342"
-],
-"Видно только в тестовых сборках": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:343"
 ],
+"Видно только в тестовых сборках": [
+"../douceur-lang/Douceur/Views/ProfileView.swift:344"
+],
 "Уведомления выключены в Настройках": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:354",
-"../douceur-lang/Douceur/Views/ProfileView.swift:379"
+"../douceur-lang/Douceur/Views/ProfileView.swift:355",
+"../douceur-lang/Douceur/Views/ProfileView.swift:380"
 ],
 "Когда и о каких сроках напомним": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:355"
+"../douceur-lang/Douceur/Views/ProfileView.swift:356"
 ],
 "Проверить напоминание": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:365"
-],
-"Пришлём уведомление о сроке через минуту": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:366"
 ],
+"Пришлём уведомление о сроке через минуту": [
+"../douceur-lang/Douceur/Views/ProfileView.swift:367"
+],
 "Сначала добавьте средство": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:374"
+"../douceur-lang/Douceur/Views/ProfileView.swift:375"
 ],
 "Придёт через минуту. Сверните приложение": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:379"
+"../douceur-lang/Douceur/Views/ProfileView.swift:380"
 ],
 "Напоминания о сроках годности": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:427",
-"../douceur-lang/Douceur/Views/ProfileView.swift:483"
-],
-"Свои разделы и категории": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:428",
 "../douceur-lang/Douceur/Views/ProfileView.swift:484"
 ],
-"Свои подборки и значки": [
+"Свои разделы и категории": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:429",
 "../douceur-lang/Douceur/Views/ProfileView.swift:485"
 ],
+"Свои подборки и значки": [
+"../douceur-lang/Douceur/Views/ProfileView.swift:430",
+"../douceur-lang/Douceur/Views/ProfileView.swift:486"
+],
 "Адрес %@ скопирован": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:528"
+"../douceur-lang/Douceur/Views/ProfileView.swift:529"
 ],
 "Появится в следующей версии": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:550"
+"../douceur-lang/Douceur/Views/ProfileView.swift:551"
 ],
 "Полка сохранится в вашем iCloud": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:554"
-],
-"Сохранена %@": [
 "../douceur-lang/Douceur/Views/ProfileView.swift:555"
 ],
+"Сохранена %@": [
+"../douceur-lang/Douceur/Views/ProfileView.swift:556"
+],
 "Douceur: отзыв (%@)": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:583"
+"../douceur-lang/Douceur/Views/ProfileView.swift:584"
 ],
 "%@ %@ на полке, справочник": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:644"
+"../douceur-lang/Douceur/Views/ProfileView.swift:645"
 ],
 "бренд|бренда|брендов": [
-"../douceur-lang/Douceur/Views/ProfileView.swift:644"
+"../douceur-lang/Douceur/Views/ProfileView.swift:645"
 ],
 "подборка|подборки|подборок": [
 "../douceur-lang/Douceur/Views/R24Collections.swift:31"
@@ -3228,7 +3243,7 @@
 "Подборки": [
 "../douceur-lang/Douceur/Views/R24Collections.swift:38",
 "../douceur-lang/Douceur/Views/R24Collections.swift:77",
-"../douceur-lang/Douceur/Views/R24Collections.swift:911"
+"../douceur-lang/Douceur/Views/R24Collections.swift:894"
 ],
 "Подборки, %@": [
 "../douceur-lang/Douceur/Views/R24Collections.swift:50"
@@ -3239,176 +3254,173 @@
 "Создать подборку, функция Pro": [
 "../douceur-lang/Douceur/Views/R24Collections.swift:79"
 ],
-"Новая подборка": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:97",
-"../douceur-lang/Douceur/Views/R24Collections.swift:105",
-"../douceur-lang/Douceur/Views/R24Collections.swift:679",
-"../douceur-lang/Douceur/Views/R24Collections.swift:821",
-"../douceur-lang/Douceur/Views/R24Collections.swift:828"
-],
-"Новая подборка, функция Pro": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:105",
-"../douceur-lang/Douceur/Views/R24Collections.swift:828"
-],
 "Завершённые": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:112"
+"../douceur-lang/Douceur/Views/R24Collections.swift:95"
 ],
 "Подборка %@, %@": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:167",
-"../douceur-lang/Douceur/Views/R24Collections.swift:183"
+"../douceur-lang/Douceur/Views/R24Collections.swift:150",
+"../douceur-lang/Douceur/Views/R24Collections.swift:166"
 ],
 "завершена": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:231"
+"../douceur-lang/Douceur/Views/R24Collections.swift:214"
 ],
 "Подборка «%@» разобрана": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:250"
+"../douceur-lang/Douceur/Views/R24Collections.swift:233"
 ],
 "Разобрать подборку?": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:299"
+"../douceur-lang/Douceur/Views/R24Collections.swift:282"
 ],
 "Разобрать": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:300"
+"../douceur-lang/Douceur/Views/R24Collections.swift:283"
 ],
 "Подборка исчезнет, все средства останутся на полке.": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:304"
+"../douceur-lang/Douceur/Views/R24Collections.swift:287"
 ],
 "Очистить подборку?": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:306"
+"../douceur-lang/Douceur/Views/R24Collections.swift:289"
 ],
 "Очистить": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:307",
+"../douceur-lang/Douceur/Views/R24Collections.swift:290",
 "../douceur-lang/Douceur/Views/SearchDesign.swift:182",
 "../douceur-lang/Douceur/Views/SearchDesign.swift:214",
 "../douceur-lang/Douceur/Views/WebPhotoSearch.swift:40"
 ],
 "Подборка станет пустой, все средства останутся на полке.": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:312"
+"../douceur-lang/Douceur/Views/R24Collections.swift:295"
 ],
 "Обложка подборки": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:334"
+"../douceur-lang/Douceur/Views/R24Collections.swift:317"
 ],
 "Открывает выбор обложки": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:335"
+"../douceur-lang/Douceur/Views/R24Collections.swift:318"
 ],
 "Добавить средства": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:364",
-"../douceur-lang/Douceur/Views/R24Collections.swift:464",
-"../douceur-lang/Douceur/Views/R24Collections.swift:522"
+"../douceur-lang/Douceur/Views/R24Collections.swift:347",
+"../douceur-lang/Douceur/Views/R24Collections.swift:447",
+"../douceur-lang/Douceur/Views/R24Collections.swift:505"
 ],
 "Название и дата": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:368",
-"../douceur-lang/Douceur/Views/R24Collections.swift:679"
+"../douceur-lang/Douceur/Views/R24Collections.swift:351",
+"../douceur-lang/Douceur/Views/R24Collections.swift:662"
 ],
 "Очистить подборку": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:373"
+"../douceur-lang/Douceur/Views/R24Collections.swift:356"
 ],
 "Вернуть в подборки": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:376"
+"../douceur-lang/Douceur/Views/R24Collections.swift:359"
 ],
 "Завершить": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:376"
+"../douceur-lang/Douceur/Views/R24Collections.swift:359"
 ],
 "Разобрать подборку": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:383"
+"../douceur-lang/Douceur/Views/R24Collections.swift:366"
 ],
 "Ещё: добавить средства, обложка, завершить": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:386"
+"../douceur-lang/Douceur/Views/R24Collections.swift:369"
 ],
 "У «%@» срок закончится раньше события": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:419"
+"../douceur-lang/Douceur/Views/R24Collections.swift:402"
 ],
 "У %@ %@ срок закончится раньше события": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:420"
+"../douceur-lang/Douceur/Views/R24Collections.swift:403"
 ],
 "В подборке пока пусто": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:434"
+"../douceur-lang/Douceur/Views/R24Collections.swift:417"
 ],
 "Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе.": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:435"
+"../douceur-lang/Douceur/Views/R24Collections.swift:418"
 ],
 "Убрать из подборки": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:450"
+"../douceur-lang/Douceur/Views/R24Collections.swift:433"
 ],
 "На полке пока нет средств. Добавьте первое кнопкой «+».": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:524"
+"../douceur-lang/Douceur/Views/R24Collections.swift:507"
 ],
 "Отпуск": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:589"
+"../douceur-lang/Douceur/Views/R24Collections.swift:572"
 ],
 "Праздник": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:589"
+"../douceur-lang/Douceur/Views/R24Collections.swift:572"
 ],
 "Съёмка": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:589"
+"../douceur-lang/Douceur/Views/R24Collections.swift:572"
 ],
 "Посылка от бренда": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:589"
+"../douceur-lang/Douceur/Views/R24Collections.swift:572"
 ],
 "Название, например «Поездка в Сочи»": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:606"
+"../douceur-lang/Douceur/Views/R24Collections.swift:589"
 ],
 "Дата события": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:631"
+"../douceur-lang/Douceur/Views/R24Collections.swift:614"
 ],
 "По желанию. Подскажем, если срок средства закончится раньше": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:632"
+"../douceur-lang/Douceur/Views/R24Collections.swift:615"
 ],
 "Когда": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:640"
+"../douceur-lang/Douceur/Views/R24Collections.swift:623"
 ],
 "Хотите просто пометить средство?": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:653"
+"../douceur-lang/Douceur/Views/R24Collections.swift:636"
 ],
 "Для этого есть значки: «Для сухой кожи», «Пробник». Значок остаётся у средства, пока вы его не снимете": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:654"
+"../douceur-lang/Douceur/Views/R24Collections.swift:637"
+],
+"Новая подборка": [
+"../douceur-lang/Douceur/Views/R24Collections.swift:662",
+"../douceur-lang/Douceur/Views/R24Collections.swift:804",
+"../douceur-lang/Douceur/Views/R24Collections.swift:811"
 ],
 "Своё фото можно поставить позже, в самой подборке": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:734"
+"../douceur-lang/Douceur/Views/R24Collections.swift:717"
 ],
 "Подборка %@": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:812"
+"../douceur-lang/Douceur/Views/R24Collections.swift:795"
+],
+"Новая подборка, функция Pro": [
+"../douceur-lang/Douceur/Views/R24Collections.swift:811"
 ],
 "Собирайте средства под событие: поездку, образ, спа-вечер": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:916"
+"../douceur-lang/Douceur/Views/R24Collections.swift:899"
 ],
 "Готовый список того, что нужно к образу или в дорогу": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:917"
+"../douceur-lang/Douceur/Views/R24Collections.swift:900"
 ],
 "Дата события и подсказка, если срок закончится раньше": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:918"
+"../douceur-lang/Douceur/Views/R24Collections.swift:901"
 ],
 "После события завершите подборку, средства останутся на полке": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:919"
+"../douceur-lang/Douceur/Views/R24Collections.swift:902"
 ],
 "«Поездка» остаётся бесплатной": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:929"
+"../douceur-lang/Douceur/Views/R24Collections.swift:912"
 ],
 "Для сухой кожи": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:958"
+"../douceur-lang/Douceur/Views/R24Collections.swift:941"
 ],
 "Веган": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:958"
+"../douceur-lang/Douceur/Views/R24Collections.swift:941"
 ],
 "Пробник": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:958"
+"../douceur-lang/Douceur/Views/R24Collections.swift:941"
 ],
 "Название значка": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:986"
+"../douceur-lang/Douceur/Views/R24Collections.swift:969"
 ],
 "Заготовки": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:991"
+"../douceur-lang/Douceur/Views/R24Collections.swift:974"
 ],
 "Собираете набор к событию?": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:1029"
+"../douceur-lang/Douceur/Views/R24Collections.swift:1012"
 ],
 "Для этого есть подборки: выделите средства на полке, а после события завершите подборку одним нажатием": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:1030"
+"../douceur-lang/Douceur/Views/R24Collections.swift:1013"
 ],
 "Свои значки: %@ из %@": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:1039"
+"../douceur-lang/Douceur/Views/R24Collections.swift:1022"
 ],
 "Создать значок": [
-"../douceur-lang/Douceur/Views/R24Collections.swift:1050"
+"../douceur-lang/Douceur/Views/R24Collections.swift:1033"
 ],
 "Скоро срок": [
 "../douceur-lang/Douceur/Views/R24Shelf.swift:17"
@@ -4081,45 +4093,48 @@
 "../douceur-lang/Douceur/Services/Lifecycle.swift:362"
 ],
 "«%@» в «Пора обновить»": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:552"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:560"
 ],
 "«%@» в архиве": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:568",
-"../douceur-lang/Douceur/Services/Lifecycle.swift:578"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:576",
+"../douceur-lang/Douceur/Services/Lifecycle.swift:586"
 ],
 "«%@» снова на полке": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:593",
-"../douceur-lang/Douceur/Services/Lifecycle.swift:616"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:601",
+"../douceur-lang/Douceur/Services/Lifecycle.swift:624"
 ],
 "«%@» удалено": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:699"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:707"
 ],
 "«%@» отмечено": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:719"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:727"
 ],
 "«%@» открыто и отмечено": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:719"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:727"
 ],
 "«%@» снова новое": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:743"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:751"
 ],
 "Отметка снята": [
-"../douceur-lang/Douceur/Services/Lifecycle.swift:763"
+"../douceur-lang/Douceur/Services/Lifecycle.swift:771"
 ],
 "Не получилось прочитать базу.": [
 "../douceur-lang/Douceur/Services/ShelfBackup.swift:28"
 ],
-"Копия не найдена.": [
+"Эта копия повреждена, восстановить её не получится. Полка осталась прежней.": [
 "../douceur-lang/Douceur/Services/ShelfBackup.swift:29"
 ],
-"Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова.": [
+"Копия не найдена.": [
 "../douceur-lang/Douceur/Services/ShelfBackup.swift:30"
 ],
-"iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.": [
+"Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова.": [
 "../douceur-lang/Douceur/Services/ShelfBackup.swift:31"
 ],
-"Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз.": [
+"iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.": [
 "../douceur-lang/Douceur/Services/ShelfBackup.swift:32"
+],
+"Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз.": [
+"../douceur-lang/Douceur/Services/ShelfBackup.swift:33"
 ],
 "Золотое Яблоко": [
 "../douceur-lang/Douceur/Services/ShopPage.swift:66"
@@ -4134,43 +4149,43 @@
 "../douceur-lang/DouceurWidget/DouceurWidget.swift:43"
 ],
 "Сколько дней осталось у средства, которое закончится первым.": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:60"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:62"
 ],
 "Сроков пока нет": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:108"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:117"
 ],
 "Укажите срок в карточке средства": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:108"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:117"
 ],
 "Виджет в Pro": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:111"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:120"
 ],
 "Откройте Douceur, чтобы посмотреть": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:111"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:120"
 ],
 "Откройте приложение, и здесь появятся сроки": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:113"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:122"
 ],
 "Срок выходит сегодня: %@": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:166"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:175"
 ],
 "Ближайший срок через %@ %@: %@": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:167"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:176"
 ],
 "Других сроков в ближайшее время нет": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:190"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:199"
 ],
 "Тут срок вышел": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:204"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:213"
 ],
 "Загляни в сроки": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:205"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:214"
 ],
 "Всё спокойно": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:206"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:215"
 ],
 "вышел": [
-"../douceur-lang/DouceurWidget/DouceurWidget.swift:217"
+"../douceur-lang/DouceurWidget/DouceurWidget.swift:226"
 ],
 "г": [
 "extra"

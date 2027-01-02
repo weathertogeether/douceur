@@ -317,8 +317,9 @@ private struct NightTextGlow: ViewModifier {
     func body(content: Content) -> some View {
         if scheme == .dark {
             content
-                .shadow(color: Color(hex: 0x06202F).opacity(0.75), radius: 1.5)
-                .shadow(color: Color(hex: 0x06202F).opacity(0.55), radius: 7)
+                .shadow(color: Color(hex: 0x06202F).opacity(0.9), radius: 1.5)
+                .shadow(color: Color(hex: 0x06202F).opacity(0.7), radius: 5)
+                .shadow(color: Color(hex: 0x06202F).opacity(0.5), radius: 12)
         } else {
             content
         }

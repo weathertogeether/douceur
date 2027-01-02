@@ -951,7 +951,8 @@ final class DouceurUITests: XCTestCase {
         row.tap()
         let trip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Подборка Поездка")).firstMatch
         XCTAssertTrue(trip.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Новая подборка"].exists)
+        XCTAssertTrue(app.buttons["Создать подборку"].exists)
+        XCTAssertFalse(app.buttons["Новая подборка"].exists, "Кнопка создания одна, вверху")
         trip.tap()
         XCTAssertTrue(app.staticTexts["Поездка"].firstMatch.waitForExistence(timeout: 5))
         // Чек-листа в подборке нет.
@@ -975,7 +976,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testNewCollectionCoverIsChosenOnCreate() throws {
         let app = launch(["-ui-testing", "-demo-data", "-screen", "collections"])
-        let new = app.buttons["Новая подборка"].firstMatch
+        let new = app.buttons["Создать подборку"].firstMatch
         XCTAssertTrue(new.waitForExistence(timeout: 30))
         new.tap()
         let field = app.textFields.firstMatch
@@ -1113,7 +1114,7 @@ final class DouceurUITests: XCTestCase {
     @MainActor
     func testFreeCollectionsAreProButTripIsFree() throws {
         let app = launch(["-ui-testing", "-demo-data", "-free", "-screen", "collections"])
-        let new = app.buttons["Новая подборка, функция Pro"].firstMatch
+        let new = app.buttons["Создать подборку, функция Pro"].firstMatch
         XCTAssertTrue(new.waitForExistence(timeout: 30))
         new.tap()
         XCTAssertTrue(app.buttons["Подробнее о Pro"].waitForExistence(timeout: 5))
