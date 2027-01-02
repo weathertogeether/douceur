@@ -68,15 +68,7 @@ final class CelebrationCenter: ObservableObject {
         }
     }
 
-    private func productWord(_ n: Int) -> String {
-        let last = n % 10, lastTwo = n % 100
-        if lastTwo >= 11 && lastTwo <= 14 { return L("средств") }
-        switch last {
-        case 1: return L("средство")
-        case 2, 3, 4: return L("средства")
-        default: return L("средств")
-        }
-    }
+    private func productWord(_ n: Int) -> String { BloomFormat.plural(n, "средство|средства|средств") }
 }
 
 struct CelebrationOverlay: View {

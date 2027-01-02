@@ -1,0 +1,1542 @@
+[
+{
+"id": 338,
+"ru": "Название бренда",
+"file": "AddBrandView.swift"
+},
+{
+"id": 339,
+"ru": "Свой бренд",
+"file": "AddBrandView.swift"
+},
+{
+"id": 340,
+"ru": "Бесплатно. Название появится в общем списке и подсказках при создании карточек.",
+"file": "AddBrandView.swift"
+},
+{
+"id": 341,
+"ru": "Добавить бренд",
+"file": "AddBrandView.swift"
+},
+{
+"id": 342,
+"ru": "Отмена",
+"file": "AddBrandView.swift"
+},
+{
+"id": 343,
+"ru": "Добавить",
+"file": "AddBrandView.swift"
+},
+{
+"id": 344,
+"ru": "Главное",
+"file": "AddProductView.swift"
+},
+{
+"id": 345,
+"ru": "Сроки",
+"file": "AddProductView.swift"
+},
+{
+"id": 346,
+"ru": "Покупка",
+"file": "AddProductView.swift"
+},
+{
+"id": 347,
+"ru": "Летуаль",
+"file": "AddProductView.swift"
+},
+{
+"id": 348,
+"ru": "Ванная · верхняя полка",
+"file": "AddProductView.swift"
+},
+{
+"id": 349,
+"ru": "Дата получения",
+"file": "AddProductView.swift"
+},
+{
+"id": 350,
+"ru": "Дата покупки",
+"file": "AddProductView.swift"
+},
+{
+"id": 351,
+"ru": "Камера недоступна",
+"file": "AddProductView.swift"
+},
+{
+"id": 352,
+"ru": "Выбрать из галереи",
+"file": "AddProductView.swift"
+},
+{
+"id": 353,
+"ru": "На этом устройстве нет камеры. Фото упаковки можно выбрать из галереи.",
+"file": "AddProductView.swift"
+},
+{
+"id": 354,
+"ru": "Что добавим?",
+"file": "AddProductView.swift"
+},
+{
+"id": 355,
+"ru": "Название, например «Snail 96 Mucin»",
+"file": "AddProductView.swift"
+},
+{
+"id": 356,
+"ru": "Бренд",
+"file": "AddProductView.swift"
+},
+{
+"id": 357,
+"ru": "Взять из магазина по ссылке",
+"file": "AddProductView.swift"
+},
+{
+"id": 358,
+"ru": "Сохранить на полку",
+"file": "AddProductView.swift"
+},
+{
+"id": 359,
+"ru": "Введите название",
+"file": "AddProductView.swift"
+},
+{
+"id": 360,
+"ru": "Подтвердите тип",
+"file": "AddProductView.swift"
+},
+{
+"id": 361,
+"ru": "Выберите тип",
+"file": "AddProductView.swift"
+},
+{
+"id": 362,
+"ru": "Заполнить подробно",
+"file": "AddProductView.swift"
+},
+{
+"id": 363,
+"ru": "Этого достаточно. Срок, цену и магазин можно добавить позже в карточке",
+"file": "AddProductView.swift"
+},
+{
+"id": 364,
+"ru": "Магазин уже вписан, но фото он не отдал. Нажмите на место фото и выберите «Найти в интернете»",
+"file": "AddProductView.swift"
+},
+{
+"id": 365,
+"ru": "Магазин уже вписан. Срок и цену можно добавить позже в карточке",
+"file": "AddProductView.swift"
+},
+{
+"id": 366,
+"ru": "Тип",
+"file": "AddProductView.swift"
+},
+{
+"id": 367,
+"ru": "Тип: %@. Изменить",
+"file": "AddProductView.swift"
+},
+{
+"id": 368,
+"ru": "%@ из %@ без Pro",
+"file": "AddProductView.swift"
+},
+{
+"id": 369,
+"ru": "Похоже на ваше «%@»",
+"file": "AddProductView.swift"
+},
+{
+"id": 370,
+"ru": "Похоже на",
+"file": "AddProductView.swift"
+},
+{
+"id": 371,
+"ru": "Другой",
+"file": "AddProductView.swift"
+},
+{
+"id": 372,
+"ru": "Выбрать другой тип",
+"file": "AddProductView.swift"
+},
+{
+"id": 373,
+"ru": "Верно",
+"file": "AddProductView.swift"
+},
+{
+"id": 374,
+"ru": "Подробнее о Pro",
+"file": "AddProductView.swift"
+},
+{
+"id": 375,
+"ru": "Верно, это %@",
+"file": "AddProductView.swift"
+},
+{
+"id": 376,
+"ru": "Выбрать тип",
+"file": "AddProductView.swift"
+},
+{
+"id": 377,
+"ru": "Фото",
+"file": "AddProductView.swift"
+},
+{
+"id": 378,
+"ru": "Изменить фото",
+"file": "AddProductView.swift"
+},
+{
+"id": 379,
+"ru": "Открыто сегодня",
+"file": "AddProductView.swift"
+},
+{
+"id": 380,
+"ru": "Статус: ",
+"file": "AddProductView.swift"
+},
+{
+"id": 381,
+"ru": "Назад",
+"file": "AddProductView.swift"
+},
+{
+"id": 382,
+"ru": "Все категории и свои разделы",
+"file": "AddProductView.swift"
+},
+{
+"id": 383,
+"ru": "Что это за средство?",
+"file": "AddProductView.swift"
+},
+{
+"id": 384,
+"ru": "Косметичка",
+"file": "AddProductView.swift"
+},
+{
+"id": 385,
+"ru": "Где уже %@ средств, добавить ещё можно с Pro.",
+"file": "AddProductView.swift"
+},
+{
+"id": 386,
+"ru": "О Pro",
+"file": "AddProductView.swift"
+},
+{
+"id": 387,
+"ru": "Выбрано: %@",
+"file": "AddProductView.swift"
+},
+{
+"id": 388,
+"ru": "Дальше",
+"file": "AddProductView.swift"
+},
+{
+"id": 389,
+"ru": "%@, функция Pro",
+"file": "AddProductView.swift"
+},
+{
+"id": 390,
+"ru": "Уже %@ средств",
+"file": "AddProductView.swift"
+},
+{
+"id": 391,
+"ru": "Сфотографировать упаковку",
+"file": "AddProductView.swift"
+},
+{
+"id": 392,
+"ru": "Фото упаковки добавлено",
+"file": "AddProductView.swift"
+},
+{
+"id": 393,
+"ru": "Назад к типу",
+"file": "AddProductView.swift"
+},
+{
+"id": 394,
+"ru": "Как называется?",
+"file": "AddProductView.swift"
+},
+{
+"id": 395,
+"ru": "Когда открыли?",
+"file": "AddProductView.swift"
+},
+{
+"id": 396,
+"ru": "Откуда подарок?",
+"file": "AddProductView.swift"
+},
+{
+"id": 397,
+"ru": "Где купили?",
+"file": "AddProductView.swift"
+},
+{
+"id": 398,
+"ru": "Название",
+"file": "AddProductView.swift"
+},
+{
+"id": 399,
+"ru": "Например, Noni Energy Ampoule",
+"file": "AddProductView.swift"
+},
+{
+"id": 400,
+"ru": "Начните вводить",
+"file": "AddProductView.swift"
+},
+{
+"id": 401,
+"ru": "Необязательно",
+"file": "AddProductView.swift"
+},
+{
+"id": 402,
+"ru": "«%@» можно отметить и у невскрытого средства.",
+"file": "AddProductView.swift"
+},
+{
+"id": 403,
+"ru": "Срок после вскрытия",
+"file": "AddProductView.swift"
+},
+{
+"id": 404,
+"ru": "%@ мес",
+"file": "AddProductView.swift"
+},
+{
+"id": 405,
+"ru": "Не знаю",
+"file": "AddProductView.swift"
+},
+{
+"id": 406,
+"ru": "Другое…",
+"file": "AddProductView.swift"
+},
+{
+"id": 407,
+"ru": "Другой срок после вскрытия",
+"file": "AddProductView.swift"
+},
+{
+"id": 408,
+"ru": "Значок открытой баночки на упаковке, например 12M",
+"file": "AddProductView.swift"
+},
+{
+"id": 409,
+"ru": "Откуда",
+"file": "AddProductView.swift"
+},
+{
+"id": 410,
+"ru": "Выбрать дату",
+"file": "AddProductView.swift"
+},
+{
+"id": 411,
+"ru": "Убрать дату",
+"file": "AddProductView.swift"
+},
+{
+"id": 412,
+"ru": "Цена",
+"file": "AddProductView.swift"
+},
+{
+"id": 413,
+"ru": "только для вас",
+"file": "AddProductView.swift"
+},
+{
+"id": 414,
+"ru": "Валюта",
+"file": "AddProductView.swift"
+},
+{
+"id": 415,
+"ru": "Валюта: %@",
+"file": "AddProductView.swift"
+},
+{
+"id": 416,
+"ru": "Магазин",
+"file": "AddProductView.swift"
+},
+{
+"id": 417,
+"ru": "где купили",
+"file": "AddProductView.swift"
+},
+{
+"id": 418,
+"ru": "не указан",
+"file": "AddProductView.swift"
+},
+{
+"id": 419,
+"ru": "Единица",
+"file": "AddProductView.swift"
+},
+{
+"id": 420,
+"ru": "Единица объёма: %@",
+"file": "AddProductView.swift"
+},
+{
+"id": 421,
+"ru": "У подарка цены и магазина нет. Их можно добавить позже, если купите сами.",
+"file": "AddProductView.swift"
+},
+{
+"id": 422,
+"ru": "Цена видна только вам и попадает в статистику трат.",
+"file": "AddProductView.swift"
+},
+{
+"id": 423,
+"ru": "Не понравилось",
+"file": "AddProductView.swift"
+},
+{
+"id": 424,
+"ru": "Где лежит",
+"file": "AddProductView.swift"
+},
+{
+"id": 425,
+"ru": "Например, ванная · верхняя полка",
+"file": "AddProductView.swift"
+},
+{
+"id": 426,
+"ru": "Комментарий",
+"file": "AddProductView.swift"
+},
+{
+"id": 427,
+"ru": "Можно добавить в любой момент",
+"file": "AddProductView.swift"
+},
+{
+"id": 428,
+"ru": "Выбрать",
+"file": "AddProductView.swift"
+},
+{
+"id": 429,
+"ru": "Тип не выбран",
+"file": "AddProductView.swift"
+},
+{
+"id": 430,
+"ru": "Любимые",
+"file": "AddProductView.swift"
+},
+{
+"id": 431,
+"ru": "Добавить свой бренд «%@»",
+"file": "AddProductView.swift"
+},
+{
+"id": 432,
+"ru": "Вскрыто",
+"file": "AddProductView.swift"
+},
+{
+"id": 433,
+"ru": "Годен до",
+"file": "AddProductView.swift"
+},
+{
+"id": 434,
+"ru": "Не указывать",
+"file": "AddProductView.swift"
+},
+{
+"id": 435,
+"ru": "сегодня, %@",
+"file": "AddProductView.swift"
+},
+{
+"id": 436,
+"ru": "Дата вскрытия",
+"file": "AddProductView.swift"
+},
+{
+"id": 437,
+"ru": "Не сохранять?",
+"file": "AddProductView.swift"
+},
+{
+"id": 438,
+"ru": "Введённое пропадёт.",
+"file": "AddProductView.swift"
+},
+{
+"id": 439,
+"ru": "Продолжить заполнять",
+"file": "AddProductView.swift"
+},
+{
+"id": 440,
+"ru": "Не сохранять",
+"file": "AddProductView.swift"
+},
+{
+"id": 441,
+"ru": "Новое получение",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 442,
+"ru": "Сотрудничество",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 443,
+"ru": "Контакт",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 444,
+"ru": "Договорённости",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 445,
+"ru": "Есть обязательства",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 446,
+"ru": "Что нужно сделать: обзор, сторис…",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 447,
+"ru": "Дедлайн",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 448,
+"ru": "Без дедлайна",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 449,
+"ru": "Заметки",
+"file": "AddShipmentView.swift"
+},
+{
+"id": 201,
+"ru": "Путешествия",
+"file": "AppBootstrap.swift"
+},
+{
+"id": 202,
+"ru": "Путешествие",
+"file": "AppBootstrap.swift"
+},
+{
+"id": 11,
+"ru": "включено",
+"file": "AppControls.swift"
+},
+{
+"id": 12,
+"ru": "выключено",
+"file": "AppControls.swift"
+},
+{
+"id": 13,
+"ru": "Уменьшить",
+"file": "AppControls.swift"
+},
+{
+"id": 14,
+"ru": "Увеличить",
+"file": "AppControls.swift"
+},
+{
+"id": 15,
+"ru": "средств",
+"file": "AppFormat.swift"
+},
+{
+"id": 16,
+"ru": "средство",
+"file": "AppFormat.swift"
+},
+{
+"id": 17,
+"ru": "средства",
+"file": "AppFormat.swift"
+},
+{
+"id": 18,
+"ru": "Срок уже прошёл",
+"file": "AppFormat.swift"
+},
+{
+"id": 19,
+"ru": "Ближайший срок сегодня",
+"file": "AppFormat.swift"
+},
+{
+"id": 20,
+"ru": "Ближайший через %@ дн.",
+"file": "AppFormat.swift"
+},
+{
+"id": 21,
+"ru": "Напоминания",
+"file": "AppTheme.swift"
+},
+{
+"id": 22,
+"ru": "М",
+"file": "AppTheme.swift"
+},
+{
+"id": 23,
+"ru": "Профиль и Pro",
+"file": "AppTheme.swift"
+},
+{
+"id": 24,
+"ru": "Добавить продукт",
+"file": "AppTheme.swift"
+},
+{
+"id": 25,
+"ru": "Поиск средств",
+"file": "AppTheme.swift"
+},
+{
+"id": 450,
+"ru": "Кое-что на полке уже просрочено",
+"file": "AttentionView.swift"
+},
+{
+"id": 451,
+"ru": "Кое-что на полке уже просрочено. Открыть сроки",
+"file": "AttentionView.swift"
+},
+{
+"id": 452,
+"ru": "Полка вернулась!",
+"file": "AttentionView.swift"
+},
+{
+"id": 453,
+"ru": "Отметить",
+"file": "AttentionView.swift"
+},
+{
+"id": 454,
+"ru": "Заметка",
+"file": "AttentionView.swift"
+},
+{
+"id": 455,
+"ru": "Календарь",
+"file": "AttentionView.swift"
+},
+{
+"id": 456,
+"ru": "Статистика",
+"file": "AttentionView.swift"
+},
+{
+"id": 457,
+"ru": "Открыть все сроки",
+"file": "AttentionView.swift"
+},
+{
+"id": 458,
+"ru": "Просрочено",
+"file": "AttentionView.swift"
+},
+{
+"id": 459,
+"ru": "Ближайший срок",
+"file": "AttentionView.swift"
+},
+{
+"id": 460,
+"ru": "Срок вышел",
+"file": "AttentionView.swift"
+},
+{
+"id": 461,
+"ru": "Срочно",
+"file": "AttentionView.swift"
+},
+{
+"id": 462,
+"ru": "%@ назад",
+"file": "AttentionView.swift"
+},
+{
+"id": 463,
+"ru": "срок вышел",
+"file": "AttentionView.swift"
+},
+{
+"id": 464,
+"ru": "Пора разобрать",
+"file": "AttentionView.swift"
+},
+{
+"id": 465,
+"ru": "Сроков рядом нет",
+"file": "AttentionView.swift"
+},
+{
+"id": 466,
+"ru": "Срок вышел у %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 467,
+"ru": "Срок вышел %@ %@ назад: %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 468,
+"ru": "Ближайший срок: через %@ %@, %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 469,
+"ru": "%@ дн",
+"file": "AttentionView.swift"
+},
+{
+"id": 470,
+"ru": "Истекает срок у %@ %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 471,
+"ru": "Требуют внимания",
+"file": "AttentionView.swift"
+},
+{
+"id": 472,
+"ru": "Все %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 473,
+"ru": "Откроет список по срочности",
+"file": "AttentionView.swift"
+},
+{
+"id": 474,
+"ru": "Сначала то, что истекло или истекает раньше",
+"file": "AttentionView.swift"
+},
+{
+"id": 475,
+"ru": "Полка пуста",
+"file": "AttentionView.swift"
+},
+{
+"id": 476,
+"ru": "Открыть сегодня и отметить?",
+"file": "AttentionView.swift"
+},
+{
+"id": 477,
+"ru": "Открыть и отметить",
+"file": "AttentionView.swift"
+},
+{
+"id": 478,
+"ru": "Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок.",
+"file": "AttentionView.swift"
+},
+{
+"id": 479,
+"ru": "Полка пока пуста",
+"file": "AttentionView.swift"
+},
+{
+"id": 480,
+"ru": "В ближайшие 7 дней",
+"file": "AttentionView.swift"
+},
+{
+"id": 481,
+"ru": "В ближайшие 30 дней",
+"file": "AttentionView.swift"
+},
+{
+"id": 482,
+"ru": "Скоро истекают",
+"file": "AttentionView.swift"
+},
+{
+"id": 483,
+"ru": "срочно · %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 484,
+"ru": "Ближайший месяц чисто",
+"file": "AttentionView.swift"
+},
+{
+"id": 485,
+"ru": "ближайший срок %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 486,
+"ru": "Убрать",
+"file": "AttentionView.swift"
+},
+{
+"id": 487,
+"ru": "Убрать %@",
+"file": "AttentionView.swift"
+},
+{
+"id": 488,
+"ru": "Переместите и масштабируйте",
+"file": "AvatarCropView.swift"
+},
+{
+"id": 489,
+"ru": "Копия в iCloud",
+"file": "BackupView.swift"
+},
+{
+"id": 490,
+"ru": "Полка с фото и оценками сохраняется в вашем iCloud. Копия пригодится, если вы смените телефон или удалите приложение.",
+"file": "BackupView.swift"
+},
+{
+"id": 491,
+"ru": "iCloud недоступен",
+"file": "BackupView.swift"
+},
+{
+"id": 492,
+"ru": "Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.",
+"file": "BackupView.swift"
+},
+{
+"id": 493,
+"ru": "Douceur обновляет копию сам, раз в день.",
+"file": "BackupView.swift"
+},
+{
+"id": 494,
+"ru": "Сохраняем…",
+"file": "BackupView.swift"
+},
+{
+"id": 495,
+"ru": "Сохранить сейчас",
+"file": "BackupView.swift"
+},
+{
+"id": 496,
+"ru": "Заменить полку копией",
+"file": "BackupView.swift"
+},
+{
+"id": 497,
+"ru": "Сейчас на полке: %@. Всё, что добавлено после копии, пропадёт.",
+"file": "BackupView.swift"
+},
+{
+"id": 498,
+"ru": "Последняя копия: %@, %@",
+"file": "BackupView.swift"
+},
+{
+"id": 499,
+"ru": "Последняя копия: %@",
+"file": "BackupView.swift"
+},
+{
+"id": 500,
+"ru": "Копии с этого телефона пока нет",
+"file": "BackupView.swift"
+},
+{
+"id": 501,
+"ru": "Восстановить копию от %@? В ней %@.",
+"file": "BackupView.swift"
+},
+{
+"id": 502,
+"ru": "Восстановить эту копию",
+"file": "BackupView.swift"
+},
+{
+"id": 503,
+"ru": "Копия сохранена. В iCloud она загрузится, когда телефон будет в сети.",
+"file": "BackupView.swift"
+},
+{
+"id": 504,
+"ru": "Не получилось сохранить копию. %@",
+"file": "BackupView.swift"
+},
+{
+"id": 505,
+"ru": "Не получилось восстановить копию, полка осталась прежней. %@",
+"file": "BackupView.swift"
+},
+{
+"id": 26,
+"ru": "Срок вышел %@",
+"file": "Bloom.swift"
+},
+{
+"id": 27,
+"ru": "Сегодня",
+"file": "Bloom.swift"
+},
+{
+"id": 28,
+"ru": "%@ дн · до %@",
+"file": "Bloom.swift"
+},
+{
+"id": 29,
+"ru": "до %@",
+"file": "Bloom.swift"
+},
+{
+"id": 30,
+"ru": "Без срока",
+"file": "Bloom.swift"
+},
+{
+"id": 31,
+"ru": "Не вскрыто",
+"file": "Bloom.swift"
+},
+{
+"id": 32,
+"ru": "сегодня",
+"file": "Bloom.swift"
+},
+{
+"id": 33,
+"ru": "вчера",
+"file": "Bloom.swift"
+},
+{
+"id": 34,
+"ru": "%@ %@ назад",
+"file": "Bloom.swift"
+},
+{
+"id": 35,
+"ru": "средство|средства|средств",
+"file": "Bloom.swift"
+},
+{
+"id": 36,
+"ru": "день|дня|дней",
+"file": "Bloom.swift"
+},
+{
+"id": 37,
+"ru": "У %@ %@ вышел срок",
+"file": "Bloom.swift"
+},
+{
+"id": 38,
+"ru": "средства|средств|средств",
+"file": "Bloom.swift"
+},
+{
+"id": 39,
+"ru": "Средство",
+"file": "Bloom.swift"
+},
+{
+"id": 40,
+"ru": "Главная",
+"file": "Bloom.swift"
+},
+{
+"id": 41,
+"ru": "Полка",
+"file": "Bloom.swift"
+},
+{
+"id": 42,
+"ru": "Любимое",
+"file": "Bloom.swift"
+},
+{
+"id": 43,
+"ru": "Профиль",
+"file": "Bloom.swift"
+},
+{
+"id": 44,
+"ru": "Добавить средство",
+"file": "Bloom.swift"
+},
+{
+"id": 45,
+"ru": "Готово",
+"file": "Bloom.swift"
+},
+{
+"id": 46,
+"ru": "Закрыть",
+"file": "BloomKit.swift"
+},
+{
+"id": 47,
+"ru": "Оценка",
+"file": "BloomKit.swift"
+},
+{
+"id": 48,
+"ru": "нет",
+"file": "BloomKit.swift"
+},
+{
+"id": 49,
+"ru": "%@ из 5",
+"file": "BloomKit.swift"
+},
+{
+"id": 50,
+"ru": "Оценка %@ из 5",
+"file": "BloomKit.swift"
+},
+{
+"id": 203,
+"ru": "е",
+"file": "Brand.swift"
+},
+{
+"id": 506,
+"ru": "Без бренда",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 507,
+"ru": "Не найдено",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 508,
+"ru": "Добавьте его как свой бренд",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 509,
+"ru": "Уточните запрос, чтобы сократить список",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 510,
+"ru": "Найти бренд",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 511,
+"ru": "Выбрано",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 512,
+"ru": "свой",
+"file": "BrandPickerView.swift"
+},
+{
+"id": 513,
+"ru": "Начинаются с «%@»",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 514,
+"ru": "Подходят",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 515,
+"ru": "Ещё совпадения",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 516,
+"ru": "Мои бренды",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 517,
+"ru": "Бренды",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 518,
+"ru": "Все бренды · %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 519,
+"ru": "Мои · %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 520,
+"ru": "Очистить поиск",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 521,
+"ru": "Буква %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 522,
+"ru": "Любимые бренды",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 523,
+"ru": "Нажмите на сердечко у бренда, и он появится здесь и первым в подсказках.",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 524,
+"ru": "Убрать %@ из любимых",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 525,
+"ru": "Добавить %@ в любимые",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 526,
+"ru": "Пока пусто",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 527,
+"ru": "Любимый бренд",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 528,
+"ru": "Добавить средство бренда %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 529,
+"ru": "Новое средство %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 530,
+"ru": "Бренд подставится автоматически",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 531,
+"ru": "на полке",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 532,
+"ru": "оценка",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 533,
+"ru": "На полке %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 534,
+"ru": ", средняя оценка %@",
+"file": "BrandsDirectoryView.swift"
+},
+{
+"id": 535,
+"ru": "Удалить заметку?",
+"file": "CalendarView.swift"
+},
+{
+"id": 536,
+"ru": "Удалить",
+"file": "CalendarView.swift"
+},
+{
+"id": 537,
+"ru": "%@, выбрать месяц и год",
+"file": "CalendarView.swift"
+},
+{
+"id": 538,
+"ru": "Предыдущий месяц",
+"file": "CalendarView.swift"
+},
+{
+"id": 539,
+"ru": "Следующий месяц",
+"file": "CalendarView.swift"
+},
+{
+"id": 540,
+"ru": "пн",
+"file": "CalendarView.swift"
+},
+{
+"id": 541,
+"ru": "вт",
+"file": "CalendarView.swift"
+},
+{
+"id": 542,
+"ru": "ср",
+"file": "CalendarView.swift"
+},
+{
+"id": 543,
+"ru": "чт",
+"file": "CalendarView.swift"
+},
+{
+"id": 544,
+"ru": "пт",
+"file": "CalendarView.swift"
+},
+{
+"id": 545,
+"ru": "сб",
+"file": "CalendarView.swift"
+},
+{
+"id": 546,
+"ru": "вс",
+"file": "CalendarView.swift"
+},
+{
+"id": 547,
+"ru": "кончается срок",
+"file": "CalendarView.swift"
+},
+{
+"id": 548,
+"ru": "использовали",
+"file": "CalendarView.swift"
+},
+{
+"id": 549,
+"ru": "есть заметка",
+"file": "CalendarView.swift"
+},
+{
+"id": 550,
+"ru": "срок",
+"file": "CalendarView.swift"
+},
+{
+"id": 551,
+"ru": "заметка",
+"file": "CalendarView.swift"
+},
+{
+"id": 552,
+"ru": "Добавить заметку",
+"file": "CalendarView.swift"
+},
+{
+"id": 553,
+"ru": "Отметить средства",
+"file": "CalendarView.swift"
+},
+{
+"id": 554,
+"ru": "Кончается срок",
+"file": "CalendarView.swift"
+},
+{
+"id": 555,
+"ru": "Использовали",
+"file": "CalendarView.swift"
+},
+{
+"id": 556,
+"ru": "Снять отметку: %@",
+"file": "CalendarView.swift"
+},
+{
+"id": 557,
+"ru": "Изменить заметку",
+"file": "CalendarView.swift"
+},
+{
+"id": 558,
+"ru": "Удалить заметку",
+"file": "CalendarView.swift"
+},
+{
+"id": 559,
+"ru": "Тут тихо. Значит, полка отдыхала вместе с тобой",
+"file": "CalendarView.swift"
+},
+{
+"id": 560,
+"ru": "Пока ничего не запланировано. Я присмотрю",
+"file": "CalendarView.swift"
+},
+{
+"id": 561,
+"ru": "Спун",
+"file": "CalendarView.swift"
+},
+{
+"id": 562,
+"ru": "Чем пользовались",
+"file": "CalendarView.swift"
+},
+{
+"id": 563,
+"ru": "Будет открыто этим днём",
+"file": "CalendarView.swift"
+},
+{
+"id": 564,
+"ru": "янв",
+"file": "CalendarView.swift"
+},
+{
+"id": 565,
+"ru": "фев",
+"file": "CalendarView.swift"
+},
+{
+"id": 566,
+"ru": "мар",
+"file": "CalendarView.swift"
+},
+{
+"id": 567,
+"ru": "апр",
+"file": "CalendarView.swift"
+},
+{
+"id": 568,
+"ru": "май",
+"file": "CalendarView.swift"
+},
+{
+"id": 569,
+"ru": "июн",
+"file": "CalendarView.swift"
+},
+{
+"id": 570,
+"ru": "июл",
+"file": "CalendarView.swift"
+},
+{
+"id": 571,
+"ru": "авг",
+"file": "CalendarView.swift"
+},
+{
+"id": 572,
+"ru": "сен",
+"file": "CalendarView.swift"
+},
+{
+"id": 573,
+"ru": "окт",
+"file": "CalendarView.swift"
+},
+{
+"id": 574,
+"ru": "ноя",
+"file": "CalendarView.swift"
+},
+{
+"id": 575,
+"ru": "дек",
+"file": "CalendarView.swift"
+},
+{
+"id": 576,
+"ru": "январь",
+"file": "CalendarView.swift"
+},
+{
+"id": 577,
+"ru": "февраль",
+"file": "CalendarView.swift"
+},
+{
+"id": 578,
+"ru": "март",
+"file": "CalendarView.swift"
+},
+{
+"id": 579,
+"ru": "апрель",
+"file": "CalendarView.swift"
+},
+{
+"id": 580,
+"ru": "июнь",
+"file": "CalendarView.swift"
+},
+{
+"id": 581,
+"ru": "июль",
+"file": "CalendarView.swift"
+},
+{
+"id": 582,
+"ru": "август",
+"file": "CalendarView.swift"
+},
+{
+"id": 583,
+"ru": "сентябрь",
+"file": "CalendarView.swift"
+},
+{
+"id": 584,
+"ru": "октябрь",
+"file": "CalendarView.swift"
+},
+{
+"id": 585,
+"ru": "ноябрь",
+"file": "CalendarView.swift"
+},
+{
+"id": 586,
+"ru": "декабрь",
+"file": "CalendarView.swift"
+},
+{
+"id": 587,
+"ru": "Предыдущий год",
+"file": "CalendarView.swift"
+},
+{
+"id": 588,
+"ru": "Следующий год",
+"file": "CalendarView.swift"
+},
+{
+"id": 589,
+"ru": "Новая запись",
+"file": "CalendarView.swift"
+},
+{
+"id": 590,
+"ru": "Запись",
+"file": "CalendarView.swift"
+},
+{
+"id": 591,
+"ru": "День",
+"file": "CalendarView.swift"
+},
+{
+"id": 592,
+"ru": "Заметка изменена",
+"file": "CalendarView.swift"
+},
+{
+"id": 593,
+"ru": "Заметка сохранена",
+"file": "CalendarView.swift"
+},
+{
+"id": 51,
+"ru": "Сияние",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 52,
+"ru": "Капля",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 53,
+"ru": "Лист",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 54,
+"ru": "Солнце",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 55,
+"ru": "Ночь",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 56,
+"ru": "Сердце",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 57,
+"ru": "Звезда",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 58,
+"ru": "Подарок",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 59,
+"ru": "Кисть",
+"file": "CategoryIcons.swift"
+}
+]

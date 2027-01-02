@@ -1,3 +1,4 @@
+import re
 """Собирает .lproj/Localizable.strings из переводов tr/<lang>/chunk*.json."""
 import json, os, sys, re, glob
 here = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +14,7 @@ def write(lang, table):
     with open(os.path.join(d, "Localizable.strings"), "w") as f:
         f.write("/* Собрано сценарием из переводов. Ключ – русская фраза из кода. */\n")
         for k in sorted(table): f.write(f'"{esc(k)}" = "{esc(table[k])}";\n')
-write("ru", {v: v for v in ids.values()})
+write("ru", {v: v.split("##")[0] for v in ids.values()})
 report = {}
 for lang in LANGS:
     tr = {}
@@ -33,6 +34,8 @@ for lang in LANGS:
             want = 3 if lang == "pl" else 1 if lang in ("ja", "ko") else 2
             if len(t.split("|")) != want: bad.append(("plural", ru, t)); continue
         if "—" in t: t = t.replace("—", "–")
+        if lang == "fr":
+            t = re.sub(r" ([?!:;»])", "\u00a0\\1", t); t = t.replace("« ", "«\u00a0")
         # Эмодзи разрешены только в словах Спуна: возвращаем те, что были в русской фразе.
         src_e = EMO.findall(ru)
         if src_e and not EMO.search(t):

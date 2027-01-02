@@ -35,7 +35,9 @@ struct LKey: ExpressibleByStringInterpolation {
 
 /// Перевод фразы из кода. Нет перевода – остаётся русская фраза.
 func L(_ k: LKey) -> String {
-    let template = AppLocale.bundle.localizedString(forKey: k.key, value: k.key, table: nil)
+    // «Фраза##пометка» – пометка различает одинаковые русские слова с разным смыслом и не показывается.
+    let fallback = k.key.components(separatedBy: "##").first ?? k.key
+    let template = AppLocale.bundle.localizedString(forKey: k.key, value: fallback, table: nil)
     guard !k.args.isEmpty else { return template }
     return String(format: template, arguments: k.args)
 }

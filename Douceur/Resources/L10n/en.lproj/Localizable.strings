@@ -283,11 +283,13 @@
 "Если не спится, я тоже тут. Но лучше спи" = "If you can’t sleep, I’m here too. But do try to sleep";
 "Есть обязательства" = "Has obligations";
 "Ещё" = "More";
+"Ещё %@, без пересчёта" = "Plus %@, not converted";
 "Ещё есть" = "Some left";
 "Ещё не в деле" = "Not in use yet";
 "Ещё одна такая" = "Add another one";
 "Ещё одна такая уже на полке" = "Another one is now on your shelf";
 "Ещё совпадения" = "More matches";
+"Ещё##раздел" = "Other";
 "Ещё: добавить средства, обложка, завершить" = "More: add products, cover, complete";
 "Ждёт тестирования" = "To test";
 "Ждёт фото" = "Needs a photo";
@@ -355,7 +357,7 @@
 "Как в телефоне" = "Same as phone";
 "Как в телефоне · %@" = "Same as phone · %@";
 "Как называется?" = "What’s it called?";
-"Какая по счёту и на сколько хватило" = "Which number you’re on and how long each lasted";
+"Какая по счёту и на сколько хватило" = "Which one you’re on and how long each lasted";
 "Календарь" = "Calendar";
 "Камера недоступна" = "Camera unavailable";
 "Капля" = "Drop";
@@ -368,7 +370,7 @@
 "Когда и о каких сроках напомним" = "When and what we’ll remind you about";
 "Когда открыли?" = "When did you open it?";
 "Кое-что на полке уже просрочено" = "Something on your shelf has expired";
-"Кое-что на полке уже просрочено. Открыть сроки" = "Something on your shelf has expired. View dates";
+"Кое-что на полке уже просрочено. Открыть сроки" = "Something on your shelf has expired. View expiry dates";
 "Количество" = "Quantity";
 "Комментарий" = "Comment";
 "Комментарий по договорённостям" = "Notes on the agreement";
@@ -405,7 +407,10 @@
 "Купить снова, %@" = "Buy again, %@";
 "Купить снова: %@" = "Buy again: %@";
 "Купить снова?" = "Buy again?";
-"Купить снова? Через %@ уйдёт в архив" = "Buy again? Moves to archive in %@";
+"Купить снова? Через %@ %@ уйдёт в архив" = "Buy again? Moves to archive in %@ %@";
+"Купить снова? Через 2 недели уйдёт в архив" = "Buy again? Moves to archive in 2 weeks";
+"Купить снова? Через 3 месяца уйдёт в архив" = "Buy again? Moves to archive in 3 months";
+"Купить снова? Через месяц уйдёт в архив" = "Buy again? Moves to archive in a month";
 "Куплено" = "Purchased";
 "Лавандовый бальзам" = "Lavender balm";
 "Летуаль" = "L'Etoile";
@@ -543,6 +548,7 @@
 "Новое" = "New";
 "Новое получение" = "New shipment";
 "Новое средство %@" = "New %@ product";
+"Новое##чип" = "New";
 "Новые средства сначала откройте в карточке" = "Open new products on their card first";
 "Новый значок" = "New badge";
 "Новый раздел" = "New section";
@@ -574,7 +580,7 @@
 "Открыто сегодня" = "Opened today";
 "Открыть" = "Open";
 "Открыть Настройки" = "Open Settings";
-"Открыть все сроки" = "See all dates";
+"Открыть все сроки" = "See all expiry dates";
 "Открыть и отметить" = "Open and log";
 "Открыть и отметить сегодня" = "Open and log today";
 "Открыть сегодня" = "Open today";
@@ -622,6 +628,8 @@
 "Парфюмерия, «Для дома» или что угодно своё отдельным разделом на полке. Всё, что уже есть, остаётся с вами." = "Fragrance, “Home,” or anything of your own as a separate section on the shelf. Everything you already have stays with you.";
 "Первая карточка" = "First card";
 "Первое использование" = "First use";
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID." = "First %@ free. Then the subscription renews automatically every year for %@, until you cancel it. You can cancel in Apple ID settings.";
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID." = "First %@ free. Then the subscription renews automatically every year until you cancel it. You can cancel in Apple ID settings.";
 "Перейти к оценке и показателям" = "Go to rating and metrics";
 "Переместите и масштабируйте" = "Move and scale";
 "Перенесём в «Пора обновить», купить снова можно одним нажатием." = "We’ll move it to “Time to restock,” where you can buy it again in one tap.";
@@ -661,6 +669,10 @@
 "Подождите" = "Please wait";
 "Подписка активна" = "Subscription active";
 "Подписка активна до %@" = "Subscription active until %@";
+"Подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID." = "The subscription renews automatically every year for %@, until you cancel it. You can cancel in Apple ID settings.";
+"Подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID." = "The subscription renews automatically every year until you cancel it. You can cancel in Apple ID settings.";
+"Подписка продлевается автоматически каждый месяц за %@, пока вы её не отмените. Отменить можно в настройках Apple ID." = "The subscription renews automatically every month for %@, until you cancel it. You can cancel in Apple ID settings.";
+"Подписка продлевается автоматически каждый месяц, пока вы её не отмените. Отменить можно в настройках Apple ID." = "The subscription renews automatically every month until you cancel it. You can cancel in Apple ID settings.";
 "Подробнее о Pro" = "More about Pro";
 "Подтвердите тип" = "Confirm the type";
 "Подходят" = "Matches";
@@ -843,7 +855,7 @@
 "Сначала добавьте средство" = "Add a product first";
 "Сначала новые" = "Newest first";
 "Сначала то, что истекло или истекает раньше" = "Expired or soonest to expire first";
-"Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить." = "First set an expiry date or a period after opening under “Dates,” then there’ll be something to remind you about.";
+"Сначала укажите срок годности или срок после вскрытия в разделе «Сроки», тогда будет о чём напомнить." = "First set an expiry date or a period after opening under “Expiry,” then there’ll be something to remind you about.";
 "Снять значок" = "Remove badge";
 "Снять отметку за сегодня" = "Undo today’s log";
 "Снять отметку: %@" = "Undo log: %@";
@@ -883,8 +895,8 @@
 "Средства не удалятся: останутся в этом разделе." = "Products won’t be deleted: they’ll stay in this section.";
 "Средства останутся на полке: в разделе по своему типу, а без типа в «Другом»." = "Products stay on the shelf: in the section for their type, or under “Other” if they have no type.";
 "Средство" = "Product";
-"Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок." = "This product hasn’t been opened yet. Today will become its opening date, and the expiry is counted from it.";
-"Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня." = "This product hasn’t been opened yet. If you open it today, the period after opening starts counting from today.";
+"Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок." = "The product isn’t opened yet. Today becomes its opening date: expiry is counted from it.";
+"Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня." = "The product isn’t opened yet. If you open it today, the period after opening starts counting from today.";
 "Средство по ссылке из магазина" = "Product from a store link";
 "Средство уйдёт в архив и не засчитается как «до дна»." = "The product goes to the archive and won’t count as an empty.";
 "Средство, бренд или тип" = "Product, brand, or type";
@@ -902,7 +914,7 @@
 "Срок сегодня" = "Expires today";
 "Срок уже прошёл" = "Already expired";
 "Срок уже прошёл, напоминать не о чем." = "Already expired, nothing to remind you about.";
-"Сроки" = "Dates";
+"Сроки" = "Expiry";
 "Сроки и даты" = "Expiry and dates";
 "Сроки и любимое прямо на экране «Домой»" = "Expiry dates and favorites right on your Home Screen";
 "Сроков пока нет" = "No expiry dates yet";
@@ -920,6 +932,8 @@
 "Стоит" = "Sits";
 "Стоит на полке рядом с зонами раздела." = "Sits on the shelf next to the section’s areas.";
 "Стойкость" = "Longevity";
+"Столько же, сколько в прошлом году" = "Same as last year";
+"Столько же, сколько в прошлом месяце" = "Same as last month";
 "Страница не открылась. Проверьте ссылку и интернет" = "The page didn’t open. Check the link and your connection";
 "Стянутость" = "Tightness";
 "Сухие тени" = "Powder eyeshadow";
@@ -1095,10 +1109,7 @@
 "годно до %@" = "good until %@";
 "да" = "yes";
 "дедлайн прошёл" = "deadline passed";
-"день" = "day";
 "день|дня|дней" = "day|days";
-"дней" = "days";
-"дня" = "days";
 "до %@" = "until %@";
 "до 3" = "up to 3";
 "есть заметка" = "has a note";
@@ -1119,6 +1130,14 @@
 "меньше дня" = "less than a day";
 "месяц|месяца|месяцев" = "month|months";
 "мл" = "ml";
+"на %@ больше, чем в прошлом году" = "%@ more than last year";
+"на %@ больше, чем в прошлом месяце" = "%@ more than last month";
+"на %@ меньше, чем в прошлом году" = "%@ fewer than last year";
+"на %@ меньше, чем в прошлом месяце" = "%@ fewer than last month";
+"на одно больше, чем в прошлом году" = "one more than last year";
+"на одно больше, чем в прошлом месяце" = "one more than last month";
+"на одно меньше, чем в прошлом году" = "one fewer than last year";
+"на одно меньше, чем в прошлом месяце" = "one fewer than last month";
 "на полке" = "on shelf";
 "не обязательно" = "optional";
 "не оценено" = "not rated";
@@ -1153,10 +1172,9 @@
 "сегодня уйдёт в архив" = "moves to archive today";
 "сегодня, %@" = "today, %@";
 "сейчас" = "now";
-"средств" = "products";
-"средства" = "products";
+"сейчас %@-я · %@ дн" = "now #%@ · %@ d";
+"сейчас %@-я · сегодня" = "now #%@ · today";
 "средства|средств|средств" = "product|products";
-"средство" = "product";
 "средство|средства|средств" = "product|products";
 "срок" = "expiry";
 "срок · %@ дн" = "expiry · %@ d";

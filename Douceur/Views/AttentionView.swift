@@ -519,7 +519,7 @@ enum AttentionSummary {
 
     /// «Истекает срок у 3 средств», «у 21 средства».
     static func title(_ n: Int) -> String {
-        let word = (abs(n) % 10 == 1 && abs(n) % 100 != 11) ? L("средства") : L("средств")
+        let word = BloomFormat.plural(n, "средства|средств|средств")
         return L("Истекает срок у\u{00A0}\(n)\u{00A0}\(word)")
     }
 }

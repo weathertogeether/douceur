@@ -1,0 +1,21 @@
+{
+ "1232": "The subscription renews automatically every month for %@, until you cancel it. You can cancel in Apple ID settings.",
+ "1233": "The subscription renews automatically every month until you cancel it. You can cancel in Apple ID settings.",
+ "1234": "First %@ free. Then the subscription renews automatically every year for %@, until you cancel it. You can cancel in Apple ID settings.",
+ "1235": "First %@ free. Then the subscription renews automatically every year until you cancel it. You can cancel in Apple ID settings.",
+ "1236": "The subscription renews automatically every year for %@, until you cancel it. You can cancel in Apple ID settings.",
+ "1237": "The subscription renews automatically every year until you cancel it. You can cancel in Apple ID settings.",
+ "1238": "Plus %@, not converted",
+ "1239": "Same as last month",
+ "1240": "Same as last year",
+ "1241": "one more than last month",
+ "1242": "one more than last year",
+ "1243": "one fewer than last month",
+ "1244": "one fewer than last year",
+ "1245": "%@ more than last month",
+ "1246": "%@ more than last year",
+ "1247": "%@ fewer than last month",
+ "1248": "%@ fewer than last year",
+ "1249": "now #%@ · today",
+ "1250": "now #%@ · %@ d"
+}

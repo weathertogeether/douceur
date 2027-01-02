@@ -1,0 +1,1542 @@
+[
+{
+"id": 165,
+"ru": "Свой значок",
+"file": "R16Design.swift"
+},
+{
+"id": 166,
+"ru": "до 3",
+"file": "R16Design.swift"
+},
+{
+"id": 926,
+"ru": "подборка|подборки|подборок",
+"file": "R24Collections.swift"
+},
+{
+"id": 927,
+"ru": "Подборки",
+"file": "R24Collections.swift"
+},
+{
+"id": 928,
+"ru": "Подборки, %@",
+"file": "R24Collections.swift"
+},
+{
+"id": 929,
+"ru": "Создать подборку",
+"file": "R24Collections.swift"
+},
+{
+"id": 930,
+"ru": "Создать подборку, функция Pro",
+"file": "R24Collections.swift"
+},
+{
+"id": 931,
+"ru": "Новая подборка",
+"file": "R24Collections.swift"
+},
+{
+"id": 932,
+"ru": "Новая подборка, функция Pro",
+"file": "R24Collections.swift"
+},
+{
+"id": 933,
+"ru": "Завершённые",
+"file": "R24Collections.swift"
+},
+{
+"id": 934,
+"ru": "Подборка %@, %@",
+"file": "R24Collections.swift"
+},
+{
+"id": 935,
+"ru": "завершена",
+"file": "R24Collections.swift"
+},
+{
+"id": 936,
+"ru": "Подборка «%@» разобрана",
+"file": "R24Collections.swift"
+},
+{
+"id": 937,
+"ru": "Разобрать подборку?",
+"file": "R24Collections.swift"
+},
+{
+"id": 938,
+"ru": "Разобрать",
+"file": "R24Collections.swift"
+},
+{
+"id": 939,
+"ru": "Подборка исчезнет, все средства останутся на полке.",
+"file": "R24Collections.swift"
+},
+{
+"id": 940,
+"ru": "Очистить подборку?",
+"file": "R24Collections.swift"
+},
+{
+"id": 941,
+"ru": "Очистить",
+"file": "R24Collections.swift"
+},
+{
+"id": 942,
+"ru": "Подборка станет пустой, все средства останутся на полке.",
+"file": "R24Collections.swift"
+},
+{
+"id": 943,
+"ru": "Обложка подборки",
+"file": "R24Collections.swift"
+},
+{
+"id": 944,
+"ru": "Открывает выбор обложки",
+"file": "R24Collections.swift"
+},
+{
+"id": 945,
+"ru": "Добавить средства",
+"file": "R24Collections.swift"
+},
+{
+"id": 946,
+"ru": "Название и дата",
+"file": "R24Collections.swift"
+},
+{
+"id": 947,
+"ru": "Очистить подборку",
+"file": "R24Collections.swift"
+},
+{
+"id": 948,
+"ru": "Вернуть в подборки",
+"file": "R24Collections.swift"
+},
+{
+"id": 949,
+"ru": "Завершить",
+"file": "R24Collections.swift"
+},
+{
+"id": 950,
+"ru": "Разобрать подборку",
+"file": "R24Collections.swift"
+},
+{
+"id": 951,
+"ru": "Ещё: добавить средства, обложка, завершить",
+"file": "R24Collections.swift"
+},
+{
+"id": 952,
+"ru": "У «%@» срок закончится раньше события",
+"file": "R24Collections.swift"
+},
+{
+"id": 953,
+"ru": "У %@ %@ срок закончится раньше события",
+"file": "R24Collections.swift"
+},
+{
+"id": 954,
+"ru": "В подборке пока пусто",
+"file": "R24Collections.swift"
+},
+{
+"id": 955,
+"ru": "Добавьте средства с полки. Они останутся на своих местах, подборка только собирает их вместе.",
+"file": "R24Collections.swift"
+},
+{
+"id": 956,
+"ru": "Убрать из подборки",
+"file": "R24Collections.swift"
+},
+{
+"id": 957,
+"ru": "На полке пока нет средств. Добавьте первое кнопкой «+».",
+"file": "R24Collections.swift"
+},
+{
+"id": 958,
+"ru": "Отпуск",
+"file": "R24Collections.swift"
+},
+{
+"id": 959,
+"ru": "Праздник",
+"file": "R24Collections.swift"
+},
+{
+"id": 960,
+"ru": "Съёмка",
+"file": "R24Collections.swift"
+},
+{
+"id": 961,
+"ru": "Посылка от бренда",
+"file": "R24Collections.swift"
+},
+{
+"id": 962,
+"ru": "Название, например «Поездка в Сочи»",
+"file": "R24Collections.swift"
+},
+{
+"id": 963,
+"ru": "Дата события",
+"file": "R24Collections.swift"
+},
+{
+"id": 964,
+"ru": "По желанию. Подскажем, если срок средства закончится раньше",
+"file": "R24Collections.swift"
+},
+{
+"id": 965,
+"ru": "Когда",
+"file": "R24Collections.swift"
+},
+{
+"id": 966,
+"ru": "Хотите просто пометить средство?",
+"file": "R24Collections.swift"
+},
+{
+"id": 967,
+"ru": "Для этого есть значки: «Для сухой кожи», «Пробник». Значок остаётся у средства, пока вы его не снимете",
+"file": "R24Collections.swift"
+},
+{
+"id": 968,
+"ru": "Своё фото можно поставить позже, в самой подборке",
+"file": "R24Collections.swift"
+},
+{
+"id": 969,
+"ru": "Подборка %@",
+"file": "R24Collections.swift"
+},
+{
+"id": 970,
+"ru": "Собирайте средства под событие: поездку, образ, спа-вечер",
+"file": "R24Collections.swift"
+},
+{
+"id": 971,
+"ru": "Готовый список того, что нужно к образу или в дорогу",
+"file": "R24Collections.swift"
+},
+{
+"id": 972,
+"ru": "Дата события и подсказка, если срок закончится раньше",
+"file": "R24Collections.swift"
+},
+{
+"id": 973,
+"ru": "После события завершите подборку, средства останутся на полке",
+"file": "R24Collections.swift"
+},
+{
+"id": 974,
+"ru": "«Поездка» остаётся бесплатной",
+"file": "R24Collections.swift"
+},
+{
+"id": 975,
+"ru": "Для сухой кожи",
+"file": "R24Collections.swift"
+},
+{
+"id": 976,
+"ru": "Веган",
+"file": "R24Collections.swift"
+},
+{
+"id": 977,
+"ru": "Пробник",
+"file": "R24Collections.swift"
+},
+{
+"id": 978,
+"ru": "Название значка",
+"file": "R24Collections.swift"
+},
+{
+"id": 979,
+"ru": "Заготовки",
+"file": "R24Collections.swift"
+},
+{
+"id": 980,
+"ru": "Собираете набор к событию?",
+"file": "R24Collections.swift"
+},
+{
+"id": 981,
+"ru": "Для этого есть подборки: выделите средства на полке, а после события завершите подборку одним нажатием",
+"file": "R24Collections.swift"
+},
+{
+"id": 982,
+"ru": "Свои значки: %@ из %@",
+"file": "R24Collections.swift"
+},
+{
+"id": 983,
+"ru": "Создать значок",
+"file": "R24Collections.swift"
+},
+{
+"id": 984,
+"ru": "Скоро срок",
+"file": "R24Shelf.swift"
+},
+{
+"id": 985,
+"ru": "По этапам ухода",
+"file": "R24Shelf.swift"
+},
+{
+"id": 986,
+"ru": "По сроку",
+"file": "R24Shelf.swift"
+},
+{
+"id": 987,
+"ru": "Сначала новые",
+"file": "R24Shelf.swift"
+},
+{
+"id": 988,
+"ru": "По алфавиту",
+"file": "R24Shelf.swift"
+},
+{
+"id": 989,
+"ru": "Пора обновить: %@",
+"file": "R24Shelf.swift"
+},
+{
+"id": 990,
+"ru": "Полка пустая",
+"file": "R24Shelf.swift"
+},
+{
+"id": 991,
+"ru": "Архив пуст",
+"file": "R24Shelf.swift"
+},
+{
+"id": 992,
+"ru": "Новые средства сначала откройте в карточке",
+"file": "R24Shelf.swift"
+},
+{
+"id": 993,
+"ru": "Уже отмечено сегодня",
+"file": "R24Shelf.swift"
+},
+{
+"id": 994,
+"ru": "Отмечено: %@",
+"file": "R24Shelf.swift"
+},
+{
+"id": 995,
+"ru": ". Новые пропущены: %@",
+"file": "R24Shelf.swift"
+},
+{
+"id": 996,
+"ru": "Поиск по полке",
+"file": "R24Shelf.swift"
+},
+{
+"id": 997,
+"ru": "Сортировка и фильтры",
+"file": "R24Shelf.swift"
+},
+{
+"id": 998,
+"ru": "Новая категория",
+"file": "R24Shelf.swift"
+},
+{
+"id": 999,
+"ru": "Новая категория, функция Pro",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1000,
+"ru": "%@, %@. Открыть категорию",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1001,
+"ru": "Новая категория в этой зоне",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1002,
+"ru": "Новая категория в этой зоне, функция Pro",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1003,
+"ru": "Бренды: %@",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1004,
+"ru": "Здесь пока пусто",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1005,
+"ru": "Добавьте первое средство кнопкой «+».",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1006,
+"ru": "Закончить выбор",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1007,
+"ru": "Функция Pro",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1008,
+"ru": "Не выбрано",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1009,
+"ru": "В этой категории сейчас нет средств на полке",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1010,
+"ru": "Здесь уже %@ средств, это максимум без Pro",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1011,
+"ru": "Начните с названия, остальное Спун подскажет. Срок годности, остаток и подборки появятся здесь.",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1012,
+"ru": "Добавить первое средство",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1013,
+"ru": "Уход и косметичка в одном списке",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1014,
+"ru": "Напомним, когда срок подходит к концу",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1015,
+"ru": "Подборки под поездку или образ",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1016,
+"ru": "Ничего не нашлось",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1017,
+"ru": "С такими фильтрами пусто. Спун поискал везде.",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1018,
+"ru": "Сбросить фильтры",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1019,
+"ru": "Вид",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1020,
+"ru": "Плитка",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1021,
+"ru": "Список",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1022,
+"ru": "Сортировка",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1023,
+"ru": "Показать",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1024,
+"ru": "Свои разделы",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1025,
+"ru": "Показать %@",
+"file": "R24Shelf.swift"
+},
+{
+"id": 1026,
+"ru": "%@ · по вашим оценкам",
+"file": "RatingsView.swift"
+},
+{
+"id": 1027,
+"ru": "Показатель",
+"file": "RatingsView.swift"
+},
+{
+"id": 1028,
+"ru": "Пока нет оценок",
+"file": "RatingsView.swift"
+},
+{
+"id": 1029,
+"ru": "Откройте карточку средства и оцените его в разделе «Оценка»",
+"file": "RatingsView.swift"
+},
+{
+"id": 1030,
+"ru": "Для этого показателя выше оказываются средства с меньшим баллом.",
+"file": "RatingsView.swift"
+},
+{
+"id": 1031,
+"ru": "Мои любимые: %@",
+"file": "RatingsView.swift"
+},
+{
+"id": 1032,
+"ru": "Лучшее на полке",
+"file": "RatingsView.swift"
+},
+{
+"id": 1033,
+"ru": "Мои лучшие средства",
+"file": "RatingsView.swift"
+},
+{
+"id": 1034,
+"ru": "Можно я буду напоминать тебе о сроках? Напишу заранее, чтобы ничего не пропало зря",
+"file": "ReminderPermissionSheet.swift"
+},
+{
+"id": 1035,
+"ru": "Только о сроках годности, без рекламы",
+"file": "ReminderPermissionSheet.swift"
+},
+{
+"id": 1036,
+"ru": "Средство, бренд или тип",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1037,
+"ru": "Недавние",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1038,
+"ru": "Фильтры",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1039,
+"ru": "Раздел",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1040,
+"ru": "Попробуйте другое слово или снимите фильтр",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1041,
+"ru": "Средства",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1042,
+"ru": "На полке: %@",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1043,
+"ru": "Показать все (%@)",
+"file": "SearchDesign.swift"
+},
+{
+"id": 1044,
+"ru": "Нюд",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1045,
+"ru": "Бежевый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1046,
+"ru": "Песочный",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1047,
+"ru": "Персиковый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1048,
+"ru": "Коралловый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1049,
+"ru": "Розовый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1050,
+"ru": "Пыльная роза",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1051,
+"ru": "Красный",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1052,
+"ru": "Ягодный",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1053,
+"ru": "Сливовый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1054,
+"ru": "Коричневый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1055,
+"ru": "Бронзовый",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1056,
+"ru": "Не выбран",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1057,
+"ru": "Свой цвет",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1058,
+"ru": "свой цвет",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1059,
+"ru": "Название или номер, например 02 Nude Beige",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1060,
+"ru": "Название оттенка",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1061,
+"ru": "Цвет",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1062,
+"ru": "Сбросить оттенок",
+"file": "ShadePickerView.swift"
+},
+{
+"id": 1206,
+"ru": "Не получилось прочитать базу.",
+"file": "ShelfBackup.swift"
+},
+{
+"id": 1207,
+"ru": "Копия не найдена.",
+"file": "ShelfBackup.swift"
+},
+{
+"id": 1208,
+"ru": "Эта копия сделана в более новой версии Douceur. Обновите приложение и попробуйте снова.",
+"file": "ShelfBackup.swift"
+},
+{
+"id": 1209,
+"ru": "iCloud недоступен. Войдите в iCloud в Настройках iPhone и включите iCloud Drive для Douceur.",
+"file": "ShelfBackup.swift"
+},
+{
+"id": 1210,
+"ru": "Копия не успела загрузиться из iCloud. Проверьте интернет и попробуйте ещё раз.",
+"file": "ShelfBackup.swift"
+},
+{
+"id": 1063,
+"ru": "Уход, %@",
+"file": "ShelfView.swift"
+},
+{
+"id": 1064,
+"ru": "пусто",
+"file": "ShelfView.swift"
+},
+{
+"id": 1065,
+"ru": "срок вышел · %@",
+"file": "ShelfView.swift"
+},
+{
+"id": 1066,
+"ru": "срок сегодня",
+"file": "ShelfView.swift"
+},
+{
+"id": 1067,
+"ru": "срок · %@ дн",
+"file": "ShelfView.swift"
+},
+{
+"id": 1068,
+"ru": "ближайший срок · %@ дн",
+"file": "ShelfView.swift"
+},
+{
+"id": 1069,
+"ru": "Ближайший срок через %@ %@",
+"file": "ShelfView.swift"
+},
+{
+"id": 1070,
+"ru": "Новый раздел",
+"file": "ShelfView.swift"
+},
+{
+"id": 1071,
+"ru": "Например, «Парфюмерия» или «Для дома»",
+"file": "ShelfView.swift"
+},
+{
+"id": 1072,
+"ru": "Свои разделы в Pro",
+"file": "ShelfView.swift"
+},
+{
+"id": 1073,
+"ru": "Парфюмерия, «Для дома» или что угодно своё отдельным разделом на полке. Всё, что уже есть, остаётся с вами.",
+"file": "ShelfView.swift"
+},
+{
+"id": 1074,
+"ru": "Пусто",
+"file": "ShelfView.swift"
+},
+{
+"id": 1075,
+"ru": "Мои разделы",
+"file": "ShelfView.swift"
+},
+{
+"id": 1076,
+"ru": "Удалить раздел",
+"file": "ShelfView.swift"
+},
+{
+"id": 1077,
+"ru": "Удалить раздел?",
+"file": "ShelfView.swift"
+},
+{
+"id": 1078,
+"ru": "Средства останутся на полке: в разделе по своему типу, а без типа в «Другом».",
+"file": "ShelfView.swift"
+},
+{
+"id": 1079,
+"ru": "Добавьте первое средство в этот раздел",
+"file": "ShelfView.swift"
+},
+{
+"id": 1080,
+"ru": "Средства не удалятся: останутся в этом разделе.",
+"file": "ShelfView.swift"
+},
+{
+"id": 1081,
+"ru": "Изменить свою категорию «%@»",
+"file": "ShelfView.swift"
+},
+{
+"id": 1082,
+"ru": "По названию",
+"file": "ShelfView.swift"
+},
+{
+"id": 1083,
+"ru": "Сортировка: %@",
+"file": "ShelfView.swift"
+},
+{
+"id": 1084,
+"ru": "Без категории",
+"file": "ShelfView.swift"
+},
+{
+"id": 1085,
+"ru": "Получение",
+"file": "ShipmentDetailView.swift"
+},
+{
+"id": 1086,
+"ru": "Ссылка на публикацию",
+"file": "ShipmentDetailView.swift"
+},
+{
+"id": 1087,
+"ru": "Продукты · %@",
+"file": "ShipmentDetailView.swift"
+},
+{
+"id": 1088,
+"ru": "При добавлении средства отметьте «Подарок», и оно появится здесь.",
+"file": "ShipmentDetailView.swift"
+},
+{
+"id": 1089,
+"ru": "Комментарий по договорённостям",
+"file": "ShipmentDetailView.swift"
+},
+{
+"id": 1090,
+"ru": "Получения и планы",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1091,
+"ru": "Добавить получение",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1092,
+"ru": "Пока нет получений",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1093,
+"ru": "Здесь появятся посылки и продукты от брендов",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1094,
+"ru": "дедлайн прошёл",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1095,
+"ru": "осталось %@ дн.",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1096,
+"ru": "есть обязательства",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1097,
+"ru": "подарок без обязательств",
+"file": "ShipmentsView.swift"
+},
+{
+"id": 1098,
+"ru": "Ссылка на средство",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1099,
+"ru": "Страница не открылась. Проверьте ссылку и интернет",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1100,
+"ru": "Скопируйте ссылку в магазине и вставьте её сюда",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1101,
+"ru": "Откроется страница средства. С неё можно взять название, бренд и фото. Работает с «Золотым Яблоком», «Летуаль» и Sephora, в других магазинах может не сработать.",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1102,
+"ru": "Открыть",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1103,
+"ru": "Читаем страницу…",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1104,
+"ru": "Взять с этой страницы",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1105,
+"ru": "Здесь не нашлось описания средства. Откройте страницу одного средства и дождитесь, пока она загрузится",
+"file": "ShopImportSheet.swift"
+},
+{
+"id": 1211,
+"ru": "Золотое Яблоко",
+"file": "ShopPage.swift"
+},
+{
+"id": 167,
+"ru": "Спун говорит: %@",
+"file": "SpoonWish.swift"
+},
+{
+"id": 168,
+"ru": "Загляни в сроки, там кое-что скоро закончится",
+"file": "SpoonWish.swift"
+},
+{
+"id": 169,
+"ru": "Не спится. У одного средства срок совсем близко",
+"file": "SpoonWish.swift"
+},
+{
+"id": 170,
+"ru": "Я посторожу полку, но загляни в сроки, ладно?",
+"file": "SpoonWish.swift"
+},
+{
+"id": 1106,
+"ru": "Итоги года (Pro)",
+"file": "StatsView.swift"
+},
+{
+"id": 1107,
+"ru": "Сколько потрачено за год, сколько баночек до дна и что вы используете чаще всего.",
+"file": "StatsView.swift"
+},
+{
+"id": 1108,
+"ru": "Открыть список",
+"file": "StatsView.swift"
+},
+{
+"id": 1109,
+"ru": "Чаще всего (Pro)",
+"file": "StatsView.swift"
+},
+{
+"id": 1110,
+"ru": "Три средства, которые вы отмечаете чаще остальных.",
+"file": "StatsView.swift"
+},
+{
+"id": 1111,
+"ru": "До дна",
+"file": "StatsView.swift"
+},
+{
+"id": 1112,
+"ru": "За этот период ничего не закончилось",
+"file": "StatsView.swift"
+},
+{
+"id": 1113,
+"ru": "За этот период ничего не выброшено",
+"file": "StatsView.swift"
+},
+{
+"id": 1114,
+"ru": "Открыть экран Pro",
+"file": "StatsView.swift"
+},
+{
+"id": 1115,
+"ru": "Потрачено за месяц",
+"file": "StatsView.swift"
+},
+{
+"id": 1116,
+"ru": "Потрачено за год",
+"file": "StatsView.swift"
+},
+{
+"id": 1117,
+"ru": "по валютам",
+"file": "StatsView.swift"
+},
+{
+"id": 1118,
+"ru": "Цен пока нет",
+"file": "StatsView.swift"
+},
+{
+"id": 1119,
+"ru": "Добавьте цену в разделе «Покупка» карточки, и траты появятся здесь.",
+"file": "StatsView.swift"
+},
+{
+"id": 1120,
+"ru": "Уход · %@",
+"file": "StatsView.swift"
+},
+{
+"id": 1121,
+"ru": "Косметичка · %@",
+"file": "StatsView.swift"
+},
+{
+"id": 1122,
+"ru": "Ещё ",
+"file": "StatsView.swift"
+},
+{
+"id": 1123,
+"ru": ", без пересчёта",
+"file": "StatsView.swift"
+},
+{
+"id": 1124,
+"ru": "закончилось|закончились|закончились",
+"file": "StatsView.swift"
+},
+{
+"id": 1125,
+"ru": "в прошлом месяце",
+"file": "StatsView.swift"
+},
+{
+"id": 1126,
+"ru": "в прошлом году",
+"file": "StatsView.swift"
+},
+{
+"id": 1127,
+"ru": "Пока ни одной пустой баночки",
+"file": "StatsView.swift"
+},
+{
+"id": 1128,
+"ru": "Столько же, сколько %@",
+"file": "StatsView.swift"
+},
+{
+"id": 1129,
+"ru": "%@ %@, чем %@",
+"file": "StatsView.swift"
+},
+{
+"id": 1130,
+"ru": "на одно",
+"file": "StatsView.swift"
+},
+{
+"id": 1131,
+"ru": "на %@",
+"file": "StatsView.swift"
+},
+{
+"id": 1132,
+"ru": "больше",
+"file": "StatsView.swift"
+},
+{
+"id": 1133,
+"ru": "меньше",
+"file": "StatsView.swift"
+},
+{
+"id": 1134,
+"ru": "Выброшено: %@",
+"file": "StatsView.swift"
+},
+{
+"id": 1135,
+"ru": "%@ из 7 дней",
+"file": "StatsView.swift"
+},
+{
+"id": 1136,
+"ru": "с уходом за последние 7 дней",
+"file": "StatsView.swift"
+},
+{
+"id": 1137,
+"ru": "Каждый день, так держать",
+"file": "StatsView.swift"
+},
+{
+"id": 1138,
+"ru": "Почти каждый день",
+"file": "StatsView.swift"
+},
+{
+"id": 1139,
+"ru": "Хорошее начало",
+"file": "StatsView.swift"
+},
+{
+"id": 1140,
+"ru": "Отмечайте средства, и кольцо заполнится",
+"file": "StatsView.swift"
+},
+{
+"id": 1141,
+"ru": "по числу средств",
+"file": "StatsView.swift"
+},
+{
+"id": 1142,
+"ru": "Чаще всего",
+"file": "StatsView.swift"
+},
+{
+"id": 1143,
+"ru": "по отметкам",
+"file": "StatsView.swift"
+},
+{
+"id": 1144,
+"ru": "раз|раза|раз",
+"file": "StatsView.swift"
+},
+{
+"id": 1145,
+"ru": "Пока считать почти нечего",
+"file": "StatsView.swift"
+},
+{
+"id": 1146,
+"ru": "Отмечай средства, добавляй цены, и я соберу тут твою статистику.",
+"file": "StatsView.swift"
+},
+{
+"id": 1147,
+"ru": "%@ · до дна %@ · уход %@ из 7",
+"file": "StatsView.swift"
+},
+{
+"id": 171,
+"ru": "Новое",
+"file": "StatusBadges.swift"
+},
+{
+"id": 172,
+"ru": "Открыто",
+"file": "StatusBadges.swift"
+},
+{
+"id": 173,
+"ru": "Закончилось",
+"file": "StatusBadges.swift"
+},
+{
+"id": 174,
+"ru": "Пользуюсь",
+"file": "StatusBadges.swift"
+},
+{
+"id": 175,
+"ru": "Пора обновить",
+"file": "StatusBadges.swift"
+},
+{
+"id": 176,
+"ru": "Постоянный уход",
+"file": "StatusBadges.swift"
+},
+{
+"id": 177,
+"ru": "Обзор",
+"file": "StatusBadges.swift"
+},
+{
+"id": 178,
+"ru": "Подарок от бренда",
+"file": "StatusBadges.swift"
+},
+{
+"id": 179,
+"ru": "Сделать обзор",
+"file": "StatusBadges.swift"
+},
+{
+"id": 180,
+"ru": "На каждый день",
+"file": "StatusBadges.swift"
+},
+{
+"id": 181,
+"ru": "Выброшено",
+"file": "StatusBadges.swift"
+},
+{
+"id": 182,
+"ru": "Статус: %@",
+"file": "StatusBadges.swift"
+},
+{
+"id": 183,
+"ru": "да",
+"file": "StatusBadges.swift"
+},
+{
+"id": 184,
+"ru": "Статус",
+"file": "StatusBadges.swift"
+},
+{
+"id": 185,
+"ru": "Снять значок",
+"file": "StatusBadges.swift"
+},
+{
+"id": 186,
+"ru": "Свой",
+"file": "StatusBadges.swift"
+},
+{
+"id": 187,
+"ru": "используется с сегодняшнего дня",
+"file": "StatusBadges.swift"
+},
+{
+"id": 188,
+"ru": "открыто сегодня",
+"file": "StatusBadges.swift"
+},
+{
+"id": 189,
+"ru": "%@: снято",
+"file": "StatusBadges.swift"
+},
+{
+"id": 190,
+"ru": "Открыть сегодня?",
+"file": "StatusBadges.swift"
+},
+{
+"id": 191,
+"ru": "Открыть сегодня",
+"file": "StatusBadges.swift"
+},
+{
+"id": 192,
+"ru": "Не вскрывать",
+"file": "StatusBadges.swift"
+},
+{
+"id": 193,
+"ru": "Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня.",
+"file": "StatusBadges.swift"
+},
+{
+"id": 194,
+"ru": "Выбросить «%@»?",
+"file": "StatusBadges.swift"
+},
+{
+"id": 195,
+"ru": "Выбросить",
+"file": "StatusBadges.swift"
+},
+{
+"id": 196,
+"ru": "Средство уйдёт в архив и не засчитается как «до дна».",
+"file": "StatusBadges.swift"
+},
+{
+"id": 197,
+"ru": "Сделать снова невскрытым?",
+"file": "StatusBadges.swift"
+},
+{
+"id": 198,
+"ru": "Сделать невскрытым",
+"file": "StatusBadges.swift"
+},
+{
+"id": 199,
+"ru": "Дата вскрытия будет убрана.",
+"file": "StatusBadges.swift"
+},
+{
+"id": 200,
+"ru": "Ежедневный макияж",
+"file": "StatusBadges.swift"
+},
+{
+"id": 322,
+"ru": "Уход для лица",
+"file": "Taxonomy.swift"
+},
+{
+"id": 323,
+"ru": "Уход для тела",
+"file": "Taxonomy.swift"
+},
+{
+"id": 324,
+"ru": "Уход для волос",
+"file": "Taxonomy.swift"
+},
+{
+"id": 325,
+"ru": "Уход за губами",
+"file": "Taxonomy.swift"
+},
+{
+"id": 326,
+"ru": "Брови и ресницы",
+"file": "Taxonomy.swift"
+},
+{
+"id": 327,
+"ru": "Макияж лица",
+"file": "Taxonomy.swift"
+},
+{
+"id": 328,
+"ru": "Макияж глаз",
+"file": "Taxonomy.swift"
+},
+{
+"id": 329,
+"ru": "Макияж губ",
+"file": "Taxonomy.swift"
+},
+{
+"id": 330,
+"ru": "Макияж тела",
+"file": "Taxonomy.swift"
+},
+{
+"id": 331,
+"ru": "Цвет и блеск волос",
+"file": "Taxonomy.swift"
+},
+{
+"id": 332,
+"ru": "уход за губами",
+"file": "Taxonomy.swift"
+},
+{
+"id": 333,
+"ru": "брови и ресницы",
+"file": "Taxonomy.swift"
+},
+{
+"id": 334,
+"ru": "крем",
+"file": "TypeGuess.swift"
+},
+{
+"id": 335,
+"ru": "маска",
+"file": "TypeGuess.swift"
+},
+{
+"id": 336,
+"ru": "сыворотка",
+"file": "TypeGuess.swift"
+},
+{
+"id": 337,
+"ru": "вода",
+"file": "TypeGuess.swift"
+},
+{
+"id": 1148,
+"ru": "Бренд и название",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1149,
+"ru": "Поиск фото",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1150,
+"ru": "Нажмите на подходящее фото",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1151,
+"ru": "Поиск открывается",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1152,
+"ru": "Введите бренд и название, чтобы найти фото",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1153,
+"ru": "Поиск не открылся. Проверьте интернет",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1154,
+"ru": "Повторить",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1155,
+"ru": "Это фото не загрузилось. Выберите другое",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1156,
+"ru": "Выбрать другое",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1157,
+"ru": "Выбранное фото",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1158,
+"ru": "Фото загружается",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1159,
+"ru": "Фото небольшое, в карточке может выглядеть нечётко",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1160,
+"ru": "Поставить в карточку",
+"file": "WebPhotoSearch.swift"
+},
+{
+"id": 1161,
+"ru": "Что нового",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1162,
+"ru": "Копия полки в iCloud",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1163,
+"ru": "Полка с фото и оценками сохраняется сама, раз в день. Вернуть её на новом телефоне можно в профиле, в разделе «Копия в iCloud».",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1164,
+"ru": "Виджет «Ближайший срок»",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1165,
+"ru": "Добавьте его на экран «Домой»: он покажет, у какого средства срок подходит раньше всех. Виджет входит в Pro.",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1166,
+"ru": "Фото из интернета",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1167,
+"ru": "Нажмите на камеру у фото и выберите «Найти в интернете». Там же можно убрать фон.",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1168,
+"ru": "Средство по ссылке из магазина",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1169,
+"ru": "При добавлении вставьте ссылку из «Золотого Яблока», «Летуаль» или Sephora: название, бренд и фото подставятся со страницы.",
+"file": "WhatsNewSheet.swift"
+},
+{
+"id": 1226,
+"ru": "дней",
+"file": "WidgetSnapshot.swift"
+},
+{
+"id": 1227,
+"ru": "день",
+"file": "WidgetSnapshot.swift"
+},
+{
+"id": 1228,
+"ru": "дня",
+"file": "WidgetSnapshot.swift"
+},
+{
+"id": 1229,
+"ru": "г",
+"file": "extra"
+},
+{
+"id": 1230,
+"ru": "шт",
+"file": "extra"
+},
+{
+"id": 1231,
+"ru": "Свои категории",
+"file": "extra"
+}
+]

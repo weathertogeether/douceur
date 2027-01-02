@@ -269,7 +269,7 @@ private struct OnboardingShelfExample: View {
             chip(L("Тело"))
             HStack(spacing: 4) {
                 Image(systemName: "plus").font(.system(size: 10, weight: .bold))
-                Text(L("Новое")).font(.app(size: 13, weight: .semibold))
+                Text(L("Новое##чип")).font(.app(size: 13, weight: .semibold))
             }
             .foregroundStyle(Color.bloomInk)
             .padding(.horizontal, 12)

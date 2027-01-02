@@ -19,7 +19,7 @@
 "%@ из %@ знаков" = "%@ de %@ caracteres";
 "%@ из 5" = "%@ de 5";
 "%@ из 7 дней" = "%@ de 7 dias";
-"%@ мес" = "%@ meses";
+"%@ мес" = "%@M";
 "%@ на полке · закончилось %@" = "%@ na prateleira · acabou: %@";
 "%@ назад" = "há %@";
 "%@ процентов" = "%@ por cento";
@@ -65,7 +65,7 @@
 "«%@» снова на полке" = "“%@” de volta à prateleira";
 "«%@» снова новое" = "“%@” voltou a ser novo";
 "«%@» удалено" = "“%@” apagado";
-"«%@»: оценка сброшена" = "“%@”: avaliação redefinida";
+"«%@»: оценка сброшена" = "“%@”: avaliação removida";
 "«Noni Toner» удалено" = "“Noni Toner” apagado";
 "«Поездка» остаётся бесплатной" = "“Viagem” continua grátis";
 "«Пора обновить»" = "“Hora de repor”";
@@ -95,7 +95,7 @@
 "Бесплатно. Название появится в общем списке и подсказках при создании карточек." = "Grátis. O nome aparece na lista geral e nas sugestões ao criar fichas.";
 "Блеск" = "Gloss";
 "Блеск для губ" = "Gloss labial";
-"Ближайший месяц чисто" = "Próximo mês sem vencimentos";
+"Ближайший месяц чисто" = "Nada vence em 30 dias";
 "Ближайший срок" = "Próximo vencimento";
 "Ближайший срок сегодня" = "Próximo vencimento hoje";
 "Ближайший срок через %@ %@" = "Próximo vencimento em %@ %@";
@@ -172,7 +172,7 @@
 "Все категории и свои разделы" = "Todas as categorias e suas seções";
 "Все средства" = "Todos os produtos";
 "Вскрыто" = "Aberto";
-"Вся косметика на одной полке" = "Todos os cosméticos em uma prateleira";
+"Вся косметика на одной полке" = "Todos os cosméticos em uma só prateleira";
 "Вся косметика – в одном месте" = "Todos os seus cosméticos – em um só lugar";
 "Всё главное бесплатно. Pro для тех, кто ведёт коллекцию всерьёз." = "O essencial é grátis. O Pro é para quem leva a prateleira a sério.";
 "Всё на месте" = "Tudo no lugar";
@@ -198,7 +198,7 @@
 "Выброшено %@" = "Descartado: %@";
 "Выброшено: %@" = "Descartados: %@";
 "Выгоднее, чем по месяцам" = "Sai mais em conta que o mensal";
-"Выгодно" = "Vantajoso";
+"Выгодно" = "Melhor oferta";
 "Выкл" = "Desativado";
 "Где купили?" = "Onde comprou?";
 "Где лежит" = "Onde fica";
@@ -283,15 +283,17 @@
 "Если не спится, я тоже тут. Но лучше спи" = "Se o sono não vier, eu também estou aqui. Mas melhor dormir";
 "Есть обязательства" = "Tem compromissos";
 "Ещё" = "Mais";
+"Ещё %@, без пересчёта" = "Mais %@, sem conversão";
 "Ещё есть" = "Ainda tem";
 "Ещё не в деле" = "Ainda sem uso";
 "Ещё одна такая" = "Outra igual";
 "Ещё одна такая уже на полке" = "Outra igual já está na prateleira";
 "Ещё совпадения" = "Mais resultados";
+"Ещё##раздел" = "Mais";
 "Ещё: добавить средства, обложка, завершить" = "Mais: adicionar produtos, capa, concluir";
 "Ждёт тестирования" = "Aguardando teste";
 "Ждёт фото" = "Falta foto";
-"Жирный блеск" = "Brilho oleoso";
+"Жирный блеск" = "Oleosidade";
 "За %@ %@" = "%@ %@ antes";
 "За этот период ничего не выброшено" = "Nada foi descartado neste período";
 "За этот период ничего не закончилось" = "Nada acabou neste período";
@@ -355,7 +357,7 @@
 "Как в телефоне" = "Igual ao celular";
 "Как в телефоне · %@" = "Igual ao celular · %@";
 "Как называется?" = "Qual é o nome?";
-"Какая по счёту и на сколько хватило" = "Qual é a da vez e quanto durou";
+"Какая по счёту и на сколько хватило" = "Quantas já foram e quanto cada uma durou";
 "Календарь" = "Calendário";
 "Камера недоступна" = "Câmera indisponível";
 "Капля" = "Gota";
@@ -405,7 +407,10 @@
 "Купить снова, %@" = "Comprar de novo, %@";
 "Купить снова: %@" = "Comprar de novo: %@";
 "Купить снова?" = "Comprar de novo?";
-"Купить снова? Через %@ уйдёт в архив" = "Comprar de novo? Em %@ vai para o arquivo";
+"Купить снова? Через %@ %@ уйдёт в архив" = "Comprar de novo? Em %@ %@ vai para o arquivo";
+"Купить снова? Через 2 недели уйдёт в архив" = "Comprar de novo? Em 2 semanas vai para o arquivo";
+"Купить снова? Через 3 месяца уйдёт в архив" = "Comprar de novo? Em 3 meses vai para o arquivo";
+"Купить снова? Через месяц уйдёт в архив" = "Comprar de novo? Em um mês vai para o arquivo";
 "Куплено" = "Comprado";
 "Лавандовый бальзам" = "Bálsamo lavanda";
 "Летуаль" = "L'Etoile";
@@ -455,7 +460,7 @@
 "Нажмите ещё раз, чтобы снять отметку" = "Toque de novo para desmarcar";
 "Нажмите на камеру у фото и выберите «Найти в интернете». Название уже вписано, останется выбрать подходящий снимок." = "Toque na câmera da foto e escolha “Buscar na internet”. O nome já está preenchido, é só escolher a imagem.";
 "Нажмите на камеру у фото и выберите «Найти в интернете». Там же можно убрать фон." = "Toque na câmera da foto e escolha “Buscar na internet”. Ali também dá para remover o fundo.";
-"Нажмите на подходящее фото" = "Toque na foto que combina";
+"Нажмите на подходящее фото" = "Toque na foto certa";
 "Нажмите на пункт: откроется только одно поле" = "Toque em um item: só um campo será aberto";
 "Нажмите на сердечко в карточке средства, и оно появится здесь" = "Toque no coração na ficha do produto e ele aparece aqui";
 "Нажмите на сердечко у бренда, и он появится здесь и первым в подсказках." = "Toque no coração de uma marca e ela aparece aqui e em primeiro nas sugestões.";
@@ -543,6 +548,7 @@
 "Новое" = "Novo";
 "Новое получение" = "Novo recebido";
 "Новое средство %@" = "Novo produto %@";
+"Новое##чип" = "Novo";
 "Новые средства сначала откройте в карточке" = "Abra primeiro os produtos novos na ficha";
 "Новый значок" = "Novo selo";
 "Новый раздел" = "Nova seção";
@@ -586,7 +592,7 @@
 "Откуда подарок?" = "De onde veio o presente?";
 "Отмена" = "Cancelar";
 "Отмена в любой момент" = "Cancele quando quiser";
-"Отменит окончание: прежний статус и даты, без новой упаковки" = "Desfaz o fim: status e datas anteriores, sem nova embalagem";
+"Отменит окончание: прежний статус и даты, без новой упаковки" = "Desfaz o encerramento: status e datas anteriores, sem nova embalagem";
 "Отменить" = "Desfazer";
 "Отметить" = "Marcar";
 "Отметить сегодня" = "Marcar hoje";
@@ -608,7 +614,7 @@
 "Оценить Douceur" = "Avaliar o Douceur";
 "Оценка" = "Avaliação";
 "Оценка %@ из 5" = "Avaliação %@ de 5";
-"Оценка сброшена" = "Avaliação redefinida";
+"Оценка сброшена" = "Avaliação removida";
 "Оценки, заметка и даты останутся как были." = "Avaliações, nota e datas ficam como estavam.";
 "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется." = "Avaliações, tom, foto e favorito ficam. A abertura é zerada e a indicação “Presente” sai.";
 "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится." = "Avaliações, tom, foto e favorito ficam. A abertura é zerada.";
@@ -622,6 +628,8 @@
 "Парфюмерия, «Для дома» или что угодно своё отдельным разделом на полке. Всё, что уже есть, остаётся с вами." = "Perfumaria, “Para casa” ou o que você quiser em uma seção à parte na prateleira. Tudo o que já existe continua com você.";
 "Первая карточка" = "Primeira ficha";
 "Первое использование" = "Primeiro uso";
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID." = "Comece com %@ grátis. Depois, a assinatura é renovada automaticamente todo ano por %@, até você cancelar. Você pode cancelar nos ajustes do Apple ID.";
+"Первые %@ бесплатно. Потом подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID." = "Comece com %@ grátis. Depois, a assinatura é renovada automaticamente todo ano, até você cancelar. Você pode cancelar nos ajustes do Apple ID.";
 "Перейти к оценке и показателям" = "Ir para avaliação e critérios";
 "Переместите и масштабируйте" = "Mova e redimensione";
 "Перенесём в «Пора обновить», купить снова можно одним нажатием." = "Vamos mover para “Hora de repor”, e dá para comprar de novo com um toque.";
@@ -661,6 +669,10 @@
 "Подождите" = "Aguarde";
 "Подписка активна" = "Assinatura ativa";
 "Подписка активна до %@" = "Assinatura ativa até %@";
+"Подписка продлевается автоматически каждый год за %@, пока вы её не отмените. Отменить можно в настройках Apple ID." = "A assinatura é renovada automaticamente todo ano por %@, até você cancelar. Você pode cancelar nos ajustes do Apple ID.";
+"Подписка продлевается автоматически каждый год, пока вы её не отмените. Отменить можно в настройках Apple ID." = "A assinatura é renovada automaticamente todo ano, até você cancelar. Você pode cancelar nos ajustes do Apple ID.";
+"Подписка продлевается автоматически каждый месяц за %@, пока вы её не отмените. Отменить можно в настройках Apple ID." = "A assinatura é renovada automaticamente todo mês por %@, até você cancelar. Você pode cancelar nos ajustes do Apple ID.";
+"Подписка продлевается автоматически каждый месяц, пока вы её не отмените. Отменить можно в настройках Apple ID." = "A assinatura é renovada automaticamente todo mês, até você cancelar. Você pode cancelar nos ajustes do Apple ID.";
 "Подробнее о Pro" = "Mais sobre o Pro";
 "Подтвердите тип" = "Confirme o tipo";
 "Подходят" = "Correspondem";
@@ -677,7 +689,7 @@
 "Пока нет средств" = "Ainda sem produtos";
 "Пока ни одной пустой баночки" = "Nenhum potinho vazio ainda";
 "Пока ничего не запланировано. Я присмотрю" = "Nada planejado por enquanto. Eu fico de olho";
-"Пока пусто" = "Ainda vazio";
+"Пока пусто" = "Nada por aqui ainda";
 "Пока считать почти нечего" = "Ainda quase nada para contar";
 "Показатели" = "Critérios";
 "Показатель" = "Critério";
@@ -715,7 +727,7 @@
 "Пора обновить с" = "Hora de repor desde";
 "Пора обновить: %@" = "Hora de repor: %@";
 "Пора разобрать" = "Hora de organizar";
-"Пора смыть день. Всё лишнее пусть уходит вместе с пенкой" = "Hora de lavar o dia. Que tudo o que sobra vá embora com a espuma";
+"Пора смыть день. Всё лишнее пусть уходит вместе с пенкой" = "Hora de lavar o dia. Que o excesso vá embora com a espuma";
 "После вскрытия" = "Após aberto";
 "После отключения Pro созданные значки должны остаться доступными для просмотра. Оплата и подписка в этой тестовой версии не подключены." = "Depois de desativar o Pro, os selos criados devem continuar visíveis. Pagamento e assinatura não estão ativos nesta versão de teste.";
 "После события завершите подборку, средства останутся на полке" = "Depois do evento, conclua a coleção, e os produtos continuam na prateleira";
@@ -781,10 +793,10 @@
 "С первого использования" = "Desde o primeiro uso";
 "С такими фильтрами пусто. Спун поискал везде." = "Nada com esses filtros. O Spun procurou em tudo.";
 "С часами" = "Com relógio";
-"Сбросить" = "Redefinir";
-"Сбросить общую оценку" = "Redefinir avaliação geral";
+"Сбросить" = "Limpar";
+"Сбросить общую оценку" = "Limpar avaliação geral";
 "Сбросить оттенок" = "Limpar tom";
-"Сбросить оценку" = "Redefinir avaliação";
+"Сбросить оценку" = "Limpar avaliação";
 "Сбросить фильтры" = "Limpar filtros";
 "Светлая" = "Claro";
 "Светлое небо со звёздами" = "Céu claro com estrelas";
@@ -881,7 +893,7 @@
 "Средства" = "Produtos";
 "Средства не удалятся: останутся в этом разделе, в «Другом»." = "Os produtos não serão apagados: ficam nesta seção, em “Outros”.";
 "Средства не удалятся: останутся в этом разделе." = "Os produtos não serão apagados: ficam nesta seção.";
-"Средства останутся на полке: в разделе по своему типу, а без типа в «Другом»." = "Os produtos continuam na prateleira: na seção do seu tipo ou, sem tipo, em “Outros”.";
+"Средства останутся на полке: в разделе по своему типу, а без типа в «Другом»." = "Os produtos continuam na prateleira: cada um na seção do próprio tipo e, sem tipo, em “Outros”.";
 "Средство" = "Produto";
 "Средство ещё не вскрыто. Дата вскрытия станет сегодняшней: от неё считается срок." = "O produto ainda está fechado. A data de abertura será hoje: a validade conta a partir dela.";
 "Средство ещё не вскрыто. Если открыть сегодня, срок после вскрытия начнёт считаться с сегодняшнего дня." = "O produto ainda está fechado. Se abrir hoje, a validade após aberto começa a contar a partir de hoje.";
@@ -892,7 +904,7 @@
 "Срок вышел" = "Vencido";
 "Срок вышел %@" = "Venceu %@";
 "Срок вышел %@ %@ назад: %@" = "Venceu há %@ %@: %@";
-"Срок вышел у %@" = "Venceu: %@";
+"Срок вышел у %@" = "Validade vencida: %@";
 "Срок годности" = "Validade";
 "Срок заканчивается сегодня, а время напоминания уже прошло." = "A validade acaba hoje, e o horário do lembrete já passou.";
 "Срок истекает сегодня" = "Vence hoje";
@@ -920,6 +932,8 @@
 "Стоит" = "Fica";
 "Стоит на полке рядом с зонами раздела." = "Fica na prateleira ao lado das áreas da seção.";
 "Стойкость" = "Durabilidade";
+"Столько же, сколько в прошлом году" = "Igual ao ano passado";
+"Столько же, сколько в прошлом месяце" = "Igual ao mês passado";
 "Страница не открылась. Проверьте ссылку и интернет" = "A página não abriu. Confira o link e a internet";
 "Стянутость" = "Repuxamento";
 "Сухие тени" = "Sombra em pó";
@@ -958,7 +972,7 @@
 "Тёмная" = "Escuro";
 "Тёмные" = "Escuras";
 "У %@ %@ вышел срок" = "%@ %@ com validade vencida";
-"У %@ %@ срок закончится раньше события" = "%@ %@ com validade antes do evento";
+"У %@ %@ срок закончится раньше события" = "%@ %@ vencendo antes do evento";
 "У «%@» срок закончится раньше события" = "“%@” vence antes do evento";
 "У подарка цены и магазина нет. Их можно добавить позже, если купите сами." = "Presente não tem preço nem loja. Dá para adicionar depois, se você comprar.";
 "Убираем фон" = "Removendo o fundo";
@@ -1018,7 +1032,7 @@
 "Фильтры" = "Filtros";
 "Фон не убран" = "Fundo não removido";
 "Фото" = "Foto";
-"Фото без фотосессии" = "Foto sem sessão de fotos";
+"Фото без фотосессии" = "Foto sem produção";
 "Фото загружается" = "Carregando a foto";
 "Фото из интернета" = "Fotos da internet";
 "Фото изменено" = "Foto alterada";
@@ -1095,10 +1109,7 @@
 "годно до %@" = "válido até %@";
 "да" = "sim";
 "дедлайн прошёл" = "prazo vencido";
-"день" = "dia";
 "день|дня|дней" = "dia|dias";
-"дней" = "dias";
-"дня" = "dias";
 "до %@" = "até %@";
 "до 3" = "até 3";
 "есть заметка" = "tem nota";
@@ -1119,6 +1130,14 @@
 "меньше дня" = "menos de um dia";
 "месяц|месяца|месяцев" = "mês|meses";
 "мл" = "ml";
+"на %@ больше, чем в прошлом году" = "%@ a mais que no ano passado";
+"на %@ больше, чем в прошлом месяце" = "%@ a mais que no mês passado";
+"на %@ меньше, чем в прошлом году" = "%@ a menos que no ano passado";
+"на %@ меньше, чем в прошлом месяце" = "%@ a menos que no mês passado";
+"на одно больше, чем в прошлом году" = "um a mais que no ano passado";
+"на одно больше, чем в прошлом месяце" = "um a mais que no mês passado";
+"на одно меньше, чем в прошлом году" = "um a menos que no ano passado";
+"на одно меньше, чем в прошлом месяце" = "um a menos que no mês passado";
 "на полке" = "na prateleira";
 "не обязательно" = "opcional";
 "не оценено" = "sem avaliação";
@@ -1128,7 +1147,7 @@
 "новое, не вскрыто" = "novo, fechado";
 "один раз" = "uma vez";
 "осталось %@ дн." = "restam %@ d";
-"осталось %@%%" = "resta %@%%";
+"осталось %@%%" = "restam %@%%";
 "открыто сегодня" = "aberto hoje";
 "отложено" = "adiado";
 "оценить" = "avaliar";
@@ -1153,10 +1172,9 @@
 "сегодня уйдёт в архив" = "vai para o arquivo hoje";
 "сегодня, %@" = "hoje, %@";
 "сейчас" = "agora";
-"средств" = "produtos";
-"средства" = "produtos";
+"сейчас %@-я · %@ дн" = "agora na %@ª · %@ d";
+"сейчас %@-я · сегодня" = "agora na %@ª · hoje";
 "средства|средств|средств" = "produto|produtos";
-"средство" = "produto";
 "средство|средства|средств" = "produto|produtos";
 "срок" = "validade";
 "срок · %@ дн" = "validade · %@ d";

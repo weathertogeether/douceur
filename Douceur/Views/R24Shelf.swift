@@ -521,7 +521,7 @@ struct R24ShelfView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "plus").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
-                Text(L("Новое")).font(.app(size: 14, weight: .semibold))
+                Text(L("Новое##чип")).font(.app(size: 14, weight: .semibold))
                 if !ProAccess.isPro { ProTag() }
             }
             .foregroundStyle(Color.bloomInk)
@@ -568,7 +568,7 @@ struct R24ShelfView: View {
             }
             .frame(height: 20, alignment: .leading)
             Spacer(minLength: 10)
-            Text(L("Новое")).font(.app(size: 14, weight: .medium)).lineLimit(1)
+            Text(L("Новое##чип")).font(.app(size: 14, weight: .medium)).lineLimit(1)
         }
         .foregroundStyle(Color.bloomInk)
         .padding(12)

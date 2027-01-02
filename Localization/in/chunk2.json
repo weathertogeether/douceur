@@ -1,0 +1,1542 @@
+[
+{
+"id": 60,
+"ru": "Глаза",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 61,
+"ru": "Очищение",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 62,
+"ru": "Холод",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 63,
+"ru": "Тепло",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 64,
+"ru": "Пробники",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 65,
+"ru": "Поездки",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 66,
+"ru": "Люкс",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 67,
+"ru": "Стоит на полке рядом с зонами раздела.",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 68,
+"ru": "Появится на полке рядом с зонами раздела.",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 69,
+"ru": "%@ внутри зоны «%@».",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 70,
+"ru": "Стоит",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 71,
+"ru": "Появится",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 72,
+"ru": "Появится рядом с типами этой зоны.",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 73,
+"ru": "Изменить",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 74,
+"ru": "Своя категория",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 75,
+"ru": "Сохранить",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 76,
+"ru": "Создать",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 77,
+"ru": "Например, Кушоны",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 78,
+"ru": "Такая категория уже есть",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 79,
+"ru": "Не больше %@ знаков",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 80,
+"ru": "%@ из %@ знаков",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 81,
+"ru": "Значок",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 82,
+"ru": "Удалить категорию",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 83,
+"ru": "Средства не удалятся: останутся в этом разделе, в «Другом».",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 84,
+"ru": "Удалить свою категорию?",
+"file": "CategoryIcons.swift"
+},
+{
+"id": 594,
+"ru": "Выбрать позже",
+"file": "CategoryPickerView.swift"
+},
+{
+"id": 595,
+"ru": "«%@ из %@»: в типе уже максимум средств без Pro.",
+"file": "CategoryPickerView.swift"
+},
+{
+"id": 596,
+"ru": "Раздел и категория",
+"file": "CategoryPickerView.swift"
+},
+{
+"id": 597,
+"ru": "%@ из %@",
+"file": "CategoryPickerView.swift"
+},
+{
+"id": 598,
+"ru": "Обложка",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 599,
+"ru": "Светлые",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 600,
+"ru": "Тёмные",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 601,
+"ru": "Обложка «%@»",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 602,
+"ru": "Заменить своё фото",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 603,
+"ru": "Своё фото",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 604,
+"ru": "Своё фото, функция Pro",
+"file": "CollectionCovers.swift"
+},
+{
+"id": 0,
+"ru": "В iCloud есть копия полки",
+"file": "ContentView.swift"
+},
+{
+"id": 1,
+"ru": "Восстановить",
+"file": "ContentView.swift"
+},
+{
+"id": 2,
+"ru": "Не сейчас",
+"file": "ContentView.swift"
+},
+{
+"id": 3,
+"ru": "Копия от %@, в ней %@. Вернуть её на этот телефон? Позже это можно сделать в профиле, в разделе «Копия в iCloud».",
+"file": "ContentView.swift"
+},
+{
+"id": 4,
+"ru": "Загружаем копию из iCloud…",
+"file": "ContentView.swift"
+},
+{
+"id": 5,
+"ru": "Это может занять пару минут. Не закрывайте приложение.",
+"file": "ContentView.swift"
+},
+{
+"id": 6,
+"ru": "Не получилось восстановить копию",
+"file": "ContentView.swift"
+},
+{
+"id": 7,
+"ru": "Понятно",
+"file": "ContentView.swift"
+},
+{
+"id": 8,
+"ru": "%@ Попробовать снова можно в профиле, в разделе «Копия в iCloud».",
+"file": "ContentView.swift"
+},
+{
+"id": 9,
+"ru": "Все средства",
+"file": "ContentView.swift"
+},
+{
+"id": 10,
+"ru": "«Noni Toner» удалено",
+"file": "ContentView.swift"
+},
+{
+"id": 204,
+"ru": "Категория «%@» удалена",
+"file": "CustomTaxonomy.swift"
+},
+{
+"id": 85,
+"ru": "Как в системе",
+"file": "DarkTheme.swift"
+},
+{
+"id": 86,
+"ru": "Светлая",
+"file": "DarkTheme.swift"
+},
+{
+"id": 87,
+"ru": "Тёмная",
+"file": "DarkTheme.swift"
+},
+{
+"id": 88,
+"ru": "Первая карточка",
+"file": "Delight.swift"
+},
+{
+"id": 89,
+"ru": "%@ %@ на полке",
+"file": "Delight.swift"
+},
+{
+"id": 90,
+"ru": "Полка начата. Остальное можно заполнить позже.",
+"file": "Delight.swift"
+},
+{
+"id": 91,
+"ru": "Ваша коллекция растёт.",
+"file": "Delight.swift"
+},
+{
+"id": 92,
+"ru": "Красивая полка получается.",
+"file": "Delight.swift"
+},
+{
+"id": 93,
+"ru": "Так держать, без спешки.",
+"file": "Delight.swift"
+},
+{
+"id": 94,
+"ru": "Это первая баночка в архиве.",
+"file": "Delight.swift"
+},
+{
+"id": 95,
+"ru": "Использовано: %@. Можно подумать, что взять дальше.",
+"file": "Delight.swift"
+},
+{
+"id": 96,
+"ru": "Дошло до конца",
+"file": "Delight.swift"
+},
+{
+"id": 1212,
+"ru": "Увлажняющий крем",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1213,
+"ru": "Сколько дней осталось у средства, которое закончится первым.",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1214,
+"ru": "Сроков пока нет",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1215,
+"ru": "Укажите срок в карточке средства",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1216,
+"ru": "Виджет в Pro",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1217,
+"ru": "Откройте Douceur, чтобы посмотреть",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1218,
+"ru": "Откройте приложение, и здесь появятся сроки",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1219,
+"ru": "Срок выходит сегодня: %@",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1220,
+"ru": "Ближайший срок через %@ %@: %@",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1221,
+"ru": "Других сроков в ближайшее время нет",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1222,
+"ru": "Тут срок вышел",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1223,
+"ru": "Загляни в сроки",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1224,
+"ru": "Всё спокойно",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 1225,
+"ru": "вышел",
+"file": "DouceurWidget.swift"
+},
+{
+"id": 605,
+"ru": "Количество",
+"file": "EditProductSheet.swift"
+},
+{
+"id": 606,
+"ru": "%@ шт.",
+"file": "EditProductSheet.swift"
+},
+{
+"id": 607,
+"ru": "Оценки, заметка и даты останутся как были.",
+"file": "EditProductSheet.swift"
+},
+{
+"id": 608,
+"ru": "Сменить или удалить фото",
+"file": "EditProductSheet.swift"
+},
+{
+"id": 609,
+"ru": "Без типа",
+"file": "EditProductSheet.swift"
+},
+{
+"id": 205,
+"ru": "Ждёт тестирования",
+"file": "Enums.swift"
+},
+{
+"id": 206,
+"ru": "Тестирую",
+"file": "Enums.swift"
+},
+{
+"id": 207,
+"ru": "Подарить",
+"file": "Enums.swift"
+},
+{
+"id": 208,
+"ru": "Архив",
+"file": "Enums.swift"
+},
+{
+"id": 209,
+"ru": "Пока непонятно",
+"file": "Enums.swift"
+},
+{
+"id": 210,
+"ru": "Нейтрально",
+"file": "Enums.swift"
+},
+{
+"id": 211,
+"ru": "Не подошло",
+"file": "Enums.swift"
+},
+{
+"id": 212,
+"ru": "Уход",
+"file": "Enums.swift"
+},
+{
+"id": 213,
+"ru": "Макияж",
+"file": "Enums.swift"
+},
+{
+"id": 214,
+"ru": "Ещё",
+"file": "Enums.swift"
+},
+{
+"id": 215,
+"ru": "Лицо",
+"file": "Enums.swift"
+},
+{
+"id": 216,
+"ru": "Тело",
+"file": "Enums.swift"
+},
+{
+"id": 217,
+"ru": "Волосы",
+"file": "Enums.swift"
+},
+{
+"id": 218,
+"ru": "Губы",
+"file": "Enums.swift"
+},
+{
+"id": 219,
+"ru": "Брови",
+"file": "Enums.swift"
+},
+{
+"id": 220,
+"ru": "Тело и волосы",
+"file": "Enums.swift"
+},
+{
+"id": 221,
+"ru": "Крем",
+"file": "Enums.swift"
+},
+{
+"id": 222,
+"ru": "Сыворотка",
+"file": "Enums.swift"
+},
+{
+"id": 223,
+"ru": "Тонер",
+"file": "Enums.swift"
+},
+{
+"id": 224,
+"ru": "Маски",
+"file": "Enums.swift"
+},
+{
+"id": 225,
+"ru": "Крем для глаз",
+"file": "Enums.swift"
+},
+{
+"id": 226,
+"ru": "Масло для лица",
+"file": "Enums.swift"
+},
+{
+"id": 227,
+"ru": "Скраб и пилинг",
+"file": "Enums.swift"
+},
+{
+"id": 228,
+"ru": "Шампунь",
+"file": "Enums.swift"
+},
+{
+"id": 229,
+"ru": "Уход за волосами",
+"file": "Enums.swift"
+},
+{
+"id": 230,
+"ru": "Кондиционер",
+"file": "Enums.swift"
+},
+{
+"id": 231,
+"ru": "Маска",
+"file": "Enums.swift"
+},
+{
+"id": 232,
+"ru": "Несмываемый уход",
+"file": "Enums.swift"
+},
+{
+"id": 233,
+"ru": "Масло для волос",
+"file": "Enums.swift"
+},
+{
+"id": 234,
+"ru": "Пилинг",
+"file": "Enums.swift"
+},
+{
+"id": 235,
+"ru": "Уход за телом",
+"file": "Enums.swift"
+},
+{
+"id": 236,
+"ru": "Крем и лосьон",
+"file": "Enums.swift"
+},
+{
+"id": 237,
+"ru": "Скраб",
+"file": "Enums.swift"
+},
+{
+"id": 238,
+"ru": "Масло",
+"file": "Enums.swift"
+},
+{
+"id": 239,
+"ru": "SPF для тела",
+"file": "Enums.swift"
+},
+{
+"id": 240,
+"ru": "База под макияж",
+"file": "Enums.swift"
+},
+{
+"id": 241,
+"ru": "Тональное средство",
+"file": "Enums.swift"
+},
+{
+"id": 242,
+"ru": "Консилер",
+"file": "Enums.swift"
+},
+{
+"id": 243,
+"ru": "Пудра",
+"file": "Enums.swift"
+},
+{
+"id": 244,
+"ru": "Румяна",
+"file": "Enums.swift"
+},
+{
+"id": 245,
+"ru": "Бронзер",
+"file": "Enums.swift"
+},
+{
+"id": 246,
+"ru": "Хайлайтер",
+"file": "Enums.swift"
+},
+{
+"id": 247,
+"ru": "Карандаш",
+"file": "Enums.swift"
+},
+{
+"id": 248,
+"ru": "Сухие тени",
+"file": "Enums.swift"
+},
+{
+"id": 249,
+"ru": "Тушь",
+"file": "Enums.swift"
+},
+{
+"id": 250,
+"ru": "Подводка",
+"file": "Enums.swift"
+},
+{
+"id": 251,
+"ru": "Помада",
+"file": "Enums.swift"
+},
+{
+"id": 252,
+"ru": "Блеск",
+"file": "Enums.swift"
+},
+{
+"id": 253,
+"ru": "Фиксатор макияжа",
+"file": "Enums.swift"
+},
+{
+"id": 254,
+"ru": "Тон для тела",
+"file": "Enums.swift"
+},
+{
+"id": 255,
+"ru": "Хайлайтер для тела",
+"file": "Enums.swift"
+},
+{
+"id": 256,
+"ru": "Блёстки для тела",
+"file": "Enums.swift"
+},
+{
+"id": 257,
+"ru": "Краска для волос",
+"file": "Enums.swift"
+},
+{
+"id": 258,
+"ru": "Оттеночное средство",
+"file": "Enums.swift"
+},
+{
+"id": 259,
+"ru": "Блёстки и цветной спрей",
+"file": "Enums.swift"
+},
+{
+"id": 260,
+"ru": "Парфюм",
+"file": "Enums.swift"
+},
+{
+"id": 261,
+"ru": "Другое",
+"file": "Enums.swift"
+},
+{
+"id": 262,
+"ru": "Палетка теней",
+"file": "Enums.swift"
+},
+{
+"id": 263,
+"ru": "Тинт",
+"file": "Enums.swift"
+},
+{
+"id": 264,
+"ru": "Корректор",
+"file": "Enums.swift"
+},
+{
+"id": 265,
+"ru": "Гель",
+"file": "Enums.swift"
+},
+{
+"id": 266,
+"ru": "Активы",
+"file": "Enums.swift"
+},
+{
+"id": 267,
+"ru": "Бальзам",
+"file": "Enums.swift"
+},
+{
+"id": 268,
+"ru": "Кисти",
+"file": "Enums.swift"
+},
+{
+"id": 269,
+"ru": "База под тени",
+"file": "Enums.swift"
+},
+{
+"id": 270,
+"ru": "Кремовые тени",
+"file": "Enums.swift"
+},
+{
+"id": 271,
+"ru": "Тени",
+"file": "Enums.swift"
+},
+{
+"id": 272,
+"ru": "Куплено",
+"file": "Enums.swift"
+},
+{
+"id": 273,
+"ru": "Подарили",
+"file": "Enums.swift"
+},
+{
+"id": 274,
+"ru": "От бренда",
+"file": "Enums.swift"
+},
+{
+"id": 275,
+"ru": "Не начато",
+"file": "Enums.swift"
+},
+{
+"id": 276,
+"ru": "Контент готов",
+"file": "Enums.swift"
+},
+{
+"id": 277,
+"ru": "Опубликовано",
+"file": "Enums.swift"
+},
+{
+"id": 1170,
+"ru": "В день окончания",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 1171,
+"ru": "За %@ %@",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 1172,
+"ru": "в день окончания",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 1173,
+"ru": "за %@ дн",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 1174,
+"ru": "срок заканчивается сегодня",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 1175,
+"ru": "срок через %@ %@",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 1176,
+"ru": "Срок годности",
+"file": "ExpiryReminders.swift"
+},
+{
+"id": 610,
+"ru": "Нажмите на сердечко в карточке средства, и оно появится здесь",
+"file": "FavoritesView.swift"
+},
+{
+"id": 611,
+"ru": "Все",
+"file": "FavoritesView.swift"
+},
+{
+"id": 612,
+"ru": "Нет на полке",
+"file": "FavoritesView.swift"
+},
+{
+"id": 613,
+"ru": "Купить снова?",
+"file": "FavoritesView.swift"
+},
+{
+"id": 614,
+"ru": "Купить снова, %@",
+"file": "FavoritesView.swift"
+},
+{
+"id": 615,
+"ru": "Вернёт карточку на полку с новыми датами",
+"file": "FavoritesView.swift"
+},
+{
+"id": 97,
+"ru": "Добавить фото",
+"file": "HeroCard.swift"
+},
+{
+"id": 1177,
+"ru": "было %@",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1178,
+"ru": "сейчас %@-я · ",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1179,
+"ru": "Никогда",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1180,
+"ru": "2 недели",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1181,
+"ru": "3 месяца",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1182,
+"ru": "Дата вскрытия раньше даты покупки. Проверьте даты",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1183,
+"ru": "₽ Рубль",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1184,
+"ru": "$ Доллар",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1185,
+"ru": "€ Евро",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1186,
+"ru": "₸ Тенге",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1187,
+"ru": "₴ Гривна",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1188,
+"ru": "Br Белорусский рубль",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1189,
+"ru": "£ Фунт",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1190,
+"ru": "¥ Иена",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1191,
+"ru": "¥ Юань",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1192,
+"ru": "₩ Вона",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1193,
+"ru": "₺ Лира",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1194,
+"ru": "zł Злотый",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1195,
+"ru": "R$ Реал",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1196,
+"ru": "₾ Лари",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1197,
+"ru": "AED Дирхам",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1198,
+"ru": "«%@» в «Пора обновить»",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1199,
+"ru": "«%@» в архиве",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1200,
+"ru": "«%@» снова на полке",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1201,
+"ru": "«%@» удалено",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1202,
+"ru": "«%@» отмечено",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1203,
+"ru": "«%@» открыто и отмечено",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1204,
+"ru": "«%@» снова новое",
+"file": "Lifecycle.swift"
+},
+{
+"id": 1205,
+"ru": "Отметка снята",
+"file": "Lifecycle.swift"
+},
+{
+"id": 616,
+"ru": "Сколько осталось",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 617,
+"ru": "Осталось %@ процентов",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 618,
+"ru": "Купить снова",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 619,
+"ru": "На полку",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 620,
+"ru": "%@-я упаковка",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 621,
+"ru": "Убрать срок",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 622,
+"ru": "Указать",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 623,
+"ru": "не обязательно",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 624,
+"ru": "Цена новой упаковки",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 625,
+"ru": "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится, отметка «Подарок» снимется.",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 626,
+"ru": "Оценки, оттенок, фото и любимое останутся. Вскрытие обнулится.",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 627,
+"ru": "Купить снова: %@",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 628,
+"ru": "Вернуть на полку",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 629,
+"ru": "отложено",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 630,
+"ru": "закончилось",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 631,
+"ru": "в архив сегодня",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 632,
+"ru": "в архив через %@ дн",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 633,
+"ru": "Всё на месте",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 634,
+"ru": "Сюда попадает то, что закончилось",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 635,
+"ru": "Купить снова? Через %@ уйдёт в архив",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 636,
+"ru": "Пора обновить · %@",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 637,
+"ru": "Свои категории в Pro",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 638,
+"ru": "Добавляйте на полку собственные категории рядом со встроенными. Всё, что уже есть, остаётся с вами.",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 639,
+"ru": "из %@",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 640,
+"ru": "В «%@» уже %@ средств",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 641,
+"ru": "Бесплатно в одном типе до %@ средств. Место освободится, когда отметите средство «Закончилось». С Pro полка без ограничений.",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 642,
+"ru": "Без ограничений на полке",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 643,
+"ru": "Напоминания о сроках",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 644,
+"ru": "История упаковок и срок «Пора обновить»",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 645,
+"ru": "Свои разделы, категории и значки",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 646,
+"ru": "Отменить",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 647,
+"ru": "Добавить свою категорию",
+"file": "LifecycleViews.swift"
+},
+{
+"id": 648,
+"ru": "Вся косметика – в одном месте",
+"file": "LoadingView.swift"
+},
+{
+"id": 649,
+"ru": "Загружаем вашу полку",
+"file": "LoadingView.swift"
+},
+{
+"id": 650,
+"ru": "%@ процентов",
+"file": "LoadingView.swift"
+},
+{
+"id": 98,
+"ru": "Рад тебя видеть! Надеюсь, тебе снилось что-то хорошее 💜",
+"file": "Mascots.swift"
+},
+{
+"id": 99,
+"ru": "Я тут всю ночь полку сторожил, всё на месте!",
+"file": "Mascots.swift"
+},
+{
+"id": 100,
+"ru": "Стакан воды до кофе, а? Коже будет приятно",
+"file": "Mascots.swift"
+},
+{
+"id": 101,
+"ru": "Проснулся раньше тебя и уже соскучился 🥰",
+"file": "Mascots.swift"
+},
+{
+"id": 102,
+"ru": "Не торопись сегодня. Красивое утро не любит спешки",
+"file": "Mascots.swift"
+},
+{
+"id": 103,
+"ru": "SPF не забудь, даже если за окном пасмурно. Я проверю!",
+"file": "Mascots.swift"
+},
+{
+"id": 104,
+"ru": "Ура, новый день! Я уже на месте",
+"file": "Mascots.swift"
+},
+{
+"id": 105,
+"ru": "Сегодня точно будет хороший день, я чувствую ☀️",
+"file": "Mascots.swift"
+},
+{
+"id": 106,
+"ru": "Не забывай отдыхать между делами, кожа от стресса тускнеет!",
+"file": "Mascots.swift"
+},
+{
+"id": 107,
+"ru": "Сделай пару глотков воды. Кожа скажет спасибо, а я порадуюсь 💧",
+"file": "Mascots.swift"
+},
+{
+"id": 108,
+"ru": "Улыбнись хоть разок, тебе идёт",
+"file": "Mascots.swift"
+},
+{
+"id": 109,
+"ru": "Я тут посчитал баночки. Все на месте, никто не сбежал",
+"file": "Mascots.swift"
+},
+{
+"id": 110,
+"ru": "Если день тяжёлый, вечером устроим себе спа. Договорились? 🫶",
+"file": "Mascots.swift"
+},
+{
+"id": 111,
+"ru": "Посмотри в окно минутку. Глазам тоже нужен отдых",
+"file": "Mascots.swift"
+},
+{
+"id": 112,
+"ru": "Ты сегодня молодец. Просто так, напоминаю 🤍",
+"file": "Mascots.swift"
+},
+{
+"id": 113,
+"ru": "Руки помыть, крем нанести, плечи расслабить. Вот, уже лучше",
+"file": "Mascots.swift"
+},
+{
+"id": 114,
+"ru": "Давай сделаем масочки перед сном? 🧖",
+"file": "Mascots.swift"
+},
+{
+"id": 115,
+"ru": "Пора смыть день. Всё лишнее пусть уходит вместе с пенкой",
+"file": "Mascots.swift"
+},
+{
+"id": 116,
+"ru": "Вечер без спешки, это лучший вечер",
+"file": "Mascots.swift"
+},
+{
+"id": 117,
+"ru": "Я уже зеваю, а ты как?",
+"file": "Mascots.swift"
+},
+{
+"id": 118,
+"ru": "Крем, бальзам для губ и спать. План идеальный",
+"file": "Mascots.swift"
+},
+{
+"id": 119,
+"ru": "Сегодня было много всего. Можно выдохнуть",
+"file": "Mascots.swift"
+},
+{
+"id": 120,
+"ru": "Включим что-нибудь уютное и нанесём что-нибудь приятное?",
+"file": "Mascots.swift"
+},
+{
+"id": 121,
+"ru": "Полка готова ко сну. А ты? 🌙",
+"file": "Mascots.swift"
+},
+{
+"id": 122,
+"ru": "Я останусь тут на полке, спать не буду, буду следить!",
+"file": "Mascots.swift"
+},
+{
+"id": 123,
+"ru": "Хр-р… Я не сплю. Просто глаза отдыхают",
+"file": "Mascots.swift"
+},
+{
+"id": 124,
+"ru": "Сладких снов. Полку я посторожу 💤",
+"file": "Mascots.swift"
+},
+{
+"id": 125,
+"ru": "Хороший сон лучше любой сыворотки, честно 💜",
+"file": "Mascots.swift"
+},
+{
+"id": 126,
+"ru": "Шшш, баночки уже спят. И тебе пора",
+"file": "Mascots.swift"
+},
+{
+"id": 127,
+"ru": "Если не спится, я тоже тут. Но лучше спи",
+"file": "Mascots.swift"
+},
+{
+"id": 128,
+"ru": "Завтра будет новый день и новый уход. А сейчас подушка",
+"file": "Mascots.swift"
+},
+{
+"id": 129,
+"ru": "Тихо-тихо. Только ночной крем не забудь…",
+"file": "Mascots.swift"
+},
+{
+"id": 130,
+"ru": "Доброе утро",
+"file": "Mascots.swift"
+},
+{
+"id": 131,
+"ru": "Добрый день",
+"file": "Mascots.swift"
+},
+{
+"id": 132,
+"ru": "Добрый вечер",
+"file": "Mascots.swift"
+},
+{
+"id": 133,
+"ru": "Доброй ночи",
+"file": "Mascots.swift"
+},
+{
+"id": 134,
+"ru": "Радость",
+"file": "Mascots.swift"
+},
+{
+"id": 135,
+"ru": "Восторг",
+"file": "Mascots.swift"
+},
+{
+"id": 136,
+"ru": "Уютно",
+"file": "Mascots.swift"
+},
+{
+"id": 137,
+"ru": "Спит",
+"file": "Mascots.swift"
+},
+{
+"id": 138,
+"ru": "Зевает",
+"file": "Mascots.swift"
+},
+{
+"id": 139,
+"ru": "Грустит",
+"file": "Mascots.swift"
+},
+{
+"id": 140,
+"ru": "Волнуется",
+"file": "Mascots.swift"
+},
+{
+"id": 141,
+"ru": "Удивлён",
+"file": "Mascots.swift"
+},
+{
+"id": 142,
+"ru": "Подмигивает",
+"file": "Mascots.swift"
+},
+{
+"id": 143,
+"ru": "Влюблён",
+"file": "Mascots.swift"
+},
+{
+"id": 144,
+"ru": "Спун улыбается",
+"file": "Mascots.swift"
+},
+{
+"id": 145,
+"ru": "Спун в восторге",
+"file": "Mascots.swift"
+},
+{
+"id": 146,
+"ru": "Спун отдыхает",
+"file": "Mascots.swift"
+},
+{
+"id": 147,
+"ru": "Спун спит",
+"file": "Mascots.swift"
+},
+{
+"id": 148,
+"ru": "Спун просыпается",
+"file": "Mascots.swift"
+},
+{
+"id": 149,
+"ru": "Спун грустит: на полке есть просроченное",
+"file": "Mascots.swift"
+},
+{
+"id": 150,
+"ru": "Спун волнуется: срок скоро истекает",
+"file": "Mascots.swift"
+},
+{
+"id": 151,
+"ru": "Спун удивлён",
+"file": "Mascots.swift"
+},
+{
+"id": 152,
+"ru": "Спун подмигивает",
+"file": "Mascots.swift"
+},
+{
+"id": 153,
+"ru": "Спун влюблён",
+"file": "Mascots.swift"
+},
+{
+"id": 154,
+"ru": "Без предмета",
+"file": "Mascots.swift"
+},
+{
+"id": 155,
+"ru": "На подушке",
+"file": "Mascots.swift"
+},
+{
+"id": 156,
+"ru": "В маске для сна",
+"file": "Mascots.swift"
+},
+{
+"id": 157,
+"ru": "В тканевой маске",
+"file": "Mascots.swift"
+},
+{
+"id": 158,
+"ru": "В тюрбане",
+"file": "Mascots.swift"
+},
+{
+"id": 159,
+"ru": "С часами",
+"file": "Mascots.swift"
+},
+{
+"id": 651,
+"ru": "Уведомления выключены в Настройках, напоминания не придут.",
+"file": "NotificationsView.swift"
+},
+{
+"id": 652,
+"ru": "Открыть Настройки",
+"file": "NotificationsView.swift"
+},
+{
+"id": 653,
+"ru": "Чтобы напоминания приходили, разрешите Douceur присылать уведомления.",
+"file": "NotificationsView.swift"
+},
+{
+"id": 654,
+"ru": "Разрешить напоминания",
+"file": "NotificationsView.swift"
+},
+{
+"id": 655,
+"ru": "Напоминаний нет",
+"file": "NotificationsView.swift"
+},
+{
+"id": 656,
+"ru": "Здесь появятся сроки годности",
+"file": "NotificationsView.swift"
+},
+{
+"id": 657,
+"ru": "Скоро заканчивается срок",
+"file": "NotificationsView.swift"
+},
+{
+"id": 658,
+"ru": "Запланированы",
+"file": "NotificationsView.swift"
+},
+{
+"id": 659,
+"ru": "и в день окончания срока",
+"file": "NotificationsView.swift"
+},
+{
+"id": 660,
+"ru": "Напоминания о сроках входят в Pro",
+"file": "NotificationsView.swift"
+},
+{
+"id": 661,
+"ru": "Уведомление придёт заранее и ещё раз в день окончания срока.",
+"file": "NotificationsView.swift"
+},
+{
+"id": 662,
+"ru": "Вся косметика на одной полке",
+"file": "OnboardingView.swift"
+},
+{
+"id": 663,
+"ru": "Уход и косметичка рядом, с фото и сроками. Не хватает категории? В конце ряда есть «+ Новое»: с Pro можно создать свою.",
+"file": "OnboardingView.swift"
+},
+{
+"id": 664,
+"ru": "Знакомьтесь, это Спун",
+"file": "OnboardingView.swift"
+},
+{
+"id": 665,
+"ru": "Имя у него от слова «спать»: он тот ещё соня. Зато днём бодрый: присматривает за полкой и волнуется, когда срок близко.",
+"file": "OnboardingView.swift"
+},
+{
+"id": 666,
+"ru": "Вы добавляете, Douceur считает",
+"file": "OnboardingView.swift"
+}
+]

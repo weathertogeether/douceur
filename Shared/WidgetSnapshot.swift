@@ -62,11 +62,5 @@ struct WidgetSnapshot: Codable, Equatable {
         return (hero, Array(rest))
     }
 
-    static func daysWord(_ n: Int) -> String {
-        let a = abs(n) % 100, b = abs(n) % 10
-        if a >= 11 && a <= 14 { return L("дней") }
-        if b == 1 { return L("день") }
-        if b >= 2 && b <= 4 { return L("дня") }
-        return L("дней")
-    }
+    static func daysWord(_ n: Int) -> String { AppLocale.plural(n, LD("день|дня|дней")) }
 }

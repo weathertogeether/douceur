@@ -73,3 +73,21 @@ with how you resolved them.
   with its word, e.g. "7 days"; « за %@» — %@ is a price like "$9.99"; «на одно больше, чем в прошлом месяце» is a line under
   a big number of finished products on the statistics tile ("one more than last month"); «сейчас %@-я · %@ дн» =
   "now on pack no. %@ · %@ d" (the n-th package of the same product currently in use, and for how many days).
+
+## Answers to reviewers' questions (round 1)
+- id 404 «%@ мес» is a chip / picker value for the period after opening: "6 мес", and it CAN be 1. Use an abbreviation
+  that is correct for any number (like "6M" printed on the jar, or "mo").
+- id 95 «Использовано: %@» — %@ is a bare number (total finished products).
+- ids 3, 501 «Копия от %@» — %@ is always a full date with time ("2 Jan 2027, 14:30"), never "today/yesterday".
+- id 663 «+ Новое» is a chip at the end of the category row that creates the user's own category («Новое» there = "New", its own string).
+- «Apple ID»: keep as in the source for now.
+
+## delta2 (6 new strings)
+- «Купить снова? Через 2 недели / месяц / 3 месяца / %@ %@ уйдёт в архив» — subtitle under a finished product in
+  "Time to restock": "Buy again? It moves to the archive in 2 weeks / a month / 3 months / N days".
+  In the last one the first %@ is a number, the second %@ is the already-localized word for "days" in the right
+  plural form (from «день|дня|дней»). Keep both %@ in this order, adjacent, number first.
+- «Новое##чип» — chip "+ New" at the end of the category row: creates the user's OWN category (not the product
+  status "New"). The "+" sign is drawn separately; translate only the word. Must match how onboarding (id 663) names it.
+- «Ещё##раздел» — name of the shelf section / zone for everything else ("Other"), not the "More…" button.
+- The «##…» suffix is a context marker, never shown; do not translate or keep it.

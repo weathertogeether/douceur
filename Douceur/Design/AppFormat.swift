@@ -1,19 +1,7 @@
 import Foundation
 
 func productCountTitle(_ count: Int) -> String {
-    let lastTwo = count % 100
-    let last = count % 10
-    let word: String
-    if (11...14).contains(lastTwo) {
-        word = L("средств")
-    } else if last == 1 {
-        word = L("средство")
-    } else if (2...4).contains(last) {
-        word = L("средства")
-    } else {
-        word = L("средств")
-    }
-    return "\(count) \(word)"
+    BloomFormat.counted(count, "средство|средства|средств")
 }
 
 func expiryCaption(_ days: Int) -> String {

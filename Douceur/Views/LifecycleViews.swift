@@ -418,7 +418,12 @@ struct RefillListView: View {
 
     private var subtitle: String {
         guard let days = Lifecycle.refillDays else { return L("Купить снова?") }
-        return L("Купить снова? Через \(Lifecycle.refillTitle(days).lowercased()) уйдёт в архив")
+        switch days {
+        case 14: return L("Купить снова? Через 2 недели уйдёт в архив")
+        case 30: return L("Купить снова? Через месяц уйдёт в архив")
+        case 90: return L("Купить снова? Через 3 месяца уйдёт в архив")
+        default: return L("Купить снова? Через \(days) \(BloomFormat.days(days)) уйдёт в архив")
+        }
     }
 }
 

@@ -118,7 +118,7 @@ enum BeautyGroup: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .care: L("Уход")
         case .makeup: L("Макияж")
-        case .other: L("Ещё")
+        case .other: L("Ещё##раздел")
         }
     }
 }
